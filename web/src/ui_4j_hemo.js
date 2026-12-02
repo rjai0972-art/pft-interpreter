@@ -327,5 +327,6 @@ function hemoWidget(kind) {
   if (kind === 'hemolab') return hemoLabFig();
   if (kind === 'hemocases') return hemoCasesFig();
   if (kind === 'hemocalc') return hemoCalcFig();
+  if (kind === 'swan3d') return swanFloatFig();
   return null;
 }

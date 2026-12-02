@@ -81,7 +81,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.10)
+## How the reading is built (version 8.11)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -523,6 +523,26 @@ thirteen patterns drawn as spectral strips under an ECG (normal, the young, impa
 pressure, severe mitral or tricuspid regurgitation, atrial fibrillation, constriction and restriction with the
 breath drawn above them, a stiff right ventricle), each with its S, D, S/D, systolic fraction and atrial reversal.
 Entries outside a plausible span (a diameter in millimetres where centimetres are asked for) are queried, not
-graded. Nothing typed is stored and no page asks who the patient is. `extras/` holds a reworked Anki deck
+graded. Nothing typed is stored and no page asks who the patient is. Version 8.11 adds "Floating the Swan in
+three dimensions" to the haemodynamics area: the route of a pulmonary artery catheter built from published adult
+averages (a 13.5 mm internal jugular vein, a right brachiocephalic vein of 2.5 cm and a left of 6, a superior vena
+cava 7 cm long and 2 cm wide, a right atrium of 4.6 by 3.7 cm, a tricuspid annulus of 28 ± 5 mm, a right ventricle
+7 cm from annulus to apex, a pulmonary trunk 5 cm long and 25 mm wide, a right pulmonary artery of 19 mm and an
+interlobar artery under 16 mm; each with its source on the page). The check on the model is that the textbook
+depths fall out of it: from the right internal jugular the cavo-atrial junction comes at 17 cm, the tricuspid
+valve at 22, the pulmonic valve at 33 and the wedge at 48 with a full balloon; the left subclavian, right
+subclavian and femoral routes are there too. There are two views with a toggle, and whichever is not on the main
+screen is the inset. The overview shows the veins, the right heart and the pulmonary arteries as glass with the
+catheter inside them and the bones, lungs, left heart and aorta faint around them, named by call-outs with their
+sizes, and turns under the finger. The inside view rides just behind the tip down the lumen, with the tricuspid
+and pulmonic valves opening and closing ahead and the branches named as they come. Advancing the catheter moves
+three things together: the tip, the mark at the hub, and the strip from the distal lumen, which changes from an
+atrial to a ventricular to a pulmonary artery to a wedge trace for whichever of the Swan–Ganz lab's fifteen
+patients is chosen. The rules of the float are enforced and explained: the balloon goes up in the atrium, the tip
+will not cross a valve without it nor come back with it inflated, an inflated balloon stops where the artery is
+13 mm wide and is not advanced once wedged, a wedge that needs less than 1.25 mL is called too distal, a full
+balloon in a small artery is flagged as the way arteries rupture, and a wedge trace with the balloon down as a
+migrated tip. The proximal port, 30 cm back, is shown where it lies. It is a model from average dimensions, not a
+patient: the catheter is drawn down the middle of the lumen, and blood is not transparent. `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
 dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).

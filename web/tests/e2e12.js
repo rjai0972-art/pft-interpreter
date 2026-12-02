@@ -28,7 +28,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await count('[data-home-lab="hemo_calc"]') === 1, 'and lists it among the labs');
   await page.click('[data-home-lab="hemo_calc"]'); await page.waitForSelector('[data-hemocalc]');
   ok(await page.getAttribute('.learn-body', 'data-topic') === 'hemo_calc' && await page.locator('#learn-cat').inputValue() === 'hemo', 'the chip opens it in the haemodynamics area');
-  ok(await count('.ln-btn[data-topic]') === 12 && await count('.ln-btn[data-topic="hemo_calc"]') === 1 && await count('.ln-btn[data-topic="hemo_limits"]') === 1, 'the area has twelve topics, two of them new');
+  ok(await count('.ln-btn[data-topic]') === 13 && await count('.ln-btn[data-topic="hemo_calc"]') === 1 && await count('.ln-btn[data-topic="hemo_limits"]') === 1, 'the area has thirteen topics, two of them new');
   ok(/chart’s own formulas/.test(await txt('.learn-body')) && /not a medical device/.test(await txt('.learn-body')) && /Sources/.test(await txt('.learn-body')), 'the page says what the sheet does, what it is not, and where the limits come from');
 
   // ================================================================ an empty sheet

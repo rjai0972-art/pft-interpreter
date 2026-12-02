@@ -548,3 +548,36 @@ cut-off and route; each valve's calculators, tables, criteria and stepwise readi
 sheets per tool with no NaN; every venous pattern; the pages and the introduction), `tests/e2e13.js` (101: the home links, the
 introduction at rest and its folds, the four tools end to end, nothing stored beyond the last page opened, phone width, dark theme);
 `e2e7.js` counts thirteen topics in the echo area.
+
+v8.11, floating the Swan in three dimensions.
+*The engine.* `src/swan.js` (`PFT_SWAN`, node-testable, build placeholder `/*SWAN*/` after hemocalc.js; registers the topic `hemo_float`
+into `PFT_HEMO.topics` after `hemo_swan`). Body coordinates in centimetres: x toward the patient's left, y anterior, z superior.
+`J` holds the landmarks; `VEINS`, `RVC` and `PAS` are lists of round cones `{ zone, a, b, ra, rb }`, joined with the two atrial ellipsoids
+by a smooth minimum in `field(x, y, z)` (negative inside the blood; the right ventricle has the septum, `LV`, carved out and coarse
+trabeculation below the infundibulum); `zoneAt` says vein, ra, rv or pa; `BOX` bounds it. `GHOST` is the anatomy drawn faint (aorta, LV,
+LA, trachea and bronchi, sternum, clavicles, seven ribs a side, spine, lungs); `VALVES` the tricuspid and pulmonic annuli with
+`valveOpen(id, phase, timing)`. `ROUTES` (`rij`, `lsc`, `rsc`, `fem`; the femoral route has `offset: 26`, the catheter below the model)
+are node lists `{ p, zone, r, rIn, mark }` that `path(id)` samples every 2 mm by Catmull–Rom into `{ pts, zone, rad, s, length, max, marks }`.
+`at(id, depth)` places a length of catheter; `stations(id)` gives the stretches with their published depths; `tip(id, depth, ml)` →
+`{ zone, name, cls, size, p, tan, r, lumenMm, balloonMm, occluded, spontaneous, pos: 'ra' | 'rv' | 'pa' | 'paop', wave, need, flags }`
+(the balloon is 13 mm at 1.5 mL and scales by the cube root; it occludes where the lumen is no wider; `need` is the smallest volume that
+would); `ports`, `wedgeDepth`, `move(id, depth, ml, delta)` (blocked ids `balloon`, `inflated`, `wedged`, `end`; an inflated balloon stops
+at its wedge depth), `hubText`, `depthTable`. `ANAT` (14 rows: published figure, value used, source), `SOURCES` (12), `LABELS`, `RULES`.
+*Interface.* `src/ui_4j3_swan3d.js` (after `ui_4o_heart3d.js`; widget `swan3d` from `hemoWidget`). One three.js scene and renderer kept in
+`SWS.R`: the lumen meshed once by `h3March` at 2 mm (about half a second) with two colourings, glass on layer 1 and wall on layer 2; the
+ghosts, catheter, glow, port marker and sheath on layer 1; the tip segment on layer 2; valves and balloon on layer 0. `camOut` (orbit:
+`SWS.orbit`, presets `SW_VIEWS`) sees layers 0 and 1, `camIn` (chase camera behind the tip, `SWS.look` for looking round) layers 0 and 2;
+each frame draws the chosen view full size and the other into `swInset`. Call-outs are HTML: `[data-sw-lab=id]` pills laid out in two
+edge columns with SVG leader lines (`[data-sw-line]`, `[data-sw-dot]`) in the overview, `[data-sw-ahead=landmark]` over what lies ahead
+inside. `swGo(target)` moves in half-centimetre steps through `SW.move`; `swSetMl`; `swAuto` runs the automatic float; `swMonitor`
+draws the distal-lumen strip from `HM.trace` with a history of positions, so a float reads left to right. Hooks: `[data-sw]` (the view)
+with `data-sw-zone`, `-pos`, `-depth`, `-ml`, `-route-id`; `[data-sw-view]`, `[data-sw-route]`, `[data-sw-preset]`, `[data-sw-swap]`,
+`[data-sw-cam]`, `[data-sw-layer]`, `[data-sw-depth-in]`, `[data-sw-ml-in]`, `[data-sw-fwd]`, `[data-sw-back]`, `[data-sw-inflate]`,
+`[data-sw-deflate]`, `[data-sw-auto]`, `[data-sw-reset]`, `[data-sw-where]`, `[data-sw-read]`, `[data-sw-hub]`, `[data-sw-facts]`,
+`[data-sw-flag=id]`, `[data-sw-wave]`, `[data-sw-msg]`, `[data-sw-wz]`, `canvas[data-sw-mon]`, `[data-sw-none]` (no WebGL: the controls
+and the trace still work). `window.__swan` is for the tests: `state`, `tick(seconds)` (the automatic float without frames) and `snap()`
+(draws a frame and counts colours on the main screen and in the inset). Nothing is stored.
+Tests: `tests/swan.test.js` (50: each dimension against its published figure, the depths against the textbooks for four sites, every
+route inside the lumen, the valves' timing, the tip by depth and volume, every rule, 3,000 random states), `tests/e2e14.js` (54: both
+views and the swap, call-outs, a float by hand with every rule, the other sites, another patient, the keyboard, the automatic float, no
+WebGL, phone width); `e2e7.js` and `e2e12.js` count thirteen topics in the haemodynamics area.

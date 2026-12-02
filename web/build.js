@@ -22,6 +22,7 @@ const frag = tpl
   .replace('/*WAVES*/', () => safe(rd('src/waves.js')))
   .replace('/*HEMO*/', () => safe(rd('src/hemo.js')))
   .replace('/*HEMOCALC*/', () => safe(rd('src/hemocalc.js')))
+  .replace('/*SWAN*/', () => safe(rd('src/swan.js')))
   .replace('/*DRIPS*/', () => safe(rd('src/drips.js')))
   .replace('/*ECHO*/', () => safe(rd('src/echo.js')))
   .replace('/*CTREAL*/', () => safe(rd('src/ct_real.js')))

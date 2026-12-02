@@ -2583,6 +2583,76 @@ body.has-pop { overflow: hidden; }
 .ev-text { display: grid; gap: 6px; }
 .learn-body .ev-text p { font-size: 14px; line-height: 1.5; margin: 0; max-width: 80ch; }
 
+/* ---- v8.11: floating the Swan in three dimensions ---- */
+.sw-fig { gap: 10px; }
+.sw-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.sw-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.sw-pick select { max-width: 100%; min-width: 0; font-size: 13px; }
+.sw-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; }
+@media (min-width: 1000px) { .sw-stage { grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr); } }
+.sw-pic { display: grid; gap: 6px; min-width: 0; }
+.sw-wrap { background: #0c1722; border-radius: 14px; }
+.sw-wrap[data-sw-wrap="in"] { background: #1c0c0d; }
+.sw-canvas { display: block; width: 100%; outline: none; cursor: grab; }
+.sw-canvas:active { cursor: grabbing; }
+.sw-canvas:focus-visible { box-shadow: inset 0 0 0 2px #6fb7ff; }
+.sw-lines, .sw-labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.an-fig.sw-fig svg.sw-lines { background: transparent; border-radius: 0; }
+.sw-line { stroke: rgba(255, 255, 255, 0.62); stroke-width: 1; }
+.sw-dotc { stroke: rgba(255, 255, 255, 0.9); stroke-width: 1; fill: #6fa0ff; }
+.sw-dotc.p { fill: #3fc0e0; } .sw-dotc.a { fill: #ff6b5f; } .sw-dotc.b { fill: #efe6d2; } .sw-dotc.w { fill: #f4ead8; } .sw-dotc.l { fill: #f0a0a8; }
+.sw-lab { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 11.5px; font-weight: 600; line-height: 1; color: #fff; background: rgba(16, 24, 44, 0.84); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 9px 4px 7px; will-change: transform; }
+.sw-lab em { font-style: normal; font-weight: 500; color: #c6d5ea; font-variant-numeric: tabular-nums; }
+.sw-dot { width: 7px; height: 7px; border-radius: 50%; background: #6fa0ff; flex: none; }
+.sw-dot.p { background: #3fc0e0; } .sw-dot.a { background: #ff6b5f; } .sw-dot.b { background: #efe6d2; } .sw-dot.w { background: #f4ead8; } .sw-dot.l { background: #f0a0a8; }
+.sw-ahead { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11.5px; font-weight: 600; color: #fff; background: rgba(20, 10, 10, 0.66); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; padding: 2px 9px; will-change: transform; }
+.sw-hud { right: 10px; align-items: flex-start; }
+.sw-hud .an-hud-hint { max-width: min(70%, 430px); border-radius: 10px; padding: 4px 10px; line-height: 1.35; background: rgba(196, 96, 24, 0.94); }
+.sw-inset { position: absolute; right: 10px; bottom: 10px; width: clamp(104px, 30%, 230px); aspect-ratio: 4 / 3; padding: 0; background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 8px; cursor: pointer; display: flex; align-items: flex-start; justify-content: flex-start; }
+.sw-inset span { font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; background: rgba(0, 0, 0, 0.5); border-radius: 6px 0 6px 0; padding: 2px 7px; }
+.sw-inset:hover, .sw-inset:focus-visible { border-color: #ffd654; outline: none; }
+.sw-presets { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 4px 10px; flex-wrap: wrap; max-width: 62%; }
+.sw-presets .lnk { color: #cfe0f4; font-size: 12px; }
+.sw-side { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.sw-where { display: grid; gap: 1px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.sw-where b { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+.sw-read { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+.sw-screen { padding: 6px; }
+.sw-mon { display: block; width: 100%; height: 150px; border-radius: 6px; }
+.sw-facts { display: grid; gap: 4px; }
+.sw-fact { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 8px; font-size: 12.5px; line-height: 1.4; }
+.sw-fact span { color: var(--muted); } .sw-fact b { font-weight: 550; color: var(--ink); }
+.learn-body ul.sw-flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.learn-body ul.sw-flags li { font-size: 13px; line-height: 1.45; max-width: none; }
+.sw-flags li.wave { border-left-color: var(--accent); }
+.sw-flags li.ok { border-left-color: var(--c-wnl); background: var(--c-wnl-bg); }
+.sw-flags li.danger { border-left-color: var(--c-sev); background: var(--c-sev-bg); font-weight: 550; }
+.sw-drive { display: grid; gap: 10px 18px; grid-template-columns: minmax(0, 1fr); align-items: end; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); min-width: 0; }
+@media (min-width: 700px) { .sw-drive { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .sw-depth { grid-column: 1 / -1; } }
+.sw-lbl { font-size: 12.5px; color: var(--ink-2); }
+.sw-lbl b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sw-depth { display: grid; gap: 4px; min-width: 0; }
+.sw-slider { position: relative; padding: 0 0 18px; min-width: 0; }
+.sw-slider input[type=range] { position: relative; width: 100%; margin: 0; height: 26px; background: transparent; z-index: 1; display: block; -webkit-appearance: none; appearance: none; cursor: ew-resize; }
+.sw-slider input[type=range]::-webkit-slider-runnable-track { height: 26px; background: transparent; }
+.sw-slider input[type=range]::-moz-range-track { height: 26px; background: transparent; }
+.sw-slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 30px; margin-top: -2px; border-radius: 4px; background: var(--ink); border: 2px solid var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.sw-slider input[type=range]::-moz-range-thumb { width: 5px; height: 26px; border-radius: 4px; background: var(--ink); border: 2px solid var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.sw-slider input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sw-track { position: absolute; left: 0; right: 0; top: 3px; height: 20px; border-radius: 5px; overflow: hidden; background: var(--surface-2); }
+.sw-z { position: absolute; top: 0; bottom: 0; box-shadow: inset -1px 0 0 var(--surface); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.sw-z i { font-style: normal; font-size: 10px; line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: #0b1620; white-space: nowrap; opacity: 0.85; }
+.sw-z.p-ra { background: #8ec4f6; } .sw-z.p-rv { background: #ffb48c; } .sw-z.p-pa { background: #f3cf72; } .sw-z.p-paop { background: #cdb4f6; }
+.sw-ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sw-ticks span { position: absolute; transform: translateX(-50%); padding-top: 3px; }
+.sw-ticks span::before { content: ''; position: absolute; left: 50%; top: -2px; width: 1px; height: 5px; background: var(--line-strong); }
+.sw-ticks span.thick { font-weight: 700; color: var(--ink); } .sw-ticks span.thick::before { width: 3px; margin-left: -1px; background: var(--ink); }
+.sw-ticks span:first-child { transform: none; } .sw-ticks span:first-child::before { left: 0; }
+.sw-buttons { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; min-width: 0; }
+.sw-balloon { display: grid; gap: 4px; min-width: 0; }
+.sw-balloon input[type=range] { flex: 1 1 90px; min-width: 70px; max-width: 190px; }
+.sw-layers { gap: 4px 12px; }
+
 </style>
 </head>
 <body>
@@ -7003,7 +7073,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.10.0',
+  version: '8.11.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -12191,6 +12261,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   T.hemo_swan = { title: 'The pulmonary artery catheter', kicker: 'Ports, balloon, the waveforms on the way in, and what the wedge really measures', blocks: [
     { p: 'A balloon-tipped, flow-directed catheter (Swan and Ganz, 1970) passed through a central vein — right internal jugular is the straightest road — floated through the right atrium and ventricle into a pulmonary artery, and wedged in a branch by inflating the balloon. It reads four pressures (RA from the proximal port, RV on the way through, PA from the tip, the wedge with the balloon up), a temperature for thermodilution, and a mixed venous saturation (a blood sample from the tip, or a fibre-optic model). Its numbers are the only direct way to separate the left heart from the right, the pre-capillary from the post-capillary, and the empty from the failing. Its evidence is a story of using it badly (ESCAPE, PAC-Man: no benefit in unselected patients) and, lately, of using it well (registries: lower mortality in cardiogenic shock with a complete profile before mechanical support).' },
     { widget: 'hemoswan' },
+    { go: [['hemo_float', 'Float it in three dimensions', 'the route by its real dimensions, from outside and from inside the vessel']] },
     { h: 'The ports', table: { head: ['Lumen', 'Where it opens', 'What it does'], rows: [
       ['Distal (yellow)', 'The tip', 'PA pressure; PAOP with the balloon up; mixed venous blood sample (balloon down, slowly)'],
       ['Proximal (blue)', '30 cm from the tip, in the RA', 'RA/CVP pressure; the injectate port for thermodilution; infusions'],
@@ -13140,6 +13211,355 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   root.PFT_HEMOCALC = { FIELDS: FIELDS, FK: FK, DEF: DEF, LIM: LIM, GROUPS: GROUPS, ORDER: ORDER, ON_CO: ON_CO, VO2_METHODS: VO2_METHODS, CONTEXT: CONTEXT, SOURCES: SOURCES, topics: topics,
     check: check, hint: hint, normalFull: normalFull, compute: compute, note: note, diff: diff, fromLab: fromLab, EXAMPLES: EXAMPLES, example: example, fmt: fmt, po2At: po2At };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_HEMOCALC;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ floating the Swan: the route in three dimensions
+   The path a pulmonary artery catheter takes, as geometry: the neck and arm veins, the venae cavae, the right atrium, the
+   tricuspid valve, the right ventricle and its outflow tract, the pulmonic valve, the pulmonary trunk, the right pulmonary
+   artery and the lower-lobe artery where the balloon wedges. Every length and calibre is a published adult average (ANAT
+   lists each with its source). The check on the model is that the textbook insertion depths fall out of it: from the right
+   internal jugular the cavo-atrial junction comes at about 17 cm, the tricuspid valve at 22, the pulmonic valve at 33 and
+   the wedge at 47–48 with a full balloon.
+   Pure functions, no drawing: the lumen as an implicit field (negative inside) for the mesher, the routes by access site,
+   where the tip is for a depth at the hub, what the balloon does there, which pressure the tip records, and the rules of
+   the float (inflate in the atrium, advance with the balloon up, withdraw with it down, never advance or over-inflate a
+   wedged balloon). Body coordinates in centimetres: x toward the patient's left, y anterior, z superior; the midline is
+   x = 0 and the centre of the right atrium is near z = 0. */
+(function (root) {
+  'use strict';
+  const HEMO = root.PFT_HEMO;
+  const clamp = (v, lo, hi) => (v < lo ? lo : (v > hi ? hi : v));
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.sqrt(dot(a, a)), unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const mirror = (p) => [-p[0], p[1], p[2]];
+
+  /* ---------------- the landmarks ---------------- */
+  const J = {
+    rSkin: [-4.9, 4.8, 18.0], rIj0: [-4.3, 3.6, 17.2], rIj1: [-3.9, 3.2, 14.4], angR: [-3.3, 3.0, 11.8],
+    rScSkin: [-8.2, 5.4, 11.2], rSc0: [-6.4, 3.5, 11.7], rSc1: [-8.4, 3.4, 11.4], rAx: [-10.8, 2.6, 10.6],
+    lBc1: [0.4, 2.7, 10.7], conf: [-2.7, 2.4, 9.4], svc1: [-2.9, 1.2, 6.0], caj: [-3.3, 0.0, 2.5],
+    raC: [-3.9, 0.2, 0.2], ra1: [-3.8, 0.1, 0.4], ra2: [-3.2, 0.7, -0.6], raa: [-2.6, 1.9, 1.7],
+    tv: [-1.8, 1.3, -0.9], rv1: [0.3, 2.1, -1.9], rv2: [2.0, 3.0, -2.4], rv3: [2.9, 3.5, -1.3], rvApex: [4.4, 2.8, -3.6],
+    rvot1: [2.9, 3.6, 0.6], rvot2: [2.6, 3.4, 2.2], pv: [2.2, 2.9, 3.6],
+    mpa1: [2.3, 1.2, 5.2], bif: [1.9, -0.9, 6.3], rpa1: [0.2, -2.0, 6.2], rpa2: [-2.0, -2.6, 5.9], hil: [-4.0, -2.8, 5.4],
+    il1: [-5.2, -3.2, 3.6], il2: [-5.9, -3.8, 1.6], ll1: [-6.6, -4.6, -0.4], ll2: [-7.4, -5.6, -2.4], seg: [-8.0, -6.2, -4.0],
+    ta1: [-5.2, -2.4, 7.4], ta2: [-6.4, -2.2, 9.2], ml1: [-6.8, -1.8, 2.6], bas2: [-5.6, -5.7, -2.6],
+    lpa1: [3.9, -2.9, 7.0], lpa2: [5.6, -4.2, 5.6], lpa3: [6.4, -5.0, 2.8],
+    ivc0: [-3.7, -0.6, -1.8], ivc1: [-3.6, -1.2, -5.0], ivc2: [-3.2, -1.6, -14.0],
+    cs0: [-2.7, -0.5, -1.3], cs1: [-1.0, -1.8, -1.2], cs2: [0.8, -2.6, -0.9]
+  };
+  [['angR', 'angL'], ['rIj0', 'lIj0'], ['rIj1', 'lIj1'], ['rScSkin', 'lScSkin'], ['rSc0', 'lSc0'], ['rSc1', 'lSc1'], ['rAx', 'lAx']].forEach(q => { J[q[1]] = mirror(J[q[0]]); });
+  const RA_R = [1.85, 1.9, 2.3], RAA_R = [1.0, 0.8, 0.9];
+  /* the left ventricle with the septum, as the solid the right ventricle wraps round */
+  const LV = { base: [0.6, -2.6, 0.4], apex: [8.0, 1.0, -4.8], c: [4.4, -1.1, -2.3], A: 5.0, B: 2.9 };
+  LV.u = unit(sub(LV.apex, LV.base));
+
+  /* ---------------- the lumen, as a field ----------------
+     Round cones (a capsule whose radius runs from ra to rb) and two ellipsoids, joined with a smooth minimum so that the
+     junctions are fillets, not creases. The right ventricle is the union of an inflow cone and the outflow tract with the
+     septum carved out of it, and coarse trabeculation below the infundibulum. */
+  const cone = (zone, a, b, ra, rb) => ({ zone: zone, a: J[a] || a, b: J[b] || b, ra: ra, rb: rb });
+  const VEINS = [
+    cone('vein', 'rIj0', 'rIj1', 0.66, 0.68), cone('vein', 'rIj1', 'angR', 0.68, 0.7), cone('vein', 'rAx', 'rSc1', 0.5, 0.55), cone('vein', 'rSc1', 'rSc0', 0.55, 0.56), cone('vein', 'rSc0', 'angR', 0.56, 0.62),
+    cone('vein', 'angR', 'conf', 0.7, 0.75),
+    cone('vein', 'lIj0', 'lIj1', 0.6, 0.62), cone('vein', 'lIj1', 'angL', 0.62, 0.66), cone('vein', 'lAx', 'lSc1', 0.5, 0.55), cone('vein', 'lSc1', 'lSc0', 0.55, 0.56), cone('vein', 'lSc0', 'angL', 0.56, 0.62),
+    cone('vein', 'angL', 'lBc1', 0.68, 0.7), cone('vein', 'lBc1', 'conf', 0.7, 0.75),
+    cone('vein', 'conf', 'svc1', 1.0, 1.0), cone('vein', 'svc1', 'caj', 1.0, 1.05),
+    cone('vein', 'ivc0', 'ivc1', 1.05, 1.0), cone('vein', 'ivc1', 'ivc2', 1.0, 0.95),
+    cone('vein', 'cs0', 'cs1', 0.6, 0.5), cone('vein', 'cs1', 'cs2', 0.5, 0.4)
+  ];
+  const RVC = [cone('rv', 'tv', 'rvApex', 1.55, 0.85), cone('rv', [2.2, 3.1, -2.2], 'rvot1', 1.45, 1.3), cone('rv', 'rvot1', 'pv', 1.3, 1.12)];
+  const PAS = [
+    cone('pa', 'pv', 'mpa1', 1.2, 1.25), cone('pa', 'mpa1', 'bif', 1.25, 1.22),
+    cone('pa', 'bif', 'rpa1', 1.0, 0.94), cone('pa', 'rpa1', 'rpa2', 0.94, 0.92), cone('pa', 'rpa2', 'hil', 0.92, 0.9),
+    cone('pa', 'hil', 'ta1', 0.55, 0.5), cone('pa', 'ta1', 'ta2', 0.5, 0.36),
+    cone('pa', 'hil', 'il1', 0.74, 0.7), cone('pa', 'il1', 'il2', 0.7, 0.6), cone('pa', 'il1', 'ml1', 0.42, 0.3),
+    cone('pa', 'il2', 'll1', 0.6, 0.5), cone('pa', 'll1', 'll2', 0.5, 0.42), cone('pa', 'll2', 'seg', 0.42, 0.2), cone('pa', 'll1', 'bas2', 0.4, 0.26),
+    cone('pa', 'bif', 'lpa1', 1.05, 1.0), cone('pa', 'lpa1', 'lpa2', 1.0, 0.8), cone('pa', 'lpa2', 'lpa3', 0.8, 0.55)
+  ];
+  const prep = (c) => { const d = sub(c.b, c.a); return { zone: c.zone, ax: c.a[0], ay: c.a[1], az: c.a[2], dx: d[0], dy: d[1], dz: d[2], l2: dot(d, d) || 1e-9, ra: c.ra, dr: c.rb - c.ra, rmax: Math.max(c.ra, c.rb) }; };
+  const PV_ = VEINS.map(prep), PR_ = RVC.map(prep), PP_ = PAS.map(prep);
+  function coneD(x, y, z, c) {
+    const px = x - c.ax, py = y - c.ay, pz = z - c.az;
+    let t = (px * c.dx + py * c.dy + pz * c.dz) / c.l2; t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    const qx = px - c.dx * t, qy = py - c.dy * t, qz = pz - c.dz * t;
+    return Math.sqrt(qx * qx + qy * qy + qz * qz) - (c.ra + c.dr * t);
+  }
+  const ellD = (x, y, z, c, r) => { const u = (x - c[0]) / r[0], v = (y - c[1]) / r[1], w = (z - c[2]) / r[2]; return (Math.sqrt(u * u + v * v + w * w) - 1) * Math.min(r[0], r[1], r[2]); };
+  const smin = (a, b, k) => { const h = k - Math.abs(a - b); return h > 0 ? Math.min(a, b) - h * h / (4 * k) : Math.min(a, b); };
+  function lvD(x, y, z) { const px = x - LV.c[0], py = y - LV.c[1], pz = z - LV.c[2], s = px * LV.u[0] + py * LV.u[1] + pz * LV.u[2], r2 = Math.max(0, px * px + py * py + pz * pz - s * s); return (Math.sqrt(s * s / (LV.A * LV.A) + r2 / (LV.B * LV.B)) - 1) * LV.B; }
+  const group = (list, x, y, z, k) => { let d = 1e9; for (let i = 0; i < list.length; i++) d = smin(d, coneD(x, y, z, list[i]), k); return d; };
+  const veinD = (x, y, z) => group(PV_, x, y, z, 0.35);
+  const raD = (x, y, z) => smin(ellD(x, y, z, J.raC, RA_R), ellD(x, y, z, J.raa, RAA_R), 0.5);
+  function rvD(x, y, z) {
+    let d = group(PR_, x, y, z, 0.7);
+    if (d < 1.2) {
+      const w = clamp((1.2 - z) / 2.2, 0, 1);           // trabeculated below the infundibulum, smooth above it
+      d += 0.11 * w * Math.sin(2.7 * x + 0.5) * Math.sin(3.1 * y + 1.1) * Math.sin(2.4 * z + 2.0);
+      d = Math.max(d, -lvD(x, y, z));                   // the septum bulges into it
+    }
+    return d;
+  }
+  const paD = (x, y, z) => group(PP_, x, y, z, 0.3);
+  /* negative inside the blood; the four parts joined with fillets */
+  function field(x, y, z) { return smin(smin(veinD(x, y, z), raD(x, y, z), 0.45), smin(rvD(x, y, z), paD(x, y, z), 0.3), 0.45); }
+  function zoneAt(x, y, z) { const d = [veinD(x, y, z), raD(x, y, z), rvD(x, y, z), paD(x, y, z)]; let b = 0; for (let i = 1; i < 4; i++) if (d[i] < d[b]) b = i; return ['vein', 'ra', 'rv', 'pa'][b]; }
+  const BOX = { lo: [-12.4, -7.4, -15.2], hi: [12.4, 6.0, 18.6] };
+
+  /* ---------------- the anatomy around it (drawn faint, for orientation) ---------------- */
+  const ribs = [];
+  [[10.4, 15.0, 6.0], [7.4, 13.4, 9.0], [4.0, 11.2, 11.0], [1.0, 8.8, 12.2], [-1.6, 6.2, 12.8], [-3.8, 3.6, 13.2], [-5.6, 1.0, 13.4]].forEach((R, n) => {
+    [-1, 1].forEach(side => { const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14, th = Math.PI * t, k = t * t * (3 - 2 * t); pts.push([side * (2.0 + (R[2] - 2.0) * Math.sin(th) + 0.4 * (1 - t)), -2.4 - 7.6 * Math.cos(th), R[1] + (R[0] - R[1]) * k]); } ribs.push({ n: n + 1, side: side < 0 ? 'R' : 'L', path: pts }); });
+  });
+  const GHOST = {
+    aorta: { path: [[0.9, 0.9, 1.8], [-0.4, 1.0, 4.8], [-0.3, 0.2, 7.8], [0.8, -1.6, 9.4], [2.6, -4.2, 8.4], [3.0, -5.8, 4.5], [2.4, -6.3, -5.0], [1.6, -6.5, -14.0]], r: [1.6, 1.5, 1.45, 1.4, 1.3, 1.25, 1.2, 1.1] },
+    lv: LV, la: { c: [0.9, -3.9, 1.6], r: [2.5, 1.7, 2.2] },
+    trachea: { path: [[0, -2.2, 18.5], [0, -3.0, 12.0], [0, -3.6, 7.6]], r: 0.95 },
+    rmb: { path: [[0, -3.6, 7.6], [-2.2, -3.9, 6.4], [-4.2, -4.2, 5.0]], r: 0.7 }, lmb: { path: [[0, -3.6, 7.6], [2.4, -4.2, 6.2], [4.8, -4.6, 4.6]], r: 0.62 },
+    sternum: [{ c: [0, 5.9, 10.0], s: [5.6, 1.2, 4.8] }, { c: [0, 6.2, 1.5], s: [3.6, 1.0, 12.2] }],
+    clavicles: [-1, 1].map(s => [[s * 2.4, 5.6, 12.4], [s * 6.5, 6.0, 12.9], [s * 11.0, 4.2, 13.6], [s * 15.5, 2.4, 14.4]]),
+    ribs: ribs, spine: { path: [[0, -9.6, 18.5], [0, -10.2, 4.0], [0, -9.6, -14.0]], r: 1.7 },
+    lungs: [{ side: 'R', c: [-8.2, -1.7, 3.0], r: [5.0, 6.9, 11.8] }, { side: 'L', c: [8.6, -2.1, 3.4], r: [4.6, 6.7, 11.4] }]
+  };
+  /* the two valves the balloon crosses: centre, the direction of flow, the annular radius */
+  const VALVES = {
+    tv: { name: 'Tricuspid valve', c: J.tv, n: unit(sub(J.rv1, J.ra2)), r: 1.45, opens: 'diastole' },
+    pv: { name: 'Pulmonic valve', c: J.pv, n: unit(sub(J.mpa1, J.rvot2)), r: 1.1, opens: 'systole' }
+  };
+  /* how far open (0–1) at a phase of the beat (0 at the R wave); tm from PFT_WAVES.timing, or the 75/min defaults */
+  function valveOpen(id, phase, tm) {
+    tm = tm || { T: 0.8, pep: 0.09, rvet: 0.335 };
+    const t = (((phase % 1) + 1) % 1) * tm.T, s0 = tm.pep, s1 = tm.pep + tm.rvet, ramp = 0.045;
+    const sys = clamp((t - s0) / ramp, 0, 1) * clamp((s1 - t) / ramp, 0, 1);
+    if (id === 'pv') return sys;
+    const dia = t < s0 ? clamp((s0 - 0.03 - t) / ramp, 0, 1) : clamp((t - (s1 + 0.06)) / ramp, 0, 1);   // shut through isovolumic contraction and relaxation
+    return dia;
+  }
+
+  /* ---------------- the zones along the route ---------------- */
+  const ZONES = {
+    sub: { name: 'Skin and introducer', short: 'Sheath', cls: 'vein', pos: 'ra' },
+    ijv: { name: 'Right internal jugular vein', short: 'R IJ', cls: 'vein', pos: 'ra', size: '13.5 mm wide supine, 15.5 mm head-down' },
+    lscv: { name: 'Left subclavian vein', short: 'L SCV', cls: 'vein', pos: 'ra' },
+    rscv: { name: 'Right subclavian vein', short: 'R SCV', cls: 'vein', pos: 'ra' },
+    rbcv: { name: 'Right brachiocephalic vein', short: 'R BCV', cls: 'vein', pos: 'ra', size: '2.5 cm long' },
+    lbcv: { name: 'Left brachiocephalic vein', short: 'L BCV', cls: 'vein', pos: 'ra', size: '6 cm long' },
+    svc: { name: 'Superior vena cava', short: 'SVC', cls: 'vein', pos: 'ra', size: '7 cm long, 2 cm wide' },
+    below: { name: 'Femoral and iliac veins, lower IVC', short: 'Below', cls: 'vein', pos: 'ra' },
+    ivc: { name: 'Inferior vena cava', short: 'IVC', cls: 'vein', pos: 'ra', size: 'up to 2.1 cm wide' },
+    ra: { name: 'Right atrium', short: 'RA', cls: 'ra', pos: 'ra', size: '4.6 cm long, 3.7 cm across' },
+    rv: { name: 'Right ventricle', short: 'RV', cls: 'rv', pos: 'rv', size: '7 cm base to apex, 3.1 cm at the base' },
+    rvot: { name: 'RV outflow tract', short: 'RVOT', cls: 'rv', pos: 'rv', size: '26 mm narrowing to 22 mm' },
+    mpa: { name: 'Main pulmonary artery', short: 'Main PA', cls: 'pa', pos: 'pa', size: '5 cm long, 25 mm wide' },
+    rpa: { name: 'Right pulmonary artery', short: 'R PA', cls: 'pa', pos: 'pa', size: '19 mm wide' },
+    il: { name: 'Right interlobar artery', short: 'Interlobar', cls: 'pa', pos: 'pa', size: 'up to 16 mm wide' },
+    ll: { name: 'Right lower-lobe artery', short: 'Lower lobe', cls: 'pa', pos: 'pa', size: 'about 10 mm wide in this model' },
+    seg: { name: 'Segmental artery', short: 'Segmental', cls: 'pa', pos: 'pa', size: 'about 5 mm wide in this model' }
+  };
+  /* r is the radius of the lumen from this point on; rIn, where it differs, the radius of the stretch that ends here */
+  const node = (p, zone, r, mark, rIn) => ({ p: J[p] || p, zone: zone, r: r, mark: mark || null, rIn: rIn === undefined ? r : rIn });
+  /* from the cavo-atrial junction on, every route from above is the same */
+  const HEART = [node('ra1', 'ra', 1.85), node('ra2', 'ra', 1.6), node('tv', 'rv', 1.5, 'tv'), node('rv1', 'rv', 1.4), node('rv2', 'rv', 1.3), node('rv3', 'rvot', 1.3),
+    node('rvot1', 'rvot', 1.3), node('rvot2', 'rvot', 1.2), node('pv', 'mpa', 1.2, 'pv', 1.1), node('mpa1', 'mpa', 1.25), node('bif', 'rpa', 0.98, 'bif', 1.22), node('rpa1', 'rpa', 0.94), node('rpa2', 'rpa', 0.92),
+    node('hil', 'il', 0.74, 'hilum', 0.9), node('il1', 'il', 0.7), node('il2', 'll', 0.6), node('ll1', 'll', 0.5), node('ll2', 'seg', 0.42), node('seg', 'seg', 0.2)];
+  const CAVA = [node('conf', 'svc', 1.0, 'conf'), node('svc1', 'svc', 1.0), node('caj', 'ra', 1.0, 'caj')];
+  const ROUTES = {
+    rij: { name: 'Right internal jugular', short: 'Right IJ', why: 'The straightest line to the tricuspid valve: the usual first choice.', offset: 0, bookRa: [15, 20], bookNote: 'Bootsma 2022: RA about 20, RV 30–35, PA 40–45, wedge 50 cm. Add 5 cm from the left internal jugular.',
+      nodes: [node('rSkin', 'sub', 0.2, 'skin'), node('rIj0', 'ijv', 0.66), node('rIj1', 'ijv', 0.68), node('angR', 'rbcv', 0.7, 'angle')].concat(CAVA, HEART) },
+    lsc: { name: 'Left subclavian', short: 'Left SC', why: 'The catheter’s own curve follows the long left brachiocephalic vein into the cava: the second choice.', offset: 0, bookRa: [10, 20], bookNote: 'Published as 10–15 cm for a subclavian approach and about 20 cm in another series; the left side is the longer.',
+      nodes: [node('lScSkin', 'sub', 0.2, 'skin'), node('lSc0', 'lscv', 0.56), node('angL', 'lbcv', 0.68, 'angle'), node('lBc1', 'lbcv', 0.7)].concat(CAVA, HEART) },
+    rsc: { name: 'Right subclavian', short: 'Right SC', why: 'Short, but the catheter must turn a sharp corner into the cava and kinks there more often.', offset: 0, bookRa: [10, 15], bookNote: 'Published as 10–15 cm to the right atrium.',
+      nodes: [node('rScSkin', 'sub', 0.2, 'skin'), node('rSc0', 'rscv', 0.56), node('angR', 'rbcv', 0.7, 'angle')].concat(CAVA, HEART) },
+    fem: { name: 'Right femoral', short: 'Femoral', why: 'From below the tip points at the atrial roof, not the valve: it often needs a loop in the atrium, and fluoroscopy.', offset: 26, bookRa: [30, 40], bookNote: 'Published as 30–40 cm to the right atrium. The model starts in the IVC; the first 26 cm of catheter lie below it.',
+      nodes: [node('ivc2', 'ivc', 0.95, 'skin'), node('ivc1', 'ivc', 1.0), node('ivc0', 'ra', 1.05, 'caj'), node([-3.9, 0.0, 0.7], 'ra', 1.85), node([-3.2, 0.8, 0.1], 'ra', 1.6)].concat(HEART.slice(2)) }
+  };
+  const ROUTE_ORDER = ['rij', 'lsc', 'rsc', 'fem'];
+  /* a smooth, densely sampled path through the nodes (Catmull–Rom), with the length run so far at every sample */
+  const STEP = 0.2, built = {};
+  function path(id) {
+    if (built[id]) return built[id];
+    const R = ROUTES[id] || ROUTES.rij, N = R.nodes, pts = [], zone = [], rad = [], s = [], marks = {};
+    const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return [0, 1, 2].map(k => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)); };
+    let run = 0;
+    for (let i = 0; i < N.length - 1; i++) {
+      const p0 = N[Math.max(0, i - 1)].p, p1 = N[i].p, p2 = N[i + 1].p, p3 = N[Math.min(N.length - 1, i + 2)].p, n = Math.max(2, Math.ceil(len(sub(p2, p1)) / STEP));
+      if (N[i].mark) marks[N[i].mark] = run;
+      for (let k = 0; k < n; k++) { const t = k / n, q = cr(p0, p1, p2, p3, t); if (pts.length) run += len(sub(q, pts[pts.length - 1])); pts.push(q); zone.push(N[i].zone); rad.push(N[i].r + (N[i + 1].rIn - N[i].r) * t); s.push(run); }
+    }
+    const last = N[N.length - 1]; run += len(sub(last.p, pts[pts.length - 1])); pts.push(last.p.slice()); zone.push(N[N.length - 2].zone); rad.push(last.r); s.push(run);
+    if (last.mark) marks[last.mark] = run;
+    Object.keys(marks).forEach(k => { marks[k] += R.offset; });
+    built[id] = { id: id, pts: pts, zone: zone, rad: rad, s: s, length: run, max: Math.floor((run + R.offset) * 2) / 2, offset: R.offset, marks: marks };
+    return built[id];
+  }
+  /* where a given length of catheter puts something: depth is centimetres at the skin (the mark at the hub) */
+  function at(id, depth) {
+    const P = path(id), d = clamp(depth - P.offset, 0, P.length);
+    if (depth < P.offset) return { depth: depth, inModel: false, zone: 'below', name: ZONES.below.name, p: P.pts[0].slice(), tan: unit(sub(P.pts[1], P.pts[0])), r: P.rad[0], i: 0 };
+    let lo = 0, hi = P.s.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P.s[m] <= d) lo = m; else hi = m; }
+    const span = P.s[hi] - P.s[lo] || 1, t = clamp((d - P.s[lo]) / span, 0, 1);
+    return { depth: depth, inModel: true, zone: P.zone[lo], name: ZONES[P.zone[lo]].name, p: lerp3(P.pts[lo], P.pts[hi], t), tan: unit(sub(P.pts[hi], P.pts[lo])), r: P.rad[lo] + (P.rad[hi] - P.rad[lo]) * t, i: lo };
+  }
+  /* the stretches of the route, as depths at the hub, with the published range where there is one */
+  function stations(id) {
+    const P = path(id), R = ROUTES[id] || ROUTES.rij, out = [];
+    for (let i = 0; i < P.zone.length; i++) { const z = P.zone[i], dd = P.s[i] + P.offset; if (!out.length || out[out.length - 1].zone !== z) out.push({ zone: z, name: ZONES[z].name, short: ZONES[z].short, cls: ZONES[z].cls, pos: ZONES[z].pos, from: dd, to: dd }); out[out.length - 1].to = dd; }
+    if (P.offset) out.unshift({ zone: 'below', name: ZONES.below.name, short: ZONES.below.short, cls: 'vein', pos: 'ra', from: 0, to: P.offset });
+    for (let i = 0; i < out.length - 1; i++) out[i].to = out[i + 1].from;
+    const b = R.bookRa, book = { ra: b, rv: [b[0] + 10, b[1] + 10], rvot: [b[0] + 10, b[1] + 10], mpa: [b[0] + 20, b[1] + 20], rpa: [b[0] + 20, b[1] + 20], il: [b[0] + 30, b[1] + 30], ll: [b[0] + 30, b[1] + 30] };
+    out.forEach(q => { q.book = book[q.zone] || null; });
+    return out;
+  }
+  /* the textbook figure for a pressure, by site: the atrium, then about 10 cm for each step after it */
+  function book(id) { const b = (ROUTES[id] || ROUTES.rij).bookRa; return { ra: b, rv: [b[0] + 10, b[1] + 10], pa: [b[0] + 20, b[1] + 20], paop: [b[0] + 30, b[1] + 30] }; }
+
+  /* ---------------- the catheter ---------------- */
+  const CATH = { length: 110, fr: 7.5, od: 0.25, mark: 10, thick: 50, balloonMl: 1.5, balloonD: 1.3, proximal: 30, thermistor: 4, sheath: 15, max: 1.5 };
+  const balloonD = (ml) => (ml > 0 ? CATH.balloonD * Math.cbrt(clamp(ml, 0, CATH.max) / CATH.balloonMl) : 0);   // centimetres across
+  const isPa = (zone) => ZONES[zone].cls === 'pa';
+  const WAVE = {
+    ra: 'An atrial trace: a, c and v waves on a low mean. The veins, the cava and the atrium all read the same.',
+    rv: 'Right ventricle: the systolic pressure jumps, and diastole falls to near zero, then climbs as the chamber fills.',
+    pa: 'Pulmonary artery: the same systolic, but the diastolic steps up and a dicrotic notch appears on the downstroke.',
+    paop: 'Wedge: the arterial swing is gone and an atrial trace is back, a and v waves with a mean at or below the PA diastolic.'
+  };
+  /* everything about the tip for a depth and a balloon volume */
+  function tip(id, depth, ml) {
+    ml = clamp(Number(ml) || 0, 0, CATH.max);
+    const a = at(id, depth), bd = balloonD(ml), lumen = 2 * a.r, pa = a.inModel && isPa(a.zone);
+    const occluded = pa && ml > 0 && bd >= lumen - 1e-6, spontaneous = pa && ml === 0 && lumen <= 0.56;      // the 2.5 mm catheter all but fills an artery of 5 mm
+    const pos = occluded || spontaneous ? 'paop' : ZONES[a.zone].pos, flags = [];
+    const f = (level, fid, text) => flags.push({ level: level, id: fid, text: text });
+    let need = null;                                          // the smallest volume that would occlude here
+    if (pa) { for (let v = 0.25; v <= CATH.max + 1e-9; v += 0.25) if (balloonD(v) >= lumen - 1e-6) { need = v; break; } }
+    const inSheath = depth < CATH.sheath;
+    if (ml > 0 && inSheath) f('danger', 'sheath', 'The balloon is up inside the introducer or the neck vein. Deflate it; inflate once the tip is past ' + CATH.sheath + '–20 cm, in the cava or the atrium.');
+    else if (inSheath && depth > 0) f('info', 'veins', 'Advance with the balloon down until the tip is out of the introducer, 15–20 cm in.');
+    if (a.zone === 'ra' || a.zone === 'svc' || a.zone === 'ivc') {
+      if (ml === 0 && !inSheath) f('info', 'inflate', 'Inflate the balloon now (1.5 mL). It carries the tip through the tricuspid valve with the flow, and it cushions the tip.');
+      else if (ml > 0 && ml < CATH.max && !inSheath) f('info', 'full', 'Use the full 1.5 mL to float: a part-filled balloon leaves the tip exposed.');
+      else if (ml > 0 && !inSheath) f('info', 'go', 'Balloon up: advance steadily. The trace turns ventricular at the tricuspid valve, at about ' + Math.round(path(id).marks.tv) + ' cm.');
+    }
+    if (ZONES[a.zone].cls === 'rv') { f(ml > 0 ? 'info' : 'warn', 'ectopy', ml > 0 ? 'Keep moving: the ventricle is where ectopy and right bundle branch block happen. Do not park here.' : 'Balloon down in the ventricle: the bare tip irritates the wall. Withdraw to the atrium and re-inflate.'); }
+    if (pa && !occluded && !spontaneous) f('info', ml > 0 ? 'seek' : 'rest', ml > 0 ? 'A pulmonary artery trace. Advance slowly until it flattens into a wedge.' : (need !== null && need >= 1.25 ? 'A good resting place: balloon down, a PA trace, and it takes ' + need.toFixed(2) + ' mL to wedge.' : 'Balloon down with a PA trace. Inflate slowly to see what volume wedges here.'));
+    const over = occluded && need !== null && ml - need >= 0.5;
+    if (over) f('danger', 'rupture', 'That is ' + ml.toFixed(2) + ' mL in an artery ' + Math.round(lumen * 10) + ' mm wide, which ' + need.toFixed(2) + ' mL already fills. Over-inflation in a small artery is how it ruptures: stop as soon as the trace wedges, deflate and pull back.');
+    else if (occluded && need < 1.25) f('warn', 'distal', 'Wedged with only ' + need.toFixed(2) + ' mL: the tip is too far out. Deflate and pull back 2–3 cm until it takes 1.25–1.5 mL.');
+    else if (occluded) f('ok', 'wedged', 'Wedged with ' + need.toFixed(2) + ' mL. Read the mean at end-expiration, then deflate and see the PA trace return. Do not leave it wedged.');
+    if (spontaneous) f('danger', 'spont', 'A wedge trace with the balloon down: the tip has migrated into an artery barely wider than the catheter. Pull back until the PA trace returns, or the lung beyond it infarcts.');
+    return { depth: depth, ml: ml, zone: a.zone, name: a.name, cls: ZONES[a.zone].cls, size: ZONES[a.zone].size || '', p: a.p, tan: a.tan, r: a.r, lumenMm: Math.round(lumen * 10), balloonMm: Math.round(bd * 10), inModel: a.inModel,
+      occluded: occluded, spontaneous: spontaneous, pos: pos, wave: WAVE[pos], need: need, flags: flags, inSheath: inSheath };
+  }
+  /* where the side ports lie when the tip is at this depth */
+  function ports(id, depth) {
+    const one = (back, name) => { const d = depth - back; if (d <= 0) return { name: name, depth: d, where: 'outside the patient', zone: null, p: null }; const a = at(id, d); return { name: name, depth: d, where: a.name, zone: a.zone, p: a.p }; };
+    return { proximal: one(CATH.proximal, 'Proximal (injectate) port'), thermistor: one(CATH.thermistor, 'Thermistor') };
+  }
+  /* the depth at which a balloon of this volume first occludes */
+  function wedgeDepth(id, ml) { const P = path(id), bd = balloonD(ml); for (let i = 0; i < P.pts.length; i++) if (isPa(P.zone[i]) && 2 * P.rad[i] <= bd) return P.s[i] + P.offset; return null; }
+  /* a move of the catheter by delta centimetres, with the rules of the float applied */
+  function move(id, depth, ml, delta) {
+    const P = path(id); depth = clamp(depth, 0, P.max);
+    const cur = tip(id, depth, ml), target = clamp(depth + delta, 0, P.max);
+    const stop = (bid, text) => ({ depth: depth, blocked: { id: bid, text: text } });
+    if (target === depth) return { depth: depth, blocked: delta > 0 ? { id: 'end', text: 'That is as far as this artery goes.' } : null };
+    if (delta < 0 && ml > 0 && !cur.inSheath) return stop('inflated', 'Deflate before you withdraw. An inflated balloon pulled back through the pulmonic or tricuspid valve tears the leaflets.');
+    if (delta > 0 && cur.occluded) return stop('wedged', 'It is wedged. Never advance a wedged balloon: deflate, then reposition.');
+    if (delta > 0 && ml === 0) {
+      const nxt = at(id, target);
+      if (ZONES[nxt.zone].cls === 'rv') return stop('balloon', 'Inflate the balloon first. Without it the tip will not follow the flow across the valve, and it meets the ventricular wall bare.');
+    }
+    let d = target;
+    if (delta > 0 && ml > 0) { const w = wedgeDepth(id, ml); if (w !== null && depth < w && target > w) d = Math.round(w * 2) / 2 >= w ? Math.round(w * 2) / 2 : Math.ceil(w * 2) / 2; }   // an inflated balloon stops where it fits
+    return { depth: d, blocked: null };
+  }
+  /* what the marks at the hub look like: a thin band every 10 cm, a thick one at 50 */
+  function hubText(depth) { const d = Math.round(depth * 2) / 2, m = Math.floor(d / 10) * 10, over = d - m; return d + ' cm' + (d < 10 ? '' : ': ' + (over === 0 ? 'on' : (over + ' cm past')) + ' the ' + m + ' cm ' + (m === 50 ? 'thick band' : 'mark')); }
+
+  /* ---------------- the measurements the model is built from ---------------- */
+  const SOURCES = [
+    'Bootsma IT, Boerma EC, de Lange F, Scheeren TWL. The contemporary pulmonary artery catheter. Part 1: placement and waveform analysis. J Clin Monit Comput 2022;36:5–15.',
+    'Nickson C. Pulmonary artery catheter; Troubleshooting PAC insertion. Life in the Fast Lane, Critical Care Compendium (litfl.com).',
+    'Truong QA, et al. Reference values for normal pulmonary artery dimensions by noncontrast cardiac computed tomography: the Framingham Heart Study. Circ Cardiovasc Imaging 2012;5:147–54.',
+    'Kuriyama K, et al. CT-determined pulmonary artery diameters in predicting pulmonary hypertension. Invest Radiol 1984;19:16–22.',
+    'Lang RM, et al. Recommendations for cardiac chamber quantification by echocardiography in adults. J Am Soc Echocardiogr 2015;28:1–39.',
+    'Lancellotti P, et al. European Association of Echocardiography recommendations for the assessment of valvular regurgitation. Part 2: mitral and tricuspid regurgitation. Eur J Echocardiogr 2010;11:307–32.',
+    'Kucybała I, Ciuk K, Klimek-Piotrowska W. Clinical anatomy of human heart atria and interatrial septum. Part 1: right atrium and interatrial septum. Kardiol Pol 2018;76:499–509.',
+    'Anatomy, Thorax, Superior Vena Cava; Brachiocephalic (Innominate) Veins. StatPearls Publishing.',
+    'Pulmonary trunk. Radiopaedia.org (length of the trunk; the right interlobar artery on the chest film).',
+    'Relationship between Trendelenburg tilt and internal jugular vein diameter. Emerg Med J 2005;22:867–8.',
+    'Swan-Ganz thermodilution catheters: specifications and instructions for use. Edwards Lifesciences / BD Advanced Patient Monitoring.',
+    'Yartsev A. Anatomy of the pulmonary artery catheter. Deranged Physiology (derangedphysiology.com).'
+  ];
+  const ANAT = [
+    ['Right internal jugular vein', '13.5 mm wide supine at the cricoid; 15.5 mm with 10° of head-down tilt', '13.5 mm; 5.5 cm from the puncture to the venous angle', 10],
+    ['Right brachiocephalic vein', '2.5 cm long (2–3 cm)', '2.5 cm long, 14 mm wide', 8],
+    ['Left brachiocephalic vein', 'about 6 cm long, more than twice the right', '6.5 cm long, 14 mm wide', 8],
+    ['Superior vena cava', '7 cm long, about 2 cm wide', '7.3 cm long, 2 cm wide', 8],
+    ['Inferior vena cava', 'up to 2.1 cm wide', '2 cm wide', 5],
+    ['Right atrium', 'long axis 3.4–5.3 cm, short axis 2.6–4.4 cm (four-chamber view)', '4.6 cm long, 3.7 cm across', 7],
+    ['Tricuspid annulus', '28 ± 5 mm in the four-chamber view; dilated above 40 mm or 21 mm/m²', '29 mm', 6],
+    ['Right ventricle', 'base 25–41 mm, mid-cavity 19–35 mm, base to apex 59–83 mm', '31 mm at the base, 7 cm base to apex', 5],
+    ['RV outflow tract', 'proximal 21–35 mm, distal (at the pulmonic annulus) 17–27 mm', '26 mm narrowing to 22 mm', 5],
+    ['Main pulmonary artery', '25.1 ± 2.8 mm wide (upper limit 29 mm in men, 27 mm in women); about 5 cm long', '25 mm wide, 4.7 cm long', 3],
+    ['Right pulmonary artery', 'proximal 18.7 ± 2.8 mm', '19 mm at its origin, 18 mm at the hilum', 4],
+    ['Right interlobar artery', 'up to 16 mm in men and 15 mm in women', '14.8 mm narrowing to 12 mm', 9],
+    ['The catheter', '110 cm, 7.5 French (2.5 mm), a mark every 10 cm; proximal port 30 cm and thermistor 4 cm from the tip', 'the same', 11],
+    ['The balloon', '1.5 mL of air, about 13 mm across when full', '13 mm at 1.5 mL, scaled by the cube root of the volume', 12]
+  ].map(r => ({ name: r[0], published: r[1], model: r[2], src: r[3] }));
+  /* the model's depths beside the published ones, for each site */
+  function depthTable() {
+    return ROUTE_ORDER.map(id => { const P = path(id), R = ROUTES[id], b = book(id), f = (v) => Math.round(v); return { id: id, name: R.name, caj: f(P.marks.caj), tv: f(P.marks.tv), pv: f(P.marks.pv), wedge: f(wedgeDepth(id, CATH.max)), book: b, note: R.bookNote }; });
+  }
+  /* what to name in the outside view: [id, text, size, point, colour class, priority, layer] */
+  const mid = (a, b, t) => lerp3(J[a], J[b], t === undefined ? 0.5 : t);
+  const LABELS = [
+    ['ijv', 'R internal jugular v.', '13.5 mm', mid('rIj0', 'rIj1'), 'v', 1, 'core'], ['rbcv', 'R brachiocephalic v.', '2.5 cm long', mid('angR', 'conf'), 'v', 2, 'core'],
+    ['lbcv', 'L brachiocephalic v.', '6 cm long', J.lBc1, 'v', 2, 'core'], ['rscv', 'R subclavian v.', '', J.rSc1, 'v', 2, 'core'],
+    ['svc', 'Superior vena cava', '7 × 2 cm', J.svc1, 'v', 1, 'core'], ['ra', 'Right atrium', '4.6 × 3.7 cm', [-4.6, 0.6, 0.3], 'v', 1, 'core'], ['ivc', 'Inferior vena cava', '≤ 2.1 cm', J.ivc1, 'v', 2, 'core'],
+    ['tv', 'Tricuspid valve', '28 ± 5 mm', J.tv, 'w', 1, 'core'], ['rv', 'Right ventricle', '7 cm long', [2.6, 3.2, -3.0], 'v', 1, 'core'], ['pv', 'Pulmonic valve', '≈ 22 mm', J.pv, 'w', 1, 'core'],
+    ['mpa', 'Main pulmonary a.', '5 cm × 25 mm', J.mpa1, 'p', 1, 'core'], ['rpa', 'Right pulmonary a.', '19 mm', J.rpa2, 'p', 1, 'core'], ['lpa', 'Left pulmonary a.', '', J.lpa2, 'p', 2, 'core'],
+    ['il', 'Interlobar a.', '≤ 16 mm', J.il1, 'p', 2, 'core'],
+    ['ao', 'Aorta', '', [-0.3, 0.6, 6.6], 'a', 2, 'left'], ['lv', 'Left ventricle', '', [6.2, 0.6, -3.6], 'a', 2, 'left'], ['la', 'Left atrium', '', [1.4, -3.9, 1.0], 'a', 2, 'left'],
+    ['clav', 'Clavicle', '', [-9.0, 5.2, 13.2], 'b', 2, 'bones'], ['rib1', '1st rib', '', [-5.6, 2.6, 13.6], 'b', 2, 'bones'], ['stern', 'Sternum', '', [0.6, 6.6, 3.0], 'b', 2, 'bones'],
+    ['lung', 'Right lung', '', [-11.5, -1.0, 8.5], 'l', 2, 'lungs']
+  ].map(r => ({ id: r[0], text: r[1], size: r[2], p: r[3], col: r[4], pri: r[5], layer: r[6] }));
+  const RULES = [
+    'Check the balloon and flush the lumens before it goes in; connect the distal lumen to the transducer so the tip is read all the way.',
+    'Balloon down through the introducer. Inflate with the full 1.5 mL once the tip is in the cava or the atrium, at 15–20 cm.',
+    'Advance only with the balloon up; withdraw only with it down.',
+    'Expect each change about 10 cm after the last. If there is no ventricular trace by 40–45 cm, or no pulmonary artery trace by 50–55 cm, the catheter is coiling: deflate, withdraw to 20 cm and start again.',
+    'Do not linger in the ventricle. In a patient with left bundle branch block, have pacing to hand: a right bundle branch block from the catheter makes complete heart block.',
+    'The wedge should take 1.25–1.5 mL. If less wedges it, the tip is too distal: deflate and pull back.',
+    'Never inflate against resistance, never flush a wedged catheter, never leave the balloon up. Pulmonary artery rupture is the complication that kills.',
+    'At rest the trace is a pulmonary artery trace with the balloon down, and the proximal port, 30 cm back, lies in the right atrium.',
+    'On the film the tip sits no more than 2 cm beyond the hilum, usually on the right, below the level of the left atrium (West zone 3).'
+  ];
+
+  const topics = {};
+  topics.hemo_float = { title: 'Floating the Swan in three dimensions', kicker: 'The route by its real dimensions, from outside and from inside the vessel', blocks: [
+    { p: 'The catheter goes where the blood carries the balloon. Advance it and watch three things change together: where the tip is, how much catheter is in, and what the trace shows.' },
+    { widget: 'swan3d' },
+    { go: [['hemo_swan', 'The catheter itself', 'ports, balloon, what the wedge measures'], ['ln_pa_patterns', 'Knowing where the tip is', 'the four traces side by side'], ['hemo_lab', 'The Swan–Ganz lab', 'change the patient, read every port']] },
+    { fold: 'The dimensions the model is built from', blocks: [
+      { table: { head: ['Structure', 'Published adult average', 'In the model', 'Source'], rows: ANAT.map(a => [a.name, a.published, a.model, String(a.src)]) } },
+      { p: 'An average adult of about 170 cm. Taller patients and dilated right hearts take more catheter; the published ranges are wide for that reason. The source numbers refer to the list at the foot of the page.' }] },
+    { fold: 'Depths by access site: the model beside the textbooks', blocks: [
+      { table: { head: ['Site', 'Cavo-atrial junction', 'Tricuspid valve', 'Pulmonic valve', 'Wedge (1.5 mL)', 'Published: RA · RV · PA · wedge'], rows: depthTable().map(d => [d.name, d.caj + ' cm', d.tv + ' cm', d.pv + ' cm', d.wedge + ' cm', d.book.ra.join('–') + ' · ' + d.book.rv.join('–') + ' · ' + d.book.pa.join('–') + ' · ' + d.book.paop.join('–') + ' cm']) } },
+      { ul: ROUTE_ORDER.map(id => ROUTES[id].name + ': ' + ROUTES[id].why + ' ' + ROUTES[id].bookNote) }] },
+    { fold: 'The rules of the float', blocks: [{ ul: RULES }] },
+    { src: SOURCES }
+  ] };
+  if (HEMO) {
+    HEMO.topics.hemo_float = topics.hemo_float;
+    const g = HEMO.groups.filter(q => q.ids.indexOf('hemo_swan') >= 0)[0];
+    if (g && g.ids.indexOf('hemo_float') < 0) g.ids.splice(g.ids.indexOf('hemo_swan') + 1, 0, 'hemo_float');
+  }
+
+  root.PFT_SWAN = { J: J, RA_R: RA_R, LV: LV, VEINS: VEINS, RVC: RVC, PAS: PAS, BOX: BOX, GHOST: GHOST, VALVES: VALVES, ZONES: ZONES, ROUTES: ROUTES, ROUTE_ORDER: ROUTE_ORDER, CATH: CATH, WAVE: WAVE, ANAT: ANAT, SOURCES: SOURCES, LABELS: LABELS, RULES: RULES, topics: topics,
+    field: field, zoneAt: zoneAt, valveOpen: valveOpen, path: path, at: at, stations: stations, book: book, balloonD: balloonD, tip: tip, ports: ports, wedgeDepth: wedgeDepth, move: move, hubText: hubText, depthTable: depthTable };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_SWAN;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ICU infusions: vasopressors, inotropes, vasodilators and antiarrhythmics, sedatives, analgesics, neuromuscular blockers
@@ -22693,6 +23113,7 @@ function hemoWidget(kind) {
   if (kind === 'hemolab') return hemoLabFig();
   if (kind === 'hemocases') return hemoCasesFig();
   if (kind === 'hemocalc') return hemoCalcFig();
+  if (kind === 'swan3d') return swanFloatFig();
   return null;
 }
 
@@ -24984,6 +25405,321 @@ function heart3dPanel(opts) {
   return inst.el;
 }
 
+/* ========================================================================== Learn: floating the Swan in three dimensions
+   One scene, two cameras. The outside view is the whole route seen through glass: the veins, the right heart and the
+   pulmonary arteries meshed from PFT_SWAN.field(), the catheter inside them, and the bones, lungs, left heart and aorta
+   faint around them, named with call-outs. The inside view rides just behind the tip, down the lumen, with the valves
+   opening and closing ahead. Whichever is not on the main screen is the inset; a tap swaps them. Depth at the hub, the
+   balloon and the pressure at the tip come from the model; nothing is stored. */
+const SW = window.PFT_SWAN;
+const SWS = { route: 'rij', depth: 0, ml: 0, view: 'out', preset: 'normal', layers: { labels: true, all: false, sizes: false, bones: true, lungs: true, left: true },
+  orbit: { th: 0.3, ph: 1.44, d: 47 }, look: { yaw: 0, pitch: 0 }, R: null, raf: 0, size: [0, 0], drag: null, hist: [], t0: 0, last: 0, auto: null, msg: '', msgT: 0, dirty: true, out: null, outFor: '' };
+const SW_COL = { vein: 0x3f74dd, ra: 0x2f5cc6, rv: 0x5a5ccc, pa: 0x2f9fc4 }, SW_WALL = { vein: 0xcf948e, ra: 0xbd746d, rv: 0xa9524e, pa: 0xdcae98 };
+const SW_TRACE = { ra: '#6fb7ff', rv: '#ff9d6b', pa: '#f2c14e', paop: '#c9a7ff' }, SW_POSNAME = { ra: 'RA', rv: 'RV', pa: 'PA', paop: 'PAOP' };
+const SW_VIEWS = { front: { th: 0, ph: 1.5, d: 47 }, right: { th: -1.45, ph: 1.45, d: 47 }, head: { th: 0, ph: 0.32, d: 52 }, oblique: { th: 0.3, ph: 1.44, d: 47 } };
+const swV = (p) => new THREE.Vector3(p[0], p[2], p[1]);          // body (left, anterior, up) → scene (x, y up, z toward the viewer)
+const swC = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+function swOut() { if (SWS.outFor !== SWS.preset || !SWS.out) { SWS.out = HM.run(HM.preset(SWS.preset).p); SWS.outFor = SWS.preset; } return SWS.out; }
+function swTip() { return SW.tip(SWS.route, SWS.depth, SWS.ml); }
+function swSay(text) { SWS.msg = text; SWS.msgT = performance.now(); const el = document.querySelector('[data-sw-msg]'); if (el) { el.textContent = text; el.hidden = !text; } }
+
+/* ---- the scene, built once ---- */
+function swValve(v) {
+  const g = new THREE.Group(); g.position.copy(swV(v.c)); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), swV(v.n).normalize());
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(v.r, 0.07, 8, 44), new THREE.MeshStandardMaterial({ color: swC(0xf4ead8), roughness: 0.5 })));
+  const mat = new THREE.MeshStandardMaterial({ color: swC(0xf1e0cc), roughness: 0.55, side: THREE.DoubleSide, transparent: true, opacity: 0.94 }), leaves = [];
+  for (let k = 0; k < 3; k++) {
+    const a0 = k * 2 * Math.PI / 3 + 0.05, a1 = (k + 1) * 2 * Math.PI / 3 - 0.05, am = (a0 + a1) / 2, M = [v.r * Math.cos(am), v.r * Math.sin(am)], pos = [-0.93 * M[0], -0.93 * M[1], 0], idx = [], n = 10;
+    for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pos.push(v.r * Math.cos(a) - M[0], v.r * Math.sin(a) - M[1], 0); if (i) idx.push(0, i, i + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    const pivot = new THREE.Group(); pivot.position.set(M[0], M[1], 0); pivot.add(new THREE.Mesh(geo, mat)); g.add(pivot);
+    leaves.push({ pivot: pivot, axis: new THREE.Vector3(-Math.sin(am), Math.cos(am), 0) });
+  }
+  return { group: g, leaves: leaves };
+}
+function swBuild() {
+  const scene = new THREE.Scene(), G = SW.GHOST, B = SW.BOX, lay = (o, n) => { o.traverse(x => x.layers.set(n)); return o; };
+  /* the lumen: one surface for the veins, the right heart and the pulmonary arteries */
+  const geo = h3March((x, yp, z) => SW.field(x, -yp, z), [B.lo[0], -B.hi[1], B.lo[2]], [B.hi[0], -B.lo[1], B.hi[2]], 0.2);
+  const P = geo.getAttribute('position'), cOut = new Float32Array(P.count * 3), cIn = new Float32Array(P.count * 3), co = {}, ci = {};
+  Object.keys(SW_COL).forEach(k => { co[k] = swC(SW_COL[k]); ci[k] = swC(SW_WALL[k]); });
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getZ(i), z = P.getY(i), zn = SW.zoneAt(x, y, z), a = co[zn], b = ci[zn];
+    const mot = 0.9 + 0.1 * Math.sin(1.9 * x + 1.3 * Math.sin(1.1 * z)) * Math.sin(2.3 * y + 0.7), st = Math.abs(Math.sin(2.2 * (0.6 * x + 0.5 * y + 0.4 * z) + 1.7 * Math.sin(0.5 * z))) > 0.95 ? 0.86 : 1;
+    cOut[i * 3] = a.r; cOut[i * 3 + 1] = a.g; cOut[i * 3 + 2] = a.b; cIn[i * 3] = b.r * mot; cIn[i * 3 + 1] = b.g * mot * st; cIn[i * 3 + 2] = b.b * mot * st;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cOut, 3));
+  const geoIn = new THREE.BufferGeometry(); geoIn.setAttribute('position', P); geoIn.setAttribute('normal', geo.getAttribute('normal')); geoIn.setIndex(geo.getIndex()); geoIn.setAttribute('color', new THREE.BufferAttribute(cIn, 3));
+  const glass = (side, op, order) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: op, roughness: 0.3, metalness: 0.05, side: side, depthWrite: false })); m.renderOrder = order; return lay(m, 1); };
+  scene.add(glass(THREE.BackSide, 0.4, 1)); scene.add(glass(THREE.FrontSide, 0.46, 3));
+  scene.add(lay(new THREE.Mesh(geoIn, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide })), 2));
+  /* what lies around it, faint */
+  const ghost = (color, op) => new THREE.MeshStandardMaterial({ color: swC(color), transparent: true, opacity: op, roughness: 0.6, depthWrite: false, side: THREE.DoubleSide });
+  const tube = (path, r0, r1, mat, rad) => new THREE.Mesh(h3Tube(path.map(swV), r0, r1, rad || 10, true), mat);
+  const ell = (c, r, mat) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), mat); m.position.copy(swV(c)); m.scale.set(r[0], r[2], r[1]); return m; };
+  const groups = { left: new THREE.Group(), bones: new THREE.Group(), lungs: new THREE.Group() };
+  const red = ghost(0xd0584a, 0.17), bone = ghost(0xefe6d2, 0.12), air = ghost(0xcfd8dc, 0.1), lung = ghost(0xe79aa0, 0.06);
+  groups.left.add(tube(G.aorta.path, G.aorta.r[0], G.aorta.r[G.aorta.r.length - 1], red, 14));
+  { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), red); m.position.copy(swV(G.lv.c)); m.scale.set(G.lv.B, G.lv.A, G.lv.B); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), swV(G.lv.u).normalize()); groups.left.add(m); }
+  groups.left.add(ell(G.la.c, G.la.r, red));
+  G.sternum.forEach(b => { const m = new THREE.Mesh(new THREE.BoxGeometry(b.s[0], b.s[2], b.s[1]), bone); m.position.copy(swV(b.c)); groups.bones.add(m); });
+  G.clavicles.forEach(c => groups.bones.add(tube(c, 0.62, 0.55, bone, 8))); G.ribs.forEach(r => groups.bones.add(tube(r.path, 0.3, 0.3, bone, 6))); groups.bones.add(tube(G.spine.path, G.spine.r, G.spine.r, bone, 10));
+  G.lungs.forEach(l => groups.lungs.add(ell(l.c, l.r, lung))); [G.trachea, G.rmb, G.lmb].forEach(t => groups.lungs.add(tube(t.path, t.r, t.r, air, 10)));
+  Object.keys(groups).forEach(k => scene.add(lay(groups[k], 1)));
+  /* the valves, the catheter, the balloon, the markers */
+  const valves = { tv: swValve(SW.VALVES.tv), pv: swValve(SW.VALVES.pv) }; scene.add(valves.tv.group); scene.add(valves.pv.group);
+  const yellow = new THREE.MeshStandardMaterial({ color: swC(0xf2c230), emissive: swC(0x6a4a00), roughness: 0.4 });
+  const cath = lay(new THREE.Mesh(new THREE.BufferGeometry(), yellow), 1), tipSeg = lay(new THREE.Mesh(new THREE.BufferGeometry(), yellow), 2); cath.renderOrder = 2; scene.add(cath); scene.add(tipSeg);
+  const balloon = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), new THREE.MeshStandardMaterial({ color: swC(0xf6edcf), roughness: 0.25, transparent: true, opacity: 0.9 })); balloon.renderOrder = 2; scene.add(balloon);
+  const dot = (hex, px) => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, hex); g.addColorStop(0.35, hex); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false, depthWrite: false })); sp.scale.set(px, px, 1); sp.renderOrder = 9; return lay(sp, 1); };
+  const glow = dot('rgba(255,214,84,0.95)', 2.2), port = dot('rgba(110,190,255,0.95)', 1.5); scene.add(glow); scene.add(port);
+  const sheath = lay(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 3.2, 12), new THREE.MeshStandardMaterial({ color: swC(0xdfe9f2), roughness: 0.4 })), 1); scene.add(sheath);
+  /* light: a key and a rim outside, a lamp at the camera inside */
+  [new THREE.AmbientLight(0xffffff, 0.62), (() => { const d = new THREE.DirectionalLight(0xffffff, 1.25); d.position.set(-8, 16, 22); return d; })(), (() => { const d = new THREE.DirectionalLight(0x9db8ff, 0.6); d.position.set(12, 4, -16); return d; })()].forEach(l => { l.layers.set(1); scene.add(l); });
+  const camOut = new THREE.PerspectiveCamera(34, 1, 1, 400), camIn = new THREE.PerspectiveCamera(80, 1, 0.04, 80); camOut.layers.enable(1); camIn.layers.enable(2);
+  const lamp = new THREE.PointLight(0xfff0e4, 0.72, 24, 1.5); lamp.layers.set(2); camIn.add(lamp); const ambIn = new THREE.AmbientLight(0xffe2da, 0.16); ambIn.layers.set(2); scene.add(ambIn); scene.add(camIn);
+  return { scene: scene, camOut: camOut, camIn: camIn, groups: groups, valves: valves, cath: cath, tipSeg: tipSeg, balloon: balloon, glow: glow, port: port, sheath: sheath, up: new THREE.Vector3(0, 0, 1),
+    bgOut: swC(0x0c1722), bgIn: swC(0x1c0c0d), fog: new THREE.Fog(swC(0x1c0c0d), 1.2, 17), tris: geo.getIndex().count / 3 };
+}
+function swEnsure() {
+  if (SWS.R) return true;
+  if (typeof t3Available !== 'function' || !t3Available() || typeof h3March !== 'function') return false;
+  const cv = document.createElement('canvas'); cv.className = 'an-3d sw-canvas'; cv.tabIndex = 0; cv.setAttribute('role', 'img');
+  let r; try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false }); } catch (e) { return false; }
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.autoClear = false;
+  const tb = performance.now(); SWS.R = swBuild(); SWS.R.buildMs = Math.round(performance.now() - tb); SWS.R.renderer = r; SWS.R.canvas = cv; SWS.t0 = performance.now();
+  swWire(cv);
+  return true;
+}
+/* the catheter up to the tip, the short length the inside camera sees, the balloon and the markers */
+function swCath() {
+  const R = SWS.R; if (!R) return; SWS.dirty = false;
+  const P = SW.path(SWS.route), a = SW.at(SWS.route, SWS.depth), T = swTip(), pts = [], fem = P.offset > 0;
+  const t0 = swV(SW.at(SWS.route, P.offset).tan).normalize(), p0 = swV(P.pts[0]);
+  if (a.inModel && SWS.depth > P.offset) { if (!fem) pts.push(p0.clone().addScaledVector(t0, -3.5)); for (let i = 0; i <= a.i; i++) pts.push(swV(P.pts[i])); pts.push(swV(a.p)); }
+  const tubeOf = (list, r) => (list.length > 1 ? new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list), Math.max(6, list.length * 2), r, 7, false) : new THREE.BufferGeometry());
+  R.cath.geometry.dispose(); R.cath.geometry = tubeOf(pts, 0.16); R.cath.visible = pts.length > 1;
+  const back = SW.at(SWS.route, Math.max(P.offset, SWS.depth - 1.6)), seg = []; if (a.inModel && SWS.depth > P.offset) { for (let i = back.i + 1; i <= a.i; i++) seg.push(swV(P.pts[i])); seg.unshift(swV(back.p)); seg.push(swV(a.p)); }
+  R.tipSeg.geometry.dispose(); R.tipSeg.geometry = tubeOf(seg.length > 1 && seg[0].distanceTo(seg[seg.length - 1]) > 0.05 ? seg : [], 0.125); R.tipSeg.visible = seg.length > 1;
+  const tipV = swV(a.p), tan = swV(a.tan).normalize(), br = SW.balloonD(SWS.ml) / 2;
+  R.balloon.visible = br > 0 && a.inModel; if (br > 0) { R.balloon.scale.set(br, br, br); R.balloon.position.copy(tipV).addScaledVector(tan, -0.12); }
+  R.glow.visible = a.inModel && SWS.depth > P.offset; R.glow.position.copy(tipV);
+  const pr = SW.ports(SWS.route, SWS.depth).proximal; R.port.visible = !!pr.p && pr.depth > P.offset; if (pr.p) R.port.position.copy(swV(pr.p));
+  R.sheath.visible = !fem; if (!fem) { R.sheath.position.copy(p0).addScaledVector(t0, 0.3); R.sheath.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), t0); }
+  R.tipInfo = T;
+}
+/* ---- moving it ---- */
+function swGo(target) {
+  let d = SWS.depth, blocked = null; const dir = target > d ? 1 : -1;
+  for (let guard = 0; guard < 400 && Math.abs(target - d) > 1e-6; guard++) { const step = dir * Math.min(0.5, Math.abs(target - d)), r = SW.move(SWS.route, d, SWS.ml, step); if (r.blocked) { blocked = r.blocked; break; } if (r.depth === d) break; const short = Math.abs(r.depth - (d + step)) > 1e-6; d = r.depth; if (short) break; }
+  SWS.depth = d; SWS.dirty = true; swSay(blocked ? blocked.text : ''); swSync();
+  return !blocked;
+}
+function swSetMl(v) { SWS.ml = Math.max(0, Math.min(SW.CATH.max, v)); SWS.dirty = true; swSay(''); swSync(); }
+function swAuto(dt) {
+  const A = SWS.auto; if (!A) return; const T = swTip(), P = SW.path(SWS.route);
+  const stop = (text) => { SWS.auto = null; swSay(text || ''); swSync(); };
+  if (A.step === 'in') { if (SWS.depth >= P.offset + (P.marks.caj - P.offset) + 1.5) { A.step = 'up'; A.wait = 0.7; } else { SWS.depth = Math.min(P.max, SWS.depth + 7 * dt); SWS.dirty = true; } }
+  else if (A.step === 'up') { A.wait -= dt; if (A.wait <= 0) { SWS.ml = SW.CATH.max; SWS.dirty = true; A.step = 'float'; swSync(); } }
+  else if (A.step === 'float') { const r = SW.move(SWS.route, SWS.depth, SWS.ml, 3.6 * dt); if (r.blocked || T.occluded) { A.step = 'wedge'; A.wait = 3.2; swSync(); } else { SWS.depth = r.depth; SWS.dirty = true; } }
+  else if (A.step === 'wedge') { A.wait -= dt; if (A.wait <= 0) { SWS.ml = 0; SWS.dirty = true; stop('Balloon down: the pulmonary artery trace is back. This is where it rests.'); return; } }
+  const now = swTip(), key = now.zone + now.pos + (now.flags[0] ? now.flags[0].id : '');
+  if (key !== A.key) { A.key = key; A.acc = 0; swSync(); } else { A.acc = (A.acc || 0) + dt; if (A.acc > 0.12) { A.acc = 0; swSync(true); } }
+}
+function swWire(cv) {
+  cv.addEventListener('pointerdown', (e) => { if (!SWS.drag) SWS.drag = { x: e.clientX, y: e.clientY, pts: {} }; SWS.drag.pts[e.pointerId] = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } });
+  cv.addEventListener('pointermove', (e) => {
+    const d = SWS.drag; if (!d) return; if (d.pts[e.pointerId]) d.pts[e.pointerId] = [e.clientX, e.clientY];
+    const ids = Object.keys(d.pts);
+    if (ids.length >= 2) { const a = d.pts[ids[0]], b = d.pts[ids[1]], dist = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d.pinch && SWS.view === 'out') SWS.orbit.d = Math.max(14, Math.min(110, SWS.orbit.d * d.pinch / dist)); d.pinch = dist; return; }
+    const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
+    if (SWS.view === 'out') { SWS.orbit.th -= dx * 0.008; SWS.orbit.ph = Math.max(0.12, Math.min(3.0, SWS.orbit.ph - dy * 0.008)); }
+    else { SWS.look.yaw = Math.max(-1.3, Math.min(1.3, SWS.look.yaw - dx * 0.006)); SWS.look.pitch = Math.max(-1.1, Math.min(1.1, SWS.look.pitch - dy * 0.006)); }
+  });
+  const end = (e) => { const d = SWS.drag; if (!d) return; delete d.pts[e.pointerId]; if (!Object.keys(d.pts).length) SWS.drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', () => { SWS.drag = null; });
+  cv.addEventListener('wheel', (e) => { if (SWS.view !== 'out') return; e.preventDefault(); SWS.orbit.d = Math.max(14, Math.min(110, SWS.orbit.d * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
+  cv.addEventListener('dblclick', () => { SWS.look.yaw = 0; SWS.look.pitch = 0; });
+  cv.addEventListener('keydown', (e) => {
+    const k = e.key; let hit = true;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') { SWS.auto = null; swGo(SWS.depth + (e.shiftKey ? 5 : 1)); } else if (k === 'ArrowDown' || k === 's' || k === 'S') { SWS.auto = null; swGo(SWS.depth - (e.shiftKey ? 5 : 1)); }
+    else if (k === 'b' || k === 'B') swSetMl(SWS.ml > 0 ? 0 : SW.CATH.max); else if (k === 'v' || k === 'V') { SWS.view = SWS.view === 'out' ? 'in' : 'out'; SWS.refocus = true; render(); } else hit = false;
+    if (hit) e.preventDefault();
+  });
+}
+/* ---- every frame ---- */
+function swInset(W, H) { const w = Math.round(Math.max(104, Math.min(230, W * 0.3))), hh = Math.round(w * 0.75); return { x: W - w - 10, y: 10, w: w, h: hh }; }
+function swPose(R) {
+  const o = SWS.orbit, tg = new THREE.Vector3(-0.6, 3.2, -0.4);
+  R.camOut.position.set(tg.x + o.d * Math.sin(o.ph) * Math.sin(o.th), tg.y + o.d * Math.cos(o.ph), tg.z + o.d * Math.sin(o.ph) * Math.cos(o.th)); R.camOut.up.set(0, 1, 0); R.camOut.lookAt(tg);
+  const P = SW.path(SWS.route), dep = Math.max(P.offset + 2.6, SWS.depth), a = SW.at(SWS.route, dep), back = Math.max(0.8, Math.min(1.8, 0.6 + 1.1 * a.r));   // before the tip is in a vein, wait just inside it
+  const e = SW.at(SWS.route, Math.max(P.offset, dep - back)), f = SW.at(SWS.route, Math.min(P.max, dep + 2.6));
+  const eye = swV(e.p), tipV = swV(a.p), ahead = swV(f.p); if (eye.distanceTo(tipV) < 0.3) eye.copy(tipV).addScaledVector(swV(a.tan).normalize(), -back);
+  if (ahead.distanceTo(tipV) < 0.6) ahead.copy(tipV).addScaledVector(swV(a.tan).normalize(), 2.6);
+  const dir = ahead.clone().sub(eye).normalize(); R.up.addScaledVector(dir, -R.up.dot(dir)); if (R.up.lengthSq() < 1e-4) R.up.set(0, 1, 0).addScaledVector(dir, -dir.y); R.up.normalize();
+  const right = dir.clone().cross(R.up).normalize(), look = dir.clone().applyAxisAngle(R.up, SWS.look.yaw).applyAxisAngle(right, SWS.look.pitch);
+  R.camIn.position.copy(eye); R.camIn.up.copy(R.up); R.camIn.lookAt(eye.clone().add(look)); R.eye = eye; R.dir = look;
+}
+function swFrame(now) {
+  SWS.raf = 0; const R = SWS.R; if (!R || !R.canvas.isConnected) return;
+  const dt = Math.min(0.25, (now - (SWS.last || now)) / 1000); SWS.last = now;
+  const wrap = R.canvas.parentElement, W = Math.max(220, Math.floor(wrap.getBoundingClientRect().width)), H = Math.round(Math.max(300, Math.min(580, W * 0.74)));
+  if (SWS.size[0] !== W || SWS.size[1] !== H) { SWS.size = [W, H]; R.renderer.setSize(W, H, false); R.canvas.style.width = '100%'; R.canvas.style.height = H + 'px'; }
+  swAuto(dt); if (SWS.dirty) swCath();
+  const o = swOut(), T = 60 / o.hr, ph = (((now - SWS.t0) / 1000) % T) / T, tm = (window.PFT_WAVES && PFT_WAVES.timing) ? PFT_WAVES.timing(o.hr) : null;
+  ['tv', 'pv'].forEach(k => { const op = SW.valveOpen(k, ph, tm), ang = -0.12 + 1.34 * op; R.valves[k].leaves.forEach(l => l.pivot.quaternion.setFromAxisAngle(l.axis, ang)); });
+  R.groups.left.visible = SWS.layers.left; R.groups.bones.visible = SWS.layers.bones; R.groups.lungs.visible = SWS.layers.lungs;
+  swPose(R);
+  const rr = R.renderer, ins = swInset(W, H), main = SWS.view, other = main === 'out' ? 'in' : 'out';
+  const draw = (which, x, y, w, hh) => { const cam = which === 'out' ? R.camOut : R.camIn; cam.aspect = w / hh; cam.updateProjectionMatrix(); R.scene.background = which === 'out' ? R.bgOut : R.bgIn; R.scene.fog = which === 'out' ? null : R.fog; rr.setViewport(x, y, w, hh); rr.setScissor(x, y, w, hh); rr.setScissorTest(true); rr.clear(); rr.render(R.scene, cam); };
+  draw(main, 0, 0, W, H); draw(other, ins.x, ins.y, ins.w, ins.h);
+  swLabels(R, W, H); swMonitor(now);
+  if (SWS.msg && now - SWS.msgT > 6500) swSay('');
+  SWS.raf = requestAnimationFrame(swFrame);
+}
+/* call-outs: each name sits in a column at the edge with a line to its structure (outside), or over what lies ahead (inside) */
+const SW_AHEAD = [['Tricuspid valve', 'tv'], ['Pulmonic valve', 'pv'], ['IVC', 'ivc0'], ['Coronary sinus', 'cs0'], ['Appendage', 'raa'], ['RV apex', 'rvApex'], ['To the left lung', 'lpa1'], ['Upper-lobe branch', 'ta1'], ['Middle-lobe branch', 'ml1'], ['Lower lobe', 'll1']];
+function swLabels(R, W, H) {
+  const box = document.querySelector('[data-sw-labels]'), svg = document.querySelector('[data-sw-lines]'); if (!box || !svg) return;
+  const on = SWS.layers.labels, narrow = W < 520, v = new THREE.Vector3();
+  box.querySelectorAll('[data-sw-lab]').forEach(el => {
+    const id = el.getAttribute('data-sw-lab'), L = SW.LABELS.filter(q => q.id === id)[0], ln = svg.querySelector('[data-sw-line="' + id + '"]'), dotEl = svg.querySelector('[data-sw-dot="' + id + '"]');
+    let show = on && SWS.view === 'out' && (L.layer === 'core' || SWS.layers[L.layer]) && (L.pri === 1 || (SWS.layers.all && !narrow));
+    if (show) { v.copy(swV(L.p)).project(R.camOut); show = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.96; }
+    el.hidden = !show; if (ln) ln.style.display = show ? '' : 'none'; if (dotEl) dotEl.style.display = show ? '' : 'none';
+    if (show) { el._ax = (v.x + 1) / 2 * W; el._ay = (1 - v.y) / 2 * H; }
+  });
+  /* the left half of the names, by where their structures lie, go to the left edge and the rest to the right */
+  const vis = Array.from(box.querySelectorAll('[data-sw-lab]')).filter(el => !el.hidden).sort((a, b) => a._ax - b._ax), ins = swInset(W, H);
+  vis.forEach((el, i) => { el._side = i < Math.ceil(vis.length / 2) ? 'L' : 'R'; });
+  ['L', 'R'].forEach(side => {
+    const list = vis.filter(el => el._side === side).sort((a, b) => a._ay - b._ay), gap = 23, top = 36, bot = side === 'R' ? H - ins.h - 26 : H - 36;
+    let y = top; list.forEach(el => { el._y = Math.max(y, el._ay); y = el._y + gap; });
+    for (let i = list.length - 1, lim = bot; i >= 0; i--) { if (list[i]._y > lim) list[i]._y = lim; lim = list[i]._y - gap; }
+    list.forEach(el => {
+      const id = el.getAttribute('data-sw-lab'), w = el.offsetWidth || 90, x = side === 'L' ? 8 : W - 8 - w; el.style.transform = 'translate(' + x + 'px,' + Math.round(el._y - 10) + 'px)';
+      const ln = svg.querySelector('[data-sw-line="' + id + '"]'), dotEl = svg.querySelector('[data-sw-dot="' + id + '"]');
+      if (ln) { ln.setAttribute('x1', side === 'L' ? x + w : x); ln.setAttribute('y1', el._y); ln.setAttribute('x2', el._ax); ln.setAttribute('y2', el._ay); } if (dotEl) { dotEl.setAttribute('cx', el._ax); dotEl.setAttribute('cy', el._ay); }
+    });
+  });
+  box.querySelectorAll('[data-sw-ahead]').forEach(el => {
+    const p = swV(SW.J[el.getAttribute('data-sw-ahead')]), rel = p.clone().sub(R.eye), dist = rel.length(); let show = on && SWS.view === 'in' && dist > 0.9 && dist < 9.5 && rel.normalize().dot(R.dir) > 0.3;
+    if (show) { v.copy(p).project(R.camIn); show = v.z < 1 && Math.abs(v.x) < 0.92 && Math.abs(v.y) < 0.9; }
+    if (show) { const px = (v.x + 1) / 2 * W, py = (1 - v.y) / 2 * H; if (px > ins.x - 50 && py > H - ins.h - 34) show = false; }   // not over the inset
+    el.hidden = !show; if (show) el.style.transform = 'translate(' + Math.round((v.x + 1) / 2 * W) + 'px,' + Math.round((1 - v.y) / 2 * H) + 'px) translate(-50%,-150%)';
+  });
+}
+/* the strip the transducer on the distal lumen writes: it changes as the tip moves, so the float reads left to right */
+function swMonitor(now) {
+  const cv = document.querySelector('canvas[data-sw-mon]'); if (!cv || !cv.isConnected) return;
+  const o = swOut(), pos = (SWS.R && SWS.R.tipInfo ? SWS.R.tipInfo : swTip()).pos, t = (now - SWS.t0) / 1000, hist = SWS.hist;
+  if (!hist.length || hist[hist.length - 1].pos !== pos) hist.push({ t: t, pos: pos }); while (hist.length > 2 && hist[1].t < t - 16) hist.shift();
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(200, cv.clientWidth || 420), H = 150;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0b1620'; ctx.fillRect(0, 0, W, H);
+  const win = 8, left = 30, right = W - 6, T = 60 / o.hr, bT = 60 / (o.p.vent === 'ppv' ? 16 : 18), top = Math.max(40, Math.ceil((Math.max(o.pas, o.rvsys) + 8) / 10) * 10), y0 = 8, hh = H - 22;
+  const Y = (v) => y0 + hh - (Math.max(-4, Math.min(top, v)) + 4) / (top + 4) * hh, cur = t % win, cx = left + (right - left) * cur / win, step = top > 60 ? 20 : 10;
+  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+  for (let v = 0; v <= top; v += step) { ctx.strokeStyle = '#1e3140'; ctx.beginPath(); ctx.moveTo(left, Y(v)); ctx.lineTo(right, Y(v)); ctx.stroke(); ctx.fillStyle = '#8fa7b8'; ctx.fillText(String(v), left - 4, Y(v)); }
+  const posAt = (ta) => { let p = hist[0].pos; for (let i = 0; i < hist.length; i++) { if (hist[i].t <= ta) p = hist[i].pos; else break; } return p; };
+  let prev = null, started = false; const names = []; ctx.lineWidth = 1.8; ctx.textAlign = 'left';
+  for (let x = left; x <= right; x += 0.5) {
+    const tw = (x - left) / (right - left) * win, ta = tw <= cur ? t - (cur - tw) : t - (cur - tw) - win; if (ta < 0 || (tw > cur && tw < cur + win * 0.04)) { if (started) { ctx.stroke(); started = false; } prev = null; continue; }
+    const p = posAt(ta), val = HM.trace(o, p, (ta % T) / T) + HM.breath(o.p, (ta % bT) / bT);
+    if (p !== prev) { if (started) ctx.stroke(); ctx.beginPath(); ctx.strokeStyle = SW_TRACE[p]; ctx.globalAlpha = tw <= cur ? 1 : 0.4; ctx.moveTo(x, Y(val)); started = true; names.push([x, p, tw <= cur]); prev = p; } else ctx.lineTo(x, Y(val));
+  }
+  if (started) ctx.stroke(); ctx.font = '600 10px system-ui, sans-serif';
+  names.forEach((nm, i) => { const nx = names[i + 1]; if (nx && nx[0] - nm[0] < 34) return; ctx.globalAlpha = nm[2] ? 1 : 0.5; ctx.fillStyle = SW_TRACE[nm[1]]; ctx.fillText(SW_POSNAME[nm[1]], Math.min(right - 30, nm[0] + 3), y0 + 6); });   // a name where a trace lasts long enough to carry one
+  ctx.globalAlpha = 1; ctx.fillStyle = '#f6efd6'; ctx.fillRect(cx, 4, 1.5, H - 18);
+  ctx.fillStyle = '#8fa7b8'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('distal lumen · mm Hg · ' + win + ' s', right, H - 7);
+}
+/* ---- the panel beside the picture: where the tip is, what it reads, what to do ---- */
+function swSync(light) {
+  const root = document.querySelector('[data-sw]'); if (!root) return;
+  const T = swTip(), o = swOut(), P = SW.path(SWS.route), pr = SW.ports(SWS.route, SWS.depth), b = SW.book(SWS.route)[T.pos];
+  root.setAttribute('data-sw-zone', T.zone); root.setAttribute('data-sw-pos', T.pos); root.setAttribute('data-sw-depth', String(Math.round(SWS.depth * 2) / 2)); root.setAttribute('data-sw-ml', String(SWS.ml));
+  const set = (sel, text) => { const el = root.querySelector(sel); if (el && el.textContent !== text) el.textContent = text; };
+  set('[data-sw-where]', T.name); set('[data-sw-hud]', T.name + ' · ' + (Math.round(SWS.depth * 2) / 2) + ' cm'); set('[data-sw-hub]', SW.hubText(SWS.depth));
+  set('[data-sw-read]', SW_POSNAME[T.pos] + ' ' + hmPosLabel(o, T.pos) + ' mm Hg');
+  const dep = root.querySelector('[data-sw-depth-in]'); if (dep && document.activeElement !== dep) dep.value = String(Math.round(SWS.depth * 2) / 2);
+  const ml = root.querySelector('[data-sw-ml-in]'); if (ml) ml.value = String(SWS.ml); set('[data-sw-ml-out]', SWS.ml > 0 ? SWS.ml.toFixed(2) + ' mL · ' + T.balloonMm + ' mm across' : 'down');
+  const rd = root.querySelector('[data-sw-read]'); if (rd) rd.style.color = SW_TRACE[T.pos];
+  if (light) return;
+  const facts = [];
+  if (T.size) facts.push(['Here', T.size + (T.zone === 'il' || T.zone === 'll' || T.zone === 'seg' ? ' (' + T.lumenMm + ' mm at the tip)' : '')]);
+  if (b && SWS.depth > 0) facts.push(['Published depth', b.join('–') + ' cm for this trace by this route; the model is at ' + (Math.round(SWS.depth * 2) / 2) + ' cm']);
+  facts.push(['Proximal port', pr.proximal.depth > 0 ? pr.proximal.where + ' (30 cm back)' : 'not in yet']);
+  if (T.need !== null && !T.occluded && SWS.ml === 0) facts.push(['Would wedge with', T.need.toFixed(2) + ' mL']);
+  const fx = root.querySelector('[data-sw-facts]'); if (fx) evFill(fx, facts.map(f => h('div', { class: 'sw-fact' }, [h('span', { text: f[0] }), h('b', { text: f[1] })])));
+  const fl = root.querySelector('[data-sw-flags]'); if (fl) evFill(fl, [h('li', { class: 'wave', 'data-sw-wave': T.pos, text: T.wave })].concat(T.flags.map(f => h('li', { class: f.level, 'data-sw-flag': f.id, text: f.text }))));
+  const au = root.querySelector('[data-sw-auto]'); if (au) au.textContent = SWS.auto ? 'Stop' : 'Float it for me';
+  root.querySelectorAll('.sw-z i').forEach(i => { i.style.visibility = i.scrollWidth > i.parentElement.clientWidth - 3 ? 'hidden' : ''; });   // a name only where its stretch has room for it
+}
+window.__swan = { state: SWS, tick: (sec) => { for (let t = 0; t < sec && SWS.auto; t += 0.1) swAuto(0.1); if (SWS.dirty) swCath(); swSync(); return { depth: SWS.depth, ml: SWS.ml, auto: !!SWS.auto }; } };   // for the tests: run the automatic float without waiting for frames
+/* also for the tests: draw a frame now and say what colours are on the main screen and in the inset */
+window.__swan.snap = () => {
+  const R = SWS.R; if (!R || !R.canvas.isConnected) return null; cancelAnimationFrame(SWS.raf); swFrame(performance.now());
+  const gl = R.renderer.getContext(), bw = gl.drawingBufferWidth, bh = gl.drawingBufferHeight, k = bw / SWS.size[0], ins = swInset(SWS.size[0], SWS.size[1]), px = new Uint8Array(4);
+  const scan = (x0, y0, w, hh) => { const st = { n: 0, lit: 0, yellow: 0, blue: 0, warm: 0 }; for (let j = 0; j < 36; j++) for (let i = 0; i < 54; i++) { gl.readPixels(Math.floor((x0 + (i + 0.5) / 54 * w) * k), Math.floor((y0 + (j + 0.5) / 36 * hh) * k), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    st.n++; if (Math.max(px[0], px[1], px[2]) > 44) st.lit++; if (px[0] > 150 && px[1] > 140 && px[2] < px[1] - 25) st.yellow++; if (px[2] > px[0] + 28 && px[2] > 85) st.blue++; if (px[0] > px[2] + 36 && px[0] > 90) st.warm++; } return st; };
+  return { main: scan(0, SWS.size[1] * 0.02, SWS.size[0] * 0.66, SWS.size[1] * 0.96), inset: scan(ins.x + 4, ins.y + 4, ins.w - 8, ins.h - 8), size: SWS.size.slice(), buildMs: R.buildMs, tris: R.tris, view: SWS.view };
+};
+function swanFloatFig() {
+  const ok3d = swEnsure(), P = SW.path(SWS.route), st = SW.stations(SWS.route), T = swTip();
+  if (SWS.depth > P.max) SWS.depth = P.max;
+  const reset = () => { SWS.auto = null; SWS.depth = 0; SWS.ml = 0; SWS.hist = []; SWS.dirty = true; SWS.look = { yaw: 0, pitch: 0 }; if (SWS.R) SWS.R.up.set(0, 0, 1); };
+  const seg = (label, attr, list, cur, pick) => h('div', { class: 'seg sw-seg', role: 'radiogroup', 'aria-label': label }, list.map(x => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(x[0] === cur), [attr]: x[0], title: x[2] || null, text: x[1], onclick: () => pick(x[0]) })));
+  const chk = (key, text) => { const id = uid('sw'); return h('label', { class: 'chk-inline', for: id }, [h('input', { type: 'checkbox', id: id, checked: !!SWS.layers[key], 'data-sw-layer': key, onchange: (e) => { SWS.layers[key] = e.target.checked; if (key === 'sizes') render(); } }), text]); };
+  const rId = uid('sw'), pId = uid('sw'), dId = uid('sw'), mId = uid('sw');
+  const top = h('div', { class: 'sw-top' }, [
+    seg('View', 'data-sw-view', [['out', 'Overview'], ['in', 'Inside the vessel']], SWS.view, (k) => { SWS.view = k; render(); }),
+    h('label', { class: 'sw-pick', for: rId }, [h('span', { text: 'Access' }), h('select', { id: rId, 'data-sw-route': '1', onchange: (e) => { SWS.route = e.target.value; reset(); render(); } }, SW.ROUTE_ORDER.map(k => h('option', { value: k, selected: k === SWS.route, text: SW.ROUTES[k].name })))]),
+    h('label', { class: 'sw-pick', for: pId }, [h('span', { text: 'Patient' }), h('select', { id: pId, 'data-sw-preset': '1', onchange: (e) => { SWS.preset = e.target.value; SWS.hist = []; render(); } }, HM.PRESETS.map(p => h('option', { value: p.id, selected: p.id === SWS.preset, text: p.title })))])]);
+  /* the picture */
+  let wrap;
+  if (ok3d) {
+    const R = SWS.R; R.canvas.setAttribute('aria-label', (SWS.view === 'out' ? 'The route of the catheter from outside' : 'The view from inside the vessel, behind the catheter tip') + '. Tip in the ' + T.name.toLowerCase() + ' at ' + SWS.depth + ' cm.');
+    const lines = sv('svg', { class: 'sw-lines', 'data-sw-lines': '1', 'aria-hidden': 'true' });
+    const labs = h('div', { class: 'sw-labels', 'data-sw-labels': '1' }, SW.LABELS.map(L => { lines.appendChild(sv('line', { 'data-sw-line': L.id, class: 'sw-line' })); lines.appendChild(sv('circle', { 'data-sw-dot': L.id, r: 2.6, class: 'sw-dotc ' + L.col }));
+      return h('span', { class: 'sw-lab', 'data-sw-lab': L.id, hidden: true }, [h('i', { class: 'sw-dot ' + L.col }), L.text, SWS.layers.sizes && L.size ? h('em', { text: L.size }) : null]); })
+      .concat(SW_AHEAD.map(a => h('span', { class: 'sw-ahead', 'data-sw-ahead': a[1], hidden: true, text: a[0] }))));
+    wrap = h('div', { class: 'an-3d-wrap sw-wrap', 'data-sw-wrap': SWS.view }, [R.canvas, lines, labs,
+      h('div', { class: 'an-hud sw-hud' }, [h('span', { class: 'an-hud-name', 'data-sw-hud': '1', text: '' }), h('span', { class: 'an-hud-hint', 'data-sw-msg': '1', hidden: !SWS.msg, text: SWS.msg })]),
+      h('button', { type: 'button', class: 'sw-inset', 'data-sw-swap': '1', title: 'Swap the two views', 'aria-label': 'Swap to the ' + (SWS.view === 'out' ? 'inside' : 'overview') + ' view', onclick: () => { SWS.view = SWS.view === 'out' ? 'in' : 'out'; render(); } }, [h('span', { text: SWS.view === 'out' ? 'Inside' : 'Overview' })])]);
+    if (SWS.view === 'out') wrap.appendChild(h('div', { class: 'sw-presets' }, [['front', 'Front'], ['right', 'Right side'], ['head', 'From the head']].map(v => h('button', { type: 'button', class: 'lnk', 'data-sw-cam': v[0], text: v[1], onclick: () => { SWS.orbit = Object.assign({}, SW_VIEWS[v[0]]); } }))));
+    SWS.dirty = true; if (!SWS.raf) SWS.raf = requestAnimationFrame(swFrame);
+    if (SWS.refocus) { SWS.refocus = false; setTimeout(() => { try { R.canvas.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, 0); }
+  } else wrap = h('div', { class: 'an-3d-none', 'data-sw-none': '1', text: 'The 3D views need WebGL, which this browser or view does not provide. The depth, the balloon and the trace below still work.' });
+  /* the controls */
+  const span = P.max, track = h('div', { class: 'sw-track', 'aria-hidden': 'true' }, st.map(q => h('span', { class: 'sw-z p-' + q.pos, style: 'left:' + (q.from / span * 100).toFixed(2) + '%;width:' + ((Math.min(span, q.to) - q.from) / span * 100).toFixed(2) + '%', title: q.name + ' ' + Math.round(q.from) + '–' + Math.round(q.to) + ' cm' }, [h('i', { text: q.short })])));
+  const wd = SW.wedgeDepth(SWS.route, SW.CATH.max); if (wd !== null) track.appendChild(h('span', { class: 'sw-z p-paop', 'data-sw-wz': String(Math.ceil(wd * 2 - 1e-6) / 2), style: 'left:' + (wd / span * 100).toFixed(2) + '%;width:' + ((span - wd) / span * 100).toFixed(2) + '%', title: 'A full balloon wedges from ' + Math.round(wd) + ' cm' }, [h('i', { text: 'Wedge' })]));
+  const ticks = h('div', { class: 'sw-ticks', 'aria-hidden': 'true' }, Array.from({ length: Math.floor(span / 10) + 1 }, (_, i) => h('span', { class: i * 10 === 50 ? 'thick' : '', style: 'left:' + (i * 10 / span * 100).toFixed(2) + '%', text: String(i * 10) })));
+  const hold = (dir) => { let iv = 0; const go = () => { SWS.auto = null; swGo(SWS.depth + dir); }; return { onclick: (e) => { if (e.detail === 0) go(); }, onpointerdown: () => { go(); clearInterval(iv); iv = setInterval(go, 170); const up = () => { clearInterval(iv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); }; window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); } }; };
+  const drive = h('div', { class: 'sw-drive' }, [
+    h('div', { class: 'sw-depth' }, [h('label', { class: 'sw-lbl', for: dId }, ['Catheter in at the hub ', h('b', { 'data-sw-hub': '1', text: '' })]),
+      h('div', { class: 'sw-slider' }, [track, h('input', { type: 'range', id: dId, min: '0', max: String(span), step: '0.5', value: String(SWS.depth), 'data-sw-depth-in': '1', oninput: (e) => { SWS.auto = null; const ok = swGo(Number(e.target.value)); if (!ok) e.target.value = String(SWS.depth); } }), ticks])]),
+    h('div', { class: 'sw-buttons' }, [
+      h('button', Object.assign({ type: 'button', class: 'btn sm', 'data-sw-fwd': '1', title: 'Advance 1 cm (↑ or W; hold to glide)', text: '▲ Advance' }, hold(1))),
+      h('button', Object.assign({ type: 'button', class: 'btn sm quiet', 'data-sw-back': '1', title: 'Withdraw 1 cm (↓ or S; hold to glide)', text: '▼ Withdraw' }, hold(-1))),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-sw-auto': '1', title: 'Watch a whole float: in to the atrium, balloon up, through to the wedge, balloon down', text: SWS.auto ? 'Stop' : 'Float it for me', onclick: () => { if (SWS.auto) { SWS.auto = null; swSync(); return; } reset(); SWS.auto = { step: 'in' }; swSay(''); swSync(); } }),
+      h('button', { type: 'button', class: 'lnk', 'data-sw-reset': '1', text: 'Start again', onclick: () => { reset(); swSay(''); render(); } })]),
+    h('div', { class: 'sw-balloon' }, [h('label', { class: 'sw-lbl', for: mId }, ['Balloon ', h('b', { 'data-sw-ml-out': '1', text: '' })]), h('div', { class: 'sw-buttons' }, [
+      h('button', { type: 'button', class: 'btn sm', 'data-sw-inflate': '1', title: 'Inflate with 1.5 mL (B)', text: 'Inflate', onclick: () => { SWS.auto = null; swSetMl(SW.CATH.max); } }),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-sw-deflate': '1', title: 'Let the balloon down (B)', text: 'Deflate', onclick: () => { SWS.auto = null; swSetMl(0); } }),
+      h('input', { type: 'range', id: mId, min: '0', max: String(SW.CATH.max), step: '0.25', value: String(SWS.ml), 'data-sw-ml-in': '1', oninput: (e) => { SWS.auto = null; swSetMl(Number(e.target.value)); } })])])]);
+  const side = h('div', { class: 'sw-side' }, [
+    h('div', { class: 'sw-where' }, [h('span', { class: 'ev-lbl', text: 'The tip is in the' }), h('b', { 'data-sw-where': '1', text: T.name }), h('span', { class: 'sw-read', 'data-sw-read': '1', text: '' })]),
+    h('div', { class: 'vent-screen sw-screen' }, [h('canvas', { class: 'sw-mon', 'data-sw-mon': '1', width: 420, height: 150, role: 'img', 'aria-label': 'The pressure at the catheter tip over the last eight seconds' })]),
+    h('div', { class: 'sw-facts', 'data-sw-facts': '1' }, []),
+    h('ul', { class: 'hc-checks sw-flags', 'data-sw-flags': '1', 'aria-live': 'polite' }, [])]);
+  const layers = h('div', { class: 'an-3d-modes sw-layers' }, ok3d ? [chk('labels', 'Labels'), chk('all', 'All names'), chk('sizes', 'Sizes'), chk('bones', 'Bones'), chk('lungs', 'Lungs and airway'), chk('left', 'Left heart and aorta')] : []);
+  const fig = h('figure', { class: 'an-fig an-fig-3d sw-fig', 'data-sw': SWS.view, 'data-sw-route-id': SWS.route }, [top, h('div', { class: 'sw-stage' }, [h('div', { class: 'sw-pic' }, [wrap, drive, layers]), side]),
+    h('figcaption', { text: (SWS.view === 'out' ? 'Overview: drag to turn, wheel or pinch to zoom. The yellow dot is the tip, the blue dot the proximal port.' : 'Inside: the camera rides just behind the tip. Drag to look around, double-click to look ahead again.') + ' Advance with ▲ or the slider; with the picture selected, ↑ and ↓ move the catheter, B works the balloon and V swaps the views. The band under the slider is the route by depth, coloured by the trace each stretch gives. Built from average adult dimensions, not from a patient; the catheter is drawn down the middle of the lumen, and real blood is opaque.' })]);
+  setTimeout(() => swSync(), 0);
+  return fig;
+}
+
 /* ========================================================================== Learn: the conduction system, element by element (v8.4)
    The bench: a heart whose conduction paths and walls are clickable, a panel of dials for the selected element, the
    twelve leads written from the computed activation (the paper, dial and frame loop are the ECG lab's), a panel that
@@ -27037,7 +27773,7 @@ const HOME_AREAS = [
   { id: 'vent', icon: 'vent', sub: 'Invasive and non-invasive support, every setting on the ventilator, the waveforms, and a simulator with a screen and breathing lungs', links: [['vent_basics', 'Modes'], ['vent_settings', 'Settings'], ['vent_waves', 'Waveforms'], ['vent_sim', 'Simulator']] },
   { id: 'ecmo', icon: 'circuit', sub: 'VV and VA: the circuit, the physiology, selection, anticoagulation, emergencies, liberation — a circuit lab with guided scenarios, and fourteen bedside scenarios', links: [['ecmo_lab', 'Circuit lab'], ['ecmo_cases', 'Scenarios'], ['ecmo_vv', 'VV physiology'], ['ecmo_va', 'VA physiology']] },
   { id: 'hl', title: 'Heart–lung interaction', icon: 'hl', sub: 'Kenny’s approach to mechanical heart–lung interaction: the bag, the box and the tube; the Campbell diagram and the work of breathing; the Guyton diagram; the two on one axis, animated through a breath in health and in sickness (auto-PEEP, pulmonary oedema, the two ARDS, cirrhosis, weaning)', links: [['hl_start', 'The approach'], ['hl_campbell', 'Campbell diagram'], ['hl_guyton', 'Guyton diagram'], ['hl_union', 'On one axis'], ['hl_sick', 'In sickness']] },
-  { id: 'hemo', title: 'Haemodynamics', icon: 'heart', sub: 'Filling pressures and gradients, the pulmonary artery catheter on a beating heart, the numbers (TPG, DPG, PAPi, CPO) with a hemos calculator and the limits of each, shock and the right ventricle', links: [['hemo_lab', 'Swan–Ganz lab'], ['hemo_calc', 'Hemos calculator'], ['hemo_cases', 'Shock scenarios'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['hemo_numbers', 'The numbers'], ['hemo_shock', 'Shock']] },
+  { id: 'hemo', title: 'Haemodynamics', icon: 'heart', sub: 'Filling pressures and gradients, the pulmonary artery catheter on a beating heart and floated in three dimensions, the numbers (TPG, DPG, PAPi, CPO) with a hemos calculator and the limits of each, shock and the right ventricle', links: [['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan in 3D'], ['hemo_calc', 'Hemos calculator'], ['hemo_cases', 'Shock scenarios'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['hemo_numbers', 'The numbers'], ['hemo_shock', 'Shock']] },
   { id: 'drips', title: 'ICU infusions', icon: 'drip', sub: 'Pressors, inotropes, vasodilators, sedation, analgesia and paralysis: indications, dosing and titration, monitoring, contraindications, and the trials — with a drip calculator', links: [['drips_vaso', 'Vasopressors'], ['drips_sed', 'Sedation'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Scenarios']] },
   { id: 'echo', icon: 'probe', sub: 'Point-of-care echo: the windows and views (drawn and real), the anatomy on the screen, LV/RV/pericardium/IVC, RUSH and lung ultrasound, then the full study by the numbers (chamber sizes, diastology, the valves, venous Doppler) — with a scanning simulator, a quiz, and your case logbook for the boards', links: [['echo_views', 'The views'], ['echo_lab', 'Scanning lab'], ['echo_valves', 'Valves'], ['echo_diastology', 'Diastology']] },
   { id: 'monitor', icon: 'monitor', sub: 'The arterial line and its fluid column, CVP and its waves, pulse-contour devices (FloTrac, HemoSphere, PiCCO), capnography, oximetry, NIRS, ICP, oesophageal and bladder pressures — set-up, pitfalls, troubleshooting; waveform patterns checked against real recordings; putting lines in with ultrasound', links: [['ln_art_patterns', 'Waveform patterns'], ['ln_fix', 'Fix the line'], ['ln_cvc', 'Line insertion'], ['mon_capno', 'Capnography'], ['mon_art', 'Arterial line'], ['mon_screen', 'Screen scenarios']] },
@@ -27123,7 +27859,7 @@ function stepHome() {
     homeTile({ id: 'boards', setting: 'record', tag: HOME_SETTING.record, kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
   ]);
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Labs and scenarios' }), h('div', { class: 'home-chips' }, [
-    ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_calc', 'Hemos calculator'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
+    ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
   ].filter(x => LEARN_CATS.some(c => c.topics[x[0]])).map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x[0], text: x[1], onclick: goLearn(x[0]) })))]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, grid, record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care.' })]));
