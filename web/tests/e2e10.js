@@ -29,7 +29,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the home page: one even grid
   await home();
-  const tiles = await boxes('[data-home-grid] > [data-home-tile]');
+  const tiles = await boxes('[data-home-grid] > [data-home-tile].learn');   // v8.13: the interpreter is a banner above the twelve areas
   const tr = rows(tiles);
   ok(tiles.length === 12 && tr.length === 3 && tr.every(r => r.length === 4), 'twelve tiles in three rows of four (' + tr.map(r => r.length).join('/') + ')');
   ok(even(tiles, 1) && tr.every(r => r.every(b => b.h === r[0].h)), 'every tile the same width, every row one height');
@@ -201,7 +201,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ phone width: nothing scrolls sideways
   await page.setViewportSize({ width: 400, height: 800 });
   await home();
-  const pt = await boxes('[data-home-grid] > [data-home-tile]');
+  const pt = await boxes('[data-home-grid] > [data-home-tile].learn');
   ok(await noSideScroll() && pt.every(b => Math.abs(b.w - pt[0].w) <= 1 && (b.x === pt[0].x || b.x === pt[1].x)) && pt[0].y === pt[1].y && pt[1].x > pt[0].x + pt[0].w, 'phone: the home grid is two even columns');
   for (const [topic, sel, name] of [['ecmo_lab', '[data-ecmolab]', 'the ECMO lab'], ['echo_views', '[data-echoatlas]', 'the echo atlas'], ['echo_lab', '[data-echolab]', 'the echo lab'], ['hemo_lab', '[data-hemolab]', 'the haemodynamics lab'], ['ecmo_intro', '.gt', 'a reading page']]) {
     await go(topic, sel); await page.waitForTimeout(400);
@@ -218,8 +218,10 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await home();
   const lum = async (sel, prop) => page.$eval(sel, (e, p) => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(getComputedStyle(e)[p]); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) : -1; }, prop);
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.waitForTimeout(200);
-  const bgL = await lum('[data-home-tile]', 'backgroundColor'), fgL = await lum('[data-home-tile] .ht-sub', 'color');
+  const bgL = await lum('[data-home-tile].learn', 'backgroundColor'), fgL = await lum('[data-home-tile].learn .ht-sub', 'color');   // v8.13: the first tile is the orange banner
   ok(bgL >= 0 && bgL < 70 && fgL > 120, 'dark: tiles are dark with light text (' + Math.round(bgL) + ' / ' + Math.round(fgL) + ')');
+  const banL = await lum('[data-home-tile="interpret"]', 'backgroundColor'), banF = await lum('[data-home-tile="interpret"] .ht-sub', 'color');
+  ok(banL > 90 && banL < 115 && banF > 250, 'dark: the interpreter banner is white on solid orange (' + Math.round(banL) + ' / ' + Math.round(banF) + ')');
   await go('ecmo_lab', '[data-ecmolab]');
   await page.selectOption('[data-ec-scenario]', 'r_co2'); await page.waitForSelector('[data-ec-round-panel]');
   const rb = await lum('.ec-pending', 'backgroundColor'), rf = await lum('.ec-pending', 'color');

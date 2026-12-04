@@ -1,19 +1,22 @@
 /* Layout: the entry form on the left, the running report on the right. Two quiet themes (paper, slate): one accent,
    hairline borders, colour only where it carries meaning (the severity of a selected category). */
 :root {
-  --bg: #F3F0EA;
-  --surface: #FBFAF7;
-  --surface-2: #EDE9E1;
-  --ink: #2A2825;
-  --ink-2: #5A564E;
-  --muted: #8B867B;
-  --line: #E1DCD2;
-  --line-strong: #C9C2B4;
-  --accent: #557A5E;
+  --bg: #F5F3EE;
+  --surface: #FFFFFF;
+  --surface-2: #ECE9E1;
+  --ink: #333F48;
+  --ink-2: #4D5962;
+  --muted: #7B868E;
+  --line: #DEDAD0;
+  --line-strong: #C3BDAF;
+  --accent: #BF5700;
   --accent-ink: #FFFFFF;
-  --accent-soft: #E1EBE2;
-  --tint-a: #E2EBE1;    /* the two card tints of the home grid */
-  --tint-b: #EFE6DC;
+  --accent-soft: #EBE7DC;
+  --tint-a: #E3DFD3;    /* the two card tints of the home grid */
+  --tint-b: #DDE3E7;
+  --pf-art: #B23A32; --pf-vein: #3D6C98; --pf-nerve: #A9851F; --pf-bone: #DDD8C9; --pf-bone-line: #8E8672; --pf-skin: #F1EADD; --pf-fluid: #CCDDE8; --pf-organ: #DCCBBF; --pf-heart: #D9A9A0;
+  --brand: #BF5700;      /* burnt orange, used solid and never tinted; charcoal #333F48 is the ink */
+  --brand-ink: #FFFFFF;
   --chart-1: #5E8CB0;   /* chart series: validated for chroma, lightness band and 3:1 contrast on the surface */
   --c-wnl: #5D8A6E;     --c-wnl-bg: #E2ECE4;
   --c-bl: #A08F3C;      --c-bl-bg: #F1ECD6;
@@ -21,24 +24,24 @@
   --c-mod: #BD7355;     --c-mod-bg: #F5E3DA;
   --c-sev: #B35F5C;     --c-sev-bg: #F4DEDC;
   --c-high: #7E7EAE;    --c-high-bg: #E7E6F2;
-  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-doc: 'Source Serif 4', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Libre Franklin', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-doc: 'Charis SIL', Georgia, 'Iowan Old Style', 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --cw: 66px;           /* width of one value box in an index row */
   --r: 10px;            /* card radius */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1B1715; --surface: #272120; --surface-2: #322A27; --ink: #F1E9DE; --ink-2: #CFC5B8; --muted: #9C9186;
-    --line: #3A322E; --line-strong: #544A44; --accent: #9DB59A; --accent-ink: #18201A; --accent-soft: #2B362D; --chart-1: #8FB0CB; --tint-a: #2B352D; --tint-b: #382D28;
+    --bg: #1E262C; --surface: #283239; --surface-2: #333F48; --ink: #F4F2EC; --ink-2: #CDD4D9; --muted: #95A1AA;
+    --line: #3A464E; --line-strong: #53616B; --accent: #E67A2E; --accent-ink: #1E262C; --accent-soft: #37434C; --chart-1: #8FB0CB; --tint-a: #333F48; --tint-b: #3D3A33; --pf-art: #E58A80; --pf-vein: #86B6E0; --pf-nerve: #DDBE5E; --pf-bone: #55626B; --pf-bone-line: #9CADB7; --pf-skin: #36424A; --pf-fluid: #2E4A5D; --pf-organ: #6A625B; --pf-heart: #6B4A46;
     --c-wnl: #8FBE9F; --c-wnl-bg: #23342A; --c-bl: #CDBB67; --c-bl-bg: #373219; --c-mild: #D7B06D; --c-mild-bg: #3A2F17;
     --c-mod: #D99A7B; --c-mod-bg: #3E2A1E; --c-sev: #D98A86; --c-sev-bg: #402424; --c-high: #B0AEDC; --c-high-bg: #2D2C45;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1B1715; --surface: #272120; --surface-2: #322A27; --ink: #F1E9DE; --ink-2: #CFC5B8; --muted: #9C9186;
-  --line: #3A322E; --line-strong: #544A44; --accent: #9DB59A; --accent-ink: #18201A; --accent-soft: #2B362D; --chart-1: #8FB0CB; --tint-a: #2B352D; --tint-b: #382D28;
+  --bg: #1E262C; --surface: #283239; --surface-2: #333F48; --ink: #F4F2EC; --ink-2: #CDD4D9; --muted: #95A1AA;
+  --line: #3A464E; --line-strong: #53616B; --accent: #E67A2E; --accent-ink: #1E262C; --accent-soft: #37434C; --chart-1: #8FB0CB; --tint-a: #333F48; --tint-b: #3D3A33; --pf-art: #E58A80; --pf-vein: #86B6E0; --pf-nerve: #DDBE5E; --pf-bone: #55626B; --pf-bone-line: #9CADB7; --pf-skin: #36424A; --pf-fluid: #2E4A5D; --pf-organ: #6A625B; --pf-heart: #6B4A46;
   --c-wnl: #8FBE9F; --c-wnl-bg: #23342A; --c-bl: #CDBB67; --c-bl-bg: #373219; --c-mild: #D7B06D; --c-mild-bg: #3A2F17;
   --c-mod: #D99A7B; --c-mod-bg: #3E2A1E; --c-sev: #D98A86; --c-sev-bg: #402424; --c-high: #B0AEDC; --c-high-bg: #2D2C45;
   color-scheme: dark;
@@ -2670,7 +2673,7 @@ body.has-pop { overflow: hidden; }
 .home.searching > :not(.home-top) { display: none; }
 .home-grid, .home-record { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ht, .ht.tool { border: 0; border-radius: 16px; background: var(--tint-b); padding: 14px 14px 12px; gap: 6px; }
-.home-grid .ht:nth-child(4n+1), .home-grid .ht:nth-child(4n), .home-record .ht:nth-child(odd) { background: var(--tint-a); }
+.home-grid .ht:nth-child(4n+1), .home-grid .ht:nth-child(4n+2), .home-record .ht:nth-child(odd) { background: var(--tint-a); }
 .ht:hover, .ht:focus-visible { transform: none; box-shadow: 0 0 0 2px var(--accent); }
 .ht-head { gap: 10px; align-items: flex-start; }
 .ht-name { display: grid; gap: 6px; min-width: 0; }
@@ -2684,9 +2687,9 @@ body.has-pop { overflow: hidden; }
   .ht-icon, .ht-sub, .ht-links, .ht-tag { display: none; }
 }
 @media (min-width: 760px) { .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .home-record { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ht-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(odd) { background: var(--tint-a); } }
+  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(even) { background: var(--tint-a); } }
 @media (min-width: 1100px) { .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(8n+1), .home-grid .ht:nth-child(8n+3), .home-grid .ht:nth-child(8n+6), .home-grid .ht:nth-child(8n) { background: var(--tint-a); } }
+  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(8n+1), .home-grid .ht:nth-child(8n+2), .home-grid .ht:nth-child(8n+4), .home-grid .ht:nth-child(8n+7) { background: var(--tint-a); } }
 :root[data-mode="home"] .brand { visibility: hidden; }
 /* rows: search results and the list of an area's topics */
 .ix-list { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
@@ -2814,3 +2817,101 @@ body.has-pop { overflow: hidden; }
 .cm-tdr { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: baseline; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
 .cm-tdr span { font-size: 12px; color: var(--muted); } .cm-tdr b { font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; } .cm-tdr i { grid-column: 1 / -1; font-style: normal; font-size: 11px; color: var(--muted); }
 .cm-tdr.off { border-color: var(--c-mild); background: var(--c-mild-bg); }
+
+/* ---- v8.13: burnt orange and charcoal. The orange is used solid (the dot, the Continue bar, the active tab); the soft tones are limestone and grey ---- */
+.home-word i { background: var(--brand); }
+.home-continue { background: var(--brand); color: var(--brand-ink); }
+.home-continue .k { color: var(--brand-ink); opacity: 0.88; }
+.home-continue::after { color: var(--brand-ink); opacity: 0.88; }
+.home-continue:hover { filter: brightness(1.06); }
+.brand svg { color: var(--brand); }
+@media (max-width: 759px) { .tb[aria-current="page"] { background: var(--brand); color: var(--brand-ink); } }
+.home-word { font-weight: 800; }
+
+/* the interpreter is the one tool on the page: a solid burnt-orange banner across the top of the grid */
+.home .home-grid > .ht.tool { grid-column: 1 / -1; background: var(--brand); color: var(--brand-ink); min-height: 0; }
+.home .home-grid > .ht.tool h3, .home .home-grid > .ht.tool .ht-badge, .home .home-grid > .ht.tool .ht-sub { color: var(--brand-ink); }
+.home .home-grid > .ht.tool .hi-line { stroke: var(--brand-ink); } .home .home-grid > .ht.tool .hi-axis { stroke: rgba(255, 255, 255, 0.5); } .home .home-grid > .ht.tool .hi-fill { fill: rgba(255, 255, 255, 0.18); stroke: var(--brand-ink); }
+.home .home-grid > .ht.tool .ht-link { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.5); color: var(--brand-ink); }
+.home .home-grid > .ht.tool .ht-link:hover, .home .home-grid > .ht.tool .ht-link:focus-visible { background: var(--brand-ink); color: var(--brand); border-color: var(--brand-ink); }
+.home .home-grid > .ht.tool:hover, .home .home-grid > .ht.tool:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
+@media (max-width: 759px) { .home .home-grid > .ht.tool { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 12px; } .home .home-grid > .ht.tool .ht-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; } .home .home-grid > .ht.tool::after { content: '›'; font-size: 22px; line-height: 1; } }
+@media (min-width: 760px) { .home .home-grid > .ht.tool { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 18px; padding: 14px 18px; }
+  .home .home-grid > .ht.tool > * { grid-column: auto; grid-row: 1; } .home .home-grid > .ht.tool .ht-sub { min-height: 0; -webkit-line-clamp: 2; } .home .home-grid > .ht.tool .ht-links { grid-template-columns: repeat(4, auto); align-self: center; } }
+@media (min-width: 760px) and (max-width: 1099px) { .home .home-grid > .ht.tool .ht-links { grid-template-columns: repeat(2, auto); } }
+.home-h, .home-labs h3 { color: var(--accent); }
+
+/* ---- v8.13: procedures. Every page has the same four tools: at a glance, the approaches, the checklist, the one-pager ---- */
+.pr-fig { gap: 12px; }
+.pr-two { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 720px) { .pr-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pr-two.one { grid-template-columns: minmax(0, 1fr); } }
+.pr-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 14px; min-width: 0; display: grid; gap: 6px; align-content: start; }
+.pr-card.ind { border-top: 3px solid var(--accent); } .pr-card.con { border-top: 3px solid var(--ink-2); }
+.pr-fig h4 { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+.pr-fig h5 { font-size: 12.5px; font-weight: 700; margin: 4px 0 0; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.pr-card.con h5::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c-sev); flex: none; } .pr-card.con h5 + ul.pr-rel { margin-top: 0; }
+.pr-card.con h5:nth-of-type(2)::before { background: var(--c-mod); border-radius: 2px; transform: rotate(45deg); }
+.pr-card.con h5:only-of-type::before { background: var(--c-mod); border-radius: 2px; transform: rotate(45deg); }
+.pr-card.con ul.pr-abs ~ h5::before { background: var(--c-mod); }
+.learn-body .pr-fig ul, .learn-body .pr-fig ol { margin: 0; padding-left: 1.15em; display: grid; gap: 3px; }
+.learn-body .pr-fig li, .learn-body .pr-fig p { font-size: 14px; line-height: 1.45; max-width: none; margin: 0; }
+.pr-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px; }
+.pr-num { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; background: var(--tint-a); min-width: 0; }
+.pr-num i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); } .pr-num b { font-size: 14px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.pr-seg .ch { font-size: 13.5px; }
+.pr-pic { min-width: 0; } .pr-pic[hidden] { display: none; }
+.pr-ap-out { display: grid; gap: 8px; min-width: 0; align-content: start; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 14px; }
+.pr-ap-out h4 { font-family: var(--font-doc); font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.learn-body .pr-fig p.pr-where { color: var(--ink-2); font-size: 13.5px; }
+.pr-sub { display: grid; gap: 3px; min-width: 0; align-content: start; }
+.pr-pc { display: grid; gap: 8px 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); padding-top: 6px; border-top: 1px solid var(--line); }
+.pr-sub.good h5::before, .pr-sub.bad h5::before { font-weight: 800; width: 1em; text-align: center; } .pr-sub.good h5::before { content: '+'; color: var(--c-wnl); } .pr-sub.bad h5::before { content: '−'; color: var(--c-sev); }
+.pr-more { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.pr-more > summary { cursor: pointer; padding: 9px 14px; font-size: 13.5px; font-weight: 600; color: var(--ink); list-style-position: inside; }
+.pr-more[open] > summary { border-bottom: 1px solid var(--line); }
+.pr-scroll { padding: 8px 12px 12px; min-width: 0; } .pr-scroll table { min-width: 560px; } .learn-body .pr-scroll .edu-tbl th, .learn-body .pr-scroll .edu-tbl td { font-size: 13px; line-height: 1.4; }
+/* the checklist */
+.pr-check-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 2; background: var(--surface-2); border-radius: 12px; padding: 8px 12px; box-shadow: 0 1px 0 var(--line), 0 6px 14px rgba(0, 0, 0, 0.08); }
+.pr-check-n { font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; } .pr-check-n b { color: var(--ink); }
+.pr-bar { flex: 1 1 80px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; min-width: 60px; } .pr-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width 0.2s; }
+.pr-check.done .pr-bar i { background: var(--c-wnl); }
+.pr-phase { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 10px 14px 12px; display: grid; gap: 6px; min-width: 0; }
+.pr-phase h4 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; color: var(--accent); } .pr-phase-n { font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--muted); font-weight: 600; }
+.pr-phase.done { border-color: var(--c-wnl); } .pr-phase.done .pr-phase-n { color: var(--c-wnl); }
+.learn-body .pr-check ul { list-style: none; padding-left: 0; gap: 0; }
+.pr-check li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 0; border-top: 1px solid var(--line); } .pr-check li:first-child { border-top: 0; }
+.pr-check input[type="checkbox"] { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; } .pr-check label { cursor: pointer; }
+.pr-check input:checked + label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+/* the one-pager */
+.pr-one-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; } .pr-one-bar .fine { flex: 1 1 260px; min-width: 0; }
+.pr-one-stage { overflow: hidden; background: #fff; border-radius: 0 0 11px 11px; } .pr-one-hold { display: block; width: 816px; transform-origin: 0 0; color: #333f48; font-size: 10.4px; line-height: 1.34; text-align: left; }
+/* the directory and the calculator */
+.pr-dir { gap: 14px; } .pr-dir-g { display: grid; gap: 6px; min-width: 0; }
+@media (min-width: 900px) { .pr-dir { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.pr-lido-in { display: flex; align-items: center; gap: 8px; font-size: 14px; } .pr-lido-in label { font-weight: 600; }
+.pr-lido-in input { width: 90px; font: inherit; font-size: 16px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pr-lido-out { display: grid; gap: 8px; } .pr-lido-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+.pr-lido { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); } .pr-lido span { font-size: 12px; color: var(--ink-2); } .pr-lido b { font-size: 19px; font-variant-numeric: tabular-nums; } .pr-lido i { font-style: normal; font-size: 12px; color: var(--muted); }
+.learn-body .pr-fig p.pr-err { color: var(--c-sev); font-weight: 600; }
+/* the landmark drawings */
+.an-fig .pf-svg { max-width: 520px; margin-inline: auto; }
+.pf-t { font-family: var(--font-ui); font-size: 9.5px; fill: var(--ink-2); } .pf-h { font-family: var(--font-ui); font-size: 10.5px; font-weight: 700; fill: var(--ink); } .pf-c { font-family: var(--font-ui); font-size: 9.5px; fill: var(--ink); font-weight: 700; }
+.pf-t, .pf-c { paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; }
+.pr-pic { display: grid; gap: 6px; align-content: start; } .learn-body .pr-fig p.pr-cap { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.pf-k { font-family: var(--font-ui); font-size: 9px; font-weight: 700; fill: var(--ink-2); } .pf-k.a { fill: var(--pf-art); } .pf-k.v { fill: var(--pf-vein); } .pf-k.n { fill: var(--pf-nerve); }
+.pf-bone { fill: none; stroke: var(--pf-bone-line); stroke-width: 3; stroke-linecap: round; } .pf-bone.thick { stroke-width: 7; } .pf-bonef { fill: var(--pf-bone); stroke: var(--pf-bone-line); stroke-width: 1.2; }
+.pf-muscle { fill: none; stroke: var(--pf-organ); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .pf-tendon { fill: none; stroke: var(--pf-bone-line); stroke-width: 3; stroke-linecap: round; }
+.pf-art { fill: none; stroke: var(--pf-art); stroke-width: 4; stroke-linecap: round; } .pf-art.dim { opacity: 0.45; } .pf-art.dash { stroke-width: 2; stroke-dasharray: 4 3; }
+.pf-vein { fill: none; stroke: var(--pf-vein); stroke-width: 6; stroke-linecap: round; } .pf-nerve { fill: none; stroke: var(--pf-nerve); stroke-width: 2.5; stroke-linecap: round; }
+.pf-lig { fill: none; stroke: var(--ink-2); stroke-width: 1.3; stroke-dasharray: 5 4; } .pf-tick { fill: none; stroke: var(--ink-2); stroke-width: 1.2; } .pf-lead { stroke: var(--line-strong); stroke-width: 1; } .pf-div { stroke: var(--line-strong); stroke-width: 1; }
+.pf-mark { fill: var(--ink); } .pf-alt { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 2 2; }
+.pf-skin { fill: var(--pf-skin); stroke: var(--pf-bone-line); stroke-width: 1.4; } .pf-skinl { fill: none; stroke: var(--pf-bone-line); stroke-width: 2.4; stroke-linecap: round; }
+.pf-fluid { fill: var(--pf-fluid); stroke: none; } .pf-cord { stroke: none; fill: none; } .pf-cordf { fill: var(--pf-nerve); opacity: 0.8; } .pf-ligl { stroke: var(--pf-organ); stroke-width: 4; } .pf-flav { stroke: var(--pf-nerve); stroke-width: 2.2; }
+.pf-probe { fill: var(--ink-2); stroke: var(--ink); stroke-width: 1; opacity: 0.85; }
+.pf-dot.v { fill: var(--pf-vein); } .pf-dot.a { fill: var(--pf-art); } .pf-dot.n { fill: var(--pf-nerve); }
+.pf-ribl { fill: none; stroke: var(--pf-bone); stroke-width: 7; stroke-linecap: round; } .pf-safe { fill: var(--accent); opacity: 0.16; stroke: none; }
+.pf-organ { fill: var(--pf-organ); stroke: var(--pf-bone-line); stroke-width: 1; } .pf-organ.dash { fill: none; stroke-dasharray: 3 3; } .pf-heart { fill: var(--pf-heart); stroke: var(--pf-art); stroke-width: 1.2; }
+.pf-cart { fill: var(--pf-bone); stroke: var(--pf-bone-line); stroke-width: 1.4; } .pf-cart.ring { fill: var(--pf-skin); } .pf-memb { fill: var(--pf-fluid); stroke: var(--pf-bone-line); stroke-width: 1; } .pf-cut { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 3; }
+.pf-needle line { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; } .pf-needle polygon { fill: var(--muted); } .pf-needle .pf-ring { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.pf-needle.on line { stroke: var(--ink); stroke-width: 3.2; } .pf-needle.on polygon { fill: var(--ink); } .pf-needle.on .pf-ring { fill: var(--accent); stroke: var(--ink); stroke-width: 1.8; }
+.pf-spot circle { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .pf-spot.on circle { fill: var(--accent); stroke: var(--ink); stroke-width: 2; } .pf-spot.on text { fill: var(--ink); font-weight: 700; } .pf-spot circle, .pf-needle circle { paint-order: normal; }

@@ -128,7 +128,8 @@ async function saveFile(name, text, mime) {
       const d = await window.claude.use('downloads');
       if (d && typeof d.save === 'function') {
         try { await d.save({ filename: name, data: text }); toast('Saved ' + name); return; }
-        catch (e) { if (e && (e.code === 'declined' || e.code === 'rate_limited')) { toast(e.code === 'declined' ? 'Save cancelled' : 'Try again in a moment'); return; } }
+        catch (e) { if (e && (e.code === 'declined' || e.code === 'rate_limited')) { toast(e.code === 'declined' ? 'Save cancelled' : 'Try again in a moment'); return; }
+          if (e && (e.code === 'extension_not_enabled' || e.code === 'rejected_extension')) { toast('That kind of file cannot be saved from this view'); return; } }
       }
     }
   } catch (e) { /* fall through */ }

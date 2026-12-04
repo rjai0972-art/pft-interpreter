@@ -81,7 +81,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.12)
+## How the reading is built (version 8.13)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -562,6 +562,28 @@ volume clamp on a finger in cross-section, with the Physiocal interval and the h
 "PiCCO and VolumeView" draws the transpulmonary thermodilution curve for a patient set by three sliders and
 writes out how the output and two times give the blood in the heart and the water in the lungs. Each page has
 pearls, folded detail and its sources. The tidal-volume challenge in the older scenario lab now uses 2.5 points
-for SVV (3.5 is the mark for PPV). `extras/` holds a reworked Anki deck
+for SVV (3.5 is the mark for PPV). Version 8.13 adds a twelfth area, Procedures, and a new colour scheme.
+The area holds twenty-three procedures a pulmonary and critical care fellow is expected to do or supervise:
+central venous, dialysis, arterial and pulmonary artery catheters, intraosseous access; intubation, percutaneous
+tracheostomy and the emergency front-of-neck airway; thoracentesis, chest tube, decompression of a tension
+pneumothorax, the indwelling pleural catheter and intrapleural tPA with DNase; bronchoscopy with lavage,
+bronchoscopic biopsy and EBUS-TBNA; paracentesis and lumbar puncture; pericardiocentesis, cardioversion with
+transcutaneous pacing and the transvenous wire; prone positioning and the apnoea test. Every page is built the
+same way. Indications and contraindications are at the top, the absolute apart from the relative, with the
+numbers worth knowing. The approaches (internal jugular, subclavian or femoral; landmarks or ultrasound for a
+lumbar puncture) are a control: choosing one shows its landmarks on a drawing with the site marked, the
+technique, and the case for and against, and a folded table sets them side by side. Then come the steps, a
+checklist in phases that can be ticked through at the bedside and cleared for the next patient, what to watch
+during and after, complications with what to do, pearls, and a one-pager: the whole procedure on a single
+US letter sheet, previewed on the page and saved as a web page that prints on one side (its type steps down
+until it fits, so a different typeface on another machine cannot push it to a second page). A first page
+carries a directory, the checklist every procedure shares, the lidocaine ceiling by weight (rounded down),
+and bleeding risk in one table. The search on the home page reads the approaches and checklists as well as
+the text. Ticks are kept until the app is closed and nothing is stored. The colours are now burnt orange
+(#BF5700) and charcoal (#333F48) on a limestone ground, with Libre Franklin for the interface and Charis SIL
+for titles; the dark theme is the charcoal with a lighter orange for text. The interpreter is a solid orange
+banner above the twelve area cards. The severity colours of a reading are unchanged. Only colours and
+typefaces were taken: no institution's name, seal or logo appears, and the home page says the app is a
+fellow's own study aid. `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
 dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).

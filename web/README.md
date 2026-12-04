@@ -628,3 +628,42 @@ Tests: `tests/cmon.test.js` (104: the monitors and every rule, the chooser for a
 SVV condition and edge, the sensor map, the cuff, thermodilution there and back for five patients with the curve's transit time and
 tail, the pages), `tests/e2e15.js` (111: the home page wide and on a phone, search, Continue, every area as a list, the tab bar, both
 themes, the six tools end to end, nothing stored); `e2e7.js` and `e2e11.js` count twenty-five topics in the monitoring area.
+
+v8.13, procedures and the burnt-orange theme.
+*The records.* `src/proc.js`, `proc2.js`, `proc3.js` (one build placeholder, `/*PROC*/`, after `/*LINES*/`; `PFT_PROC`, node-testable).
+A record is `{ title, short, kicker, lead, ind[], contra{abs[],rel[]}, apLabel, aps[{id,name,where,marks[],how[],good[],bad[],steps?[]}],
+fig?, equip[], steps?[], check[{phase,items[]}], monitor[], comps[[name,text]], pearls[], nums[[label,value]], links[[topic,label,note]],
+src[] }`; `add(id, rec)` files it and `GROUPS` orders the 24 ids in eight groups. A record with `blocks` is used as written
+(`proc_start`). `topic(id)` turns a record into Learn blocks with four widgets (`procglance:<id>`, `procap:<id>`, `proccheck:<id>`,
+`procone:<id>`) and a last block `{ find }` that draws nothing and lets the home search read what the widgets draw. `checklist(id)`
+gives phases of `{ key, text }` (keys are `id:phase:item`), `countChecks(id)`, `compare(id)` a table with a row per approach.
+`lido(wt, pct, epi)` → `{ mg, ml, capped }` or `{ error }` from `LIDO` (4.5 mg/kg to 300 mg plain, 7 mg/kg to 500 mg with adrenaline;
+20–300 kg; a comma is a decimal point), `lidoTable(wt)`. The sheet: `OP_CSS` (scoped to `.op-sheet`, 816 × 1056 px, two balanced
+columns with the approaches table across both, print rules for a letter page with no margin), `onePagerBody(id)` (one `<article>`),
+`onePager(id)` (a whole document with `OP_FIT`, a few lines that start the type at 12 px and step it down until the sheet is no taller
+than a page, run again when the typeface has loaded), `fileName(id)`, `opSize`/`opScale` (the type size used if scripts are off).
+`P.topics`, `P.groups`, `P.count` are built at the end of `proc3.js`.
+*Interface.* `src/ui_4v_proc.js` (after `ui_4u_lines.js`; `procWidget` is last in the widget chain of `eduBlocks`). `procGlanceFig`
+(`[data-pr-glance=id]`, `.pr-card.ind`, `ul.pr-abs`, `ul.pr-rel`, `.pr-num`), `procApFig` (`[data-pr-ap=id]`, `[data-pr-ap-btn=ap]`,
+`[data-pr-ap-out][data-pr-ap-on]`, `.pr-pic` hidden when the approach has no drawing, `[data-pr-cap]`, `details[data-pr-cmp=id]`),
+`procCheckFig` (`[data-pr-check=id][data-pr-total]`, `[data-pr-item=key]`, `[data-pr-done]`, `[data-pr-phase=n]`, `[data-pr-reset=id]`),
+`procOneFig` (`[data-pr-one=id]`, `[data-pr-save=id]` → `saveFile(name, html, 'text/html')`, `details[data-pr-prev=id]`,
+`.pr-one-stage[data-pr-k][data-pr-h]`; the sheet is in a shadow tree on `.pr-one-hold`, so page styles cannot reach it), `procDirFig`
+(`[data-pr-dir]`, `[data-pr-go=id]`), `procLidoFig` (`[data-pr-wt]`, `[data-pr-lido=0..3][data-mg][data-ml]`, `[data-pr-lido-err]`).
+State is `PRS` (the approach chosen per page, ticks by key, the weight, which previews are open) and lives in memory only.
+The drawings are SVG in a 340 × 230 frame, one function per region, the patient's right seen from the front: `pfNeck`, `pfClav`,
+`pfGroin` (vein or artery), `pfWrist`, `pfSpine`, `pfPleura` (a section through the chest wall and the side of the chest), `pfAbdomen`,
+`pfLarynx`, `pfHeart`. `procFigure(fig, approach, id)` picks one and marks the chosen site (`.pf-needle.on`, `.pf-spot.on`); the
+caption is `svg.__cap`, printed under the drawing. Labels carry a halo so they stay legible over lines; a test keeps every label
+inside the frame. Colours of vessels and bone are `--pf-*` tokens with a dark set.
+*Theme.* Tokens in `style.css`: light `--bg #F5F3EE`, `--ink #333F48`, `--accent #BF5700`, `--tint-a #E3DFD3`, `--tint-b #DDE3E7`;
+dark `--bg #1E262C`, `--surface #283239`, `--accent #E67A2E`; `--brand #BF5700` with `--brand-ink #FFFFFF` in both, used solid only
+(the dot, the Continue bar, the active tab, the interpreter banner). `--font-ui` Libre Franklin, `--font-doc` Charis SIL (Google Fonts;
+the desktop build drops the links and falls back to system faces). The interpreter tile is `.home-grid > .ht.tool`, a banner across the
+grid, so the checker of two tones counts from the second child. `saveFile` now tells the reader when a file type cannot be saved in the
+current view instead of falling through. Home: `HOME_AREAS` gains `proc` (icon `needle`, setting `bedside`).
+Tests: `tests/proc.test.js` (528: every record has every part, the pages, the checklists and their keys, the lidocaine arithmetic,
+every sheet's markup, the figures the text quotes against their sources, the writing), `tests/e2e16.js` (224: both themes, the banner
+and the grid, search, all 23 pages with each approach clicked and each drawing's labels measured, the checklist through a session and
+a reload, the preview isolated from page styles, Save, every sheet as its own page at one letter page on screen and as a one-page PDF,
+a wider typeface, a phone); `e2e15.js`, `e2e10.js`, `e2e6.js` and `e2e7.js` follow the new colours, thirteen tiles and twelve areas.

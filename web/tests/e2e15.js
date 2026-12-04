@@ -23,11 +23,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the home page, wide
   ok(/^PulmCrit Daddy$/.test(await D.txt('.home-word')) && /fellow/.test(await D.txt('.home-tag')) && await D.count('#home-search') === 1 && await D.mode() === 'home', 'the home page opens on the wordmark, a line under it and the search field');
-  ok(await D.count('[data-home-grid] > [data-home-tile]') === 12 && await D.count('[data-home-record] > [data-home-tile]') === 3 && await D.count('.home-h') === 2, 'twelve area cards and three record cards under small headings');
-  ok(await page.$$eval('[data-home-grid] > [data-home-tile] .ht-n', a => a.filter(e => /^\d+ topics?$/.test(e.textContent)).length) === 11 && /^25 topics$/.test(await D.txt('[data-home-tile="monitor"] .ht-n')), 'each area card says how many topics it holds; monitoring now has 25');
+  ok(await D.count('[data-home-grid] > [data-home-tile]') === 13 && await D.count('[data-home-grid] > [data-home-tile].learn') === 12 && await D.count('[data-home-record] > [data-home-tile]') === 3 && await D.count('.home-h') === 2, 'the interpreter, twelve area cards and three record cards under small headings');
+  ok(await page.$$eval('[data-home-grid] > [data-home-tile] .ht-n', a => a.filter(e => /^\d+ topics?$/.test(e.textContent)).length) === 12 && /^25 topics$/.test(await D.txt('[data-home-tile="monitor"] .ht-n')), 'each area card says how many topics it holds; monitoring now has 25');
   ok(!(await D.shown('.tabbar')) && await D.shown('header.top .views') && !(await D.shown('.brand')) && await D.shown('#find'), 'wide: the header keeps its sections, the tab bar is absent, and the brand gives way to the wordmark on the home page');
-  ok(await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(27, 23, 21)' && await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#9DB59A', 'the dark theme is the warm one with the sage accent');
-  const tints = await page.$$eval('[data-home-grid] > [data-home-tile]', a => a.map(e => getComputedStyle(e).backgroundColor));
+  ok(await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(30, 38, 44)' && await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#E67A2E', 'the dark theme is charcoal with the lighter orange (v8.13)');
+  const tints = await page.$$eval('[data-home-grid] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
   ok(new Set(tints).size === 2 && tints[0] !== tints[1] && tints[0] === tints[5], 'the cards alternate between two tints');
   ok(await D.count('[data-home-resume]') === 0, 'no Continue bar before anything has been opened');
 
@@ -75,7 +75,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const ph = await pctx.newPage(); const perrs = []; ph.on('pageerror', e => perrs.push(e.message)); const P = mk(ph);
   await ph.goto(FILE); await ph.waitForSelector('[data-home]');
   ok(await P.shown('.tabbar') && await P.count('.tb') === 4 && !(await P.shown('header.top .views')) && !(await P.shown('.brand')) && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'home', 'phone: a tab bar of four replaces the header sections');
-  const boxes = await ph.$$eval('[data-home-grid] > [data-home-tile]', a => a.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
+  const boxes = await ph.$$eval('[data-home-grid] > [data-home-tile].learn', a => a.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
   ok(boxes[0].y === boxes[1].y && boxes[1].x > boxes[0].x + boxes[0].w && boxes[2].y > boxes[0].y && boxes.every(b => b.h <= 125 && b.w < 195), 'the cards sit two to a row and are short');
   ok(boxes.filter(b => b.y + b.h <= 844).length >= 6, 'six or more areas fit on the first screen');
   ok(!(await P.shown('[data-home-tile="hemo"] .ht-sub')) && !(await P.shown('[data-home-tile="hemo"] .ht-links')) && !(await P.shown('[data-home-tile="hemo"] .ht-icon')) && /^13 topics$/.test(await P.txt('[data-home-tile="hemo"] .ht-n')), 'a card is its name and its count; the description and quick links are for wide screens');
@@ -89,7 +89,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await P.count('.learn-index .ln-btn[data-topic]') === 25 && await P.over() === 0 && await ph.$$eval('.learn-index .ln-group h3', a => a.map(e => e.textContent).indexOf('Cardiac output without a Swan')) === 4, 'the monitoring list: 25 rows, the new group after the lines');
   const rows = await ph.$$eval('.learn-index .ln-btn', a => a.slice(0, 4).map(e => e.getBoundingClientRect().height)); ok(rows.every(h => h >= 40 && h <= 70), 'rows are a comfortable size to tap');
   await ph.click('.learn-index .ln-btn[data-topic="mon_co"]'); await ph.waitForSelector('[data-cm-pick]'); ok(await P.over() === 0 && await P.shown('[data-learn-back]'), 'a row opens its page');
-  await ph.click('#theme'); await ph.waitForTimeout(150); ok(await ph.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#557A5E' && await ph.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(243, 240, 234)', 'the theme button still switches; the light theme keeps its paper and takes the sage accent');
+  await ph.click('#theme'); await ph.waitForTimeout(150); ok(await ph.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#BF5700' && await ph.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(245, 243, 238)', 'the theme button still switches; the light theme is limestone with burnt orange (v8.13)');
   for (const t of ['mon_flotrac', 'mon_cuff', 'mon_tptd']) { await P.go(t); ok(await P.over() === 0, t + ' fits a phone'); }
   await ph.setViewportSize({ width: 360, height: 740 }); await P.go('mon_co'); ok(await P.over() === 0, 'and 360 px'); await ph.click('.tb[data-tab="home"]'); await ph.waitForSelector('[data-home]'); ok(await P.over() === 0, 'home at 360 px');
   ok(perrs.length === 0, 'no errors on the phone: ' + perrs.join(' | '));

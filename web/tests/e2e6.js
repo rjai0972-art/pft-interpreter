@@ -243,14 +243,14 @@ let pageRef = null;
   ok(await page.locator('#theme').innerText() === 'Dark theme', 'theme button offers the dark theme on a light system');
   await page.locator('#theme').click();
   ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark', 'dark theme applied');
-  ok(/rgb\(27, 23, 21\)/.test(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)), 'warm dark background');
+  ok(/rgb\(30, 38, 44\)/.test(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)), 'charcoal dark background (v8.13)');
   ok(await page.evaluate(() => localStorage.getItem('pft.theme.v1')) === '"dark"', 'the theme is written to storage');
   await page.waitForTimeout(300);   // let the storage service commit the preference before the page goes away
   await page.reload(); await page.waitForSelector('[data-home]'); await page.evaluate(() => window.__pft.setMode('case')); await page.waitForSelector('#top');
   const remembered = await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'dark', null, { timeout: 4000 }).then(() => true, () => false);   // the boot script applies the saved theme once it runs
   ok(remembered, 'theme remembered');
   await page.locator('#theme').click();
-  ok(/rgb\(243, 240, 234\)/.test(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)), 'linen background');
+  ok(/rgb\(245, 243, 238\)/.test(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)), 'limestone background (v8.13)');
 
   // ---- every example: all sections render, no leaks
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'examples' }));
