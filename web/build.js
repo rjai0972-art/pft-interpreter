@@ -29,6 +29,7 @@ const frag = tpl
   .replace('/*ECHOREAL*/', () => safe(rd('src/echo_real.js')))
   .replace('/*ECHOVALS*/', () => safe(rd('src/echovals.js')))
   .replace('/*MONITOR*/', () => safe(rd('src/monitor.js')))
+  .replace('/*CMON*/', () => safe(rd('src/cmon.js')))
   .replace('/*LINES*/', () => safe(rd('src/lines.js')))
   .replace('/*WAVEREAL*/', () => safe(rd('src/wave_real.js')))
   .replace('/*USREAL*/', () => safe(rd('src/us_real.js')))

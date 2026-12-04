@@ -202,7 +202,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.setViewportSize({ width: 400, height: 800 });
   await home();
   const pt = await boxes('[data-home-grid] > [data-home-tile]');
-  ok(await noSideScroll() && pt.every(b => b.x === pt[0].x && b.w === pt[0].w), 'phone: the home grid is one even column');
+  ok(await noSideScroll() && pt.every(b => Math.abs(b.w - pt[0].w) <= 1 && (b.x === pt[0].x || b.x === pt[1].x)) && pt[0].y === pt[1].y && pt[1].x > pt[0].x + pt[0].w, 'phone: the home grid is two even columns');
   for (const [topic, sel, name] of [['ecmo_lab', '[data-ecmolab]', 'the ECMO lab'], ['echo_views', '[data-echoatlas]', 'the echo atlas'], ['echo_lab', '[data-echolab]', 'the echo lab'], ['hemo_lab', '[data-hemolab]', 'the haemodynamics lab'], ['ecmo_intro', '.gt', 'a reading page']]) {
     await go(topic, sel); await page.waitForTimeout(400);
     ok(await noSideScroll(), 'phone: ' + name + ' does not scroll sideways');

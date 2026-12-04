@@ -24,7 +24,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ the monitoring area has grown
   await home();
   await go('ln_art_patterns', '[data-ln-art]');
-  ok(await page.locator('.ln-btn[data-topic]').count() === 21 && await page.locator('.ln-btn[data-topic^="ln_"]').count() === 8, 'the monitoring area: twenty-one topics, eight of them new');
+  ok(await page.locator('.ln-btn[data-topic]').count() === 25 && await page.locator('.ln-btn[data-topic^="ln_"]').count() === 8, 'the monitoring area: twenty-five topics, eight of them on lines');
   ok(/Waveforms: read and fix/.test(await txt('#main')) && /Lines: putting them in/.test(await txt('#main')), 'in two new groups');
 
   // ================================================================ the arterial gallery

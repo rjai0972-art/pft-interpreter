@@ -18,9 +18,11 @@
   --muted: #8B867B;
   --line: #E1DCD2;
   --line-strong: #C9C2B4;
-  --accent: #6F93B3;
+  --accent: #557A5E;
   --accent-ink: #FFFFFF;
-  --accent-soft: #E3EBF2;
+  --accent-soft: #E1EBE2;
+  --tint-a: #E2EBE1;    /* the two card tints of the home grid */
+  --tint-b: #EFE6DC;
   --chart-1: #5E8CB0;   /* chart series: validated for chroma, lightness band and 3:1 contrast on the surface */
   --c-wnl: #5D8A6E;     --c-wnl-bg: #E2ECE4;
   --c-bl: #A08F3C;      --c-bl-bg: #F1ECD6;
@@ -36,16 +38,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1F1E1B; --surface: #27251F; --surface-2: #302D27; --ink: #ECE6DA; --ink-2: #C7BFB0; --muted: #918A7C;
-    --line: #3A362E; --line-strong: #514B41; --accent: #A7C1D6; --accent-ink: #1B2129; --accent-soft: #2C343B; --chart-1: #8FB0CB;
+    --bg: #1B1715; --surface: #272120; --surface-2: #322A27; --ink: #F1E9DE; --ink-2: #CFC5B8; --muted: #9C9186;
+    --line: #3A322E; --line-strong: #544A44; --accent: #9DB59A; --accent-ink: #18201A; --accent-soft: #2B362D; --chart-1: #8FB0CB; --tint-a: #2B352D; --tint-b: #382D28;
     --c-wnl: #8FBE9F; --c-wnl-bg: #23342A; --c-bl: #CDBB67; --c-bl-bg: #373219; --c-mild: #D7B06D; --c-mild-bg: #3A2F17;
     --c-mod: #D99A7B; --c-mod-bg: #3E2A1E; --c-sev: #D98A86; --c-sev-bg: #402424; --c-high: #B0AEDC; --c-high-bg: #2D2C45;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1F1E1B; --surface: #27251F; --surface-2: #302D27; --ink: #ECE6DA; --ink-2: #C7BFB0; --muted: #918A7C;
-  --line: #3A362E; --line-strong: #514B41; --accent: #A7C1D6; --accent-ink: #1B2129; --accent-soft: #2C343B; --chart-1: #8FB0CB;
+  --bg: #1B1715; --surface: #272120; --surface-2: #322A27; --ink: #F1E9DE; --ink-2: #CFC5B8; --muted: #9C9186;
+  --line: #3A322E; --line-strong: #544A44; --accent: #9DB59A; --accent-ink: #18201A; --accent-soft: #2B362D; --chart-1: #8FB0CB; --tint-a: #2B352D; --tint-b: #382D28;
   --c-wnl: #8FBE9F; --c-wnl-bg: #23342A; --c-bl: #CDBB67; --c-bl-bg: #373219; --c-mild: #D7B06D; --c-mild-bg: #3A2F17;
   --c-mod: #D99A7B; --c-mod-bg: #3E2A1E; --c-sev: #D98A86; --c-sev-bg: #402424; --c-high: #B0AEDC; --c-high-bg: #2D2C45;
   color-scheme: dark;
@@ -2653,6 +2655,175 @@ body.has-pop { overflow: hidden; }
 .sw-balloon input[type=range] { flex: 1 1 90px; min-width: 70px; max-width: 190px; }
 .sw-layers { gap: 4px 12px; }
 
+/* ---- v8.12: the Rounds look — a wordmark, search, a Continue bar, compact two-tint area cards, list rows, a tab bar on phones ---- */
+.icon-btn { width: 36px; height: 36px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); }
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn svg, .home-search svg, .tb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.home { gap: 14px; }
+.home-top { display: grid; gap: 12px; padding: 6px 2px 0; min-width: 0; }
+.home-word { font-family: var(--font-ui); font-size: clamp(34px, 9.5vw, 54px); font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+.home-word i { display: inline-block; width: 0.19em; height: 0.19em; border-radius: 50%; background: var(--accent); margin-left: 0.07em; }
+.home-tag { font-size: 16px; color: var(--muted); margin-top: -4px; }
+.home-search { position: relative; }
+.home-search input { width: 100%; padding: 12px 14px 12px 44px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 15px; -webkit-appearance: none; appearance: none; }
+.home-search input::placeholder { color: var(--muted); }
+.home-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.home-continue { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--tint-a); color: var(--ink); min-width: 0; }
+.home-continue .k { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); flex: none; }
+.home-continue b { flex: 1 1 auto; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-continue::after { content: '›'; font-size: 22px; line-height: 1; color: var(--muted); }
+.home-continue:hover { filter: brightness(1.05); }
+.home-h { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 6px 2px -4px; }
+.home-labs h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.home .home-chip { font-size: 12.5px; padding: 3px 10px; }
+.home.searching > :not(.home-top) { display: none; }
+.home-grid, .home-record { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ht, .ht.tool { border: 0; border-radius: 16px; background: var(--tint-b); padding: 14px 14px 12px; gap: 6px; }
+.home-grid .ht:nth-child(4n+1), .home-grid .ht:nth-child(4n), .home-record .ht:nth-child(odd) { background: var(--tint-a); }
+.ht:hover, .ht:focus-visible { transform: none; box-shadow: 0 0 0 2px var(--accent); }
+.ht-head { gap: 10px; align-items: flex-start; }
+.ht-name { display: grid; gap: 6px; min-width: 0; }
+.ht-head h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; white-space: normal; overflow: visible; text-wrap: balance; }
+.ht-badge { font-size: 13px; letter-spacing: 0; color: var(--muted); text-transform: none; }
+.ht-n { display: inline-block; } .ht-n::first-letter { text-transform: uppercase; }
+.ht-icon { width: 44px; height: 33px; }
+.ht-link { font-size: 12.5px; }
+@media (max-width: 759px) {
+  .ht { min-height: 88px; align-content: space-between; }
+  .ht-icon, .ht-sub, .ht-links, .ht-tag { display: none; }
+}
+@media (min-width: 760px) { .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .home-record { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ht-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(odd) { background: var(--tint-a); } }
+@media (min-width: 1100px) { .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(8n+1), .home-grid .ht:nth-child(8n+3), .home-grid .ht:nth-child(8n+6), .home-grid .ht:nth-child(8n) { background: var(--tint-a); } }
+:root[data-mode="home"] .brand { visibility: hidden; }
+/* rows: search results and the list of an area's topics */
+.ix-list { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.ix-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); min-width: 0; }
+.ix-row:first-child { border-top: 0; }
+.ix-row:hover { background: var(--surface-2); }
+.ix-row::after { content: '›'; font-size: 20px; line-height: 1; color: var(--muted); flex: none; }
+.ix-tx { flex: 1 1 auto; display: grid; gap: 1px; min-width: 0; }
+.ix-t { font-size: 15.5px; font-weight: 550; min-width: 0; }
+.ix-s { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home.searching .home-progress, .home.searching .home-continue { display: none; }
+.ix-none { padding: 14px; color: var(--muted); font-size: 14px; }
+.ix-back { width: 36px; height: 36px; flex: none; display: inline-grid; place-items: center; padding: 0 0 3px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 26px; line-height: 1; }
+.ix-back:hover { background: var(--surface-2); }
+.learn-index { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.ix-head { display: flex; align-items: center; gap: 8px; }
+.ix-top { display: grid; gap: 4px; padding: 0 2px; }
+.ix-top .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.ix-title { font-family: var(--font-ui); font-size: clamp(26px, 7vw, 38px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
+.ix-count { font-size: 15px; color: var(--muted); }
+.learn-index .learn-nav { display: grid; gap: 12px; background: transparent; border: 0; padding: 0; }
+.learn-index .ln-group h3 { font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 2px 6px; }
+.learn-index .ln-group ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; display: block; }
+.learn-index .ln-group li + li { border-top: 1px solid var(--line); }
+.learn-index .ln-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: 15.5px; font-weight: 550; }
+.learn-index .ln-btn::after { content: '›'; margin-left: auto; font-size: 20px; line-height: 1; color: var(--muted); }
+.learn-index .ln-btn:hover { background: var(--surface-2); }
+.learn-cat-row { flex-wrap: nowrap; }
+/* the tab bar, on phones */
+.tabbar { display: none; }
+@media (max-width: 759px) {
+  .app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  header.top { flex-wrap: wrap; gap: 2px; padding-block: 2px 4px; }
+  header.top .views, .brand p { display: none; }
+  .brand svg { width: 28px; height: 22px; } .brand h1 { font-size: 16px; }
+  .top-actions { display: contents; }                      /* its children sit in the header row, so the heads-up chip can take a line of its own */
+  #hu-chip { order: 9; flex: 0 1 100%; display: flex; justify-content: flex-end; min-width: 0; } #hu-chip:empty { display: none; } #hu-chip > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand { flex: none; margin-right: auto; }
+  #new-case { display: none; } :root[data-mode="case"] #new-case, :root[data-mode="bank"] #new-case { display: inline-flex; }
+  #theme { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; font-size: 0; background: transparent; display: inline-grid; place-items: center; }
+  #theme::before { content: '☼'; font-size: 22px; line-height: 1; color: var(--ink); }
+  .tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 5px; border-radius: 26px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); }
+  .tb { display: grid; justify-items: center; gap: 1px; padding: 6px 2px 5px; border: 0; border-radius: 20px; background: transparent; color: var(--ink-2); font-size: 11.5px; font-weight: 600; }
+  .tb svg { width: 22px; height: 22px; }
+  .tb[aria-current="page"] { background: var(--tint-a); color: var(--accent); }
+}
+
+/* ---- v8.12: cardiac output without a Swan — the chooser, the contour, the SVV checklist, the HemoSphere map, the cuff, the thermodilution curve ---- */
+.cm-fig { display: grid; gap: 10px; min-width: 0; }
+.cm-two { display: grid; gap: 12px 18px; grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+@media (min-width: 860px) { .cm-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cm-col, .cm-out, .cm-in, .cm-ctl { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.cm-lab { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.learn-body .cm-fig p.cm-lab { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+.cm-tg[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+.cm-q .ch { border-radius: 12px; padding: 8px 12px; }
+.an-fig.cm-fig svg.cm-svg { width: 100%; max-width: 560px; height: auto; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.cm-svg text { font-family: var(--font-ui); }
+.cm-ax { font-size: 9.5px; fill: var(--muted); }
+.cm-tx { font-size: 10.5px; fill: var(--ink-2); } .cm-tx.b { font-weight: 600; fill: var(--ink); }
+.cm-grid { stroke: var(--line); stroke-width: 1; }
+.cm-wave { fill: none; stroke: var(--c-sev); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cm-pleth { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.cm-band { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 3; }
+.cm-map { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 5 4; }
+.cm-eq { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.learn-body .cm-fig p.cm-eq { font-size: 13.5px; line-height: 1.5; } .cm-eq b { color: var(--ink); } .cm-eq-s { color: var(--muted); font-size: 12px; }
+.cm-sl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; min-width: 0; }
+.cm-sl-l { font-size: 13px; color: var(--ink-2); } .cm-sl-v { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.cm-sl input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; height: 28px; accent-color: var(--accent); }
+.cm-bars { display: grid; gap: 6px; }
+.cm-bar { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+.cm-bar-t { height: 12px; border-radius: 4px; background: var(--surface-2); overflow: hidden; display: block; }
+.cm-bar-t i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ink-2); } .cm-bar-t i.v0 { background: var(--c-wnl); } .cm-bar-t i.v1 { background: var(--c-mild); } .cm-bar-t i.v2 { background: var(--c-sev); }
+.cm-bar b { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+/* the chooser */
+.cm-tier { display: grid; gap: 6px; min-width: 0; }
+.cm-tier-h { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; margin-top: 6px; } .cm-tier-h b { font-size: 13.5px; } .cm-tier-h span { font-size: 12px; color: var(--muted); }
+.cm-dev { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0; min-width: 0; }
+.cm-dev.pick { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cm-dev.lv0 { opacity: 0.78; }
+.cm-dev-h { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 9px 12px 4px; min-width: 0; }
+.cm-dev-n { font-size: 14.5px; font-weight: 600; min-width: 0; }
+.cm-dev-h .ev-chip { flex: none; }
+.cm-more { border-top: 1px solid var(--line); }
+.cm-more summary { padding: 6px 12px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.cm-more[open] summary { color: var(--ink-2); }
+.learn-body .cm-dev p.cm-dev-b { font-size: 13px; line-height: 1.45; color: var(--ink-2); padding: 0 12px 8px; }
+.learn-body .cm-why { list-style: none; padding: 0 12px 8px; margin: 0; display: grid; gap: 5px; }
+.learn-body .cm-why li { font-size: 13px; line-height: 1.45; padding-left: 12px; border-left: 3px solid var(--line-strong); max-width: none; }
+.learn-body .cm-why li.w0 { border-left-color: var(--c-sev); } .learn-body .cm-why li.w1 { border-left-color: var(--c-mild); } .learn-body .cm-why li.w2 { border-left-color: var(--c-wnl); }
+.cm-out > .cm-why { padding: 0; }
+.cm-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; margin: 0; padding: 2px 12px 10px; font-size: 12.5px; line-height: 1.45; }
+.cm-dl dt { color: var(--muted); } .cm-dl dd { margin: 0; color: var(--ink-2); }
+.learn-body .cm-fig p.cm-ok { font-size: 13px; color: var(--ink-2); }
+.cm-fields { display: grid; gap: 8px 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.learn-body .cm-tests ul { padding-left: 1.2em; } .learn-body .cm-tests li { font-size: 13.5px; line-height: 1.45; }
+/* the HemoSphere */
+.cm-ports { display: grid; gap: 8px 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.cm-port { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; align-content: start; border: 1px dashed var(--line-strong); border-radius: 12px; padding: 8px 10px; }
+.cm-port-h { flex: 1 0 100%; font-size: 11.5px; color: var(--muted); }
+.cm-kits { gap: 6px; } .cm-kit { border-style: dashed; }
+.cm-screen { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); padding: 10px; border-radius: 14px; background: #0f1418; border: 1px solid #263039; }
+.cm-sg { display: grid; gap: 5px; align-content: start; min-width: 0; }
+.cm-sg-h { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #7f8c97; }
+.cm-par { display: grid; gap: 1px; padding: 6px 8px; border-radius: 8px; border: 1px solid #263039; color: #56626c; min-width: 0; }
+.cm-par b { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; } .cm-par span { font-size: 10.5px; line-height: 1.3; }
+.cm-par.on { border-color: #3d6b52; background: #14231b; color: #9fb7a8; } .cm-par.on b { color: #7fe0a4; }
+/* the cuff */
+.cm-shell { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 2; }
+.cm-bladder { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.cm-finger { fill: #e7c3ad; stroke: #b98b73; stroke-width: 1.5; } :root[data-theme="dark"] .cm-finger { fill: #a87f6b; stroke: #6e4f41; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cm-finger { fill: #a87f6b; stroke: #6e4f41; } }
+.cm-bone { fill: #f4efe6; stroke: #cfc6b6; stroke-width: 1; }
+.cm-art { fill: #c0392b; stroke: #7d1f15; stroke-width: 1; }
+.cm-beam { stroke: #e74c3c; stroke-width: 2; stroke-dasharray: 2 4; opacity: 0.7; }
+.cm-led { fill: #e74c3c; } .cm-det { fill: var(--ink-2); }
+.cm-strip { fill: var(--bg); stroke: var(--line); }
+/* thermodilution */
+.cm-td { fill: none; stroke: var(--chart-1); stroke-width: 2.2; stroke-linejoin: round; }
+.cm-td-fill { fill: var(--chart-1); opacity: 0.14; stroke: none; }
+.cm-mark { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3; } .cm-mark2 { stroke: var(--c-sev); stroke-width: 2.4; stroke-linecap: round; }
+.learn-body .cm-sums p { font-size: 13px; line-height: 1.5; color: var(--ink-2); font-variant-numeric: tabular-nums; max-width: none; } .cm-sums { display: grid; gap: 2px; } .cm-sums b { color: var(--ink); }
+.cm-tdt { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+.cm-tdr { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: baseline; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.cm-tdr span { font-size: 12px; color: var(--muted); } .cm-tdr b { font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; } .cm-tdr i { grid-column: 1 / -1; font-style: normal; font-size: 11px; color: var(--muted); }
+.cm-tdr.off { border-color: var(--c-mild); background: var(--c-mild-bg); }
+
 </style>
 </head>
 <body>
@@ -2674,6 +2845,7 @@ body.has-pop { overflow: hidden; }
         <button type="button" class="vw" data-view="learn">Learn</button>
         <button type="button" class="vw" data-view="bank">Case bank<span class="bn" id="bank-n" hidden></span></button>
       </nav>
+      <button type="button" class="icon-btn" id="find" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
       <button type="button" class="btn sm quiet" id="theme" aria-pressed="false" title="Switch between the light and dark interface">Dark theme</button>
       <button type="button" class="btn sm" id="new-case">New case</button>
     </div>
@@ -2682,6 +2854,12 @@ body.has-pop { overflow: hidden; }
     <main class="main" id="main" tabindex="-1"></main>
     <aside class="pv" id="pv" aria-label="Report" hidden></aside>
   </div>
+  <nav class="tabbar" id="tabbar" aria-label="Sections">
+    <button type="button" class="tb" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button type="button" class="tb" data-tab="case"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V5M4 20h16M7 17c1-9 5-11 8-8 2 2 3 5 3 8"/></svg><span>Interpret</span></button>
+    <button type="button" class="tb" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6c3-1 5-1 8 1 3-2 5-2 8-1v12c-3-1-5-1-8 1-3-2-5-2-8-1zM12 7v12"/></svg><span>Learn</span></button>
+    <button type="button" class="tb" data-tab="bank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>Saved</span></button>
+  </nav>
 </div>
 <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -7073,7 +7251,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.11.0',
+  version: '8.12.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -12261,7 +12439,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   T.hemo_swan = { title: 'The pulmonary artery catheter', kicker: 'Ports, balloon, the waveforms on the way in, and what the wedge really measures', blocks: [
     { p: 'A balloon-tipped, flow-directed catheter (Swan and Ganz, 1970) passed through a central vein — right internal jugular is the straightest road — floated through the right atrium and ventricle into a pulmonary artery, and wedged in a branch by inflating the balloon. It reads four pressures (RA from the proximal port, RV on the way through, PA from the tip, the wedge with the balloon up), a temperature for thermodilution, and a mixed venous saturation (a blood sample from the tip, or a fibre-optic model). Its numbers are the only direct way to separate the left heart from the right, the pre-capillary from the post-capillary, and the empty from the failing. Its evidence is a story of using it badly (ESCAPE, PAC-Man: no benefit in unselected patients) and, lately, of using it well (registries: lower mortality in cardiogenic shock with a complete profile before mechanical support).' },
     { widget: 'hemoswan' },
-    { go: [['hemo_float', 'Float it in three dimensions', 'the route by its real dimensions, from outside and from inside the vessel']] },
+    { go: [['hemo_float', 'Float it in three dimensions', 'the route by its real dimensions, from outside and from inside the vessel'], ['mon_co', 'No Swan?', 'cardiac output from a finger cuff, the arterial line or cold saline']] },
     { h: 'The ports', table: { head: ['Lumen', 'Where it opens', 'What it does'], rows: [
       ['Distal (yellow)', 'The tip', 'PA pressure; PAOP with the balloon up; mixed venous blood sample (balloon down, slowly)'],
       ['Proximal (blue)', '30 cm from the tip, in the RA', 'RA/CVP pressure; the injectate port for thermodilution; infusions'],
@@ -16208,7 +16386,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   function pcTest(sc, test) {
     const base = pcModel(sc, {});
     if (test === 'plr' || test === 'bolus') { const after = pcModel(sc, { dPre: test === 'plr' ? 0.18 : 0.25 }); const d = (after.sv - base.sv) / base.sv * 100; return { base: base, after: after, dSV: d, text: (test === 'plr' ? 'Passive leg raise: ' : '500 mL over 15 min: ') + 'SV ' + base.sv.toFixed(0) + ' → ' + after.sv.toFixed(0) + ' mL (' + (d >= 0 ? '+' : '') + d.toFixed(0) + '%). ' + (d >= 10 ? 'Preload-responsive.' : 'Not preload-responsive.') + (sc.rv === 'failing' && test === 'bolus' ? ' CVP ' + base.cvp + ' → ' + (base.cvp + 4) + ': the RV is on its descending limb.' : '') }; }
-    if (test === 'vtc') { const sc8 = Object.assign({}, sc, { vt: 8 }); const a = pcModel(sc8, {}); const d = a.svv - base.svv; return { base: base, after: a, dSVV: d, text: 'Tidal-volume challenge 6 → 8 mL/kg for one minute: SVV ' + base.svv.toFixed(0) + ' → ' + a.svv.toFixed(0) + '% (Δ ' + d.toFixed(1) + ' points). ' + (d >= 3.5 ? 'A change of 3.5 points or more predicts fluid responsiveness.' : 'A change under 3.5 points predicts no response.') + (sc.spont || sc.rhythm === 'af' ? ' (Not interpretable: ' + (sc.spont ? 'spontaneous effort' : 'atrial fibrillation') + '.)' : '') }; }
+    if (test === 'vtc') { const sc8 = Object.assign({}, sc, { vt: 8 }); const a = pcModel(sc8, {}); const d = a.svv - base.svv; return { base: base, after: a, dSVV: d, text: 'Tidal-volume challenge 6 → 8 mL/kg for one minute: SVV ' + base.svv.toFixed(0) + ' → ' + a.svv.toFixed(0) + '% (Δ ' + d.toFixed(1) + ' points). ' + (d >= 2.5 ? 'A rise in SVV of 2.5 points or more predicts fluid responsiveness (for PPV the mark is 3.5).' : 'A rise in SVV under 2.5 points predicts no response (for PPV the mark is 3.5).') + (sc.spont || sc.rhythm === 'af' ? ' (Not interpretable: ' + (sc.spont ? 'spontaneous effort' : 'atrial fibrillation') + '.)' : '') }; }
     return null;
   }
   function pcValidity(sc) {
@@ -16225,6 +16403,482 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   root.PFT_MONITOR = { topics: T, groups: GROUPS, cvpStrip: cvpStrip, artTrue: artTrue, artMeasured: artMeasured, artStats: artStats, ART_FAULTS: ART_FAULTS, artVerdict: artVerdict, flushAnalysis: flushAnalysis,
     CAPNO_SHAPES: CAPNO_SHAPES, capno: capno, CVP_SHAPES: CVP_SHAPES, cvp: cvp, ecgAt: ecgAt, ICP_SHAPES: ICP_SHAPES, icp: icp, icpTrend: icpTrend, PC_SCENARIOS: PC_SCENARIOS, pcModel: pcModel, pcTest: pcTest, pcValidity: pcValidity };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_MONITOR;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ cardiac output without a Swan
+   Four pages for the monitoring area and the small models behind their tools, as pure functions:
+   - the monitors as a table (what goes into the patient, how the stroke volume is found, what is calibrated, what each
+     gives and what breaks it) and a chooser that grades each one against a patient and a question;
+   - the pulse contour in the FloTrac form (stroke volume = the standard deviation of the arterial pressure × a factor
+     for vascular tone): a wave, its standard deviation over 2,000 samples, and what is printed when the tone has moved
+     further than the factor has followed;
+   - the conditions under which stroke-volume and pulse-pressure variation can be believed, as a checklist with the test
+     to do instead;
+   - the HemoSphere as a map from what is plugged in to what the screen can show;
+   - the finger cuff: the hydrostatic correction and the Physiocal interval;
+   - transpulmonary thermodilution: the volumes from the output and two times of the curve, and back again.
+   The numbers are teaching values. Nothing here stores or sends anything. */
+(function (root) {
+  'use strict';
+  const MON = root.PFT_MONITOR;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fx = (v, dp) => (v === null || v === undefined || !isFinite(v) ? '—' : v.toFixed(dp === undefined ? 0 : dp));
+
+  /* ================================================================== the monitors ================================================================== */
+  const TIERS = [
+    { id: 'non', name: 'Nothing goes in', sub: 'a probe, a cuff or four pads on the skin' },
+    { id: 'mini', name: 'A line or a probe already in place', sub: 'the wave is read; nothing is calibrated' },
+    { id: 'cal', name: 'An arterial and a central line', sub: 'an indicator is injected and the contour is calibrated to it' },
+    { id: 'pac', name: 'A catheter through the heart', sub: 'the reference' }];
+  const DEVICES = [
+    { id: 'echo', tier: 'non', name: 'Echo (LVOT VTI)', also: 'any ultrasound machine', needs: 'A probe and a trained hand',
+      how: 'Doppler velocity–time integral in the outflow tract × its area', cal: 'None needed: it is a direct measurement',
+      gives: 'Stroke volume and output as a snapshot; the change with a leg raise; and the reason (LV, RV, valves, pericardium)',
+      miss: 'Not continuous; depends on the window and the operator',
+      base: 'A measurement each time the probe goes on, and the check on every other number here.' },
+    { id: 'cuff', tier: 'non', name: 'Finger cuff (ClearSight, Acumen IQ cuff)', also: 'Nexfin was its predecessor; CNAP is the other maker’s', needs: 'A finger with a pulse',
+      how: 'Volume clamp: the cuff holds the finger artery at a fixed size, so cuff pressure equals arterial pressure; a contour algorithm then reads the wave', cal: 'Physiocal resets the clamp every 10–70 beats; a heart reference sensor corrects for hand height',
+      gives: 'Continuous BP, SV, CO, SVV, PPV, SVR; with the Acumen IQ cuff also HPI, Ea dyn and dP/dt',
+      miss: 'Pooled against invasive references: MAP limits of agreement −14 to +22 mm Hg, output error about 43%',
+      base: 'Pressure and output with nothing inserted.' },
+    { id: 'bio', tier: 'non', name: 'Bioreactance (Starling, formerly NICOM)', also: '', needs: 'Four double electrode pads on the chest',
+      how: 'The phase shift of a small alternating current across the thorax follows the blood volume in the aorta', cal: 'Self-calibrating',
+      gives: 'SV, CO and their change with a passive leg raise',
+      miss: 'No pressure wave, so no SVV you can inspect; absolute values less certain than the change',
+      base: 'Four pads; at its best for the change in stroke volume with a leg raise.' },
+    { id: 'dopp', tier: 'mini', name: 'Oesophageal Doppler (CardioQ)', also: '', needs: 'A probe in the oesophagus of a sedated, intubated patient',
+      how: 'Velocity of blood in the descending aorta × an aortic area from a nomogram', cal: 'A nomogram from age, height and weight',
+      gives: 'SV, CO, corrected flow time (FTc 330–360 ms), peak velocity',
+      miss: 'Assumes a fixed share of the output goes down the descending aorta; the probe needs refocusing after every move',
+      base: 'Beat-by-beat aortic flow; mostly a theatre monitor.' },
+    { id: 'flotrac', tier: 'mini', name: 'FloTrac or Acumen IQ sensor', also: 'on a Vigileo, EV1000 or HemoSphere; LiDCOrapid and ProAQT are the same idea', needs: 'Any arterial line',
+      how: 'SV = the standard deviation of the arterial pressure over 20 s × a factor (χ) for vascular tone', cal: 'None by the user: χ is re-estimated from the wave and from age, sex, height and weight',
+      gives: 'CO, SV, SVV, PPV, SVR; the Acumen IQ sensor adds HPI, Ea dyn and dP/dt',
+      miss: 'About 40% error against thermodilution in pooled contour studies; 47% in one septic shock series',
+      base: 'Clips onto the arterial line that is already there.' },
+    { id: 'tptd', tier: 'cal', name: 'PiCCO or VolumeView', also: 'VolumeView runs on the EV1000', needs: 'A central line and a thermistor-tipped arterial catheter (femoral; axillary or brachial also)',
+      how: 'Cold saline into the central vein, the temperature curve read in the artery: output from its area, volumes from its timing', cal: 'Three cold boluses; the contour is rescaled each time',
+      gives: 'CO, GEDV (preload volume), EVLW (lung water), PVPI, CFI and GEF; then continuous contour CO, SVV and PPV',
+      miss: 'No PA pressure, no wedge; intermittent unless recalibrated; least significant change 12% with three boluses',
+      base: 'The one bedside monitor that measures lung water.' },
+    { id: 'lidco', tier: 'cal', name: 'LiDCOplus', also: '', needs: 'Any venous line and any arterial line',
+      how: 'A small lithium bolus; a sensor on the arterial line reads its dilution curve', cal: 'A lithium bolus, repeated after changes',
+      gives: 'CO by dilution, then continuous pulse-power CO, SVV and PPV',
+      miss: 'Not during non-depolarising relaxant infusions or lithium therapy; reads wrong with hyponatraemia',
+      base: 'Calibrated output without a central line.' },
+    { id: 'pac', tier: 'pac', name: 'Swan–Ganz (continuous output)', also: 'on a HemoSphere or Vigilance', needs: 'An introducer and a catheter through the right heart',
+      how: 'Thermodilution in the pulmonary artery, by bolus or by a heating filament', cal: 'It is the reference',
+      gives: 'CO, RA, PA and wedge pressures, SvO2, PVR; RVEF and RV volumes with a volumetric catheter',
+      miss: 'Continuous output is an average over the previous minutes; errors with severe tricuspid regurgitation and shunts',
+      base: 'Flow, the pressures on both sides and mixed venous saturation.' }];
+  const DEV = {}; DEVICES.forEach(d => { DEV[d.id] = d; });
+
+  /* the patient and the question, for the chooser */
+  const CTX = [
+    { k: 'noart', label: 'No arterial line' },
+    { k: 'awake', label: 'Awake, not intubated' },
+    { k: 'af', label: 'AF or frequent ectopy' },
+    { k: 'tone', label: 'Pressor dose changing, sepsis or cirrhosis' },
+    { k: 'cold', label: 'Cold, clamped-down hands' },
+    { k: 'ar', label: 'Severe aortic regurgitation' },
+    { k: 'iabp', label: 'Balloon pump' },
+    { k: 'ecmo', label: 'VA-ECMO' },
+    { k: 'wet', label: 'Large effusions or wet lungs' }];
+  const QUESTIONS = [
+    { id: 'flow', label: 'Is the output enough, and will fluid raise it?' },
+    { id: 'pa', label: 'The right heart: PA pressure, wedge, SvO2' },
+    { id: 'lung', label: 'Lung water: how much, and leak or pressure?' }];
+  const CONTOUR_NO = { ar: 'Regurgitation distorts the pulse that the contour is built on.', iabp: 'The balloon reshapes the arterial wave; contour numbers are not valid.', ecmo: 'There is little pulse to analyse, and the pump adds flow the contour cannot see.' };
+  /* each rule: [context key or 'q:<question>', level (2 fits, 1 with care, 0 no), the reason] */
+  const RULES = {
+    echo: [
+      ['af', 1, 'Average five to ten beats.'],
+      ['ar', 1, 'Outflow-tract flow includes the regurgitant volume, so it overstates the systemic output.'],
+      ['ecmo', 1, 'It measures what the native ventricle ejects, which is what a weaning trial needs. It is not the total flow.'],
+      ['q:pa', 1, 'Estimates PA systolic pressure from the tricuspid jet and sizes the right ventricle; no wedge, no SvO2.'],
+      ['q:lung', 1, 'B-lines show that the lung is wet and whether it is clearing. They do not measure a volume.']],
+    cuff: [
+      ['cold', 0, 'The clamp needs an open finger artery. Cold hands, high-dose vasopressors, Raynaud’s and swollen fingers stop it measuring.'],
+      ['af', 1, 'Pressure is still beat to beat, but SVV and PPV mean nothing in an irregular rhythm.'],
+      ['tone', 1, 'The contour assumes how stiff the arteries are. While tone is changing the absolute output drifts; read the change over a few minutes around a test.'],
+      ['ar', 0, CONTOUR_NO.ar], ['iabp', 0, CONTOUR_NO.iabp], ['ecmo', 0, CONTOUR_NO.ecmo],
+      ['q:pa', 0, 'No right-sided pressures and no venous saturation.'], ['q:lung', 0, 'It cannot measure lung water.']],
+    bio: [
+      ['wet', 1, 'Large effusions and pulmonary oedema alter the thoracic signal. Trust the direction of a change more than its size.'],
+      ['tone', 1, 'Validation in shock is limited. Use it for the change with a leg raise, and check it against echo.'],
+      ['ar', 1, 'Not validated with severe regurgitation; check it against echo.'],
+      ['iabp', 1, 'Little validation with mechanical support; check it against echo.'], ['ecmo', 1, 'Little validation with mechanical support; check it against echo.'],
+      ['q:pa', 0, 'No pressures and no venous saturation.'], ['q:lung', 0, 'It cannot measure lung water.']],
+    dopp: [
+      ['awake', 0, 'An oesophageal probe needs a sedated, intubated patient.'],
+      ['ar', 1, 'Diastolic flow reverses in the descending aorta; read the trend only.'],
+      ['iabp', 0, 'The balloon sits in the descending aorta, exactly where the probe measures.'],
+      ['ecmo', 0, 'Femoral return flows backwards up the descending aorta.'],
+      ['q:pa', 0, 'No pressures and no venous saturation.'], ['q:lung', 0, 'It cannot measure lung water.']],
+    flotrac: [
+      ['noart', 0, 'It needs an arterial line.'],
+      ['tone', 1, 'The tone factor is re-estimated every 20 seconds but under- or over-corrects when tone moves a lot. In one septic shock series the error against thermodilution was 47%. Read trends, and recheck after each pressor change.'],
+      ['af', 1, 'The output is a 20-second average and survives; SVV and PPV do not.'],
+      ['ar', 0, CONTOUR_NO.ar], ['iabp', 0, CONTOUR_NO.iabp], ['ecmo', 0, CONTOUR_NO.ecmo],
+      ['q:pa', 0, 'No right-sided pressures and no venous saturation.'], ['q:lung', 0, 'It cannot measure lung water.']],
+    tptd: [
+      ['noart', 1, 'Two lines to place: a central line and its own thermistor-tipped arterial catheter.'],
+      ['tone', 2, 'Recalibrate with a cold bolus after each change in tone; between boluses the contour drifts like any other.'],
+      ['af', 2, 'The bolus measurement does not depend on the rhythm. SVV and PPV still do.'],
+      ['ar', 1, 'The bolus measurement stands. The contour between boluses does not.'],
+      ['iabp', 1, 'The bolus measurement stands. The contour between boluses is not valid while the balloon runs.'],
+      ['ecmo', 0, 'The cold indicator is lost into the circuit; the method cannot be used.'],
+      ['q:pa', 0, 'No PA pressure and no wedge.'],
+      ['q:lung', 2, 'The only bedside monitor that measures lung water (EVLW) and its permeability index (PVPI).']],
+    pac: [
+      ['ecmo', 1, 'Thermodilution is unreliable because the venous cannula takes the indicator. The pressures and the SvO2 still count.'],
+      ['q:pa', 2, 'This is the question it was built for.'],
+      ['q:lung', 1, 'The wedge says whether the pressure is high. It does not measure lung water.']] };
+  const LEVELS = ['Not this one', 'With care', 'Fits'];
+  function fit(id, ctx) {
+    ctx = ctx || {}; const q = ctx.q || 'flow', why = []; let level = 2;
+    (RULES[id] || []).forEach(r => {
+      const on = r[0].indexOf('q:') === 0 ? r[0].slice(2) === q : !!ctx[r[0]];
+      if (on) { why.push({ level: r[1], text: r[2] }); if (r[1] < level) level = r[1]; }
+    });
+    why.sort((a, b) => a.level - b.level);
+    return { id: id, level: level, label: LEVELS[level], why: why };
+  }
+  const CHOOSER = ['echo', 'cuff', 'bio', 'dopp', 'flotrac', 'tptd', 'pac'];
+  function choose(ctx) {
+    ctx = ctx || {};
+    const rows = CHOOSER.map(id => fit(id, ctx)), by = {}; rows.forEach(r => { by[r.id] = r; });
+    /* least invasive continuous ICU monitor first; an arterial line already in place comes before a cuff */
+    const order = ctx.noart ? ['cuff', 'bio', 'flotrac', 'tptd', 'pac'] : ['flotrac', 'cuff', 'bio', 'tptd', 'pac'];
+    let pick = order.filter(id => by[id].level === 2)[0] || null, care = false;
+    if (!pick) { pick = order.filter(id => by[id].level === 1)[0] || null; care = !!pick; }
+    let text;
+    if (!pick) text = 'No continuous monitor here fits this patient. Measure with echo, and repeat it.';
+    else if (care) text = 'Nothing fits cleanly. The least invasive that can be used with care is ' + DEV[pick].name + '. Check it against an echo VTI.';
+    else text = 'The least invasive monitor that fits: ' + DEV[pick].name + '. ' + (pick === 'pac' ? 'This question needs the catheter.' : 'Check it once against an echo VTI.');
+    return { rows: rows, pick: pick, care: care, text: text };
+  }
+
+  /* ================================================================== the contour ================================================================== */
+  /* one beat of radial pressure, 0–1: upstroke to a peak at 12% of the cycle, the notch at 36%, a dicrotic wave and the run-off */
+  function artShape(ph) {
+    ph = ((ph % 1) + 1) % 1; const ts = 0.12, tn = 0.36;
+    if (ph < ts) { const x = ph / ts; return x * x * (3 - 2 * x); }
+    if (ph < tn) { const x = (ph - ts) / (tn - ts); return 1 - 0.58 * x * x * (3 - 2 * x); }
+    const x = (ph - tn) / (1 - tn);
+    return 0.42 * Math.exp(-2.7 * x) * (1 - x) + 0.07 * Math.exp(-((x - 0.13) * (x - 0.13)) / 0.005) * (1 - x);
+  }
+  const SHAPE_SD = (() => { let s = 0, s2 = 0; const n = 2000; for (let i = 0; i < n; i++) { const v = artShape(i / n); s += v; s2 += v * v; } const m = s / n; return Math.sqrt(s2 / n - m * m); })();
+  const SHAPE_MEAN = (() => { let s = 0; const n = 2000; for (let i = 0; i < n; i++) s += artShape(i / n); return s / n; })();
+  const C0 = 1.5;                       // arterial compliance at ordinary tone, mL per mm Hg: 75 mL makes a pulse pressure of 50
+  const TRACK = { auto: 0.6, cal: 1, stale: 0 };   // how much of a change in tone the factor has followed
+  const MODES = [
+    { id: 'auto', label: 'Uncalibrated (FloTrac)', note: 'The factor χ is re-estimated from the shape of the wave every 20 seconds. In this model it follows 60% of a change in tone.' },
+    { id: 'cal', label: 'Calibrated just now', note: 'A cold bolus has just reset the factor to the patient. The contour is right until tone moves again.' },
+    { id: 'stale', label: 'Calibrated before tone changed', note: 'The factor still belongs to the patient of an hour ago.' }];
+  function contour(p) {
+    p = p || {}; const sv = clamp(+p.sv || 75, 20, 160), hr = clamp(+p.hr || 80, 40, 160), tone = clamp(+p.tone || 1, 0.5, 1.5), mode = TRACK[p.mode] === undefined ? 'auto' : p.mode;
+    const co = sv * hr / 1000, pp = sv * tone / C0;
+    const map = clamp(8 + co * 12.8 * tone, 30, 160), dbp = map - pp * SHAPE_MEAN, sbp = dbp + pp;
+    const sd = pp * SHAPE_SD;                                  // what 2,000 samples over 20 s would give
+    const chiTrue = sv / sd, believed = Math.pow(tone, TRACK[mode]), chiUsed = C0 / (SHAPE_SD * believed);
+    const shownSv = sd * chiUsed, err = (shownSv - sv) / sv * 100, a = Math.abs(err);
+    const dir = tone < 0.95 ? 'dilated' : tone > 1.05 ? 'constricted' : 'usual';
+    let text;
+    if (a < 5) text = mode === 'cal' ? 'Just calibrated: the factor matches the vessels, and the printed stroke volume is the true one.' : 'Tone is where the factor expects it. The printed stroke volume is close to the true one.';
+    else if (err < 0) text = 'The vessels are more compliant than the factor allows for, so the same stroke volume makes a smaller pulse. The monitor reads ' + fx(a) + '% low: the pattern reported in sepsis and cirrhosis.';
+    else text = 'The vessels are stiffer than the factor allows for, so the same stroke volume makes a bigger pulse. The monitor reads ' + fx(a) + '% high: what a vasoconstrictor bolus does.';
+    return { sv: sv, hr: hr, tone: tone, mode: mode, dir: dir, co: co, pp: pp, map: map, sbp: sbp, dbp: dbp, sd: sd, chiTrue: chiTrue, chiUsed: chiUsed, shownSv: shownSv, shownCo: shownSv * hr / 1000, err: err,
+      cls: a < 10 ? 'v0' : a < 25 ? 'v1' : 'v2', text: text };
+  }
+  function contourWave(o, t) { return o.dbp + o.pp * artShape(t * o.hr / 60); }
+
+  /* ================================================================== can the SVV be believed? ================================================================== */
+  const SVV_FIELDS = [
+    { k: 'svv', label: 'SVV or PPV', unit: '%', hard: [0, 60], eg: 15 },
+    { k: 'vt', label: 'Tidal volume', unit: 'mL/kg PBW', hard: [2, 15], eg: 6 },
+    { k: 'hr', label: 'Heart rate', unit: '/min', hard: [25, 220], eg: 96 },
+    { k: 'rr', label: 'Respiratory rate', unit: '/min', hard: [5, 60], eg: 22 }];
+  const SVV_FLAGS = [
+    { k: 'irregular', label: 'AF or frequent ectopy' },
+    { k: 'effort', label: 'Breathing efforts (not fully passive)' },
+    { k: 'open', label: 'Open chest' },
+    { k: 'rv', label: 'RV failure or pulmonary hypertension' },
+    { k: 'iah', label: 'Raised abdominal pressure' },
+    { k: 'stiff', label: 'Compliance under 30 mL/cm H2O' }];
+  const TESTS = {
+    plr: 'Passive leg raise with stroke volume watched in real time: a rise of 10% or more within a minute means preload-responsive.',
+    vtc: 'Tidal-volume challenge: raise the tidal volume from 6 to 8 mL/kg PBW for one minute. A rise of 3.5 points in PPV, or 2.5 in SVV, predicts a response to fluid.',
+    eeo: 'End-expiratory occlusion for 15 seconds: a rise in cardiac index of 5% or more predicts a response. It needs an intubated patient who can tolerate the hold.',
+    echo: 'Look at the heart before giving fluid: the right ventricle, the septum and the pericardium.' };
+  function svvCheck(q) {
+    q = q || {}; const bad = {}, num = {};
+    SVV_FIELDS.forEach(F => { const raw = q[F.k]; if (raw === undefined || raw === null || String(raw).trim() === '') return; const v = Number(String(raw).replace(',', '.')); if (!isFinite(v)) bad[F.k] = 'Not a number.'; else if (v < F.hard[0] || v > F.hard[1]) bad[F.k] = 'Outside ' + F.hard[0] + '–' + F.hard[1] + '.'; else num[F.k] = v; });
+    const fails = [], add = (id, text, effect, instead) => fails.push({ id: id, text: text, effect: effect, instead: instead });
+    if (q.irregular) add('irregular', 'Irregular rhythm', 'The stroke volume varies with every RR interval, whatever the preload. The number is void.', 'plr');
+    if (q.effort) add('effort', 'Breathing efforts', 'The swing in pleural pressure is no longer the ventilator’s. High or low, the number cannot be read.', 'plr');
+    if (num.vt !== undefined && num.vt < 8) add('vt', 'Tidal volume ' + fx(num.vt, num.vt % 1 ? 1 : 0) + ' mL/kg, under 8', 'Too small a swing in pleural pressure: a low value does not rule out a response. A high value still counts.', 'vtc');
+    const ratio = num.hr !== undefined && num.rr !== undefined ? num.hr / num.rr : null;
+    if (ratio !== null && ratio < 3.6) add('ratio', 'HR/RR ' + fx(ratio, 1) + ', under 3.6', 'Too few beats in each breath to sample the swing: falsely low values.', 'plr');
+    if (q.open) add('open', 'Open chest', 'The ventilator no longer squeezes the heart and great veins in the same way.', 'plr');
+    if (q.rv) add('rv', 'Right-ventricular failure', 'A high value here can come from the right ventricle failing against inspiration, and fluid makes that worse.', 'echo');
+    if (q.iah) add('iah', 'Raised abdominal pressure', 'The thresholds rise, and a leg raise is unreliable too.', 'eeo');
+    if (q.stiff) add('stiff', 'Very stiff lungs', 'Airway pressure is poorly transmitted to the pleura: falsely low values.', 'vtc');
+    const blocking = fails.filter(f => f.id !== 'vt' && f.id !== 'stiff' && f.id !== 'ratio');     // these make the number unreadable either way
+    const lowOnly = fails.length > 0 && blocking.length === 0;                                   // these only make a low number unreliable
+    const svv = num.svv; let read;
+    if (svv === undefined) read = { cls: 'vn', head: 'Type the number to read it', text: fails.length ? 'The conditions are already listed.' : 'Tick what applies and fill in the ventilator and the rates.' };
+    else if (blocking.length) read = { cls: 'v2', head: 'Do not read ' + fx(svv, svv % 1 ? 1 : 0) + '% as fluid responsiveness', text: blocking.length === 1 ? blocking[0].effect : blocking.length + ' conditions are not met. Use a test that does not depend on them.' };
+    else if (lowOnly && svv >= 13) read = { cls: 'v0', head: fx(svv, svv % 1 ? 1 : 0) + '%: likely to respond to fluid', text: 'The conditions that are not met only push the number down, so a high value still counts.' };
+    else if (lowOnly) read = { cls: 'v1', head: fx(svv, svv % 1 ? 1 : 0) + '% does not rule out a response', text: 'The conditions that are not met push the number down. Do the test listed.' };
+    else if (svv >= 13) read = { cls: 'v0', head: fx(svv, svv % 1 ? 1 : 0) + '%: likely to respond to fluid', text: 'Above 13% with every condition met. Whether fluid is wanted is a separate question.' };
+    else if (svv < 9) read = { cls: 'vi', head: fx(svv, svv % 1 ? 1 : 0) + '%: unlikely to respond', text: 'Below 9% with every condition met. Look for another way to raise the output or the pressure.' };
+    else read = { cls: 'v1', head: fx(svv, svv % 1 ? 1 : 0) + '%: the grey zone', text: 'Between 9 and 13% the number does not decide. Do a passive leg raise.' };
+    const tests = [], decided = svv !== undefined && !blocking.length && (svv >= 13 || (!fails.length && svv < 9));     // a decisive reading needs no further test
+    if (!decided) fails.forEach(f => { if (tests.indexOf(f.instead) < 0) tests.push(f.instead); });
+    if (!fails.length && svv !== undefined && svv >= 9 && svv < 13) tests.push('plr');
+    return { bad: bad, num: num, ratio: ratio, fails: fails, valid: fails.length === 0, lowOnly: lowOnly, read: read, tests: tests.map(id => ({ id: id, text: TESTS[id] })) };
+  }
+
+  /* ================================================================== the HemoSphere ================================================================== */
+  const SENSORS = [
+    { id: 'cuff', name: 'ClearSight cuff', port: 'ClearSight module', tier: 'non', what: 'A finger cuff, a pressure controller on the wrist and a heart reference sensor.' },
+    { id: 'cuffiq', name: 'Acumen IQ cuff', port: 'ClearSight module', tier: 'non', what: 'The same cuff with the Acumen software unlocked.' },
+    { id: 'flotrac', name: 'FloTrac sensor', port: 'Pressure cable', tier: 'mini', what: 'Replaces the transducer on an arterial line.' },
+    { id: 'iq', name: 'Acumen IQ sensor', port: 'Pressure cable', tier: 'mini', what: 'A FloTrac sensor with the Acumen software unlocked.' },
+    { id: 'dpt', name: 'TruWave transducer', port: 'Pressure cable', tier: 'mini', what: 'An ordinary transducer on a central line or on the PA port of a Swan.' },
+    { id: 'swan', name: 'Swan–Ganz catheter', port: 'Swan–Ganz module', tier: 'pac', what: 'Continuous or bolus thermodilution; a volumetric catheter adds the RV numbers.' },
+    { id: 'oxi', name: 'Oximetry cable', port: 'Oximetry port', tier: 'mini', what: 'Fibre-optic saturation from an oximetry central line or an oximetry Swan.' },
+    { id: 'tissue', name: 'ForeSight sensor', port: 'Technology module', tier: 'non', what: 'Near-infrared pads on the forehead or over muscle.' }];
+  const FLOW = ['cuff', 'cuffiq', 'flotrac', 'iq', 'swan'], WAVE = ['cuff', 'cuffiq', 'flotrac', 'iq'];
+  const PARAMS = [
+    { id: 'co', name: 'CO / CI', group: 'Flow', any: FLOW },
+    { id: 'sv', name: 'SV / SVI', group: 'Flow', any: FLOW },
+    { id: 'svv', name: 'SVV', group: 'Fluid', any: WAVE },
+    { id: 'ppv', name: 'PPV', group: 'Fluid', any: WAVE },
+    { id: 'bp', name: 'SYS / DIA / MAP', group: 'Pressure', any: WAVE },
+    { id: 'cvp', name: 'CVP', group: 'Pressure', any: ['dpt'] },
+    { id: 'pap', name: 'PA pressures', group: 'Pressure', all: ['swan', 'dpt'] },
+    { id: 'svr', name: 'SVR / SVRI', group: 'Afterload', any: FLOW, hint: 'needs a CVP, transduced or typed in' },
+    { id: 'pvr', name: 'PVR / PVRI', group: 'Afterload', all: ['swan', 'dpt'], hint: 'and a wedge' },
+    { id: 'eadyn', name: 'Ea dyn', group: 'Afterload', any: ['cuffiq', 'iq'] },
+    { id: 'dpdt', name: 'dP/dt', group: 'Contractility', any: ['cuffiq', 'iq'] },
+    { id: 'rvef', name: 'RVEF / EDV', group: 'Contractility', any: ['swan'], hint: 'volumetric catheter' },
+    { id: 'hpi', name: 'HPI', group: 'Prediction', any: ['cuffiq', 'iq'] },
+    { id: 'svo2', name: 'SvO2 / ScvO2', group: 'Oxygen', any: ['oxi'] },
+    { id: 'sto2', name: 'StO2', group: 'Oxygen', any: ['tissue'] }];
+  function unlocked(sel) {
+    const has = {}; (sel || []).forEach(id => { has[id] = true; });
+    return PARAMS.map(P => {
+      const on = P.all ? P.all.every(id => has[id]) : P.any.some(id => has[id]);
+      const via = (P.all || P.any).filter(id => has[id]).map(id => SENSORS.filter(s => s.id === id)[0].name);
+      const need = P.all ? P.all.filter(id => !has[id]).map(id => SENSORS.filter(s => s.id === id)[0].name) : [];
+      return { id: P.id, name: P.name, group: P.group, on: on, via: via, need: need, hint: P.hint || '' };
+    });
+  }
+  const KITS = [
+    { id: 'none', label: 'Nothing yet', sel: [] },
+    { id: 'ward', label: 'No lines: finger cuff', sel: ['cuffiq'] },
+    { id: 'aline', label: 'Arterial line: FloTrac', sel: ['flotrac'] },
+    { id: 'or', label: 'Theatre: Acumen IQ + CVP + ForeSight', sel: ['iq', 'dpt', 'tissue'] },
+    { id: 'shock', label: 'Cardiogenic shock: Swan + oximetry', sel: ['swan', 'dpt', 'oxi'] }];
+
+  /* ================================================================== the finger cuff ================================================================== */
+  const HYDRO = 0.78;                   // mm Hg per cm of blood
+  /* cm: how far the cuffed finger is below (+) or above (−) the heart; hrs: is the heart reference sensor on and zeroed */
+  function cuffHeight(cm, hrs) { const off = HYDRO * (+cm || 0); return { offset: off, shownError: hrs ? 0 : off, text: !cm ? 'Finger at heart level: nothing to correct.' : hrs ? 'The reference sensor measures the ' + fx(Math.abs(cm)) + ' cm and removes ' + fx(Math.abs(off)) + ' mm Hg.' : 'Without the reference sensor every pressure reads ' + fx(Math.abs(off)) + ' mm Hg ' + (cm > 0 ? 'high' : 'low') + '.' }; }
+  const PERFUSION = [
+    { id: 'warm', label: 'Warm finger', interval: 70, cls: 'v0', text: 'The clamp point holds. Physiocal has stretched out to every 70 beats; from 30 beats up the values are taken as reliable.' },
+    { id: 'cool', label: 'Cool finger', interval: 30, cls: 'v1', text: 'Tone in the finger artery keeps shifting, so the clamp point is rechecked more often. Warm the hand.' },
+    { id: 'cold', label: 'Cold, on high-dose pressor', interval: 10, cls: 'v2', text: 'Physiocal is recalibrating every few beats and never settles. Pressure and output from this finger cannot be trusted; try another finger or the other hand, or place an arterial line.' }];
+
+  /* ================================================================== transpulmonary thermodilution ================================================================== */
+  const NORMS = { ci: [3, 5], svi: [40, 60], gedi: [680, 800], itbi: [850, 1000], elwi: [3, 7], pvpi: [1, 3], cfi: [4.5, 6.5], gef: [25, 35] };
+  const pbw = (sex, ht) => (sex === 'f' ? 45.5 : 50) + 0.91 * (ht - 152.4);
+  const bsa = (ht, wt) => Math.sqrt(ht * wt / 3600);
+  const BODY = { sex: 'm', ht: 175, wt: 80 };
+  /* from the output and the two times of the curve to the volumes */
+  function tptd(m) {
+    m = Object.assign({}, BODY, m || {}); const co = +m.co, mtt = +m.mtt, dst = +m.dst, hr = +m.hr || 80;
+    if (!(co > 0) || !(mtt > 0) || !(dst > 0)) return { error: 'The output and both times are needed.' };
+    if (dst >= mtt) return { error: 'The downslope time cannot be as long as the mean transit time.' };
+    const flow = co * 1000 / 60, ittv = flow * mtt, ptv = flow * dst, gedv = ittv - ptv, itbv = 1.25 * gedv, evlw = ittv - itbv, pbv = itbv - gedv;
+    if (evlw <= 0) return { error: 'These two times leave no room for lung water: the downslope time is too short for this transit time.' };
+    const B = bsa(m.ht, m.wt), W = pbw(m.sex, m.ht), sv = co * 1000 / hr;
+    return { co: co, mtt: mtt, dst: dst, hr: hr, ittv: ittv, ptv: ptv, gedv: gedv, itbv: itbv, evlw: evlw, pbv: pbv, pvpi: evlw / pbv, cfi: co * 1000 / gedv, gef: 4 * sv / gedv * 100, sv: sv,
+      bsa: B, pbw: W, ci: co / B, svi: sv / B, gedi: gedv / B, itbi: itbv / B, elwi: evlw / W };
+  }
+  /* and back: a patient described by index values gives the two times the curve will show */
+  function tptdFrom(s) {
+    s = Object.assign({}, BODY, s || {}); const B = bsa(s.ht, s.wt), W = pbw(s.sex, s.ht), co = s.ci * B, gedv = s.gedi * B, evlw = s.elwi * W, flow = co * 1000 / 60;
+    const ittv = 1.25 * gedv + evlw, ptv = ittv - gedv;
+    return { co: co, mtt: ittv / flow, dst: ptv / flow, hr: s.hr || 80, sex: s.sex, ht: s.ht, wt: s.wt };
+  }
+  /* the curve: a short delay, a gamma-shaped passage (four equal small chambers) through the heart, and the largest mixing chamber (the lungs) as an exponential
+     with time constant dst; its mean transit time is mtt and its area follows Stewart–Hamilton for 15 mL at 4 °C into blood at 37 °C */
+  function tdCurve(co, mtt, dst, opts) {
+    opts = opts || {}; const dt = opts.dt || 0.1, dur = opts.dur || Math.max(40, mtt * 4.5), n = Math.round(dur / dt), at = 0.25 * (mtt - dst), th = (mtt - dst - at) / 4;
+    const g = new Float64Array(n), out = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const t = i * dt - at; g[i] = t > 0 ? (t * t * t / (6 * th * th * th * th)) * Math.exp(-t / th) : 0; }
+    let y = 0; const a = Math.exp(-dt / dst);                                             // one-pole filter = convolution with exp(−t/dst)/dst
+    for (let i = 0; i < n; i++) { y = a * y + (1 - a) * g[i]; out[i] = y; }
+    let area = 0; for (let i = 0; i < n; i++) area += out[i] * dt;
+    const want = 15 * 33 / (co * 1000 / 60), k = want / area, pts = [];
+    let peak = 0, tpeak = 0, m1 = 0;
+    for (let i = 0; i < n; i++) { const v = out[i] * k; pts.push([i * dt, v]); if (v > peak) { peak = v; tpeak = i * dt; } m1 += i * dt * v * dt; }
+    return { pts: pts, dt: dt, dur: dur, at: at, peak: peak, tpeak: tpeak, area: want, mttOf: m1 / want };
+  }
+  const TD_STATES = [
+    { id: 'normal', label: 'Normal', s: { ci: 3.8, gedi: 740, elwi: 6, hr: 72 } },
+    { id: 'dry', label: 'Hypovolaemia', s: { ci: 3.0, gedi: 540, elwi: 5, hr: 115 } },
+    { id: 'pump', label: 'Cardiogenic oedema', s: { ci: 2.2, gedi: 950, elwi: 16, hr: 95 } },
+    { id: 'ards', label: 'ARDS', s: { ci: 4.4, gedi: 720, elwi: 18, hr: 96 } },
+    { id: 'sepsis', label: 'Sepsis after fluid', s: { ci: 5.2, gedi: 800, elwi: 9, hr: 100 } }];
+  function tptdRead(o) {
+    if (!o || o.error) return [];
+    const out = [], say = (id, cls, head, text) => out.push({ id: id, cls: cls, head: head, text: text });
+    if (o.gedi < NORMS.gedi[0]) say('preload', 'v1', 'Preload volume low', 'GEDI ' + fx(o.gedi) + ' mL/m², under 680. A static number: it says the heart is small, not that fluid will help. Test for responsiveness.');
+    else if (o.gedi > NORMS.gedi[1]) say('preload', 'v1', 'Preload volume high', 'GEDI ' + fx(o.gedi) + ' mL/m², over 800. More fluid is unlikely to help and has further to go wrong.');
+    else say('preload', 'v0', 'Preload volume in range', 'GEDI ' + fx(o.gedi) + ' mL/m² (680–800).');
+    if (o.elwi > 10) say('lung', 'v2', 'Pulmonary oedema', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg, over 10. ' + (o.pvpi >= 3 ? 'PVPI ' + fx(o.pvpi, 1) + ', at or above 3: a leak (the ARDS pattern).' : 'PVPI ' + fx(o.pvpi, 1) + ', under 3: hydrostatic (a pressure problem).'));
+    else if (o.elwi > NORMS.elwi[1]) say('lung', 'v1', 'Lung water above normal', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg (normal 3–7, oedema over 10). PVPI ' + fx(o.pvpi, 1) + '.');
+    else say('lung', 'v0', 'Lungs dry', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg (3–7). PVPI ' + fx(o.pvpi, 1) + '.');
+    if (o.cfi < NORMS.cfi[0]) say('pump', 'v1', 'Systolic function low', 'CFI ' + fx(o.cfi, 1) + ' /min, under 4.5 (GEF ' + fx(o.gef) + '%): the output is low for the volume in the heart. Confirm with echo.');
+    else say('pump', 'v0', 'Output fits the volume', 'CFI ' + fx(o.cfi, 1) + ' /min (4.5–6.5); GEF ' + fx(o.gef) + '%.');
+    return out;
+  }
+
+  /* ================================================================== the pages ================================================================== */
+  const SRC = {
+    vincent: 'Vincent JL, Rhodes A, Perel A, et al. Clinical review: update on hemodynamic monitoring — a consensus of 16. Crit Care 2011;15:229.',
+    maker: 'Edwards Lifesciences / BD Advanced Patient Monitoring. The FloTrac algorithm (white paper); HemoSphere monitor technical sheet and operator’s manual; ClearSight technology overview; Acumen IQ and ClearSight finger cuff instructions for use.',
+    slagt: 'Slagt C, Malagon I, Groeneveld ABJ. Systematic review of uncalibrated arterial pressure waveform analysis to determine cardiac output and stroke volume variation. Br J Anaesth 2014;112:626–37.',
+    schlog: 'Schlöglhofer T, Gilly H, Schima H. Semi-invasive measurement of cardiac output based on pulse contour: a review and analysis. Can J Anesth 2014;61:452–79.',
+    debacker: 'De Backer D, Marx G, Tan A, et al. Arterial pressure-based cardiac output monitoring: a multicenter validation of the third-generation software in septic patients. Intensive Care Med 2011;37:233–40.',
+    g4: 'Comparison of the accuracy and trending ability of cardiac index measured by the fourth-generation FloTrac with the PiCCO device in septic shock patients. Turk J Med Sci 2020;50 (PubMed Central PMC7379425).',
+    camporota: 'Camporota L, Beale R. Pitfalls in haemodynamic monitoring based on the arterial pressure waveform. Crit Care 2010;14:124.',
+    messina: 'Messina A, et al. Reliability of pulse pressure and stroke volume variation in assessing fluid responsiveness in the operating room: a metanalysis and a metaregression. Crit Care 2023;27:431.',
+    myatra: 'Myatra SN, Prabu NR, Divatia JV, et al. The changes in pulse pressure variation or stroke volume variation after a “tidal volume challenge” reliably predict fluid responsiveness during low tidal volume ventilation. Crit Care Med 2017;45:415–21.',
+    monnet: 'Monnet X, Teboul JL. Transpulmonary thermodilution: advantages and limits. Crit Care 2017;21:147.',
+    getinge: 'Getinge. PiCCO haemodynamic normal values and decision tree.',
+    saugel: 'Saugel B, Hoppe P, Nicklas JY, et al. Continuous noninvasive pulse wave analysis using finger cuff technologies for arterial blood pressure and cardiac output monitoring in perioperative and intensive care medicine: a systematic review and meta-analysis. Br J Anaesth 2020;125:25–37.',
+    as: 'ClearSight against thermodilution cardiac output in severe aortic stenosis during transcatheter valve replacement (PubMed Central PMC8980286).',
+    enevoldsen: 'Enevoldsen J, Vistisen ST. Performance of the Hypotension Prediction Index may be overestimated due to selection bias. Anesthesiology 2022;137:283–9.',
+    ripolles: 'Ripollés-Melchor J, Tomé-Roca JL, Zorrilla-Vaca A, et al. Hemodynamic management guided by the Hypotension Prediction Index in abdominal surgery: a multicenter randomized clinical trial. Anesthesiology 2025;142:639–54.' };
+  const srcs = (ids) => ids.map(id => SRC[id]);
+  const SOURCES = Object.keys(SRC).map(id => SRC[id]);
+  const devRows = (ids) => ids.map(id => { const d = DEV[id]; return [d.name, d.needs, d.how, d.gives, d.miss]; });
+  const T = {};
+  T.mon_co = { title: 'Cardiac output without a Swan', short: 'Without a Swan', kicker: 'A finger cuff, the arterial line, cold saline: which monitor answers which question', blocks: [
+    { p: 'Every monitor on this page estimates the same thing, the stroke volume, and each pays for being less invasive with an assumption. The finger cuff and the FloTrac assume how stiff the arteries are. Bioreactance assumes the chest is an ordinary conductor. Transpulmonary thermodilution measures the output properly but only when you inject. Pick by the question you are asking and by what would break the assumption in this patient.' },
+    { widget: 'cmonpick', cls: 'full' },
+    { h: 'Pearls', ul: [
+      'Use the trend, not the number. An uncalibrated monitor that reads 4.1 L/min may be a litre out, but a rise of 12% during a leg raise is real if nothing else changed in that minute.',
+      'One echo VTI at the start tells you how far to trust the monitor in this patient. Repeat it when the monitor and the patient disagree.',
+      'A contour monitor is only as good as its arterial trace. Do the fast-flush test before believing any derived number.',
+      'Recheck after every change in pressor dose. That is when the contour drifts, and when you most want the number.',
+      'No monitor has improved outcome by being attached. What changes outcome is the decision it supports.'] },
+    { go: [['mon_flotrac', 'FloTrac and the HemoSphere', 'from the arterial wave to the numbers on the screen'], ['mon_cuff', 'ClearSight and the no-needle monitors', 'the finger cuff, bioreactance, the oesophageal Doppler'], ['mon_tptd', 'PiCCO and VolumeView', 'output, preload volume and lung water from one cold bolus'], ['mon_screen', 'The scenario lab', 'a HemoSphere-style screen on a modelled patient']] },
+    { fold: 'The monitors side by side', blocks: [
+      { table: { head: ['Monitor', 'What goes in', 'How it finds stroke volume', 'What it gives', 'Its limit'], rows: devRows(['echo', 'cuff', 'bio', 'dopp', 'flotrac', 'tptd', 'lidco', 'pac']) } }] },
+    { fold: 'How wrong is “wrong”?', blocks: [
+      { p: 'Two monitors are called interchangeable when the percentage error between them is under 30%. Against thermodilution, a pooled analysis of pulse-contour devices found about 40% overall and 45% in unstable patients; the fourth-generation FloTrac read 47% in one septic shock series; finger cuffs pool at 43%. None of them meets the 30% mark for the absolute value. Their ability to follow a change over minutes is better than that, which is why the leg raise and the fluid challenge are the right uses.' }] },
+    { note: 'The chooser applies general rules about each method. It does not know your patient, your unit’s equipment or its software versions.' },
+    { src: srcs(['vincent', 'schlog', 'slagt', 'g4', 'saugel', 'monnet']) }
+  ] };
+  T.mon_flotrac = { title: 'FloTrac, Vigileo and the HemoSphere', short: 'FloTrac & HemoSphere', kicker: 'From the arterial wave to a stroke volume, and what the screen shows with each sensor', blocks: [
+    { p: 'The FloTrac sensor is a transducer that replaces the one on an arterial line. It has plugged into three generations of monitor (the Vigileo from 2005, then the EV1000, now the HemoSphere, sold by BD since it bought Edwards’ critical care business in 2024), and the arithmetic has stayed the same: stroke volume equals the standard deviation of the arterial pressure, taken from 2,000 samples over 20 seconds, multiplied by a factor χ that stands for vascular tone. The whole question is whether χ is right.' },
+    { widget: 'cmoncontour', cls: 'full' },
+    { h: 'Pearls', ul: [
+      'χ comes from age, sex, height and weight and from the shape of the wave (its skew and kurtosis). Enter the demographics correctly; they are part of the measurement.',
+      'Low resistance makes it read low. The error grows as SVR falls, and low SVR is the septic or cirrhotic patient it is most often attached to. Later software generations narrowed this without closing it.',
+      'A vasoconstrictor bolus can make it read high: the pulse pressure rises and the monitor may report a rise in output that did not happen. The fourth-generation software was written to reduce this.',
+      'Not valid with a balloon pump, severe aortic regurgitation or VA-ECMO, and SVV is void in atrial fibrillation.',
+      'It needs a CVP to print an SVR. A typed-in CVP from yesterday gives yesterday’s resistance.'] },
+    { h: 'Can this SVV be believed?', p: 'Stroke-volume variation and pulse-pressure variation predict a response to fluid only when the ventilator is the sole cause of the variation and its swing is large enough. Most ICU patients fail at least one condition. Check before reading the number.' },
+    { widget: 'cmonsvv', cls: 'full' },
+    { h: 'One monitor, eight things to plug in', p: 'The HemoSphere is a screen with module slots and cable ports. What it can display depends entirely on what is connected. Tap the sensors to see which numbers appear.' },
+    { widget: 'cmonsphere', cls: 'full' },
+    { fold: 'The Hypotension Prediction Index (HPI)', blocks: [
+      { ul: [
+        'What it is: a score from 0 to 100, computed from features of the arterial wave, for the likelihood of a hypotensive event, defined as a MAP under 65 mm Hg for at least one minute. It needs an Acumen IQ sensor or cuff. The alarm is set at 85.',
+        'The second screen sorts the cause into preload (SVV, PPV), contractility (dP/dt) and afterload (Ea dyn, the ratio of PPV to SVV). That sorting is the useful part: it turns an alarm into a question.',
+        'What the trials show: in pooled randomised trials, guided protocols reduce the time spent under 65 mm Hg in theatre. A 2025 randomised trial in 917 patients having major abdominal surgery found no reduction in moderate-to-severe acute kidney injury, and meta-analyses to 2026 find less hypotension without a difference in kidney injury, complications or mortality.',
+        'The criticism to know: because of how the training data were selected, the index may largely reflect the current MAP, and its published accuracy may be overstated.',
+        'In the ICU the evidence is observational, and in some countries the label covers surgical patients only. Treat an alarm as a prompt to look at the patient.'] }] },
+    { fold: 'Setting it up, and troubleshooting', blocks: [
+      { p: 'The set-up steps, the meaning of each number on the screen and the troubleshooting list are on the pulse-contour page.' },
+      { go: [['mon_pulse', 'Pulse-contour cardiac output', 'set-up, each number, what makes it wrong'], ['mon_art', 'The arterial line', 'the fast-flush test and damping']] }] },
+    { go: [['mon_screen', 'Try it on a patient', 'the scenario lab'], ['mon_co', 'Back to the chooser', 'which monitor for which question']] },
+    { note: 'The contour tool is a teaching model: a fixed wave shape, a compliance that scales with tone, and a factor that follows a set share of the change. It shows the direction and rough size of the error, not a device’s behaviour.' },
+    { src: srcs(['maker', 'slagt', 'debacker', 'g4', 'camporota', 'messina', 'myatra', 'enevoldsen', 'ripolles']) }
+  ] };
+  T.mon_cuff = { title: 'ClearSight and the no-needle monitors', short: 'ClearSight & non-invasive', kicker: 'The finger cuff, bioreactance and the oesophageal Doppler', blocks: [
+    { p: 'The ClearSight cuff measures arterial pressure continuously without a needle. An inflatable bladder around the middle phalanx is driven 1,000 times a second to keep the finger artery at a constant size, which a light source and detector in the cuff confirm. When the artery neither swells nor shrinks, the pressure in the cuff equals the pressure in the artery. The resulting wave is reshaped to a brachial pressure and passed to a contour algorithm for stroke volume.' },
+    { widget: 'cmoncuff', cls: 'full' },
+    { h: 'Pearls', ul: [
+      'Cuff on the middle phalanx of the index, middle or ring finger, sized with the sizing aid. The wrong size or position gives the wrong pressure.',
+      'Zero and place the heart reference sensor. Each centimetre between finger and heart is worth about 0.8 mm Hg.',
+      'Eight hours on one finger, then change finger. Two cuffs alternate automatically, for up to 72 hours.',
+      'It fails when the fingers are shut down: cold, high-dose vasopressors, Raynaud’s, severe peripheral vascular disease, swollen fingers.',
+      'Against an arterial line the mean pressure agrees to within about −14 to +22 mm Hg, and the output error is about 43%. Good for a trend and for a patient who would otherwise have no continuous pressure. Not a replacement for an arterial line in shock.',
+      'In severe aortic stenosis the output has not been acceptable (error 43% in one series).'] },
+    { h: 'The others without a needle', table: { head: ['Monitor', 'What goes on', 'How it finds stroke volume', 'What it gives', 'Its limit'], rows: devRows(['bio', 'dopp', 'echo']) } },
+    { fold: 'Bioreactance and the Doppler in more detail', blocks: [
+      { ul: [
+        'Bioreactance (Starling): the delay, or phase shift, of a high-frequency current across the chest changes as the aorta fills and empties. Reading the phase rather than the size of the signal was meant to make it steadier than the older bioimpedance. Use it for the change with a leg raise: 10% or more is a positive test.',
+        'Oesophageal Doppler: stroke distance in the descending aorta. A corrected flow time under 330 ms suggests an underfilled or over-afterloaded ventricle; peak velocity follows contractility. Its outcome evidence comes from goal-directed fluid trials in surgery, and an awake patient rarely tolerates the probe.',
+        'Echo is the bedside reference. The VTI in the outflow tract and its change with a leg raise work when the rhythm, the ventilator and the chest rule out SVV.'] },
+      { go: [['hemo_echo', 'Echo as the haemodynamic monitor', 'VTI, the leg raise, the right heart']] }] },
+    { go: [['mon_co', 'Back to the chooser', 'which monitor for which question'], ['mon_flotrac', 'FloTrac and the HemoSphere', 'the same contour on an arterial line']] },
+    { src: srcs(['maker', 'saugel', 'as', 'vincent']) }
+  ] };
+  T.mon_tptd = { title: 'PiCCO and VolumeView: cold saline through the lungs', short: 'PiCCO & VolumeView', kicker: 'Transpulmonary thermodilution: output, preload volume and lung water from one curve', blocks: [
+    { p: 'Inject 15 mL of cold saline into a central vein and record the temperature in a femoral artery. The cold crosses the right heart, the lungs and the left heart on the way, so the curve is longer and flatter than a pulmonary artery one. Its area gives the output. Its timing gives two volumes: everything the cold passed through, and the largest single mixing chamber on the way, which is the lungs. Subtracting one from the other leaves the blood in the four heart chambers. Add a quarter for the blood in the lungs, and what remains of the total is lung water.' },
+    { widget: 'cmontptd', cls: 'full' },
+    { h: 'Pearls', ul: [
+      'Three boluses, averaged. With three, a change of 12% or more in output, GEDV or lung water is real.',
+      'Lung water is indexed to predicted body weight, not actual weight. Above 10 mL/kg is pulmonary oedema.',
+      'PVPI separates the two oedemas: 3 or more is a leak, under 3 is pressure.',
+      'GEDV is a volume, so it is not fooled by airway or abdominal pressure the way CVP is. It is still static: a low value does not promise a response to fluid.',
+      'Recalibrate when you need the number: after a change in pressor dose, a fluid load, or an hour without a bolus.',
+      'It cannot be used on ECMO. Continuous haemofiltration does not disturb the output or the lung water.'] },
+    { fold: 'Normal values', blocks: [
+      { table: { head: ['Number', 'What it is', 'Normal'], rows: [
+        ['CI', 'Cardiac index', '3.0–5.0 L/min/m²'], ['SVI', 'Stroke volume index', '40–60 mL/m²'],
+        ['GEDI', 'Global end-diastolic volume index: the blood in all four chambers', '680–800 mL/m²'], ['ITBI', 'Intrathoracic blood volume index (1.25 × GEDV)', '850–1000 mL/m²'],
+        ['ELWI', 'Extravascular lung water index, per kg predicted body weight', '3–7 mL/kg; oedema above 10'], ['PVPI', 'Lung water ÷ pulmonary blood volume', '1–3'],
+        ['CFI', 'Cardiac function index: output ÷ GEDV', '4.5–6.5 /min'], ['GEF', 'Global ejection fraction: 4 × stroke volume ÷ GEDV', '25–35%'], ['SVV, PPV', 'From the contour between boluses', 'under 10%']] } }] },
+    { fold: 'What makes it wrong', blocks: [
+      { ul: [
+        'A femoral venous injection: the output is unaffected if the venous and arterial catheters are on opposite sides, but GEDV reads high.',
+        'Large pleural effusions can overstate lung water. Pulmonary embolism understates it, because unperfused lung is not sampled. After a lung resection the value is harder to interpret.',
+        'An output under about 2 L/min may give no reading.',
+        'Intracardiac shunts recirculate the indicator early and distort the curve.',
+        'The contour between calibrations has the limits of any contour: balloon pump, aortic regurgitation, arrhythmia, a damped line.',
+        'PiCCO and VolumeView calculate GEDV differently (downslope time against the geometry of the curve) and agree closely.'] }] },
+    { go: [['mon_co', 'Back to the chooser', 'which monitor for which question'], ['mon_pulse', 'Pulse-contour cardiac output', 'the catheter, the injection and the recalibration in detail']] },
+    { note: 'The curve is synthetic: a delay, a passage through the heart and one exponential mixing chamber, scaled so that its area matches a 15 mL bolus at 4 °C. The arithmetic from the two times to the volumes is the published one.' },
+    { src: srcs(['monnet', 'getinge', 'vincent']) }
+  ] };
+
+  if (MON) {
+    Object.keys(T).forEach(id => { MON.topics[id] = T[id]; });
+    const g = MON.groups.filter(q => q.ids.indexOf('mon_pulse') >= 0)[0];
+    if (g && g.ids.indexOf('mon_co') < 0) {
+      const rest = g.ids.filter(id => id !== 'mon_pulse' && id !== 'mon_screen'), at = MON.groups.indexOf(g);
+      MON.groups.splice(at, 1, { title: 'Cardiac output without a Swan', ids: ['mon_co', 'mon_flotrac', 'mon_cuff', 'mon_tptd', 'mon_pulse', 'mon_screen'] }, { title: 'Oxygen', ids: rest });
+    }
+  }
+
+  root.PFT_CMON = { TIERS: TIERS, DEVICES: DEVICES, DEV: DEV, CTX: CTX, QUESTIONS: QUESTIONS, RULES: RULES, LEVELS: LEVELS, CHOOSER: CHOOSER, fit: fit, choose: choose,
+    artShape: artShape, SHAPE_SD: SHAPE_SD, SHAPE_MEAN: SHAPE_MEAN, C0: C0, MODES: MODES, TRACK: TRACK, contour: contour, contourWave: contourWave,
+    SVV_FIELDS: SVV_FIELDS, SVV_FLAGS: SVV_FLAGS, TESTS: TESTS, svvCheck: svvCheck,
+    SENSORS: SENSORS, PARAMS: PARAMS, KITS: KITS, unlocked: unlocked,
+    HYDRO: HYDRO, cuffHeight: cuffHeight, PERFUSION: PERFUSION,
+    NORMS: NORMS, BODY: BODY, pbw: pbw, bsa: bsa, tptd: tptd, tptdFrom: tptdFrom, tdCurve: tdCurve, TD_STATES: TD_STATES, tptdRead: tptdRead,
+    SOURCES: SOURCES, topics: T, fx: fx };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_CMON;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Lines and waveforms (v8.8): the patterns worth recognising on the arterial, venous, pulmonary artery and wedge traces; the cases of the
@@ -17555,7 +18209,7 @@ let S = freshState();
 let R = P.interpret(S);
 let step = 'ctx';            // the section the page was last asked to show (for scrolling and the running report)
 let mode = 'home';           // 'home' | 'case' | 'learn' | 'bank'
-let learnTopic = 'basics', learnTerm = '';
+let learnTopic = 'basics', learnTerm = '', learnIndex = false;   // learnIndex: show the area's list of topics, not a topic
 let widgets = [];            // paint callbacks for the currently rendered step
 let toastTimer = null, newTimer = null, newArmed = false;
 
@@ -17682,11 +18336,13 @@ function sync() {
 }
 function renderViews() {
   document.querySelectorAll('.vw').forEach(b => { if (b.getAttribute('data-view') === mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.tb').forEach(b => { if (b.getAttribute('data-tab') === mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.documentElement.setAttribute('data-mode', mode);
   const n = $('bank-n'); if (n) { const c = bankCount(); n.textContent = c ? String(c) : ''; n.hidden = !c; }
 }
 function setMode(m, opts) {
   mode = m; opts = opts || {};
-  if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; rememberVisit(learnTopic); }
+  if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; learnIndex = !!opts.index; if (!learnIndex) rememberVisit(learnTopic); }
   render(); window.scrollTo(0, 0);
   const mm = $('main'); if (mm) mm.focus({ preventScroll: true });
   if (m === 'learn' && learnTerm) { const el = document.getElementById('term-' + learnTerm); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } }
@@ -18775,6 +19431,8 @@ function wireHeader() {
     if (m === 'case') { mode = 'case'; render(); window.scrollTo(0, 0); const mm = $('main'); if (mm) mm.focus({ preventScroll: true }); }
     else setMode(m, m === 'learn' ? { topic: learnTopic } : {});
   }));
+  document.querySelectorAll('.tb').forEach(t => t.addEventListener('click', () => { const v = document.querySelector('.vw[data-view="' + t.getAttribute('data-tab') + '"]'); if (v) v.click(); }));
+  const find = $('find'); if (find) find.addEventListener('click', () => { if (mode !== 'home') setMode('home'); const q = $('home-search'); if (q) { q.focus(); q.select(); } });
   wireTheme();
 }
 
@@ -18910,7 +19568,7 @@ function wirePop() {
   /* a native title inside the page (not the header) is adopted as a tip, so every explanation looks and behaves the same */
   const adopt = (n) => { const el = (n && n.closest) ? n.closest('#main [title]') : null; if (el && !el.hasAttribute('data-gloss') && !el.closest('svg')) { const tx = el.getAttribute('title'); el.removeAttribute('title'); if (tx && !el.hasAttribute('data-tip')) el.setAttribute('data-tip', tx); } };
   /* a tip on something that is itself a control (a slider's label, a button, a tile) previews on hover and focus but never swallows the click */
-  const passive = (g) => !g.hasAttribute('data-gloss') && (g.matches('label, button:not(.ib), a, input, select, [role="link"], [role="radio"], [role="tab"]') || !!g.querySelector('input, select, button, a'));
+  const passive = (g) => !g.hasAttribute('data-gloss') && (g.matches('label, button:not(.ib), a, input, select, [role="link"], [role="radio"], [role="tab"]') || !!g.querySelector('input, select, button, a') || !!g.closest('[role="link"]'));   // a hint inside a card that is itself a link never pins: the click belongs to the card
   document.addEventListener('mouseover', (e) => {
     adopt(e.target);
     const g = gl(e.target);
@@ -24635,7 +25293,7 @@ function monScreenFig() {
   const verdictEl = chosen ? (() => { const op = sc.opts.filter(x => x[0] === chosen)[0], bestOp = sc.opts.filter(x => x[2] === 'best')[0]; return h('div', { class: 'vs-verdict ' + op[2], 'data-ms-verdict': op[2] }, [h('b', { text: VERD[op[2]] + '. ' }), op[3], op[2] !== 'best' ? h('p', { class: 'ec-best' }, [h('b', { text: 'The best move: ' }), bestOp[1] + ' — ' + bestOp[3]]) : null]); })() : null;
   const tests = h('div', { class: 'ec-labbtns' }, [['plr', 'Passive leg raise'], ['bolus', '500 mL bolus'], ['vtc', 'Tidal-volume challenge']].map(t => h('button', { type: 'button', class: 'btn sm' + (st.test === t[0] ? ' primary' : ''), 'data-ms-test': t[0], text: t[1], onclick: () => { st.test = t[0]; render(); } })));
   const res = st.test ? MON.pcTest(sc, st.test) : null;
-  const resultEl = res ? h('div', { class: 'vs-verdict ' + ((res.dSV !== undefined && res.dSV >= 10) || (res.dSVV !== undefined && res.dSVV >= 3.5) ? 'best' : 'reasonable'), 'data-ms-result': st.test }, [h('b', { text: 'The test: ' }), res.text]) : null;
+  const resultEl = res ? h('div', { class: 'vs-verdict ' + ((res.dSV !== undefined && res.dSV >= 10) || (res.dSVV !== undefined && res.dSVV >= 2.5) ? 'best' : 'reasonable'), 'data-ms-result': st.test }, [h('b', { text: 'The test: ' }), res.text]) : null;
   const card = h('div', { class: 'ec-case', 'data-ms-open': sc.id }, [h('p', { class: 'ec-who' }, [h('b', { text: sc.title + '. ' }), sc.who]), h('p', { class: 'ec-q', text: sc.q }), h('p', { class: 'fine', text: 'Run a test first if you want to:' }), tests, resultEl, optionsEl, verdictEl]);
   return h('figure', { class: 'an-fig ec-fig mon-lab', 'data-monscreen': '1' }, [
     h('p', { class: 'ec-score', 'data-ms-score': best + '/' + answered, text: answered ? answered + ' of ' + list.length + ' answered, ' + best + ' with the best move' : list.length + ' scenarios' }),
@@ -24648,6 +25306,241 @@ function monWidget(kind) {
   if (kind === 'mon_cvp') return monCvpFig();
   if (kind === 'mon_icp') return monIcpFig();
   if (kind === 'mon_screen') return monScreenFig();
+  if (kind.indexOf('cmon') === 0) return cmonWidget(kind);
+  return null;
+}
+
+/* ========================================================================== Learn: cardiac output without a Swan
+   Six tools for the four pages of src/cmon.js: the chooser, the contour, the SVV checklist, the HemoSphere map, the finger
+   cuff and the thermodilution curve. Each is built once and updated in place, so a slider keeps its thumb and a field its
+   caret. Nothing typed is stored. */
+const CM = window.PFT_CMON;
+const CMS = { pick: { q: 'flow', ctx: {}, open: {} }, con: { sv: 75, hr: 80, tone: 1, mode: 'auto' }, svv: { raw: {}, flags: {} }, sph: { sel: ['flotrac'] }, cuff: { clamp: true, perf: 'warm', cm: 0, hrs: true, t: 0, raf: 0 }, td: { id: 'normal', s: null } };
+
+function cmSvgText(x, y, text, cls, anchor) { const t = sv('text', { x: x, y: y, class: cls || 'cm-tx', 'text-anchor': anchor || 'start' }); t.textContent = text; return t; }
+function cmSlider(label, attr, min, max, step, val, fmt, onin) {
+  const id = uid('cm'), out = h('output', { class: 'cm-sl-v', for: id, text: fmt(val) });
+  const inp = h('input', { type: 'range', id: id, min: String(min), max: String(max), step: String(step), value: String(val), [attr]: '1', oninput: (e) => { out.textContent = fmt(+e.target.value); onin(+e.target.value); } });
+  return h('div', { class: 'cm-sl' }, [h('label', { for: id, class: 'cm-sl-l', text: label }), out, inp]);
+}
+function cmToggle(attr, key, label, on, flip) {
+  return h('button', { type: 'button', class: 'ch cm-tg', 'aria-pressed': String(!!on), [attr]: key, text: label, onclick: (e) => { const now = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(now)); flip(now); } });
+}
+function cmVerdict(cls, head, text, attr) { return h('div', { class: 'ev-verdict ' + cls, [attr || 'data-cm-verdict']: cls }, [h('b', { text: head }), text ? h('span', { text: text }) : null]); }
+
+/* -------------------------------------------------------------------- which monitor? */
+function cmonPickFig() {
+  const st = CMS.pick, out = h('div', { class: 'cm-out', 'data-cm-out': '1', 'aria-live': 'polite' });
+  const chipOf = (lv) => evChip(lv === 2 ? 'g0' : lv === 1 ? 'g1' : 'g3', CM.LEVELS[lv]);
+  const draw = () => {
+    const r = CM.choose(Object.assign({ q: st.q }, st.ctx));
+    evFill(out, [cmVerdict(r.pick ? (r.care ? 'v1' : 'vi') : 'v2', r.pick ? CM.DEV[r.pick].name : 'Echo, repeated', r.text, 'data-cm-pick-out')].concat(CM.TIERS.map(T => {
+      const rows = r.rows.filter(x => CM.DEV[x.id].tier === T.id); if (!rows.length) return null;
+      return h('div', { class: 'cm-tier', 'data-cm-tier': T.id }, [h('div', { class: 'cm-tier-h' }, [h('b', { text: T.name }), h('span', { text: T.sub })])].concat(rows.map(x => { const d = CM.DEV[x.id];
+        return h('div', { class: 'cm-dev lv' + x.level + (x.id === r.pick ? ' pick' : ''), 'data-cm-row': x.id, 'data-level': String(x.level) }, [
+          h('div', { class: 'cm-dev-h' }, [h('span', { class: 'cm-dev-n', text: d.name }), chipOf(x.level)]),
+          h('p', { class: 'cm-dev-b', text: d.base }),
+          x.why.length ? h('ul', { class: 'cm-why' }, x.why.map(w => h('li', { class: 'w' + w.level, text: w.text }))) : null,
+          h('details', { class: 'cm-more', 'data-cm-more': x.id, open: st.open[x.id] ? '' : null, ontoggle: (e) => { st.open[x.id] = e.currentTarget.open; } }, [h('summary', { text: 'How it works, and its limit' }),
+            h('dl', { class: 'cm-dl' }, [['Needs', d.needs], ['How', d.how], ['Calibration', d.cal], ['Gives', d.gives], ['Limit', d.miss]].reduce((a, kv) => a.concat([h('dt', { text: kv[0] }), h('dd', { text: kv[1] })]), []))])]); })));
+    })));
+  };
+  const q = h('div', { class: 'seg stack cm-q', role: 'radiogroup', 'aria-label': 'The question' }, CM.QUESTIONS.map(x => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(x.id === st.q), 'data-cm-q': x.id, text: x.label,
+    onclick: (e) => { st.q = x.id; e.currentTarget.parentNode.querySelectorAll('.ch').forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); draw(); } })));
+  const ctx = h('div', { class: 'seg cm-ctx', role: 'group', 'aria-label': 'The patient' }, CM.CTX.map(c => cmToggle('data-cm-ctx', c.k, c.label, st.ctx[c.k], (on) => { st.ctx[c.k] = on; draw(); })));
+  draw();
+  return h('figure', { class: 'an-fig cm-fig', 'data-cm-pick': '1' }, [
+    h('div', { class: 'cm-in' }, [h('p', { class: 'cm-lab', text: 'The question' }), q, h('p', { class: 'cm-lab', text: 'The patient (tap what applies)' }), ctx]), out,
+    h('figcaption', { class: 'fine', text: 'Fits, with care, or not this one: general rules about each method, not about your patient.' })]);
+}
+
+/* -------------------------------------------------------------------- the contour: SV = σAP × χ */
+function cmonContourFig() {
+  const st = CMS.con, W = 360, H = 190, x0 = 34, x1 = 352, y0 = 12, y1 = 168, lo = 20, hi = 190, win = 3;
+  const Y = (p) => y1 - (Math.max(lo, Math.min(hi, p)) - lo) / (hi - lo) * (y1 - y0), X = (t) => x0 + t / win * (x1 - x0);
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'cm-svg', role: 'img', 'aria-label': 'An arterial pressure wave with its standard deviation shaded' });
+  const band = sv('rect', { class: 'cm-band', x: x0, width: x1 - x0 }), mapL = sv('line', { class: 'cm-map', x1: x0, x2: x1 }), path = sv('path', { class: 'cm-wave' });
+  [40, 80, 120, 160].forEach(p => { svg.appendChild(sv('line', { class: 'cm-grid', x1: x0, x2: x1, y1: Y(p), y2: Y(p) })); svg.appendChild(cmSvgText(x0 - 5, Y(p) + 3.5, String(p), 'cm-ax', 'end')); });
+  svg.appendChild(cmSvgText(x0, H - 6, 'mm Hg · 3 seconds of the 20 the monitor averages', 'cm-ax'));
+  const bandT = cmSvgText(x1 - 4, y0 + 10, '', 'cm-tx b', 'end'), bpT = cmSvgText(x0 + 4, y0 + 10, '', 'cm-tx');
+  [band, mapL, path, bandT, bpT].forEach(el => svg.appendChild(el));
+  const eq = h('p', { class: 'cm-eq', 'data-cc-eq': '1' }), bars = h('div', { class: 'cm-bars' }), verdict = h('div', { 'data-cc-verdict': '1', 'aria-live': 'polite' }), note = h('p', { class: 'fine', 'data-cc-note': '1' });
+  const bar = (label, v, cls, attr) => h('div', { class: 'cm-bar' }, [h('span', { class: 'cm-bar-l', text: label }), h('span', { class: 'cm-bar-t' }, [h('i', { class: cls, style: 'width:' + Math.min(100, v / 160 * 100).toFixed(1) + '%' })]), h('b', { [attr]: v.toFixed(0), text: v.toFixed(0) + ' mL' })]);
+  const draw = () => {
+    const o = CM.contour(st); let d = '';
+    for (let i = 0; i <= 240; i++) { const t = i / 240 * win; d += (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(CM.contourWave(o, t)).toFixed(1); }
+    path.setAttribute('d', d);
+    const top = Y(o.map + o.sd), bot = Y(o.map - o.sd);
+    band.setAttribute('y', top); band.setAttribute('height', Math.max(1, bot - top)); mapL.setAttribute('y1', Y(o.map)); mapL.setAttribute('y2', Y(o.map));
+    bandT.textContent = 'shaded: mean ± σAP (' + o.sd.toFixed(1) + ' mm Hg)';
+    bpT.textContent = o.sbp.toFixed(0) + '/' + o.dbp.toFixed(0) + ' (' + o.map.toFixed(0) + ')';
+    evFill(eq, [h('span', { text: 'Printed SV = σAP × χ = ' }), h('b', { 'data-cc-out': 'sd', text: o.sd.toFixed(1) }), h('span', { text: ' × ' }), h('b', { 'data-cc-out': 'chi', text: o.chiUsed.toFixed(2) }), h('span', { text: ' = ' }), h('b', { 'data-cc-out': 'shown', text: o.shownSv.toFixed(0) + ' mL' }),
+      h('span', { class: 'cm-eq-s', text: '  (the χ that would be right: ' + o.chiTrue.toFixed(2) + ')' })]);
+    evFill(bars, [bar('True stroke volume', o.sv, 'tr', 'data-cc-true'), bar('Printed by the monitor', o.shownSv, o.cls, 'data-cc-shown')]);
+    evFill(verdict, [cmVerdict(o.cls, (Math.abs(o.err) < 0.5 ? 'No error' : (o.err > 0 ? '+' : '−') + Math.abs(o.err).toFixed(0) + '%') + ' · CO printed ' + o.shownCo.toFixed(1) + ', true ' + o.co.toFixed(1) + ' L/min', o.text, 'data-cc-err')]);
+    note.textContent = CM.MODES.filter(m => m.id === st.mode)[0].note;
+  };
+  const toneWord = (v) => (v < 0.7 ? 'vasoplegic' : v < 0.95 ? 'dilated' : v <= 1.05 ? 'usual' : v <= 1.3 ? 'constricted' : 'clamped') + ' · ×' + v.toFixed(2);
+  const controls = h('div', { class: 'cm-ctl' }, [
+    cmSlider('Vascular tone', 'data-cc-tone', 0.5, 1.5, 0.05, st.tone, toneWord, (v) => { st.tone = v; draw(); }),
+    cmSlider('True stroke volume', 'data-cc-sv', 40, 120, 1, st.sv, (v) => v + ' mL', (v) => { st.sv = v; draw(); }),
+    cmSlider('Heart rate', 'data-cc-hr', 50, 130, 1, st.hr, (v) => v + ' /min', (v) => { st.hr = v; draw(); })]);
+  const modes = h('div', { class: 'seg cm-modes', role: 'radiogroup', 'aria-label': 'How the factor is set' }, CM.MODES.map(m => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(m.id === st.mode), 'data-cc-mode': m.id, text: m.label,
+    onclick: (e) => { st.mode = m.id; e.currentTarget.parentNode.querySelectorAll('.ch').forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); draw(); } })));
+  draw();
+  return h('figure', { class: 'an-fig cm-fig', 'data-cc': '1' }, [h('div', { class: 'cm-two' }, [h('div', { class: 'cm-col' }, [svg, eq]), h('div', { class: 'cm-col' }, [modes, note, controls, bars, verdict])]),
+    h('figcaption', { class: 'fine', text: 'Move the tone and watch the pulse pressure change while the true stroke volume stays put. The monitor only sees the wave.' })]);
+}
+
+/* -------------------------------------------------------------------- can this SVV be believed? */
+function cmonSvvFig() {
+  const st = CMS.svv, out = h('div', { class: 'cm-out', 'data-sv-out': '1', 'aria-live': 'polite' });
+  let root;
+  const draw = () => {
+    const r = CM.svvCheck(Object.assign({}, st.raw, st.flags)); if (root) evSync(root, r.bad);
+    evFill(out, [cmVerdict(r.read.cls, r.read.head, r.read.text, 'data-sv-read'),
+      r.ratio !== null ? h('p', { class: 'fine', 'data-sv-ratio': r.ratio.toFixed(1), text: 'HR/RR = ' + r.ratio.toFixed(1) + (r.ratio < 3.6 ? ' (under 3.6)' : ' (3.6 or more: enough beats in each breath)') }) : null,
+      r.fails.length ? h('ul', { class: 'cm-why', 'data-sv-fails': String(r.fails.length) }, r.fails.map(f => h('li', { class: f.id === 'vt' || f.id === 'stiff' || f.id === 'ratio' ? 'w1' : 'w0', 'data-sv-fail': f.id }, [h('b', { text: f.text + '. ' }), f.effect]))) : (Object.keys(r.num).length ? h('p', { class: 'cm-ok', 'data-sv-fails': '0', text: 'No condition fails on what has been entered. Confirm sinus rhythm, a passive patient and a closed chest at the bedside.' }) : null),
+      r.tests.length ? h('div', { class: 'cm-tests' }, [h('p', { class: 'cm-lab', text: 'Do this instead' }), h('ul', {}, r.tests.map(t => h('li', { 'data-sv-test': t.id, text: t.text })))]) : null]);
+  };
+  const bad0 = CM.svvCheck(Object.assign({}, st.raw, st.flags)).bad;
+  const fields = h('div', { class: 'cm-fields' }, CM.SVV_FIELDS.map(F => evField(F, st.raw, bad0, draw)));
+  const flags = h('div', { class: 'seg cm-ctx', role: 'group', 'aria-label': 'Conditions' }, CM.SVV_FLAGS.map(c => cmToggle('data-sv-flag', c.k, c.label, st.flags[c.k], (on) => { st.flags[c.k] = on; draw(); })));
+  const tools = evTools(() => { st.raw = { svv: '8', vt: '6', hr: '96', rr: '22' }; st.flags = {}; render(); }, () => { st.raw = {}; st.flags = {}; render(); });
+  root = h('figure', { class: 'an-fig cm-fig', 'data-sv': '1' }, [h('div', { class: 'cm-two' }, [h('div', { class: 'cm-col' }, [fields, h('p', { class: 'cm-lab', text: 'Tick what applies' }), flags, tools]), out])]);
+  draw();
+  return root;
+}
+
+/* -------------------------------------------------------------------- the HemoSphere: what is plugged in, what appears */
+function cmonSphereFig() {
+  const st = CMS.sph, screen = h('div', { class: 'cm-screen', 'data-cs-screen': '1', 'aria-live': 'polite' }), count = h('p', { class: 'fine', 'data-cs-count': '0' });
+  const chips = {};
+  const draw = () => {
+    const ps = CM.unlocked(st.sel), groups = []; ps.forEach(p => { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
+    evFill(screen, groups.map(g => h('div', { class: 'cm-sg' }, [h('span', { class: 'cm-sg-h', text: g })].concat(ps.filter(p => p.group === g).map(p => h('div', { class: 'cm-par' + (p.on ? ' on' : ''), 'data-cs-param': p.id, 'data-on': String(p.on) }, [
+      h('b', { text: p.name }), p.on || p.need.length ? h('span', { text: p.on ? (p.via.join(' + ') + (p.hint ? ' · ' + p.hint : '')) : 'also needs ' + p.need.join(' + ') }) : null]))))));
+    const n = ps.filter(p => p.on).length; count.setAttribute('data-cs-count', String(n));
+    count.textContent = n + ' of ' + ps.length + ' numbers available. The monitor runs one flow technology at a time; newer software can show an Acumen IQ sensor’s SVV, PPV, Ea dyn, dP/dt and HPI beside a Swan.';
+    Object.keys(chips).forEach(id => chips[id].setAttribute('aria-pressed', String(st.sel.indexOf(id) >= 0)));
+  };
+  const ports = []; CM.SENSORS.forEach(s => { if (ports.indexOf(s.port) < 0) ports.push(s.port); });
+  const sensors = h('div', { class: 'cm-ports' }, ports.map(port => h('div', { class: 'cm-port' }, [h('span', { class: 'cm-port-h', text: port })].concat(CM.SENSORS.filter(s => s.port === port).map(s => {
+    const b = tip(h('button', { type: 'button', class: 'ch cm-tg', 'aria-pressed': String(st.sel.indexOf(s.id) >= 0), 'data-cs-sensor': s.id, text: s.name, onclick: () => { const i = st.sel.indexOf(s.id); if (i >= 0) st.sel.splice(i, 1); else st.sel.push(s.id); draw(); } }), s.what, s.name);
+    chips[s.id] = b; return b; })))));
+  const kits = h('div', { class: 'seg cm-kits', role: 'group', 'aria-label': 'Common set-ups' }, CM.KITS.map(k => h('button', { type: 'button', class: 'ch cm-kit', 'data-cs-kit': k.id, text: k.label, onclick: () => { st.sel = k.sel.slice(); draw(); } })));
+  draw();
+  return h('figure', { class: 'an-fig cm-fig', 'data-cs': '1' }, [h('p', { class: 'cm-lab', text: 'Common set-ups' }), kits, h('p', { class: 'cm-lab', text: 'Plugged in' }), sensors, h('p', { class: 'cm-lab', text: 'On the screen' }), screen, count]);
+}
+
+/* -------------------------------------------------------------------- the finger cuff */
+function cmonCuffFig() {
+  const st = CMS.cuff, W = 360, H = 200, cx = 92, cy = 100, o = CM.contour({ sv: 70, hr: 72, tone: 1 });
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'cm-svg', role: 'img', 'aria-label': 'A finger in cross-section inside the cuff, and the cuff pressure over time' });
+  const bladder = sv('circle', { class: 'cm-bladder', cx: cx, cy: cy, r: 74 }), shell = sv('circle', { class: 'cm-shell', cx: cx, cy: cy, r: 84 }), finger = sv('circle', { class: 'cm-finger', cx: cx, cy: cy, r: 60 });
+  const bone = sv('ellipse', { class: 'cm-bone', cx: cx, cy: cy - 8, rx: 22, ry: 18 }), a1 = sv('circle', { class: 'cm-art', cx: cx - 30, cy: cy + 26, r: 6 }), a2 = sv('circle', { class: 'cm-art', cx: cx + 30, cy: cy + 26, r: 6 });
+  const beam = sv('line', { class: 'cm-beam', x1: cx - 62, y1: cy + 26, x2: cx + 62, y2: cy + 26 }), led = sv('rect', { class: 'cm-led', x: cx - 72, y: cy + 20, width: 10, height: 12, rx: 2 }), det = sv('rect', { class: 'cm-det', x: cx + 62, y: cy + 20, width: 10, height: 12, rx: 2 });
+  [shell, bladder, finger, bone, beam, a1, a2, led, det].forEach(el => svg.appendChild(el));
+  svg.appendChild(cmSvgText(cx - 78, cy + 48, 'light', 'cm-ax', 'middle')); svg.appendChild(cmSvgText(cx + 78, cy + 48, 'detector', 'cm-ax', 'middle')); svg.appendChild(cmSvgText(cx, cy - 4, 'bone', 'cm-ax', 'middle')); svg.appendChild(cmSvgText(cx, 12, 'cuff bladder', 'cm-ax', 'middle'));
+  const sx0 = 196, sx1 = 352, sy0 = 24, sy1 = 150, Y = (p) => sy1 - (Math.max(30, Math.min(160, p)) - 30) / 130 * (sy1 - sy0);
+  svg.appendChild(sv('rect', { class: 'cm-strip', x: sx0, y: sy0 - 8, width: sx1 - sx0, height: sy1 - sy0 + 16, rx: 6 }));
+  [60, 100, 140].forEach(p => { svg.appendChild(sv('line', { class: 'cm-grid', x1: sx0, x2: sx1, y1: Y(p), y2: Y(p) })); svg.appendChild(cmSvgText(sx0 - 4, Y(p) + 3.5, String(p), 'cm-ax', 'end')); });
+  const trace = sv('path', { class: 'cm-wave' }), pleth = sv('path', { class: 'cm-pleth' }), stripT = cmSvgText(sx0 + 4, sy0 + 4, '', 'cm-tx'), plT = cmSvgText(sx0 + 4, H - 6, '', 'cm-ax');
+  [trace, pleth, stripT, plT].forEach(el => svg.appendChild(el));
+  const read = h('div', { 'data-cf-read': '1', 'aria-live': 'polite' }), hv = h('p', { class: 'cm-eq', 'data-cf-height-out': '0' });
+  const frame = (t) => {
+    const P = CM.PERFUSION.filter(x => x.id === st.perf)[0], amp = st.perf === 'cold' ? 0.35 : st.perf === 'cool' ? 0.7 : 1;
+    const art = (tt) => o.dbp + o.pp * amp * CM.artShape(tt * o.hr / 60) + (1 - amp) * o.pp * 0.3;
+    /* Physiocal: every `interval` beats the cuff steps through a short staircase to find the unloaded size again */
+    const beat = t * o.hr / 60, per = P.interval + 4, inCal = st.clamp && (beat % per) > P.interval;
+    const cuffP = (tt) => { if (!st.clamp) return 60; const b = tt * o.hr / 60; return (b % per) > P.interval ? 70 + 12 * Math.floor(((b % per) - P.interval) * 1.2) : art(tt); };
+    const pulse = (CM.artShape(beat) - 0.3) * amp, rArt = st.clamp && !inCal ? 6 : 6 + 2.4 * pulse;
+    a1.setAttribute('r', rArt.toFixed(2)); a2.setAttribute('r', rArt.toFixed(2));
+    bladder.setAttribute('r', (60 + 14 * (cuffP(t) - 30) / 130 + 4).toFixed(2));
+    let d = '', d2 = ''; const win = 4;
+    for (let i = 0; i <= 160; i++) { const tt = t - win + i / 160 * win, x = sx0 + i / 160 * (sx1 - sx0); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + Y(cuffP(tt)).toFixed(1);
+      const b = tt * o.hr / 60, cal = st.clamp && (b % per) > P.interval, pl = st.clamp && !cal ? 0 : (CM.artShape(b) - 0.3) * amp; d2 += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (sy1 + 26 - pl * 14).toFixed(1); }
+    trace.setAttribute('d', d); pleth.setAttribute('d', d2);
+    stripT.textContent = 'Cuff pressure ' + cuffP(t).toFixed(0) + ' mm Hg' + (inCal ? ' · Physiocal' : '');
+    plT.textContent = st.clamp ? (inCal ? 'Artery size: being re-measured' : 'Artery size: held constant') : 'Artery size: pulsing (cuff fixed at 60)';
+  };
+  const sync = () => {
+    const P = CM.PERFUSION.filter(x => x.id === st.perf)[0], hgt = CM.cuffHeight(st.cm, st.hrs);
+    evFill(read, [cmVerdict(st.clamp ? P.cls : 'vn', st.clamp ? 'Physiocal every ' + P.interval + ' beats' : 'Clamp off', st.clamp ? P.text : 'With the cuff at a fixed pressure the artery swells with each beat and the detector sees a pulse: an ordinary plethysmograph. Turn the clamp on and the cuff chases that pulse until it disappears.', 'data-cf-verdict')]);
+    hv.setAttribute('data-cf-height-out', hgt.shownError.toFixed(1)); hv.textContent = (st.cm === 0 ? '' : 'Finger ' + Math.abs(st.cm) + ' cm ' + (st.cm > 0 ? 'below' : 'above') + ' the heart: ' + (hgt.offset > 0 ? '+' : '−') + Math.abs(hgt.offset).toFixed(0) + ' mm Hg of column. ') + hgt.text;
+    frame(st.t);
+  };
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  st.hold = false;
+  const loop = (now) => { if (!svg.isConnected || st.hold) { st.raf = 0; return; } st.t = now / 1000; frame(st.t); st.raf = requestAnimationFrame(loop); };
+  window.__cmon = { tick: (t) => { st.hold = true; st.t = t; frame(t); }, state: st };   // tick: show one moment and stay there (tests)
+  const seg = (label, attr, list, cur, pick) => h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label }, list.map(x => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(x[0] === cur()), [attr]: String(x[0]), text: x[1], onclick: (e) => { pick(x[0]); e.currentTarget.parentNode.querySelectorAll('.ch').forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); sync(); } })));
+  const controls = h('div', { class: 'cm-col' }, [
+    h('p', { class: 'cm-lab', text: 'The clamp' }), seg('The clamp', 'data-cf-clamp', [[true, 'On: artery held'], [false, 'Off: cuff fixed']], () => st.clamp, (v) => { st.clamp = v; }),
+    h('p', { class: 'cm-lab', text: 'The finger' }), seg('The finger', 'data-cf-perf', CM.PERFUSION.map(p => [p.id, p.label]), () => st.perf, (v) => { st.perf = v; }), read,
+    h('p', { class: 'cm-lab', text: 'Hand height' }), cmSlider('Finger relative to the heart', 'data-cf-height', -40, 40, 5, st.cm, (v) => (v === 0 ? 'level' : Math.abs(v) + ' cm ' + (v > 0 ? 'below' : 'above')), (v) => { st.cm = v; sync(); }),
+    h('span', { class: 'chk-inline' }, [(() => { const id = uid('cm'); const c = h('input', { type: 'checkbox', id: id, checked: st.hrs, 'data-cf-hrs': '1', onchange: (e) => { st.hrs = e.target.checked; sync(); } }); return h('span', { class: 'chk-inline' }, [c, h('label', { for: id, text: 'Heart reference sensor on' })]); })()]), hv]);
+  sync();
+  if (!still) requestAnimationFrame((now) => { if (svg.isConnected && !st.raf) st.raf = requestAnimationFrame(loop); });
+  return h('figure', { class: 'an-fig cm-fig', 'data-cf': '1' }, [h('div', { class: 'cm-two' }, [h('div', { class: 'cm-col' }, [svg]), controls]),
+    h('figcaption', { class: 'fine', text: 'A drawing of the principle. The staircase is the Physiocal calibration: the cuff lets go for a few beats, finds the unloaded size of the artery again, and resumes.' })]);
+}
+
+/* -------------------------------------------------------------------- transpulmonary thermodilution */
+function cmonTptdFig() {
+  const st = CMS.td; if (!st.s) st.s = Object.assign({}, CM.TD_STATES[0].s);
+  const W = 360, H = 200, x0 = 38, x1 = 352, y0 = 14, y1 = 164;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'cm-svg', role: 'img', 'aria-label': 'The thermodilution curve recorded in the femoral artery' });
+  const axis = sv('g', {}), curve = sv('path', { class: 'cm-td' }), fill = sv('path', { class: 'cm-td-fill' }), mttL = sv('line', { class: 'cm-mark' }), dstL = sv('line', { class: 'cm-mark2' });
+  const mttT = cmSvgText(0, 0, '', 'cm-tx b', 'middle'), dstT = cmSvgText(0, 0, '', 'cm-tx b');
+  [axis, fill, curve, mttL, dstL, mttT, dstT].forEach(el => svg.appendChild(el));
+  const sums = h('div', { class: 'cm-sums', 'data-ct-sums': '1' }), table = h('div', { class: 'cm-tdt', 'data-ct-table': '1' }), read = h('div', { class: 'cm-out', 'data-ct-read': '1', 'aria-live': 'polite' });
+  const sliders = h('div', { class: 'cm-ctl' });
+  const draw = () => {
+    const m = CM.tptdFrom(st.s), o = CM.tptd(m), tmax = Math.max(60, Math.ceil(m.mtt * 2.4 / 30) * 30), c = CM.tdCurve(m.co, m.mtt, m.dst, { dur: tmax }), ymax = 0.36;
+    const X = (t) => x0 + t / tmax * (x1 - x0), Y = (v) => y1 - Math.min(ymax, v) / ymax * (y1 - y0);
+    axis.textContent = '';
+    for (let t = 0; t <= tmax; t += tmax > 120 ? 60 : 30) { axis.appendChild(sv('line', { class: 'cm-grid', x1: X(t), x2: X(t), y1: y0, y2: y1 })); axis.appendChild(cmSvgText(X(t), y1 + 13, t + ' s', 'cm-ax', t >= tmax ? 'end' : t === 0 ? 'start' : 'middle')); }
+    [0.1, 0.2, 0.3].forEach(v => { axis.appendChild(sv('line', { class: 'cm-grid', x1: x0, x2: x1, y1: Y(v), y2: Y(v) })); axis.appendChild(cmSvgText(x0 - 4, Y(v) + 3.5, v.toFixed(1), 'cm-ax', 'end')); });
+    axis.appendChild(cmSvgText(x0, H - 6, 'Fall in arterial blood temperature, °C, after 15 mL of cold saline', 'cm-ax'));
+    let d = ''; c.pts.forEach((p, i) => { if (i % 3 === 0) d += (d ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); });
+    curve.setAttribute('d', d); fill.setAttribute('d', d + 'L' + X(tmax).toFixed(1) + ' ' + y1 + 'L' + x0 + ' ' + y1 + 'Z');
+    mttL.setAttribute('x1', X(m.mtt)); mttL.setAttribute('x2', X(m.mtt)); mttL.setAttribute('y1', y0 + 12); mttL.setAttribute('y2', y1);
+    mttT.setAttribute('x', Math.min(x1 - 40, Math.max(x0 + 40, X(m.mtt)))); mttT.setAttribute('y', y0 + 8); mttT.textContent = 'mean transit ' + m.mtt.toFixed(1) + ' s';
+    /* the downslope time, drawn as the stretch over which the curve falls from 85% to 85%/e of its peak */
+    const tA = c.pts.filter(p => p[0] > c.tpeak && p[1] <= c.peak * 0.85)[0], tB = tA ? tA[0] + m.dst : 0;
+    if (tA) { const yA = Y(c.peak * 0.85), yB = Y(c.peak * 0.85 / Math.E); dstL.setAttribute('x1', X(tA[0])); dstL.setAttribute('y1', yA); dstL.setAttribute('x2', X(Math.min(tmax, tB))); dstL.setAttribute('y2', yB);
+      dstT.setAttribute('x', Math.min(x1 - 96, X(Math.min(tmax, tB)) + 5)); dstT.setAttribute('y', Math.min(y1 - 6, (yA + yB) / 2 + 12)); dstT.textContent = 'downslope ' + m.dst.toFixed(1) + ' s'; }
+    const f0 = (v) => v.toFixed(0), line = (k, a, b) => h('p', { 'data-ct-sum': k }, [h('b', { text: a }), ' ' + b]);
+    evFill(sums, [
+      line('co', 'Output', '= bolus ÷ area under the curve = ' + o.co.toFixed(1) + ' L/min'),
+      line('ittv', 'Everything the cold passed through', '= output × mean transit = ' + f0(o.ittv) + ' mL'),
+      line('ptv', 'The lungs (blood + water)', '= output × downslope = ' + f0(o.ptv) + ' mL'),
+      line('gedv', 'The four chambers (GEDV)', '= ' + f0(o.ittv) + ' − ' + f0(o.ptv) + ' = ' + f0(o.gedv) + ' mL'),
+      line('evlw', 'Lung water (EVLW)', '= ' + f0(o.ittv) + ' − 1.25 × ' + f0(o.gedv) + ' = ' + f0(o.evlw) + ' mL')]);
+    const N = CM.NORMS, row = (k, name, v, dp, unit) => { const r = N[k], lo = v < r[0], hi = v > r[1]; return h('div', { class: 'cm-tdr' + (lo || hi ? ' off' : ''), 'data-ct-out': k, 'data-v': v.toFixed(dp) }, [h('span', { text: name }), h('b', { text: v.toFixed(dp) + (lo ? ' ↓' : hi ? ' ↑' : '') }), h('i', { text: r[0] + '–' + r[1] + ' ' + unit })]); };
+    evFill(table, [row('ci', 'CI', o.ci, 1, 'L/min/m²'), row('gedi', 'GEDI', o.gedi, 0, 'mL/m²'), row('elwi', 'ELWI', o.elwi, 1, 'mL/kg'), row('pvpi', 'PVPI', o.pvpi, 1, ''), row('cfi', 'CFI', o.cfi, 1, '/min'), row('gef', 'GEF', o.gef, 0, '%')]);
+    evFill(read, CM.tptdRead(o).map(r => cmVerdict(r.cls, r.head, r.text, 'data-ct-say')));
+  };
+  const build = () => { evFill(sliders, [
+    cmSlider('Cardiac index', 'data-ct-ci', 1.5, 6, 0.1, st.s.ci, (v) => v.toFixed(1) + ' L/min/m²', (v) => { st.s.ci = v; draw(); }),
+    cmSlider('Blood in the heart (GEDI)', 'data-ct-gedi', 450, 1100, 10, st.s.gedi, (v) => v + ' mL/m²', (v) => { st.s.gedi = v; draw(); }),
+    cmSlider('Lung water (ELWI)', 'data-ct-elwi', 3, 25, 0.5, st.s.elwi, (v) => v.toFixed(1) + ' mL/kg', (v) => { st.s.elwi = v; draw(); })]); };
+  const states = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'The patient' }, CM.TD_STATES.map(S => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(S.id === st.id), 'data-ct-state': S.id, text: S.label,
+    onclick: (e) => { st.id = S.id; st.s = Object.assign({}, S.s); e.currentTarget.parentNode.querySelectorAll('.ch').forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); build(); draw(); } })));
+  build(); draw();
+  return h('figure', { class: 'an-fig cm-fig', 'data-ct': '1' }, [h('p', { class: 'cm-lab', text: 'The patient' }), states,
+    h('div', { class: 'cm-two' }, [h('div', { class: 'cm-col' }, [svg, sliders]), h('div', { class: 'cm-col' }, [sums, table, read])]),
+    h('figcaption', { class: 'fine', text: 'An 80 kg, 175 cm man. Wet lungs stretch the downslope; a full heart stretches the transit; a high output shortens both and flattens the curve.' })]);
+}
+
+function cmonWidget(kind) {
+  if (kind === 'cmonpick') return cmonPickFig();
+  if (kind === 'cmoncontour') return cmonContourFig();
+  if (kind === 'cmonsvv') return cmonSvvFig();
+  if (kind === 'cmonsphere') return cmonSphereFig();
+  if (kind === 'cmoncuff') return cmonCuffFig();
+  if (kind === 'cmontptd') return cmonTptdFig();
   return null;
 }
 
@@ -27447,13 +28340,21 @@ function stepLearn() {
   if (!topics[learnTopic]) learnTopic = cat.groups[0].ids[0];
   const t = topics[learnTopic];
   const catSel = h('select', { class: 'learn-cat', id: 'learn-cat', 'aria-label': 'Learning area', onchange: (e) => {
-    const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0] }); } },
+    const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0], index: learnIndex }); } },
     LEARN_CATS.map(c => h('option', { value: c.id, selected: c.id === cat.id, text: c.title })));
   const nav = h('nav', { class: 'learn-nav', id: 'learn-nav', 'aria-label': 'Learn topics' }, cat.groups.map(g => h('div', { class: 'ln-group' }, [
     h('h3', { text: g.title }),
     h('ul', {}, g.ids.filter(id => topics[id]).map(id => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title,
       onclick: () => { learnTerm = ''; setMode('learn', { topic: id }); } })])))])));
   const toggle = h('button', { type: 'button', class: 'btn sm learn-toggle', 'aria-expanded': 'false', 'aria-controls': 'learn-nav', text: 'Topics ▾', onclick: () => { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(o)); } });
+  if (learnIndex) {       /* the area as a list: every topic a row, grouped as in the rail */
+    const n = cat.groups.reduce((x, g) => x + g.ids.filter(id => topics[id]).length, 0); nav.classList.add('open');
+    $('main').appendChild(h('div', { class: 'learn learn-index', 'data-learn-index': cat.id }, [
+      h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-home': '1', 'aria-label': 'All areas', title: 'All areas', text: '‹', onclick: () => setMode('home') }), catSel]),
+      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', text: 'Area' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: n + (n === 1 ? ' topic' : ' topics') })]), nav]));
+    return;
+  }
+  const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'aria-label': 'All topics in ' + cat.title, title: 'All topics in ' + cat.title, text: '‹', onclick: () => setMode('learn', { topic: learnTopic, index: true }) });
   const lead = GL.terms['test.' + learnTopic];
   const idx = cat.groups.reduce((a, g) => a.concat(g.ids), []).filter(id => topics[id]), pos = idx.indexOf(learnTopic);
   const prev = pos > 0 ? idx[pos - 1] : null, next = pos < idx.length - 1 ? idx[pos + 1] : null;
@@ -27466,7 +28367,7 @@ function stepLearn() {
       next ? h('button', { type: 'button', class: 'btn primary', text: topics[next].title + ' →', onclick: () => setMode('learn', { topic: next }) }) : null])
   ]);
   annotateTerms(article, cat.id); compactCaptions(article);
-  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [catSel, toggle]), nav]), article]));
+  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catSel, toggle]), nav]), article]));
 }
 
 
@@ -27776,7 +28677,7 @@ const HOME_AREAS = [
   { id: 'hemo', title: 'Haemodynamics', icon: 'heart', sub: 'Filling pressures and gradients, the pulmonary artery catheter on a beating heart and floated in three dimensions, the numbers (TPG, DPG, PAPi, CPO) with a hemos calculator and the limits of each, shock and the right ventricle', links: [['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan in 3D'], ['hemo_calc', 'Hemos calculator'], ['hemo_cases', 'Shock scenarios'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['hemo_numbers', 'The numbers'], ['hemo_shock', 'Shock']] },
   { id: 'drips', title: 'ICU infusions', icon: 'drip', sub: 'Pressors, inotropes, vasodilators, sedation, analgesia and paralysis: indications, dosing and titration, monitoring, contraindications, and the trials — with a drip calculator', links: [['drips_vaso', 'Vasopressors'], ['drips_sed', 'Sedation'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Scenarios']] },
   { id: 'echo', icon: 'probe', sub: 'Point-of-care echo: the windows and views (drawn and real), the anatomy on the screen, LV/RV/pericardium/IVC, RUSH and lung ultrasound, then the full study by the numbers (chamber sizes, diastology, the valves, venous Doppler) — with a scanning simulator, a quiz, and your case logbook for the boards', links: [['echo_views', 'The views'], ['echo_lab', 'Scanning lab'], ['echo_valves', 'Valves'], ['echo_diastology', 'Diastology']] },
-  { id: 'monitor', icon: 'monitor', sub: 'The arterial line and its fluid column, CVP and its waves, pulse-contour devices (FloTrac, HemoSphere, PiCCO), capnography, oximetry, NIRS, ICP, oesophageal and bladder pressures — set-up, pitfalls, troubleshooting; waveform patterns checked against real recordings; putting lines in with ultrasound', links: [['ln_art_patterns', 'Waveform patterns'], ['ln_fix', 'Fix the line'], ['ln_cvc', 'Line insertion'], ['mon_capno', 'Capnography'], ['mon_art', 'Arterial line'], ['mon_screen', 'Screen scenarios']] },
+  { id: 'monitor', icon: 'monitor', sub: 'The arterial line and its fluid column, CVP and its waves, cardiac output without a Swan (FloTrac and the HemoSphere, the ClearSight cuff, PiCCO), capnography, oximetry, NIRS, ICP, oesophageal and bladder pressures — set-up, pitfalls, troubleshooting; waveform patterns checked against real recordings; putting lines in with ultrasound', links: [['ln_art_patterns', 'Waveform patterns'], ['ln_fix', 'Fix the line'], ['ln_cvc', 'Line insertion'], ['mon_co', 'Output without a Swan'], ['mon_capno', 'Capnography'], ['mon_art', 'Arterial line'], ['mon_screen', 'Screen scenarios']] },
   { id: 'ecg', title: 'Conduction & ECG', icon: 'ecg', sub: 'How conduction writes the twelve leads — the classic lesions played, and a bench where every element of the system and every wall is a dial, each lead is shown as the sum of its parts, and the reading is made from the traces', links: [['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement']] },
   { id: 'cancer', title: 'Nodules & screening', icon: 'nodule', sub: 'Nodules, incidental findings and screening: Fleischner, Lung-RADS, the risk models, the VA programme', links: [['nodules', 'Nodules'], ['screening', 'Screening'], ['incidentals', 'Incidentals']] },
   { id: 'pft', icon: 'loop', sub: 'How a study is read: z-scores, patterns, DLCO, volumes, challenge tests, the phrasing — with the examples', links: [['basics', 'Reading a PFT'], ['spiro', 'Spirometry'], ['vol', 'Lung volumes'], ['dlco', 'DLCO']] }
@@ -27805,7 +28706,7 @@ function homeIcon(kind) {
 function homeTile(o) {
   const links = (o.links || []).slice(0, 4);
   const linkEls = links.length ? h('div', { class: 'ht-links' }, links.map(l => h('button', { type: 'button', class: 'ht-link', 'data-home-link': l[0], text: l[1], onclick: (e) => { e.stopPropagation(); l[2](); } }))) : null;
-  const head = h('div', { class: 'ht-head' }, [homeIcon(o.icon), h('div', { class: 'ht-name' }, [h('h3', { text: o.title }), h('span', { class: 'ht-badge', text: [o.tag, o.badge].filter(Boolean).join(' · ') })])]);
+  const head = h('div', { class: 'ht-head' }, [homeIcon(o.icon), h('div', { class: 'ht-name' }, [h('h3', { text: o.title }), h('span', { class: 'ht-badge' }, [o.tag && o.badge ? h('span', { class: 'ht-tag', text: o.tag + ' · ' }) : null, h('span', { class: 'ht-n', text: o.badge || o.tag || '' })])])]);
   const sub = tip(h('p', { class: 'ht-sub', text: o.sub }), o.sub, o.title);
   return h('div', { class: 'ht' + (o.kind ? ' ' + o.kind : ''), 'data-home-tile': o.id, 'data-home-setting': o.setting || null, role: 'link', tabindex: '0', 'aria-label': o.title,
     onclick: () => o.go(), onkeydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.go(); } } }, [head, sub, linkEls]);
@@ -27815,7 +28716,6 @@ const HOME_SETTING = { clinic: 'Clinic', bronch: 'Bronchoscopy suite', icu: 'ICU
 function homeProgress(goLearn) {
   const chips = [];
   const last = lastVisited();
-  if (last) chips.push(h('button', { type: 'button', class: 'ch home-chip hp-resume', 'data-home-resume': last.topic, text: 'Resume: ' + last.title, onclick: goLearn(last.topic) }));
   const n = bankCount(); chips.push(h('button', { type: 'button', class: 'ch home-chip', 'data-home-prog': 'bank', text: 'Case bank: ' + (n ? n + ' saved' : 'empty'), onclick: () => setMode('bank') }));
   try {
     if (typeof elLoad === 'function' && typeof ELOG !== 'undefined') {
@@ -27838,20 +28738,21 @@ function stepHome() {
     const links = a.links.filter(l => cat.topics[l[0]]).map(l => [l[0], l[1], goLearn(l[0])]);
     cat.groups.reduce((x, g) => x.concat(g.ids), []).forEach(tid => { if (links.length < 4 && cat.topics[tid] && !links.some(l => l[0] === tid)) links.push([tid, cat.topics[tid].short || cat.topics[tid].title.split(/[:—(]/)[0].trim(), goLearn(tid)]); });
     const n = cat.groups.reduce((x, g) => x + g.ids.filter(tid => cat.topics[tid]).length, 0);
-    return homeTile({ id: a.id, setting: setting, tag: HOME_SETTING[setting], kind: 'learn', icon: a.icon, title: a.title || cat.title, badge: n + (n === 1 ? ' topic' : ' topics'), sub: a.sub, go: goLearn(first), links: links });
+    return homeTile({ id: a.id, setting: setting, tag: HOME_SETTING[setting], kind: 'learn', icon: a.icon, title: a.title || cat.title, badge: n + (n === 1 ? ' topic' : ' topics'), sub: a.sub, go: () => { learnTerm = ''; setMode('learn', { topic: first, index: true }); }, links: links });
   };
-  const hero = h('section', { class: 'home-hero' }, [
-    h('div', { class: 'home-hero-text' }, [
-      h('p', { class: 'kicker', text: 'A fellow’s guide through pulmonary & critical care fellowship' }),
-      h('h2', { text: 'PulmCrit Daddy' }),
-      h('p', { class: 'home-lead', text: 'Read the study, know the anatomy and the physiology, run the ventilator, the circuit and the drips, scan the heart — models you can turn the dials on, and a record of what you have done.' }),
-      h('div', { class: 'home-cta' }, [
-        h('button', { type: 'button', class: 'btn primary', 'data-home-cta': 'learn', text: 'Open the guide', onclick: () => { const el = document.querySelector('[data-home-grid]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }),
-        h('button', { type: 'button', class: 'btn', 'data-home-cta': 'case', text: 'Interpret a PFT', onclick: goCase })]),
-      homeProgress(goLearn)
-    ]),
-    h('div', { class: 'home-hero-art', 'aria-hidden': 'true' }, [homeArt()])
-  ]);
+  const last = lastVisited(), lastOk = last && LEARN_CATS.some(c => c.topics[last.topic]);
+  const results = h('div', { class: 'ix-list home-results', 'data-home-results': '1', hidden: true, 'aria-live': 'polite' }, []);
+  const search = h('div', { class: 'home-search' }, [(() => { const g = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); g.appendChild(sv('circle', { cx: 10.5, cy: 10.5, r: 6.5 })); g.appendChild(sv('path', { d: 'M15.5 15.5 21 21' })); return g; })(),
+    h('input', { type: 'search', id: 'home-search', 'data-home-search': '1', placeholder: 'Search topics, labs, thresholds', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search the guide', oninput: (e) => {
+      const hits = homeSearch(e.target.value), root = document.querySelector('[data-home]'); results.textContent = ''; results.hidden = !hits; if (root) root.classList.toggle('searching', !!hits);
+      if (hits) { hits.forEach(x => results.appendChild(h('button', { type: 'button', class: 'ix-row', 'data-home-hit': x.id, onclick: goLearn(x.id) }, [h('span', { class: 'ix-tx' }, [h('span', { class: 'ix-t', text: x.title }), h('span', { class: 'ix-s', text: x.cat + (x.where ? ' · ' + x.where : '') })])]))); if (!hits.length) results.appendChild(h('p', { class: 'ix-none', text: 'Nothing matches. Try a shorter word.' })); }
+    } })]);
+  const hero = h('section', { class: 'home-top' }, [
+    h('h2', { class: 'home-word' }, ['PulmCrit Daddy', h('i', { 'aria-hidden': 'true' })]),
+    h('p', { class: 'home-tag', text: 'A fellow’s guide through pulmonary & critical care.' }),
+    search, results,
+    lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null,
+    homeProgress(goLearn)]);
   const grid = h('section', { class: 'home-grid', 'data-home-grid': '1', 'aria-label': 'The guide' }, HOME_ORDER.map(x => areaTile(x[0], x[1])).filter(Boolean));
   const record = h('section', { class: 'home-record', 'data-home-record': '1', 'aria-label': 'Keeping the record' }, [
     homeTile({ id: 'bank', setting: 'record', tag: HOME_SETTING.record, kind: 'tool', icon: 'bank', title: 'Case bank', badge: bankCount() ? bankCount() + ' saved' : 'empty', sub: 'PFT cases saved on this computer with their readings, review notes and ratings. Export a backup before moving machines.', go: () => setMode('bank'), links: [] }),
@@ -27859,24 +28760,21 @@ function stepHome() {
     homeTile({ id: 'boards', setting: 'record', tag: HOME_SETTING.record, kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
   ]);
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Labs and scenarios' }), h('div', { class: 'home-chips' }, [
-    ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
+    ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
   ].filter(x => LEARN_CATS.some(c => c.topics[x[0]])).map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x[0], text: x[1], onclick: goLearn(x[0]) })))]);
-  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, grid, record, labs,
+  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, h('h3', { class: 'home-h', text: 'Areas' }), grid, h('h3', { class: 'home-h', text: 'The record' }), record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care.' })]));
 }
-/* the hero art: lungs breathing, a heart beating, a trace running — a hint of what is inside */
-function homeArt() {
-  const svg = sv('svg', { viewBox: '0 0 240 160', class: 'home-art' });
-  const g = sv('g', { class: 'ha-lungs' });
-  g.appendChild(sv('path', { d: 'M118 20 L118 52', class: 'ha-trachea' }));
-  g.appendChild(sv('path', { d: 'M118 52 L100 70 M118 52 L136 70', class: 'ha-trachea' }));
-  g.appendChild(sv('path', { d: 'M108 58 C 70 56 50 90 54 128 L100 128 C 110 128 112 100 108 58 Z', class: 'ha-lung' }));
-  g.appendChild(sv('path', { d: 'M128 58 C 166 56 186 90 182 128 L136 128 C 126 128 124 100 128 58 Z', class: 'ha-lung' }));
-  svg.appendChild(g);
-  const heart = sv('path', { d: 'M118 118 C 100 106 96 94 104 90 C 110 87 115 92 118 96 C 121 92 126 87 132 90 C 140 94 136 106 118 118 Z', class: 'ha-heart' });
-  svg.appendChild(heart);
-  svg.appendChild(sv('path', { d: 'M8 146 L60 146 L66 136 L72 152 L78 122 L84 156 L90 146 L232 146', class: 'ha-trace' }));
-  return svg;
+/* search: every topic by its title, then by its kicker and headings, then by its text; all the words must be found at the same level */
+let HOME_IX = null;
+function homeText(v) { if (v == null) return ''; if (typeof v === 'string') return v; if (Array.isArray(v)) return v.map(homeText).join(' '); if (typeof v === 'object') return Object.keys(v).filter(k => k !== 'widget' && k !== 'fig' && k !== 'cls' && k !== 'links' && k !== 'src' && k !== 'go').map(k => homeText(v[k])).join(' '); return ''; }
+function homeSearch(q) {
+  const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); if (!words.length || String(q).trim().length < 2) return null;
+  if (!HOME_IX) { HOME_IX = []; LEARN_CATS.forEach(c => c.groups.forEach(g => g.ids.forEach(id => { const t = c.topics[id]; if (!t) return; const bl = t.blocks || [];
+    HOME_IX.push({ id: id, title: t.title, cat: c.title, a: (t.title + ' ' + (t.short || '')).toLowerCase(), b: ((t.kicker || '') + ' ' + c.title + ' ' + bl.map(x => (x.h || '') + ' ' + (typeof x.fold === 'string' ? x.fold : '')).join(' ')).toLowerCase(), c: homeText(bl).toLowerCase() }); }))); }
+  const all = (hay) => words.every(w => hay.indexOf(w) >= 0), out = [[], [], []];
+  HOME_IX.forEach(x => { if (all(x.a)) out[0].push(x); else if (all(x.a + ' ' + x.b)) out[1].push(x); else if (all(x.a + ' ' + x.b + ' ' + x.c)) out[2].push({ id: x.id, title: x.title, cat: x.cat, where: 'in the text' }); });
+  return out[0].concat(out[1], out[2]).slice(0, 40);
 }
 
 

@@ -130,7 +130,7 @@ function wirePop() {
   /* a native title inside the page (not the header) is adopted as a tip, so every explanation looks and behaves the same */
   const adopt = (n) => { const el = (n && n.closest) ? n.closest('#main [title]') : null; if (el && !el.hasAttribute('data-gloss') && !el.closest('svg')) { const tx = el.getAttribute('title'); el.removeAttribute('title'); if (tx && !el.hasAttribute('data-tip')) el.setAttribute('data-tip', tx); } };
   /* a tip on something that is itself a control (a slider's label, a button, a tile) previews on hover and focus but never swallows the click */
-  const passive = (g) => !g.hasAttribute('data-gloss') && (g.matches('label, button:not(.ib), a, input, select, [role="link"], [role="radio"], [role="tab"]') || !!g.querySelector('input, select, button, a'));
+  const passive = (g) => !g.hasAttribute('data-gloss') && (g.matches('label, button:not(.ib), a, input, select, [role="link"], [role="radio"], [role="tab"]') || !!g.querySelector('input, select, button, a') || !!g.closest('[role="link"]'));   // a hint inside a card that is itself a link never pins: the click belongs to the card
   document.addEventListener('mouseover', (e) => {
     adopt(e.target);
     const g = gl(e.target);

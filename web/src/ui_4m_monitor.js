@@ -190,7 +190,7 @@ function monScreenFig() {
   const verdictEl = chosen ? (() => { const op = sc.opts.filter(x => x[0] === chosen)[0], bestOp = sc.opts.filter(x => x[2] === 'best')[0]; return h('div', { class: 'vs-verdict ' + op[2], 'data-ms-verdict': op[2] }, [h('b', { text: VERD[op[2]] + '. ' }), op[3], op[2] !== 'best' ? h('p', { class: 'ec-best' }, [h('b', { text: 'The best move: ' }), bestOp[1] + ' — ' + bestOp[3]]) : null]); })() : null;
   const tests = h('div', { class: 'ec-labbtns' }, [['plr', 'Passive leg raise'], ['bolus', '500 mL bolus'], ['vtc', 'Tidal-volume challenge']].map(t => h('button', { type: 'button', class: 'btn sm' + (st.test === t[0] ? ' primary' : ''), 'data-ms-test': t[0], text: t[1], onclick: () => { st.test = t[0]; render(); } })));
   const res = st.test ? MON.pcTest(sc, st.test) : null;
-  const resultEl = res ? h('div', { class: 'vs-verdict ' + ((res.dSV !== undefined && res.dSV >= 10) || (res.dSVV !== undefined && res.dSVV >= 3.5) ? 'best' : 'reasonable'), 'data-ms-result': st.test }, [h('b', { text: 'The test: ' }), res.text]) : null;
+  const resultEl = res ? h('div', { class: 'vs-verdict ' + ((res.dSV !== undefined && res.dSV >= 10) || (res.dSVV !== undefined && res.dSVV >= 2.5) ? 'best' : 'reasonable'), 'data-ms-result': st.test }, [h('b', { text: 'The test: ' }), res.text]) : null;
   const card = h('div', { class: 'ec-case', 'data-ms-open': sc.id }, [h('p', { class: 'ec-who' }, [h('b', { text: sc.title + '. ' }), sc.who]), h('p', { class: 'ec-q', text: sc.q }), h('p', { class: 'fine', text: 'Run a test first if you want to:' }), tests, resultEl, optionsEl, verdictEl]);
   return h('figure', { class: 'an-fig ec-fig mon-lab', 'data-monscreen': '1' }, [
     h('p', { class: 'ec-score', 'data-ms-score': best + '/' + answered, text: answered ? answered + ' of ' + list.length + ' answered, ' + best + ' with the best move' : list.length + ' scenarios' }),
@@ -203,5 +203,6 @@ function monWidget(kind) {
   if (kind === 'mon_cvp') return monCvpFig();
   if (kind === 'mon_icp') return monIcpFig();
   if (kind === 'mon_screen') return monScreenFig();
+  if (kind.indexOf('cmon') === 0) return cmonWidget(kind);
   return null;
 }

@@ -765,7 +765,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   ok(coRv < 3.5 && parseFloat(await txt('[data-ec-cell="Cardiac output"] b')) > coRv + 0.8 && /PVR ×0\.[4-7]/.test(await txt('[data-ec-dripread]')), 'VV RV failure: inhaled NO lowers the PVR and the output recovers');
   // ---- v8.4: the home as the fellow's guide
   await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home-grid]');
-  ok(await page.locator('[data-home-grid] > [data-home-tile]').count() === 12 && await page.locator('[data-home-record] > [data-home-tile]').count() === 3 && await page.locator('[data-home-tile][data-home-setting="icu"]').count() === 7 && await page.locator('[data-home-prog="nbe"]').count() === 1 && await page.locator('[data-home-tile="boards"]').count() === 1 && await page.locator('[data-home-tile="log"]').count() === 1 && await page.locator('[data-home-lab="conduction"]').count() === 1 && /fellow’s guide/.test(await txt('.home-hero .kicker')), 'the home page is the guide: twelve tiles in one grid, the record (the boards, the logbook), the bench');
+  ok(await page.locator('[data-home-grid] > [data-home-tile]').count() === 12 && await page.locator('[data-home-record] > [data-home-tile]').count() === 3 && await page.locator('[data-home-tile][data-home-setting="icu"]').count() === 7 && await page.locator('[data-home-prog="nbe"]').count() === 1 && await page.locator('[data-home-tile="boards"]').count() === 1 && await page.locator('[data-home-tile="log"]').count() === 1 && await page.locator('[data-home-lab="conduction"]').count() === 1 && /fellow’s guide/.test(await txt('.home-tag')), 'the home page is the guide: twelve tiles in one grid, the record (the boards, the logbook), the bench');
 
   // ---- v8.2: the echo logbook
   await page.evaluate(() => { try { localStorage.removeItem('pcd.echolog.v1'); } catch (e) {} window.__pft.setMode('learn', { topic: 'echo_log' }); }); await page.waitForSelector('[data-el-form]');
@@ -792,7 +792,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
 
   // ---- v8.2: bedside monitoring
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'mon_art' })); await page.waitForSelector('[data-monart]');
-  ok(await page.locator('#learn-cat').inputValue() === 'monitor' && await page.locator('.ln-btn[data-topic]').count() === 21 && await page.locator('[data-ma-fault]').count() === 7, 'the monitoring area: twenty-one topics; the arterial lab offers seven states of the line');
+  ok(await page.locator('#learn-cat').inputValue() === 'monitor' && await page.locator('.ln-btn[data-topic]').count() === 25 && await page.locator('[data-ma-fault]').count() === 7, 'the monitoring area: twenty-one topics; the arterial lab offers seven states of the line');
   ok(await page.locator('[data-ma-verdict="optimal"]').count() === 1 && await txt('[data-ms-tile="ABP"] .vsc-v') === '120/70', 'the ideal line shows 120/70');
   await page.locator('[data-ma-fault="bubble"]').click(); await page.waitForSelector('[data-ma-verdict="overdamped"]');
   const abp = await txt('[data-ms-tile="ABP"] .vsc-v');

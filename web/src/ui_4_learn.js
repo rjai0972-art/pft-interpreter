@@ -126,13 +126,21 @@ function stepLearn() {
   if (!topics[learnTopic]) learnTopic = cat.groups[0].ids[0];
   const t = topics[learnTopic];
   const catSel = h('select', { class: 'learn-cat', id: 'learn-cat', 'aria-label': 'Learning area', onchange: (e) => {
-    const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0] }); } },
+    const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0], index: learnIndex }); } },
     LEARN_CATS.map(c => h('option', { value: c.id, selected: c.id === cat.id, text: c.title })));
   const nav = h('nav', { class: 'learn-nav', id: 'learn-nav', 'aria-label': 'Learn topics' }, cat.groups.map(g => h('div', { class: 'ln-group' }, [
     h('h3', { text: g.title }),
     h('ul', {}, g.ids.filter(id => topics[id]).map(id => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title,
       onclick: () => { learnTerm = ''; setMode('learn', { topic: id }); } })])))])));
   const toggle = h('button', { type: 'button', class: 'btn sm learn-toggle', 'aria-expanded': 'false', 'aria-controls': 'learn-nav', text: 'Topics ▾', onclick: () => { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(o)); } });
+  if (learnIndex) {       /* the area as a list: every topic a row, grouped as in the rail */
+    const n = cat.groups.reduce((x, g) => x + g.ids.filter(id => topics[id]).length, 0); nav.classList.add('open');
+    $('main').appendChild(h('div', { class: 'learn learn-index', 'data-learn-index': cat.id }, [
+      h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-home': '1', 'aria-label': 'All areas', title: 'All areas', text: '‹', onclick: () => setMode('home') }), catSel]),
+      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', text: 'Area' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: n + (n === 1 ? ' topic' : ' topics') })]), nav]));
+    return;
+  }
+  const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'aria-label': 'All topics in ' + cat.title, title: 'All topics in ' + cat.title, text: '‹', onclick: () => setMode('learn', { topic: learnTopic, index: true }) });
   const lead = GL.terms['test.' + learnTopic];
   const idx = cat.groups.reduce((a, g) => a.concat(g.ids), []).filter(id => topics[id]), pos = idx.indexOf(learnTopic);
   const prev = pos > 0 ? idx[pos - 1] : null, next = pos < idx.length - 1 ? idx[pos + 1] : null;
@@ -145,5 +153,5 @@ function stepLearn() {
       next ? h('button', { type: 'button', class: 'btn primary', text: topics[next].title + ' →', onclick: () => setMode('learn', { topic: next }) }) : null])
   ]);
   annotateTerms(article, cat.id); compactCaptions(article);
-  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [catSel, toggle]), nav]), article]));
+  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catSel, toggle]), nav]), article]));
 }

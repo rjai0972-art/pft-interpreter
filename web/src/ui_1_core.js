@@ -31,7 +31,7 @@ let S = freshState();
 let R = P.interpret(S);
 let step = 'ctx';            // the section the page was last asked to show (for scrolling and the running report)
 let mode = 'home';           // 'home' | 'case' | 'learn' | 'bank'
-let learnTopic = 'basics', learnTerm = '';
+let learnTopic = 'basics', learnTerm = '', learnIndex = false;   // learnIndex: show the area's list of topics, not a topic
 let widgets = [];            // paint callbacks for the currently rendered step
 let toastTimer = null, newTimer = null, newArmed = false;
 
@@ -158,11 +158,13 @@ function sync() {
 }
 function renderViews() {
   document.querySelectorAll('.vw').forEach(b => { if (b.getAttribute('data-view') === mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.tb').forEach(b => { if (b.getAttribute('data-tab') === mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.documentElement.setAttribute('data-mode', mode);
   const n = $('bank-n'); if (n) { const c = bankCount(); n.textContent = c ? String(c) : ''; n.hidden = !c; }
 }
 function setMode(m, opts) {
   mode = m; opts = opts || {};
-  if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; rememberVisit(learnTopic); }
+  if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; learnIndex = !!opts.index; if (!learnIndex) rememberVisit(learnTopic); }
   render(); window.scrollTo(0, 0);
   const mm = $('main'); if (mm) mm.focus({ preventScroll: true });
   if (m === 'learn' && learnTerm) { const el = document.getElementById('term-' + learnTerm); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } }
@@ -1251,5 +1253,7 @@ function wireHeader() {
     if (m === 'case') { mode = 'case'; render(); window.scrollTo(0, 0); const mm = $('main'); if (mm) mm.focus({ preventScroll: true }); }
     else setMode(m, m === 'learn' ? { topic: learnTopic } : {});
   }));
+  document.querySelectorAll('.tb').forEach(t => t.addEventListener('click', () => { const v = document.querySelector('.vw[data-view="' + t.getAttribute('data-tab') + '"]'); if (v) v.click(); }));
+  const find = $('find'); if (find) find.addEventListener('click', () => { if (mode !== 'home') setMode('home'); const q = $('home-search'); if (q) { q.focus(); q.select(); } });
   wireTheme();
 }

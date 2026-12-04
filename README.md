@@ -81,7 +81,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.11)
+## How the reading is built (version 8.12)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -543,6 +543,25 @@ will not cross a valve without it nor come back with it inflated, an inflated ba
 13 mm wide and is not advanced once wedged, a wedge that needs less than 1.25 mL is called too distal, a full
 balloon in a small artery is flagged as the way arteries rupture, and a wedge trace with the balloon down as a
 migrated tip. The proximal port, 30 cm back, is shown where it lies. It is a model from average dimensions, not a
-patient: the catheter is drawn down the middle of the lumen, and blood is not transparent. `extras/` holds a reworked Anki deck
+patient: the catheter is drawn down the middle of the lumen, and blood is not transparent. Version 8.12 changes
+the layout and adds four pages. The home page is now a wordmark, a search field over every topic (titles first,
+then headings, then the text), a Continue bar for the last page opened, and the areas as compact cards in two
+tints that show a name and a topic count; on a wide screen each card keeps its description and four quick links.
+A card opens its area as a list of rows grouped as before, and a page has a chevron back to that list. On a phone
+the header's sections become a floating tab bar (Home, Interpret, Learn, Saved) and the header keeps a search and
+a theme button. The dark theme is a warm near-black with a sage accent; the light theme takes the same accent.
+The monitoring area gains a group, "Cardiac output without a Swan", in front of the existing pulse-contour page
+and scenario lab. A chooser grades seven monitors (echo, the finger cuff, bioreactance, the oesophageal Doppler,
+the FloTrac or Acumen IQ sensor, PiCCO or VolumeView, the Swan) as fits, with care or not this one for a patient
+and a question, with the reason for each. "FloTrac, Vigileo and the HemoSphere" shows the arithmetic the sensor
+does (stroke volume = the standard deviation of the arterial pressure × a factor for vascular tone) on a wave
+whose tone can be moved while the true stroke volume stays put, a checklist for whether an SVV or PPV can be
+believed with the test to do instead, a map from what is plugged into a HemoSphere to what its screen can show,
+and what is known about the Hypotension Prediction Index. "ClearSight and the no-needle monitors" draws the
+volume clamp on a finger in cross-section, with the Physiocal interval and the hydrostatic correction.
+"PiCCO and VolumeView" draws the transpulmonary thermodilution curve for a patient set by three sliders and
+writes out how the output and two times give the blood in the heart and the water in the lungs. Each page has
+pearls, folded detail and its sources. The tidal-volume challenge in the older scenario lab now uses 2.5 points
+for SVV (3.5 is the mark for PPV). `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
 dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).

@@ -55,7 +55,7 @@ const by = {}; M.PC_SCENARIOS.forEach(s => { by[s.id] = s; });
 const m1 = M.pcModel(by.sep_early, {}), m7 = M.pcModel(by.flat, {}), m5 = M.pcModel(by.rv, {}), m6 = M.pcModel(by.tone, {});
 ok(m1.svv > 13 && m7.svv < 9 && m5.svv > 13 && m5.cvp === 18, 'early sepsis reads a high SVV, the resuscitated patient a low one, RV failure a high one with a high CVP');
 ok(M.pcTest(by.sep_early, 'plr').dSV >= 10 && M.pcTest(by.flat, 'plr').dSV < 10 && M.pcTest(by.rv, 'bolus').dSV < 0 && M.pcTest(by.af, 'plr').dSV < 10, 'the PLR separates responders from non-responders; a bolus harms the failing RV');
-ok(M.pcTest(by.lowvt, 'vtc').dSVV >= 3.5 && M.pcTest(by.flat, 'vtc').dSVV < 3.5, 'the tidal-volume challenge unmasks the responder on 6 mL/kg');
+ok(M.pcTest(by.lowvt, 'vtc').dSVV >= 2.5 && M.pcTest(by.flat, 'vtc').dSVV < 2.5 && /2\.5 points/.test(M.pcTest(by.lowvt, 'vtc').text), 'the tidal-volume challenge unmasks the responder on 6 mL/kg');
 ok(m6.shownCi < m6.ci * 0.8 && Math.abs(m6.ci - 3.4) < 0.2, 'the uncalibrated device under-reads after the pressor change');
 ok(M.pcValidity(by.af).length === 1 && /irregular/.test(M.pcValidity(by.af)[0]) && M.pcValidity(by.spont).some(x => /spontaneous/.test(x)) && M.pcValidity(by.lowvt).some(x => /tidal/.test(x)) && M.pcValidity(by.sep_early).length === 0, 'the validity conditions are named');
 console.log('monitor ' + pass + ' passed, ' + fail + ' failed');

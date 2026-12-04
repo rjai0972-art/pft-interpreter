@@ -581,3 +581,50 @@ Tests: `tests/swan.test.js` (50: each dimension against its published figure, th
 route inside the lumen, the valves' timing, the tip by depth and volume, every rule, 3,000 random states), `tests/e2e14.js` (54: both
 views and the swap, call-outs, a float by hand with every rule, the other sites, another patient, the keyboard, the automatic float, no
 WebGL, phone width); `e2e7.js` and `e2e12.js` count thirteen topics in the haemodynamics area.
+
+v8.12, a new layout and cardiac output without a Swan.
+*Layout.* `src/template.html` gains a search button (`#find`) in the header and `nav#tabbar.tabbar` with four `button.tb[data-tab]`
+(home, case, learn, bank); a tab clicks the matching `.vw[data-view]`, so there is one code path. `renderViews()` sets `aria-current`
+on both and writes the mode to `html[data-mode]`, which the CSS uses (the brand is hidden on the home page; `#new-case` shows on a phone
+only in case and bank modes). Under 760 px the header's `.views` is hidden and the tab bar is fixed at the foot; rules that restyle the
+header there are scoped to `header.top`, because the case sheet's first card is also `.top`.
+Home (`src/ui_8_home.js`): `section.home-top` = `h2.home-word`, `p.home-tag`, `div.home-search > input#home-search[data-home-search]`,
+`div[data-home-results]` of `button.ix-row[data-home-hit=topic]`, `button.home-continue[data-home-resume=topic]` (replaces the Resume
+chip), and the progress chips. `homeSearch(q)` indexes every topic once (`HOME_IX`): all words in the title or short title, else also in
+the kicker, area name and headings, else also in the text of the blocks (`where: 'in the text'`); at least two characters; 40 results.
+While results show, `.home.searching` hides everything else. The tiles keep their hooks (`[data-home-tile]`, `[data-home-link]`,
+`.ht-badge` now `.ht-tag` + `.ht-n`); under 760 px the icon, description, links and setting are hidden, so a card is a name and a count.
+The two tints are `--tint-a` and `--tint-b`, laid out as a chequerboard for two, three and four columns. A tile now opens its area as a
+list: `setMode('learn', { topic, index: true })` sets `learnIndex`, and `stepLearn()` then draws `div.learn-index[data-learn-index=cat]`
+(`button.ix-back[data-ix-home]`, the area select, `h2.ix-title`, `p.ix-count[data-ix-count]`, and the same `nav#learn-nav` styled as
+rows); an index view does not change the last page remembered. A topic page has `button.ix-back[data-learn-back=cat]` before the select.
+A hint inside an element with `role="link"` no longer pins on click (`passive()` in `ui_2_info.js`), so clicking a card's description
+opens the card. Tokens: dark `--bg #1B1715`, `--surface #272120`, `--accent #9DB59A`; light `--accent #557A5E`.
+*The engine.* `src/cmon.js` (`PFT_CMON`, node-testable, build placeholder `/*CMON*/` after monitor.js; registers `mon_co`, `mon_flotrac`,
+`mon_cuff`, `mon_tptd` into `PFT_MONITOR.topics` and replaces the group that held `mon_pulse` with "Cardiac output without a Swan"
+(the four, then `mon_pulse`, `mon_screen`) and "Oxygen"). `DEVICES` (8) on `TIERS` (4); `CTX` (9 conditions), `QUESTIONS` (3), `RULES`
+(`[condition or 'q:<question>', level 0–2, reason]`), `fit(id, ctx)` → `{ level, label, why }`, `choose(ctx)` → `{ rows, pick, care,
+text }` (the least invasive continuous monitor that fits, an arterial line in place counting before a cuff). `artShape(phase)`,
+`contour({ sv, hr, tone, mode })` → pressures, `sd` (the shape's standard deviation × pulse pressure), `chiTrue`, `chiUsed`, `shownSv`,
+`err`, `cls`, `text`; pulse pressure = SV × tone / 1.5, and the factor follows a share of the tone change (`TRACK`: auto 0.6, cal 1,
+stale 0), so printed SV = SV × tone^(1 − share). `svvCheck(q)` → `{ bad, num, ratio, fails, valid, lowOnly, read, tests }` (irregular
+rhythm, effort, open chest, RV failure and raised abdominal pressure void the number; tidal volume under 8 mL/kg, HR/RR under 3.6 and
+compliance under 30 only make a low value unreliable; 13% and 9% bound the grey zone). `SENSORS` (8), `PARAMS` (15, `any` or `all` of
+the sensors), `unlocked(selection)`, `KITS`. `cuffHeight(cm, hrs)` (0.78 mm Hg/cm), `PERFUSION`. `tptd({ co, mtt, dst, hr })` → ITTV,
+PTV, GEDV, ITBV (1.25 × GEDV), EVLW, PBV, PVPI, CFI, GEF and the indices (BSA by Mosteller, lung water per kg predicted body weight);
+`tptdFrom({ ci, gedi, elwi, hr })` is its inverse; `tdCurve(co, mtt, dst)` is a delay, four small chambers and one exponential with
+time constant `dst`, scaled by Stewart–Hamilton for 15 mL at 4 °C; `TD_STATES` (5), `tptdRead`, `NORMS`. `SRC` holds the sources by key.
+*Interface.* `src/ui_4m2_cmon.js` (after `ui_4m_monitor.js`; `monWidget` passes any `cmon*` widget to `cmonWidget`). Six figures, each
+built once and updated in place: `cmonpick` (`[data-cm-pick]`, `[data-cm-q]`, `[data-cm-ctx]`, `[data-cm-pick-out]`, `[data-cm-tier]`,
+`[data-cm-row=id][data-level]`, `details[data-cm-more=id]`), `cmoncontour` (`[data-cc]`, `[data-cc-tone|sv|hr]`, `[data-cc-mode]`,
+`[data-cc-out=sd|chi|shown]`, `[data-cc-true]`, `[data-cc-shown]`, `[data-cc-err]`, `[data-cc-note]`), `cmonsvv` (`[data-sv]`, the
+`evField` inputs, `[data-sv-flag]`, `[data-sv-read]`, `[data-sv-ratio]`, `[data-sv-fail=id]`, `[data-sv-test=id]`), `cmonsphere`
+(`[data-cs]`, `[data-cs-kit]`, `[data-cs-sensor]`, `[data-cs-param=id][data-on]`, `[data-cs-count]`), `cmoncuff` (`[data-cf]`,
+`[data-cf-clamp]`, `[data-cf-perf]`, `[data-cf-height]`, `[data-cf-hrs]`, `[data-cf-verdict]`, `[data-cf-height-out]`; animated unless
+reduced motion is asked for; `window.__cmon.tick(seconds)` shows one moment and holds it), `cmontptd` (`[data-ct]`, `[data-ct-state]`,
+`[data-ct-ci|gedi|elwi]`, `[data-ct-sum=k]`, `[data-ct-out=k][data-v]`, `[data-ct-say]`). Nothing is stored.
+`src/monitor.js`: `pcTest(sc, 'vtc')` now reads a rise in SVV of 2.5 points as positive (3.5 is the mark for PPV).
+Tests: `tests/cmon.test.js` (104: the monitors and every rule, the chooser for a dozen patients, the contour against a sampled wave, each
+SVV condition and edge, the sensor map, the cuff, thermodilution there and back for five patients with the curve's transit time and
+tail, the pages), `tests/e2e15.js` (111: the home page wide and on a phone, search, Continue, every area as a list, the tab bar, both
+themes, the six tools end to end, nothing stored); `e2e7.js` and `e2e11.js` count twenty-five topics in the monitoring area.

@@ -294,19 +294,19 @@ const tickAll = async (pg) => { const keys = await pg.locator('[data-test-on]').
   await mp.screenshot({ path: SHOTS + '/m_pop.png' });
   await mp.locator('h1').tap();
   ok(await mp.locator('#pop').isHidden(), 'tapping elsewhere closes the pop-up');
-  await mp.locator('.vw[data-view="learn"]').tap(); await mp.waitForSelector('.learn-body');
+  await mp.locator('.tb[data-tab="learn"]').tap(); await mp.waitForSelector('.learn-body');
   await ov('learn'); ok(await mp.locator('#learn-nav').isHidden(), 'topic list is collapsed on a phone');
   await mp.locator('.learn-toggle').tap(); ok(await mp.locator('#learn-nav').isVisible(), 'topics toggle opens the list');
   await mp.locator('.ln-btn[data-topic="loops"]').tap(); await mp.waitForSelector('.learn-body[data-topic="loops"]');
   await ov('learn loops'); await mp.screenshot({ path: SHOTS + '/m_learn_loops.png', fullPage: true });
   await mp.locator('.ln-btn, .learn-toggle').first().count();
   await mp.locator('.learn-toggle').tap(); await mp.locator('.ln-btn[data-topic="equations"]').tap(); await mp.waitForSelector('.learn-body[data-topic="equations"]'); await ov('learn equations');
-  await mp.locator('.vw[data-view="case"]').tap();
+  await mp.locator('.tb[data-tab="case"]').tap();
   await loadExample(mp, 1, true);
   await mp.evaluate(() => window.__pft.goto('sixmw'));
   await ov('6MWT section'); await mp.screenshot({ path: SHOTS + '/m_six.png', fullPage: true });
   await ov('report with tips'); await mp.screenshot({ path: SHOTS + '/m_report.png', fullPage: true });
-  await mp.locator('.vw[data-view="bank"]').tap(); await ov('bank');
+  await mp.locator('.tb[data-tab="bank"]').tap(); await ov('bank');
   ok(merrs.length === 0, 'no mobile errors ' + merrs.join('|'));
 
   console.log('e2e2 passed', passes, 'failed', fails);
