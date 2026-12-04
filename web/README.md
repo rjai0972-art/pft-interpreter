@@ -667,3 +667,38 @@ every sheet's markup, the figures the text quotes against their sources, the wri
 and the grid, search, all 23 pages with each approach clicked and each drawing's labels measured, the checklist through a session and
 a reload, the preview isolated from page styles, Save, every sheet as its own page at one letter page on screen and as a one-page PDF,
 a wider typeface, a phone); `e2e15.js`, `e2e10.js`, `e2e6.js` and `e2e7.js` follow the new colours, thirteen tiles and twelve areas.
+
+v8.14, rapid sequence intubation in depth.
+*Data.* `src/rsi.js` (`PFT_RSI`, node-testable, no DOM) and `src/rsi2.js` (the pages), appended to the `/*PROC*/` placeholder after
+`proc3.js`. `ibw(sex, cm)` (Devine), `weights(kg, cm, sex)` → `{ tbw, ibw, adj, bmi, obese, severe }` or `{ error }`; `DRUGS` (per-kg
+range, the range used in shock, vial strengths, which weight when obese: `tbw`, `ibw`, `adj40`, `adj30`, onset and duration);
+`dose(id, W, { shock, conc })` → `{ lo, hi, unit, kg, basis, conc, mlLo, mlHi }` (induction doses rounded down, paralytic and
+sugammadex up, to a syringe-sized step), `doses(W, { shock, ketConc })`, `tube(W)`, `PUSH`. `MACOCHA` and `macocha(on)` (hard at 3
+or more); `PHYS`, `shockIndex`, `phys({ spo2, sbp, hr, ph, pf, pressor, rv })` → `{ flags, si, siHigh, siArrest }`. `sat(po2)`
+(Severinghaus) and `desat({ frc, vo2, shunt, eto2 })` → 121 points at 5 s, `start`, `t90`, `t70`, `cliff`, `store`: the lung is one
+bag of oxygen emptied at `vo2`, end-capillary blood equilibrates with it, a shunted fraction mixes in at an arterio-venous difference
+of 5 mL/dL; `DESAT_PRESETS` reproduce about 8, 5 and 3 minutes. `TIMELINE` (nine steps), `AGENTS.ind` / `AGENTS.nmb`, `SUX_NO`,
+`gap(ind, nmb)`, `PLANS` (A, B, S, D), `SITS` (twelve, four rows and a trap each), `GRADES`, `CAPNO` and `sustained(amp)`, `STEPS`,
+`TRIALS` (seventeen, `a`/`b` as `[label, percent]` where two arms are compared, `low` when lower is better), `trials(step)`,
+`ONGOING`, `SRC`. `rsi2.js` builds `topics`, `ORDER`, `group`, then `PFT_PROC.learnTopics`, `learnGroups` (the group goes in after
+Airway) and `learnCount`; `LEARN_CATS` reads those. `PFT_PROC.topics`/`groups` stay the 24 record pages, so the directory and the
+one-pagers are untouched. The intubation record gains a first link to `rsi_start`.
+*Interface.* `src/ui_4w_rsi.js` (after `ui_4v_proc.js`; `rsiWidget` is last in the chain). Widgets and hooks: `rsitime`
+(`[data-rs-time]`, `.rs-track [data-rs-stop=id]`, `[data-rs-panel][data-rs-step]`, `[data-rs-prev]`, `[data-rs-next]`), `rsimacocha`
+(`[data-rs-mac=id]`, `[data-rs-mac-out][data-score]`, `[data-rs-mac-verdict]`, `[data-rs-mac-clear]`), `rsiphys` (`[data-rs-spo2|sbp|hr|ph]`,
+`[data-rs-ptg=pf|pressor|rv]`, `[data-rs-phys-out][data-flags]`, `[data-rs-pcard=id].on`, `[data-rs-si]`, `[data-rs-phys-ex]`,
+`[data-rs-phys-clear]`), `rsidesat` (`[data-rs-preset=id]`, sliders `[data-rs-eto2|frc|vo2|shunt]`, `[data-rs-curve]`, `[data-rs-air]`,
+`[data-rs-desat-out][data-t90][data-air]`, `[data-rs-cross]` on hover), `rsiagent:ind|nmb` (`[data-rs-agent-btn=id]`,
+`[data-rs-agent-out][data-rs-agent-on]`), `rsikin` (`[data-rs-kin-ind]`, `[data-rs-kin-nmb]`, `[data-rs-gap]`, `[data-rs-kin-verdict]`),
+`rsidose` (`[data-rs-kg]`, `[data-rs-cm]`, `[data-rs-sex=m|f]`, `[data-rs-shock]`, `[data-rs-ket=10|50|100]`,
+`[data-rs-dose-out][data-state=empty|error|ok]`, `.rs-drow[data-rs-drug][data-lo][data-hi][data-ml][data-basis]`, `[data-rs-tube]`,
+`[data-rs-vt]`), `rsigrades` (`[data-rs-grade=1..4]`), `rsicapno` (`[data-rs-capno-btn=id]`, `[data-rs-trace]`,
+`[data-rs-capno-out][data-ok]`, `[data-rs-capno-verdict]`), `rsiplan` (`[data-rs-plan-out][data-rs-at=A|B|S|D|done]`, `[data-rs-tries]`,
+`[data-rs-plan-fail|ok|rescue|oxy|cico|reset]`), `rsisit` (`[data-rs-sit-btn=id]`, `[data-rs-sit-out]`), `rsitrials`
+(`[data-rs-step=id]`, `[data-rs-trials-out][data-n]`, `[data-rs-trial=id] .rs-b-t > i`). State is `RS`, in memory only. Styles are
+the `.rs-*` block; the tools reuse `.pr-card`, `.pr-sub`, `.pr-pc`, `.pr-nums`, `.seg`, `cmSlider`, `cmToggle`, `cmVerdict`.
+Home: the Procedures card's second door is `rsi_start`; labs gain `rsi_dose` and `rsi_preox`.
+Tests: `tests/rsi.test.js` (81: weights and every dose, MACOCHA, the checks, the model against the textbook times and its
+monotonicity, each table, each trial's figures, the twelve pages and their links, the writing), `tests/e2e17.js` (73: where the
+group lives, search, all twelve pages, every tool exercised, storage untouched, a phone in the dark theme); `e2e16.js` follows
+36 topics and nine groups.

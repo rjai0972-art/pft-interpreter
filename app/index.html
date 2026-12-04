@@ -2925,6 +2925,66 @@ body.has-pop { overflow: hidden; }
 .pf-needle.on line { stroke: var(--ink); stroke-width: 3.2; } .pf-needle.on polygon { fill: var(--ink); } .pf-needle.on .pf-ring { fill: var(--accent); stroke: var(--ink); stroke-width: 1.8; }
 .pf-spot circle { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .pf-spot.on circle { fill: var(--accent); stroke: var(--ink); stroke-width: 2; } .pf-spot.on text { fill: var(--ink); font-weight: 700; } .pf-spot circle, .pf-needle circle { paint-order: normal; }
 
+/* ---- v8.14: rapid sequence intubation. Twelve small tools that share the procedure cards and add a timeline, charts and bars ---- */
+.rs-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; min-width: 0; } .rs-row > .rs-out { flex: 1 1 100%; }
+.rs-seg .ch { font-size: 13.5px; } .rs-lab { font-size: 12.5px; color: var(--ink-2); }
+/* the sequence */
+.rs-track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(92px, 1fr); gap: 0; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: thin; }
+.rs-stop { position: relative; display: grid; justify-items: center; gap: 3px; padding: 22px 6px 6px; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; min-width: 0; text-align: center; border-radius: 10px; }
+.rs-stop::before { content: ''; position: absolute; top: 10px; left: 0; right: 0; height: 2px; background: var(--line-strong); } .rs-stop:first-child::before { left: 50%; } .rs-stop:last-child::before { right: 50%; }
+.rs-stop.past::before, .rs-stop[aria-selected="true"]::before { background: var(--accent); } .rs-stop[aria-selected="true"]::before { right: 50%; } .rs-stop[aria-selected="true"]:first-child::before { display: none; }
+.rs-stop i { position: absolute; top: 4px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-strong); box-sizing: border-box; }
+.rs-stop.past i { background: var(--accent); border-color: var(--accent); } .rs-stop[aria-selected="true"] i { background: var(--brand); border-color: var(--ink); transform: scale(1.25); }
+.rs-stop .rs-at { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); } .rs-stop .rs-nm { font-size: 12.5px; line-height: 1.25; font-weight: 600; }
+.rs-stop[aria-selected="true"] { color: var(--ink); background: var(--surface); } .rs-stop:hover { color: var(--ink); } .rs-stop:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rs-panel, .rs-plan { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.rs-panel-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; } .rs-panel-h .rs-at { font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.rs-fig .rs-panel-h h4, .rs-fig .rs-agent h4, .rs-fig .rs-sit h4 { font-family: var(--font-doc); font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0; flex: 1 1 auto; }
+.rs-count, .rs-flag { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.learn-body .rs-fig p.rs-aim { font-size: 15px; color: var(--ink); font-weight: 500; }
+.learn-body .rs-fig p.rs-trap { border-left: 3px solid var(--c-mod); padding: 2px 0 2px 10px; color: var(--ink-2); } .rs-trap b { color: var(--ink); }
+.learn-body .rs-fig p.rs-note { color: var(--ink-2); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rs-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; } .rs-nav .btn[disabled] { opacity: 0.4; pointer-events: none; }
+/* toggles, scores, inputs */
+.rs-tg { display: grid; gap: 8px; } .rs-tg-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .rs-tg-h { flex: 0 0 68px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.rs-out { display: grid; gap: 8px; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; min-width: 0; } .rs-out > .rs-ticks, .rs-out > .ev-verdict:only-child { grid-column: 1 / -1; }
+.rs-score { display: grid; place-content: center; text-align: center; padding: 6px 16px; border-radius: 14px; background: var(--tint-a); } .rs-score b { font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; } .rs-score span { font-size: 11.5px; color: var(--ink-2); }
+.rs-ins { display: flex; flex-wrap: wrap; gap: 8px 18px; } .rs-in input { width: 78px; }
+.rs-phys { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); } @media (min-width: 760px) { .rs-phys { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rs-phys > .rs-si { grid-column: 1 / -1; } }
+.learn-body .rs-fig p.rs-si { padding: 8px 12px; border-radius: 12px; background: var(--tint-b); } .learn-body .rs-fig p.rs-si.hi { background: var(--c-mod-bg); }
+.rs-ph h4, .rs-trial h4 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.rs-ph { opacity: 0.72; } .rs-ph.on { opacity: 1; border-color: var(--c-mod); border-top: 3px solid var(--c-mod); } .rs-ph.on .rs-flag { color: var(--ink); }
+.learn-body .rs-fig p.rs-test { font-size: 13px; color: var(--ink-2); }
+/* charts */
+.rs-chart { min-width: 0; } .an-fig .rs-svg { display: block; width: 100%; max-width: 560px; margin-inline: auto; touch-action: pan-y; } .rs-chart.wide .rs-svg { max-width: 640px; }
+.rs-sliders { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.rs-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } .rs-line.air { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; } .rs-line.capno { stroke-width: 2; stroke-linejoin: miter; }
+.rs-thr { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; } .rs-drop { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; } .rs-dot { fill: var(--accent); stroke: var(--surface-2); stroke-width: 2; }
+.rs-cross line { stroke: var(--ink-2); stroke-width: 1; } .rs-cross circle { fill: var(--ink); stroke: var(--surface-2); stroke-width: 2; } .rs-cross text { paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
+.rs-bar { stroke: var(--surface-2); stroke-width: 2; } .rs-bar.sleep { fill: var(--ink-2); } .rs-bar.block { fill: var(--accent); } .rs-bar.soft { opacity: 0.35; } .rs-gap { fill: var(--c-mod); opacity: 0.16; }
+/* doses */
+.rs-dose-out { display: grid; gap: 10px; min-width: 0; } .learn-body .rs-fig p.rs-wts { font-size: 13.5px; color: var(--ink-2); } .rs-wts b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.rs-drugs { display: grid; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; min-width: 0; }
+.rs-drugs .rs-kind { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); padding: 10px 14px 4px; }
+.rs-drow { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'n mg' 'n ml'; gap: 0 14px; align-items: baseline; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 14.5px; font-variant-numeric: tabular-nums; } .rs-kind + .rs-drow { border-top: 0; }
+.rs-drow small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; } .rs-d-n, .rs-d-ml { display: grid; min-width: 0; } .rs-d-n { grid-area: n; align-self: start; } .rs-d-mg { grid-area: mg; font-size: 16px; white-space: nowrap; text-align: right; } .rs-d-ml { grid-area: ml; text-align: right; white-space: nowrap; }
+@media (min-width: 620px) { .rs-drow { grid-template-columns: minmax(0, 1fr) auto minmax(110px, auto); grid-template-areas: 'n mg ml'; gap: 4px 18px; } }
+/* laryngoscopic views */
+.rs-grades { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 760px) { .rs-grades { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rs-grade { justify-items: start; } .an-fig svg.rs-view { width: 84px; height: 84px; border-radius: 50%; background: none; justify-self: center; overflow: hidden; }
+.rs-v-bg { fill: var(--pf-heart); } .rs-v-tongue { fill: var(--pf-organ); stroke: var(--pf-bone-line); stroke-width: 1; } .rs-v-glottis { fill: var(--ink); } .rs-v-cord { fill: none; stroke: #F4F2EC; stroke-width: 3.5; stroke-linecap: round; }
+.rs-v-ary { fill: var(--pf-skin); stroke: var(--pf-bone-line); stroke-width: 1; } .rs-v-epi { fill: var(--pf-skin); stroke: var(--pf-bone-line); stroke-width: 1.2; }
+.learn-body .rs-fig p.rs-g-n { font-weight: 650; color: var(--ink); }
+/* capnography ticks, the plan, situations, trials */
+.learn-body .rs-fig ul.rs-ticks { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; } .rs-ticks li.ok { color: var(--ink); } .rs-ticks li.no { color: var(--c-sev); font-weight: 600; }
+.rs-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .rs-chip { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); }
+.rs-chip.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.rs-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; line-height: 1.45; } .rs-dl dt { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 700; padding-top: 3px; } .rs-dl dd { margin: 0; }
+.rs-trials { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); } @media (min-width: 820px) { .rs-trials { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.learn-body .rs-fig p.rs-q { font-weight: 600; color: var(--ink); } .rs-bars { display: grid; gap: 4px; } .rs-b-out, .learn-body .rs-fig p.rs-b-out { font-size: 12px; color: var(--ink-2); }
+.rs-b { display: grid; grid-template-columns: minmax(84px, 34%) minmax(0, 1fr) 48px; gap: 8px; align-items: center; font-size: 13px; } .rs-b-l { color: var(--ink-2); line-height: 1.2; } .rs-b b { text-align: right; font-variant-numeric: tabular-nums; }
+.rs-b-t { display: block; height: 12px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .rs-b-t i { display: block; height: 100%; border-radius: 0 4px 4px 0; } .rs-b-t i.a { background: var(--accent); } .rs-b-t i.b { background: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -7352,7 +7412,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.13.0',
+  version: '8.14.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -18245,6 +18305,511 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   K.topics = {}; K.GROUPS.forEach(g => g.ids.forEach(id => { const t = K.topic(id); if (t) K.topics[id] = t; }));
   K.groups = K.GROUPS.map(g => ({ title: g.title, ids: g.ids.filter(id => K.topics[id]) })).filter(g => g.ids.length);
   K.count = Object.keys(K.topics).length;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ rapid sequence intubation, part 1: the numbers and the tables
+   PFT_RSI holds everything the RSI pages calculate or look up: body weights and drug doses, the MACOCHA score, the checks for a
+   physiologically difficult airway, a teaching model of desaturation during apnoea, the sequence as a timeline, the induction agents
+   and paralytics, the plan for a failed airway, the special situations, laryngoscopic views, capnography traces and the trials.
+   Figures quoted from trials and guidelines carry their source in SRC. No DOM; node-testable. rsi2.js turns this into pages. */
+(function (root) {
+  'use strict';
+  const R = {};
+  const num = (v) => { if (typeof v === 'number') return v; const x = parseFloat(String(v === undefined || v === null ? '' : v).trim().replace(',', '.')); return isFinite(x) ? x : NaN; };
+  const r1 = (x) => Math.round(x * 10) / 10;
+
+  /* ================================================================== weights */
+  R.num = num;
+  /* Devine: 50 kg (men) or 45.5 kg (women) plus 2.3 kg for each inch over five feet; held at the five-foot value below that */
+  R.ibw = (sex, cm) => { const inch = Math.max(0, num(cm) / 2.54 - 60); return (sex === 'f' ? 45.5 : 50) + 2.3 * inch; };
+  R.weights = function (kg, cm, sex) {
+    const w = num(kg), hgt = num(cm);
+    if (!isFinite(w) || w < 30 || w > 300) return { error: 'Weight between 30 and 300 kg' };
+    if (!isFinite(hgt) || hgt < 130 || hgt > 220) return { error: 'Height between 130 and 220 cm' };
+    const ibw = R.ibw(sex, hgt), bmi = w / Math.pow(hgt / 100, 2), adj = w > ibw ? ibw + 0.4 * (w - ibw) : w;
+    return { tbw: w, cm: hgt, sex: sex === 'f' ? 'f' : 'm', ibw: ibw, adj: adj, bmi: bmi, obese: bmi >= 30, severe: bmi >= 40 };
+  };
+
+  /* ================================================================== drugs
+     lo/hi in mg/kg (mcg/kg where unit is mcg). basis: which weight when the patient is obese ('tbw', 'ibw', 'adj40' = adjusted
+     weight only from a BMI of 40, 'adj30' = adjusted from 30). shock: the range commonly used when the patient is in shock. */
+  R.DRUGS = [
+    { id: 'eto', kind: 'ind', name: 'Etomidate', lo: 0.2, hi: 0.3, shock: [0.1, 0.2], unit: 'mg', conc: [2], basis: 'adj40', onset: [15, 45], dur: [3, 12] },
+    { id: 'ket', kind: 'ind', name: 'Ketamine', lo: 1, hi: 2, shock: [0.5, 1], unit: 'mg', conc: [50, 10, 100], basis: 'adj40', onset: [30, 60], dur: [10, 20] },
+    { id: 'pro', kind: 'ind', name: 'Propofol', lo: 1, hi: 2, shock: [0.5, 1], unit: 'mg', conc: [10], basis: 'adj30', onset: [15, 45], dur: [5, 10] },
+    { id: 'mid', kind: 'ind', name: 'Midazolam', lo: 0.1, hi: 0.3, shock: [0.05, 0.1], unit: 'mg', conc: [5, 1], basis: 'adj40', onset: [60, 150], dur: [15, 30] },
+    { id: 'roc', kind: 'nmb', name: 'Rocuronium', lo: 1.0, hi: 1.2, shock: [1.2, 1.2], unit: 'mg', conc: [10], basis: 'ibw', onset: [45, 60], dur: [45, 70] },
+    { id: 'sux', kind: 'nmb', name: 'Succinylcholine', lo: 1.0, hi: 1.5, shock: [1.5, 1.5], unit: 'mg', conc: [20], basis: 'tbw', onset: [30, 60], dur: [6, 10] },
+    { id: 'sug', kind: 'rev', name: 'Sugammadex, immediate reversal', lo: 16, hi: 16, unit: 'mg', conc: [100], basis: 'tbw' },
+    { id: 'fen', kind: 'adj', name: 'Fentanyl, if the pressor response matters', lo: 1, hi: 3, unit: 'mcg', conc: [50], basis: 'adj40' }];
+  R.drug = (id) => R.DRUGS.filter(d => d.id === id)[0] || null;
+  R.basisWeight = (d, W) => (d.basis === 'tbw' ? W.tbw : d.basis === 'ibw' ? Math.min(W.tbw, W.ibw) : d.basis === 'adj30' ? (W.obese ? W.adj : W.tbw) : (W.severe ? W.adj : W.tbw));
+  R.basisName = (d, W) => (d.basis === 'tbw' ? 'actual' : d.basis === 'ibw' ? (W.tbw > W.ibw ? 'ideal' : 'actual') : d.basis === 'adj30' ? (W.obese ? 'adjusted' : 'actual') : (W.severe ? 'adjusted' : 'actual'));
+  /* one drug for one patient: the range in mg and in mL of the chosen strength, each rounded to something a syringe can give */
+  R.dose = function (id, W, o) {
+    const d = R.drug(id); if (!d || !W || W.error) return null; o = o || {};
+    const range = o.shock && d.shock ? d.shock : [d.lo, d.hi], kg = R.basisWeight(d, W), conc = o.conc && d.conc.indexOf(o.conc) >= 0 ? o.conc : d.conc[0];
+    const step = d.unit === 'mcg' ? 25 : d.id === 'mid' ? 1 : d.id === 'eto' ? 2 : 10, rnd = (x) => Math.max(step, Math.round(x / step) * step);
+    /* sleep is rounded down and paralysis up: too much induction agent and too little paralytic are the errors that matter */
+    const up = d.kind === 'nmb' || d.kind === 'rev', cut = (x) => Math.max(step, (up ? Math.ceil(x / step - 1e-9) : Math.floor(x / step + 1e-9)) * step);
+    const hi = cut(range[1] * kg), lo = Math.min(hi, up ? cut(range[0] * kg) : rnd(range[0] * kg));
+    return { id: id, name: d.name, unit: d.unit, kg: kg, basis: R.basisName(d, W), perKg: range, lo: lo, hi: hi, conc: conc, mlLo: r1(lo / conc), mlHi: r1(hi / conc), shock: !!(o.shock && d.shock) };
+  };
+  R.doses = (W, o) => (W && !W.error ? R.DRUGS.map(d => R.dose(d.id, W, Object.assign({}, o, { conc: d.id === 'ket' ? (o || {}).ketConc : undefined }))) : []);
+  /* what else the weight and height decide: tube, depth at the teeth, the first tidal volume */
+  R.tube = (W) => (!W || W.error ? null : { size: W.sex === 'f' ? '7.0–7.5' : '7.5–8.0', depth: W.sex === 'f' ? 21 : 23, vtLo: Math.round(6 * W.ibw / 10) * 10, vtHi: Math.round(8 * W.ibw / 10) * 10 });
+  R.PUSH = [{ name: 'Phenylephrine', mix: '10 mg in 100 mL of saline', conc: '100 mcg/mL', dose: '50–200 mcg (0.5–2 mL) every 2–5 min', note: 'Pure vasoconstrictor; the heart rate may fall.' },
+    { name: 'Epinephrine', mix: '1 mL of 0.1 mg/mL (the arrest syringe) into 9 mL of saline', conc: '10 mcg/mL', dose: '5–20 mcg (0.5–2 mL) every 2–5 min', note: 'Squeeze and inotropy; a tenfold error is easy, so label the syringe.' }];
+
+  /* ================================================================== MACOCHA: how hard will the anatomy be */
+  R.MACOCHA = [{ id: 'mall', pts: 5, label: 'Mallampati III or IV', group: 'Patient' }, { id: 'osa', pts: 2, label: 'Obstructive sleep apnoea', group: 'Patient' },
+    { id: 'neck', pts: 1, label: 'Reduced movement of the cervical spine', group: 'Patient' }, { id: 'mouth', pts: 1, label: 'Mouth opening under 3 cm', group: 'Patient' },
+    { id: 'coma', pts: 1, label: 'Coma', group: 'Illness' }, { id: 'hypox', pts: 1, label: 'Severe hypoxaemia, saturation under 80%', group: 'Illness' },
+    { id: 'op', pts: 1, label: 'Operator is not an anaesthetist', group: 'Operator' }];
+  R.macocha = function (on) { on = on || {}; const score = R.MACOCHA.reduce((n, m) => n + (on[m.id] ? m.pts : 0), 0); return { score: score, max: 12, hard: score >= 3 }; };
+
+  /* ================================================================== the physiologically difficult airway */
+  R.shockIndex = (hr, sbp) => { const a = num(hr), b = num(sbp); return isFinite(a) && isFinite(b) && b > 0 ? a / b : NaN; };
+  R.PHYS = [
+    { id: 'hypox', name: 'Hypoxaemia', test: 'Saturation under 93% on the support the patient is on now, or PaO2/FiO2 under 150', why: 'Shunt cannot be preoxygenated away, so the saturation falls within a minute of apnoea.',
+      act: ['Preoxygenate with non-invasive ventilation, head up', 'Mask ventilation with a PEEP valve while the drugs work', 'The most experienced operator takes the first attempt', 'If agitated: ketamine first, then preoxygenate, then paralyse'] },
+    { id: 'shock', name: 'Hypotension', test: 'Systolic under 90 mm Hg, a vasopressor running, or a shock index (heart rate ÷ systolic) above 0.8', why: 'Induction removes sympathetic drive and positive pressure cuts venous return.',
+      act: ['Vasopressor attached and running before induction', 'Fluid only if you expect it to raise the output', 'Etomidate, or ketamine, at a reduced dose; not propofol', 'A push-dose syringe labelled and in a hand'] },
+    { id: 'acid', name: 'Severe metabolic acidosis', test: 'pH under 7.2 held up by a very high minute ventilation', why: 'The breathing is the compensation. A minute of apnoea, then an ordinary ventilator rate, lets the pH fall further.',
+      act: ['Treat the cause and try to avoid the tube', 'If you must: the shortest apnoea you can manage', 'Set the ventilator to the minute ventilation the patient had', 'Blood gas within fifteen minutes'] },
+    { id: 'rv', name: 'Right-ventricular failure', test: 'Pulmonary hypertension, a large pulmonary embolism, a dilated right ventricle on echo', why: 'Hypoxaemia, hypercapnia and positive pressure all raise the load on a ventricle that cannot take it.',
+      act: ['Avoid intubation if there is another way', 'Norepinephrine running first; no fluid bolus into a distended ventricle', 'Inhaled pulmonary vasodilator before induction if you have one', 'Etomidate; low PEEP and low mean airway pressure afterwards'] }];
+  /* which of the four apply, from what is typed; a blank is not counted */
+  R.phys = function (v) {
+    v = v || {}; const spo2 = num(v.spo2), sbp = num(v.sbp), hr = num(v.hr), ph = num(v.ph), si = R.shockIndex(hr, sbp), out = [];
+    if ((isFinite(spo2) && spo2 < 93) || v.pf) out.push('hypox');
+    if ((isFinite(sbp) && sbp < 90) || (isFinite(si) && si > 0.8) || v.pressor) out.push('shock');
+    if (isFinite(ph) && ph < 7.2) out.push('acid');
+    if (v.rv) out.push('rv');
+    return { flags: out, si: si, siHigh: isFinite(si) && si > 0.8, siArrest: isFinite(si) && si > 0.9 };
+  };
+
+  /* ================================================================== desaturation during apnoea: a teaching model
+     The lung is one bag of oxygen. During apnoea the body draws vo2 mL/min out of it and nothing is put back. Alveolar PO2 follows
+     the fraction left; end-capillary blood equilibrates with it (Severinghaus); a shunted fraction s of the output bypasses the lung
+     at mixed venous content (arterio-venous difference held at 5 mL/dL); arterial saturation is read back from the mixed content. */
+  R.sat = (po2) => { if (!(po2 > 0)) return 0; const x = po2 * po2 * po2 + 150 * po2; return x / (x + 23400); };
+  R.DESAT = { hb: 12, avd: 5, pb: 713 };
+  const content = (po2) => 1.34 * R.DESAT.hb * R.sat(po2) + 0.003 * po2;
+  const po2For = (c) => { let lo = 0.5, hi = 760; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (content(m) < c) lo = m; else hi = m; } return (lo + hi) / 2; };
+  R.desat = function (p) {
+    const frc = Math.max(300, num(p.frc) * 1000), vo2 = Math.max(100, num(p.vo2)), s = Math.min(0.6, Math.max(0, num(p.shunt) / 100)), f0 = Math.min(0.95, Math.max(0.1, num(p.eto2) / 100));
+    const pts = []; let t90 = null, t70 = null;
+    for (let t = 0; t <= 600; t += 5) {
+      const fa = Math.max(0, f0 - vo2 * (t / 60) / frc), pA = R.DESAT.pb * fa, ca = Math.max(0.5, content(pA) - s / (1 - s) * R.DESAT.avd), sa = 100 * R.sat(po2For(ca));
+      pts.push({ t: t, sa: sa, pa: pA });
+      if (t90 === null && sa < 90) t90 = t; if (t70 === null && sa < 70) t70 = t;
+    }
+    return { pts: pts, start: pts[0].sa, t90: t90, t70: t70, cliff: t90 !== null && t70 !== null ? t70 - t90 : null, store: Math.round(frc * f0) };
+  };
+  R.DESAT_PRESETS = [
+    { id: 'healthy', name: 'Healthy adult', frc: 2.45, vo2: 245, shunt: 5, eto2: 90 },
+    { id: 'ill', name: 'Moderately ill', frc: 2.1, vo2: 300, shunt: 10, eto2: 85 },
+    { id: 'obese', name: 'Obese, 127 kg', frc: 1.35, vo2: 355, shunt: 10, eto2: 90 },
+    { id: 'pna', name: 'Pneumonia', frc: 1.8, vo2: 320, shunt: 25, eto2: 85 },
+    { id: 'ards', name: 'Severe ARDS', frc: 1.1, vo2: 350, shunt: 35, eto2: 80 }];
+
+  /* ================================================================== the sequence */
+  R.TIMELINE = [
+    { id: 'decide', at: '−15 min', name: 'Decide and size it up', aim: 'Is the tube needed now, and what will make this one dangerous?',
+      todo: ['Say the indication in one sentence', 'Anatomy: mouth, neck, jaw, MACOCHA', 'Physiology: oxygen, pressure, acid, right heart', 'Could this be avoided, delayed or done awake?', 'Call the help you will want before you want it'],
+      trap: 'Waiting until the patient is exhausted. The preoxygenation you could have had is gone.' },
+    { id: 'resus', at: '−10 min', name: 'Resuscitate', aim: 'Make the patient fit to lose their own breathing and their sympathetic drive.',
+      todo: ['Two working lines', 'Vasopressor attached and running if the pressure is soft', 'Fluid only if you believe it will raise the output', 'Fix what takes minutes: pneumothorax, tamponade, bronchospasm, potassium'],
+      trap: 'Treating intubation as the resuscitation. In shock it is the most dangerous thing you will do today.' },
+    { id: 'prep', at: '−5 min', name: 'Position, kit, people', aim: 'Everything in reach, everyone with a job, the plan said aloud.',
+      todo: ['Head up; ear level with the sternal notch; bed at your xiphoid', 'Two suctions on. Video laryngoscope, spare blade, tube with stylet, a size smaller, bougie', 'Supraglottic airway and scalpel in the room', 'Capnography connected and showing a line', 'Drugs drawn and labelled, pressor included', 'Roles: tube, drugs, assistant, one person watching the monitor and the clock', 'Plans A to D aloud'],
+      trap: 'Finding the capnograph after the tube is in.' },
+    { id: 'preox', at: '−3 min', name: 'Preoxygenate', aim: 'Fill the lung with oxygen: it is the only reserve the patient will have.',
+      todo: ['Non-invasive ventilation, FiO2 1.0, if the patient is hypoxaemic and can take it', 'Otherwise a tight-fitting mask at flush-rate oxygen, or high-flow nasal oxygen', 'Three minutes of quiet breathing, or eight deep breaths', 'Nasal cannula at 15 L/min stays on throughout', 'Fighting the mask: ketamine first, then oxygen, then paralyse'],
+      trap: 'A non-rebreather at 15 L/min. It delivers far less than 100%.' },
+    { id: 'induce', at: '0', name: 'Induce and paralyse', aim: 'One drug to sleep, one to stop moving, back to back.',
+      todo: ['Induction agent at the dose you decided', 'Paralytic straight after it, full dose', 'Flush. Say the time aloud', 'Hand on the pressor'],
+      trap: 'A timid dose of paralytic. The patient is harder to intubate and is still not breathing.' },
+    { id: 'apnoea', at: '+0 to 1 min', name: 'The minute of apnoea', aim: 'Keep oxygen going in while the drugs take effect.',
+      todo: ['Jaw thrust, two-handed mask seal', 'Gentle breaths through a PEEP valve, about ten a minute', 'Hold off only if the patient is vomiting or bleeding into the airway', 'Wait 45 to 60 seconds; longer if the circulation is slow'],
+      trap: 'Starting laryngoscopy while the jaw is still tight.' },
+    { id: 'scope', at: '+1 to 2 min', name: 'Laryngoscopy and tube', aim: 'The first attempt is the best attempt.',
+      todo: ['Suction first', 'Blade down the midline: uvula, epiglottis, then lift', 'Tube from the right corner of the mouth; watch the cuff pass the cords', 'Stylet out, cuff up', 'Saturation falling through 93%: stop and reoxygenate'],
+      trap: 'Persisting. Three attempts at most, and something changes each time.' },
+    { id: 'confirm', at: '+2 min', name: 'Confirm', aim: 'Carbon dioxide, breath after breath.',
+      todo: ['A capnography wave that rises and falls with each breath', 'The same or bigger over seven breaths', 'Operator and assistant both say it aloud', 'No sustained trace: the tube comes out', 'Then listen, note the depth at the teeth, and tie it in'],
+      trap: 'Trusting misting, chest rise or a stethoscope.' },
+    { id: 'after', at: '+2 to 15 min', name: 'The first ten minutes', aim: 'The paralytic outlasts the sleep. Do not leave an awake patient paralysed.',
+      todo: ['Sedation and analgesia running now', 'Pressure every minute; treat a fall as it starts', 'Ventilator: 6–8 mL/kg of predicted weight, a rate that matches what the patient needed', 'Film, blood gas, gastric tube, head up 30°', 'Write down the view, the blade, the attempts and the depth'],
+      trap: 'Walking away once the tube is in.' }];
+
+  /* ================================================================== induction agents and paralytics */
+  R.AGENTS = {
+    ind: [
+      { id: 'eto', name: 'Etomidate', dose: '0.2–0.3 mg/kg', pressure: 'Least effect on blood pressure', pick: 'The default in shock and when you do not know.',
+        how: ['Works at the GABA receptor', 'Asleep in 15–45 seconds, for 3–12 minutes', 'No analgesia'],
+        good: ['Blood pressure barely moves', 'Lowers intracranial pressure while keeping cerebral perfusion', 'Less cardiovascular collapse than ketamine in the largest trial (17.0% against 22.1%)'],
+        bad: ['Blocks cortisol synthesis for a day or more after one dose', 'No difference in death by day 28 against ketamine (29.1% against 28.1%)', 'Myoclonus', 'Pain on injection, nausea'],
+        note: 'Do not give hydrocortisone to make up for it: the SCCM guideline suggests against.' },
+      { id: 'ket', name: 'Ketamine', dose: '1–2 mg/kg', pressure: 'Usually up; can fall in exhausted shock', pick: 'Bronchospasm, and the agitated patient who needs oxygen before paralysis.',
+        how: ['Blocks the NMDA receptor: dissociation, with breathing and airway reflexes kept if given slowly', 'Asleep in 30–60 seconds, for 10–20 minutes', 'Analgesic'],
+        good: ['Bronchodilator', 'Releases catecholamines: pressure and heart rate usually rise', 'Lets you preoxygenate a patient who was fighting the mask', 'The only induction agent that treats pain'],
+        bad: ['More cardiovascular collapse than etomidate in the largest trial (22.1% against 17.0%)', 'A direct myocardial depressant when the catecholamines are spent', 'Secretions, laryngospasm rarely, emergence reactions', 'Tachycardia and hypertension: care in ischaemia and dissection'],
+        note: 'The old worry about intracranial pressure does not hold in a ventilated, sedated patient.' },
+      { id: 'pro', name: 'Propofol', dose: '1–2 mg/kg; 0.5–1 mg/kg if frail', pressure: 'Falls, often a lot', pick: 'The hypertensive patient with a good heart: status epilepticus, a head bleed with a high pressure.',
+        how: ['Works at the GABA receptor', 'Asleep in 15–45 seconds, for 5–10 minutes', 'No analgesia'],
+        good: ['Best intubating conditions; blunts airway reflexes', 'Anticonvulsant', 'Bronchodilates', 'Lowers intracranial pressure'],
+        bad: ['Vasodilation and myocardial depression', 'Linked to hypotension in observational studies of emergency intubation; never tested in a trial there', 'Pain on injection'],
+        note: 'If you reach for it in a sick patient, halve the dose and have the pressor running.' },
+      { id: 'mid', name: 'Midazolam', dose: '0.1–0.3 mg/kg', pressure: 'Falls at induction doses', pick: 'When nothing else is to hand.',
+        how: ['A benzodiazepine', 'Slow: 60–150 seconds to work, 15–30 minutes to wear off', 'Amnesia, no analgesia'],
+        good: ['Anticonvulsant', 'Amnesia'],
+        bad: ['Slow onset makes the sequence anything but rapid', 'Usually underdosed, so the patient is paralysed and aware', 'Hypotension at a full dose'],
+        note: 'Better kept for sedation after the tube.' }],
+    nmb: [
+      { id: 'roc', name: 'Rocuronium', dose: '1.0–1.2 mg/kg', pressure: 'None', pick: 'Whenever succinylcholine is in doubt, and by many as the default.',
+        how: ['Competes with acetylcholine at the motor end-plate; no fasciculation', 'Intubating conditions in 45–60 seconds at 1.2 mg/kg', 'Lasts 45–70 minutes, longer in liver disease and the elderly'],
+        good: ['No contraindication other than allergy', 'No rise in potassium', 'Slower desaturation than after succinylcholine, which burns oxygen fasciculating', 'Reversible within minutes by sugammadex 16 mg/kg'],
+        bad: ['Outlasts every induction agent: start sedation at once', 'No neurological examination for an hour', 'Slower at lower doses: 0.6 mg/kg is not a rapid-sequence dose'],
+        note: 'Sugammadex reverses the paralysis, not the induction agent and not the swollen airway.' },
+      { id: 'sux', name: 'Succinylcholine', dose: '1.0–1.5 mg/kg of actual weight', pressure: 'None; bradycardia with a second dose', pick: 'When you want the paralysis gone in ten minutes: a neurological examination, status epilepticus.',
+        how: ['Depolarises the end-plate: fasciculation, then paralysis', 'Intubating conditions in 30–60 seconds', 'Gone in 6–10 minutes, broken down by plasma cholinesterase'],
+        good: ['Fastest onset', 'Short: the examination comes back'],
+        bad: ['Potassium rises about 0.5 mEq/L in anyone, and dangerously after burns, crush or denervation', 'Malignant hyperthermia trigger', 'Fasciculation raises oxygen consumption', 'Lasts hours with cholinesterase deficiency'],
+        note: 'Its brevity is not a rescue: a patient who cannot be oxygenated desaturates long before the drug wears off.' }] };
+  R.SUX_NO = ['Potassium already high, or ECG changes of hyperkalaemia', 'Burns, crush injury or major trauma more than a day or two old', 'Stroke, spinal cord injury or other denervation more than three days old', 'Guillain–Barré, muscular dystrophy and other neuromuscular disease', 'Weeks of immobility in an ICU bed', 'Malignant hyperthermia in the patient or the family', 'Known plasma cholinesterase deficiency'];
+  /* the awake-and-paralysed window: minutes between the induction agent wearing off and the paralytic wearing off */
+  R.gap = function (ind, nmb) { const a = R.drug(ind), b = R.drug(nmb); if (!a || !b || a.kind !== 'ind' || b.kind !== 'nmb') return null;
+    return { sleep: a.dur, block: b.dur, from: a.dur[0], to: b.dur[1], gap: Math.max(0, b.dur[1] - a.dur[0]), exposed: b.dur[1] > a.dur[0] + 5 }; };
+
+  /* ================================================================== when the tube does not go in */
+  R.PLANS = [
+    { id: 'A', name: 'Plan A: laryngoscopy', limit: 3, aim: 'A tube in the trachea within three attempts.',
+      todo: ['An attempt is a blade past the teeth', 'Between attempts: mask ventilate back above 95%', 'Change something every time: position, blade, bougie, operator, external pressure on the larynx', 'A fourth attempt only by someone more expert'],
+      fail: 'Say it aloud: “failed intubation”. Stop trying to intubate and start trying to oxygenate.' },
+    { id: 'B', name: 'Plans B and C: rescue oxygenation', limit: 3, aim: 'Oxygen in by any upper airway route.',
+      todo: ['Second-generation supraglottic airway, or a two-person face mask with oral and nasal airways', 'Up to three tries at each, changing size or type or operator', 'Open the front-of-neck set now, whatever happens next', 'Full paralysis if it has worn off'],
+      fail: 'Say it aloud: “cannot intubate, cannot oxygenate”. Move to the neck without another attempt from above.' },
+    { id: 'S', name: 'Oxygenating: stop and think', limit: 0, aim: 'The emergency is over for the moment. Choose the next step deliberately.',
+      todo: ['Wait for an expert', 'Intubate through the supraglottic airway with a bronchoscope, one attempt', 'Front-of-neck airway while the saturation is good', 'Waking the patient is rarely an option in the ICU'],
+      fail: '' },
+    { id: 'D', name: 'Plan D: front of neck', limit: 0, aim: 'A cuffed tube through the cricothyroid membrane.',
+      todo: ['Neck extended; keep oxygen going from above', 'Check the oxygen supply and the circuit are not the problem', 'Scalpel, bougie, 6.0 cuffed tube', 'Transverse stab through the membrane; turn the blade; bougie along it; tube over the bougie', 'Cannot feel the membrane: long vertical incision first'],
+      fail: '' }];
+
+  /* ================================================================== special situations */
+  R.SITS = [
+    { id: 'shock', name: 'Shock', rows: [['Before', 'Vasopressor running. Fluid only if it will raise the output. Push-dose syringe in a hand.'], ['Oxygen', 'As usual; positive pressure will cost some venous return.'], ['Drugs', 'Etomidate, or ketamine, at about half the usual dose. Full-dose paralytic, and wait longer for it: the circulation is slow.'], ['After', 'Modest tidal volume and PEEP at first. Sedation in small steps.']], trap: 'Propofol, and a normal dose of anything.' },
+    { id: 'hypox', name: 'Severe hypoxaemia', rows: [['Before', 'Most experienced operator. Consider keeping the patient breathing: an awake technique.'], ['Oxygen', 'Non-invasive ventilation with PEEP, sitting up. Mask ventilation through a PEEP valve while the drugs work. Nasal oxygen left on.'], ['Drugs', 'Ketamine first if agitation is stopping preoxygenation. Rocuronium: no fasciculation.'], ['After', 'Recruit and set PEEP early. Expect the saturation to lag the tube by a minute.']], trap: 'Believing a saturation of 95% on 100% oxygen is a reserve. It is the top of a cliff.' },
+    { id: 'acid', name: 'Severe metabolic acidosis', rows: [['Before', 'Treat the cause. Non-invasive support may buy the time.'], ['Oxygen', 'Keep the patient breathing as long as possible.'], ['Drugs', 'The fastest sequence you have. Some keep spontaneous breathing with ketamine alone.'], ['After', 'Match the minute ventilation the patient was generating: a high rate and a generous tidal volume. Gas at fifteen minutes.']], trap: 'A ventilator set to 14 breaths a minute for a patient who was taking 35.' },
+    { id: 'rv', name: 'Right-heart failure, pulmonary hypertension, large embolism', rows: [['Before', 'Avoid the tube if you can. Norepinephrine running; vasopressin spares the pulmonary circulation. No fluid bolus into a distended ventricle. Tamponade: drain it first.'], ['Oxygen', 'Never let the saturation or the carbon dioxide slip. Inhaled nitric oxide or epoprostenol through the circuit if available.'], ['Drugs', 'Etomidate. An awake bronchoscopic intubation is a real option.'], ['After', 'Lowest PEEP and mean airway pressure that oxygenate. Avoid hypercapnia.']], trap: 'Inducing first and starting the vasopressor when the pressure falls.' },
+    { id: 'icp', name: 'Raised intracranial pressure', rows: [['Before', 'Head up 30°, neck straight. Record the neurological examination. Keep the pressure up: hypotension harms more than the laryngoscope.'], ['Oxygen', 'As usual; avoid hypercapnia during apnoea.'], ['Drugs', 'Etomidate, or ketamine. Fentanyl 1–3 mcg/kg three minutes before if the pressure can stand it. Either paralytic; succinylcholine if you need the examination back.'], ['After', 'PaCO2 35–40 mm Hg. Hyperventilate only for a herniating brain. Sedate well before suctioning.']], trap: 'Light anaesthesia. Coughing on the tube is the highest intracranial pressure of the day.' },
+    { id: 'asthma', name: 'Severe asthma and COPD', rows: [['Before', 'Exhaust non-invasive ventilation and bronchodilators first. Fluid: these patients are dry and about to lose venous return.'], ['Oxygen', 'Sitting up, non-invasive ventilation.'], ['Drugs', 'Ketamine. Either paralytic. A large tube, 8.0 if it will pass.'], ['After', 'Slow rate, long expiratory time, 6–8 mL/kg, accept a high carbon dioxide. Deep sedation.']], trap: 'Hypotension after the tube is breath stacking until proved otherwise: disconnect the circuit and let the chest empty.' },
+    { id: 'obese', name: 'Obesity', rows: [['Before', 'Ramp until the ear is level with the sternal notch. Two-person mask technique planned. Supraglottic airway out.'], ['Oxygen', 'Non-invasive ventilation, head up. Expect about three minutes of safe apnoea at best.'], ['Drugs', 'Succinylcholine by actual weight; rocuronium by ideal weight; induction agents by adjusted weight when the BMI is 40 or more.'], ['After', 'PEEP from the start. Tidal volume by height, not weight.']], trap: 'Laying the patient flat.' },
+    { id: 'preg', name: 'Pregnancy', rows: [['Before', 'Call obstetrics and anaesthesia. Displace the uterus to the left after 20 weeks.'], ['Oxygen', 'Less reserve and more demand: desaturation is fast.'], ['Drugs', 'Usual agents and doses. A smaller tube, 6.0–7.0: the airway is swollen and bleeds.'], ['After', 'PaCO2 near 30 mm Hg is normal in pregnancy. Avoid hyperoxia and alkalosis.']], trap: 'Treating her as a standard adult airway. Failed intubation is several times more common.' },
+    { id: 'gi', name: 'Vomiting or bleeding into the airway', rows: [['Before', 'Head up. Two large-bore suctions. Empty the stomach by tube first if it can be done safely.'], ['Oxygen', 'Weigh mask ventilation against what it will push down.'], ['Drugs', 'Usual agents; be quick.'], ['After', 'Suction the tube before the first breaths if you saw soiling. Bronchoscopy if the airway pressures are high.']], trap: 'One suction, which then blocks.' },
+    { id: 'nm', name: 'Neuromuscular disease and hyperkalaemia risk', rows: [['Before', 'Ask how long the patient has been weak or in bed, and look at the potassium.'], ['Oxygen', 'As usual; these patients fail by fatigue, so do not wait for the gas.'], ['Drugs', 'Rocuronium, not succinylcholine, in denervation, Guillain–Barré, burns or crush after the first day or two, and long immobility. Myasthenia: sensitive to rocuronium, so use about half; resistant to succinylcholine.'], ['After', 'Expect a long wean. Record what you gave.']], trap: 'Succinylcholine in a patient who has been in an ICU bed for three weeks.' },
+    { id: 'obstruct', name: 'Upper airway obstruction', rows: [['Before', 'Angioedema, epiglottitis, tumour, deep neck infection. Anaesthesia and ENT in the room. Neck marked, scalpel open.'], ['Oxygen', 'Sitting up, humidified high-flow oxygen. Do not lie the patient down.'], ['Drugs', 'Do not paralyse. Topical anaesthesia and an awake nasal bronchoscopic intubation.'], ['After', 'A leak test and steroids before the tube comes out again.']], trap: 'Taking away breathing you cannot replace.' },
+    { id: 'arrest', name: 'Cardiac arrest', rows: [['Before', 'A mask or a supraglottic airway is enough to start. Compressions do not stop for the tube.'], ['Oxygen', 'Bag ventilation at ten breaths a minute.'], ['Drugs', 'None are needed.'], ['After', 'Capnography still decides where the tube is: a low but regular wave is a tracheal tube in a low-flow state.']], trap: 'Assuming a flat trace is “just the arrest”.' }];
+
+  /* ================================================================== the view at laryngoscopy (Cormack and Lehane) */
+  R.GRADES = [{ g: '1', name: 'All of the glottis', seen: 'Both cords, front to back', act: 'Pass the tube.' }, { g: '2', name: 'Part of the glottis', seen: 'The back of the cords, or only the arytenoids', act: 'External pressure on the larynx; stylet or bougie.' },
+    { g: '3', name: 'Epiglottis only', seen: 'No part of the glottis', act: 'Bougie under the epiglottis; change the blade or the position.' }, { g: '4', name: 'Nothing recognisable', seen: 'Neither glottis nor epiglottis', act: 'Come out, oxygenate, change the plan.' }];
+
+  /* ================================================================== capnography after the tube: four traces and what each means */
+  R.CAPNO = [
+    { id: 'trachea', name: 'Tracheal', amp: [36, 37, 36, 38, 37, 37, 38, 37], verdict: 'v0', head: 'Sustained exhaled carbon dioxide', text: 'Rises on every exhalation, falls on every inspiration, and is as tall at the seventh breath as at the first. The tube is in the airway.' },
+    { id: 'oesoph', name: 'Oesophageal', amp: [18, 12, 7, 4, 2, 1, 0, 0], verdict: 'v2', head: 'Not sustained: take the tube out', text: 'Gas from the stomach gives a few shrinking waves. A trace that fades over the first breaths is an oesophageal tube.' },
+    { id: 'arrest', name: 'Tracheal, in cardiac arrest', amp: [11, 12, 11, 12, 12, 11, 12, 12], verdict: 'v1', head: 'Sustained, but low', text: 'A small regular wave more than 7.5 mm Hg above the baseline. The tube is in the trachea; the low value is the low output.' },
+    { id: 'flat', name: 'Flat', amp: [0, 0, 0, 0, 0, 0, 0, 0], verdict: 'v2', head: 'No trace: take the tube out', text: 'A flat line is an oesophageal tube until proved otherwise, in an arrest as much as at any other time. Check that the capnograph is connected, then act.' }];
+  /* the four tests of the consensus guideline, applied to a trace's peak values (mm Hg) */
+  R.sustained = function (amp) { const rises = amp.every(a => a > 0), steady = amp.length >= 7 && amp[amp.length - 1] >= amp[0] * 0.9, tall = Math.min.apply(null, amp) > 7.5; return { rises: rises, steady: steady, tall: tall, ok: rises && steady && tall }; };
+
+  /* ================================================================== the trials */
+  R.STEPS = [['all', 'All'], ['oxygen', 'Oxygen'], ['pressure', 'Pressure'], ['drugs', 'Drugs'], ['tube', 'The tube'], ['risk', 'The risk']];
+  R.TRIALS = [
+    { id: 'preoxi', step: 'oxygen', name: 'PREOXI', year: 2024, n: 1301, where: '24 emergency departments and ICUs', q: 'Preoxygenate with non-invasive ventilation or an oxygen mask?', a: ['Non-invasive ventilation', 9.1], b: ['Oxygen mask', 18.5], out: 'Saturation under 85% during intubation', low: true, take: 'Non-invasive ventilation halves hypoxaemia. Cardiac arrest 0.2% against 1.1%.' },
+    { id: 'florali2', step: 'oxygen', name: 'FLORALI-2', year: 2019, n: 313, where: '28 French ICUs', q: 'Non-invasive ventilation or high-flow nasal oxygen?', a: ['Non-invasive ventilation', 23], b: ['High-flow nasal oxygen', 27], out: 'Saturation under 80%', low: true, take: 'No difference overall. In those with a PaO2/FiO2 of 200 or less: 24% against 35%.' },
+    { id: 'prevent', step: 'oxygen', name: 'PreVent', year: 2019, n: 401, where: '7 ICUs', q: 'Mask ventilation between induction and laryngoscopy, or none?', a: ['Mask ventilation', 10.9], b: ['No ventilation', 22.8], out: 'Saturation under 80%', low: true, take: 'Ventilating halves severe hypoxaemia. Aspiration was no more common: 2.5% against 4.0%.' },
+    { id: 'apnoeic', step: 'oxygen', name: 'FELLOW and ENDAO', year: 2016, n: 356, where: 'ICU and emergency department', q: 'Nasal cannula at 15 L/min during laryngoscopy, or nothing?', out: 'Lowest saturation', take: 'No effect in either trial. Cheap and harmless, but not a substitute for positive pressure.' },
+    { id: 'ramp', step: 'oxygen', name: 'Ramped or sniffing', year: 2017, n: 260, where: '4 ICUs', q: 'Bed head up 25° or flat with the head raised?', a: ['Ramped', 76.2], b: ['Sniffing', 85.4], out: 'Intubated at the first attempt', take: 'Ramping did not improve the lowest saturation (93% against 92%) and gave a worse view. Raise the head as well as the bed.' },
+    { id: 'dsi', step: 'oxygen', name: 'Delayed sequence', year: 2015, n: 62, where: 'Observational', q: 'Ketamine to allow preoxygenation in patients fighting the mask', a: ['After ketamine', 98.8], b: ['Before', 89.9], out: 'Saturation before the paralytic', take: 'Sedation for the procedure of preoxygenation. No trial yet.' },
+    { id: 'prepare2', step: 'pressure', name: 'PrePARE and PREPARE II', year: 2022, n: 1065, where: '11 ICUs', q: 'A 500 mL fluid bolus before induction, or none?', a: ['Fluid bolus', 21.0], b: ['No bolus', 18.2], out: 'Cardiovascular collapse', low: true, take: 'A routine bolus prevents nothing. Give fluid for a reason.' },
+    { id: 'rsi', step: 'drugs', name: 'RSI', year: 2025, n: 2365, where: '14 emergency departments and ICUs', q: 'Ketamine or etomidate?', a: ['Ketamine', 22.1], b: ['Etomidate', 17.0], out: 'Cardiovascular collapse during intubation', low: true, take: 'Death in hospital by day 28 was the same: 28.1% against 29.1%. Collapse was commoner with ketamine.' },
+    { id: 'evk', step: 'drugs', name: 'EvK', year: 2022, n: 801, where: 'One centre', q: 'Etomidate or ketamine?', a: ['Ketamine', 85.1], b: ['Etomidate', 77.3], out: 'Alive at day 7', take: 'The difference had gone by day 28 (66.8% against 64.1%) and was not repeated in the larger trial.' },
+    { id: 'ketased', step: 'drugs', name: 'KETASED', year: 2009, n: 469, where: 'French emergency services', q: 'Etomidate or ketamine?', out: 'Worst organ-failure score in three days', take: 'No difference: 10.3 against 9.6. Adrenal suppression was commoner after etomidate.' },
+    { id: 'curasmur', step: 'drugs', name: 'CURASMUR', year: 2019, n: 1248, where: 'Out of hospital, France', q: 'Rocuronium 1.2 mg/kg or succinylcholine 1 mg/kg?', a: ['Rocuronium', 74.6], b: ['Succinylcholine', 79.4], out: 'Intubated at the first attempt', take: 'Non-inferiority was not shown. In hospital registries the two are level (87.5% against 87.0%).' },
+    { id: 'device', step: 'tube', name: 'DEVICE', year: 2023, n: 1417, where: '17 emergency departments and ICUs', q: 'Video or direct laryngoscope?', a: ['Video', 85.1], b: ['Direct', 70.8], out: 'Intubated at the first attempt', take: 'Video first, for everyone. Nine in ten operators were residents or fellows.' },
+    { id: 'styleto', step: 'tube', name: 'STYLETO', year: 2021, n: 999, where: '32 French ICUs', q: 'A stylet in the tube, or the tube alone?', a: ['Stylet', 78.2], b: ['Tube alone', 71.5], out: 'Intubated at the first attempt', take: 'Never the tube alone.' },
+    { id: 'bougie', step: 'tube', name: 'BOUGIE', year: 2021, n: 1102, where: '15 emergency departments and ICUs', q: 'Bougie or styletted tube?', a: ['Bougie', 80.4], b: ['Stylet', 83.0], out: 'Intubated at the first attempt', take: 'No difference. Either; the bougie earns its place when the view is poor.' },
+    { id: 'beam', step: 'tube', name: 'BEAM', year: 2018, n: 757, where: 'One emergency department', q: 'Bougie or styletted tube?', a: ['Bougie', 98], b: ['Stylet', 87], out: 'Intubated at the first attempt', take: 'A department that used the bougie daily. Not repeated across fifteen sites.' },
+    { id: 'iris', step: 'tube', name: 'IRIS', year: 2019, n: 3472, where: 'Operating theatres, France', q: 'Cricoid pressure or a sham?', a: ['Cricoid pressure', 0.6], b: ['Sham', 0.5], out: 'Pulmonary aspiration', low: true, take: 'No fewer aspirations with pressure on, and a worse view. Too small to prove the two equal. Not routine; let go if it is in the way.' },
+    { id: 'intube', step: 'risk', name: 'INTUBE', year: 2021, n: 2964, where: '197 sites, 29 countries; observational', q: 'How often does emergency intubation go wrong?', out: 'A major adverse event', take: '45.2% had at least one: cardiovascular instability in 42.6%, severe hypoxaemia in 9.3%, cardiac arrest in 3.1%.' }];
+  R.ONGOING = ['Hyperangulated or standard-shaped video blade (ANGLE, 28 sites in the United States)', 'Sedation alone or sedation with a paralytic (INSPIRE)', 'A norepinephrine infusion started before induction'];
+  R.trials = (step) => R.TRIALS.filter(t => !step || step === 'all' || t.step === step);
+
+  /* ================================================================== sources */
+  R.SRC = {
+    sccm: 'Acquisto NM, Mosier JM, Bittner EA, et al. Society of Critical Care Medicine clinical practice guidelines for rapid sequence intubation in the critically ill adult patient. Crit Care Med 2023;51:1411–30.',
+    rev: 'DeMasi SC, Casey JD, Semler MW. Evidence-based emergency tracheal intubation. Am J Respir Crit Care Med 2025;211:1156–64.',
+    das18: 'Higgs A, McGrath BA, Goddard C, et al. Guidelines for the management of tracheal intubation in critically ill adults. Br J Anaesth 2018;120:323–52.',
+    das25: 'Ahmad I, El-Boghdadly K, Iliff H, et al. Difficult Airway Society 2025 guidelines for management of unanticipated difficult tracheal intubation in adults. Br J Anaesth 2025;136:283–307.',
+    intube: 'Russotto V, Myatra SN, Laffey JG, et al. Intubation practices and adverse peri-intubation events in critically ill patients from 29 countries (INTUBE). JAMA 2021;325:1164–72.',
+    macocha: 'De Jong A, Molinari N, Terzi N, et al. Early identification of patients at risk for difficult intubation in the intensive care unit: development and validation of the MACOCHA score. Am J Respir Crit Care Med 2013;187:832–9.',
+    sam: 'Kornas RL, Owyang CG, Sakles JC, Foley LJ, Mosier JM. Evaluation and management of the physiologically difficult airway: consensus recommendations from Society for Airway Management. Anesth Analg 2021;132:395–405.',
+    mosier: 'Mosier JM, Joshi R, Hypes C, Pacheco G, Valenzuela T, Sakles JC. The physiologically difficult airway. West J Emerg Med 2015;16:1109–17.',
+    heffner12: 'Heffner AC, Swords DS, Nussbaum ML, Kline JA, Jones AE. Predictors of the complication of postintubation hypotension during emergency airway management. J Crit Care 2012;27:587–93.',
+    heffner13: 'Heffner AC, Swords DS, Neale MN, Jones AE. Incidence and factors associated with cardiac arrest complicating emergency airway management. Resuscitation 2013;84:1500–4.',
+    preoxi: 'Gibbs KW, Semler MW, Driver BE, et al. Noninvasive ventilation for preoxygenation during emergency intubation (PREOXI). N Engl J Med 2024;390:2165–77.',
+    prevent: 'Casey JD, Janz DR, Russell DW, et al. Bag-mask ventilation during tracheal intubation of critically ill adults (PreVent). N Engl J Med 2019;380:811–21.',
+    florali2: 'Frat JP, Ricard JD, Quenot JP, et al. Non-invasive ventilation versus high-flow nasal cannula oxygen therapy with apnoeic oxygenation for preoxygenation before intubation (FLORALI-2). Lancet Respir Med 2019;7:303–12.',
+    ramp: 'Semler MW, Janz DR, Russell DW, et al. A multicenter, randomized trial of ramped position vs sniffing position during endotracheal intubation of critically ill adults. Chest 2017;152:712–22.',
+    fellow: 'Semler MW, Janz DR, Lentz RJ, et al. Randomized trial of apneic oxygenation during endotracheal intubation of the critically ill (FELLOW). Am J Respir Crit Care Med 2016;193:273–80.',
+    endao: 'Caputo N, Azan B, Domingues R, et al. Emergency department use of apneic oxygenation versus usual care during rapid sequence intubation (ENDAO). Acad Emerg Med 2017;24:1387–94.',
+    benumof: 'Benumof JL, Dagg R, Benumof R. Critical hemoglobin desaturation will occur before return to an unparalyzed state following 1 mg/kg intravenous succinylcholine. Anesthesiology 1997;87:979–82.',
+    dsi: 'Weingart SD, Trueger NS, Wong N, Scofi J, Singh N, Rudolph SS. Delayed sequence intubation: a prospective observational study. Ann Emerg Med 2015;65:349–55.',
+    prepare: 'Janz DR, Casey JD, Semler MW, et al. Effect of a fluid bolus on cardiovascular collapse among critically ill adults undergoing tracheal intubation (PrePARE). Lancet Respir Med 2019;7:1039–47.',
+    prepare2: 'Russell DW, Casey JD, Gibbs KW, et al. Effect of fluid bolus administration on cardiovascular collapse among critically ill patients undergoing tracheal intubation (PREPARE II). JAMA 2022;328:270–9.',
+    pdp: 'Weingart S. Push-dose pressors for immediate blood pressure control. Clin Exp Emerg Med 2015;2:131–2.',
+    rsi: 'Casey JD, Seitz KP, Driver BE, et al; RSI Investigators and the Pragmatic Critical Care Research Group. Ketamine or etomidate for tracheal intubation of critically ill adults. N Engl J Med 2025 (doi:10.1056/NEJMoa2511420).',
+    evk: 'Matchett G, Gasanova I, Riccio CA, et al. Etomidate versus ketamine for emergency endotracheal intubation: a randomized clinical trial (EvK). Intensive Care Med 2022;48:78–91.',
+    ketased: 'Jabre P, Combes X, Lapostolle F, et al. Etomidate versus ketamine for rapid sequence intubation in acutely ill patients (KETASED). Lancet 2009;374:293–300.',
+    curasmur: 'Guihard B, Chollet-Xémard C, Lakhnati P, et al. Effect of rocuronium vs succinylcholine on endotracheal intubation success rate among patients undergoing out-of-hospital rapid sequence intubation (CURASMUR). JAMA 2019;322:2303–12.',
+    near: 'April MD, Arana A, Pallin DJ, et al. Emergency department intubation success with succinylcholine versus rocuronium: a National Emergency Airway Registry study. Ann Emerg Med 2018;72:645–53.',
+    sug: 'Sugammadex injection (Bridion): US prescribing information. 16 mg/kg for reversal about 3 minutes after rocuronium 1.2 mg/kg.',
+    ingrande: 'Ingrande J, Lemmens HJM. Dose adjustment of anaesthetics in the morbidly obese. Br J Anaesth 2010;105(suppl 1):i16–23.',
+    device: 'Prekker ME, Driver BE, Trent SA, et al. Video versus direct laryngoscopy for tracheal intubation of critically ill adults (DEVICE). N Engl J Med 2023;389:418–29.',
+    styleto: 'Jaber S, Rollé A, Godet T, et al. Effect of the use of an endotracheal tube and stylet versus an endotracheal tube alone on first-attempt intubation success (STYLETO). Intensive Care Med 2021;47:653–64.',
+    bougie: 'Driver BE, Semler MW, Self WH, et al. Effect of use of a bougie vs endotracheal tube with stylet on successful intubation on the first attempt among critically ill patients (BOUGIE). JAMA 2021;326:2488–97.',
+    beam: 'Driver BE, Prekker ME, Klein LR, et al. Effect of use of a bougie vs endotracheal tube and stylet on first-attempt intubation success among patients with difficult airways (BEAM). JAMA 2018;319:2179–89.',
+    iris: 'Birenbaum A, Hajage D, Roche S, et al. Effect of cricoid pressure compared with a sham procedure in the rapid sequence induction of anesthesia (IRIS). JAMA Surg 2019;154:9–17.',
+    puma: 'Chrimes N, Higgs A, Hagberg CA, et al. Preventing unrecognised oesophageal intubation: a consensus guideline from the Project for Universal Management of Airways and international airway societies. Anaesthesia 2022;77:1395–415.' };
+
+  root.PFT_RSI = R;
+  if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ rapid sequence intubation, part 2: the pages
+   Twelve Learn pages built on PFT_RSI, filed as one group in the Procedures area after the airway procedures. The widgets named
+   here are drawn by src/ui_4w_rsi.js. A block { find } draws nothing: it lets the home search read what a widget shows. */
+(function (root) {
+  'use strict';
+  const R = root.PFT_RSI, K = root.PFT_PROC, S = R.SRC, T = {};
+  const NOTE = { note: 'A study aid for a fellow in training. Doses and thresholds differ between hospitals; the local protocol and the supervising physician govern what is done.' };
+  const flat = (a) => a.reduce((x, y) => x.concat(y), []).join(' ');
+
+  T.rsi_start = { title: 'Rapid sequence intubation', short: 'RSI: the sequence', kicker: 'Nine steps, from the decision to the first ten minutes on the ventilator', blocks: [
+    { p: 'Rapid sequence intubation is an induction agent and a paralytic given back to back to a patient who has been preoxygenated, so that the tube goes in during one short, planned apnoea. In the critically ill the view is rarely what goes wrong. In a study of 2,964 emergency intubations in 29 countries, 45.2% of patients had a major complication: the circulation became unstable in 42.6%, the saturation fell below 80% in 9.3%, and 3.1% had a cardiac arrest. Most of the sequence exists to prevent those three things.' },
+    { widget: 'rsitime', cls: 'full' },
+    { h: 'What “rapid sequence” means now', ul: [
+      'Both drugs, one straight after the other, each at a full dose. That part has not changed.',
+      'No mask ventilation during the apnoea used to be part of the definition. In the critically ill, gentle ventilation between induction and laryngoscopy halves severe hypoxaemia without more aspiration.',
+      'Cricoid pressure used to be part of it too. In a trial of 3,472 patients aspiration was no more frequent without it (0.5% against 0.6%), and it worsened the view.',
+      'It is not the only technique. Keep the patient breathing when the anatomy is the danger. Give ketamine first when the patient will not accept oxygen. Give no drugs at all in cardiac arrest.'] },
+    { h: 'What the guideline says', table: { head: ['Question', 'Society of Critical Care Medicine, 2023', 'Strength'], rows: [
+      ['Position', 'Head and torso inclined (semi-Fowler)', 'Suggestion; very low-quality evidence'],
+      ['Preoxygenation', 'High-flow nasal oxygen when laryngoscopy is expected to be hard; non-invasive ventilation when PaO2/FiO2 is under 150', 'Suggestions; low'],
+      ['The agitated patient', 'Medication-assisted preoxygenation when a mask is not tolerated', 'Suggestion; very low'],
+      ['The stomach', 'Decompress by tube when regurgitation is likely and the benefit outweighs the risk', 'Best practice'],
+      ['Fluid or vasopressor for hypotension', 'Not enough evidence to prefer one', 'No recommendation'],
+      ['Induction agent', 'Give one whenever a paralytic is given', 'Best practice'],
+      ['Etomidate or another agent', 'No difference in mortality or hypotension', 'Suggestion; moderate'],
+      ['Steroids after etomidate', 'Do not give them for that reason', 'Suggestion; low'],
+      ['Paralytic', 'Give one whenever an induction agent is given', 'Recommendation; low'],
+      ['Which paralytic', 'Rocuronium or succinylcholine when succinylcholine is not contraindicated', 'Suggestion; low']] } },
+    { h: 'Pearls', ul: [
+      'The patient who needs the tube most tolerates the attempt least. Resuscitation comes before induction.',
+      'First-attempt success matters because complications rise with every further attempt.',
+      'Say the plan aloud, including what you will do when it fails.',
+      'One person watches the monitor and the clock and does nothing else.',
+      'The tube is the start of the next ten minutes, when most of the hypotension happens.'] },
+    { go: [['proc_rsi', 'Tracheal intubation: checklist and one-pager', 'the page to have open at the bedside'], ['rsi_assess', 'How hard will this be', 'anatomy and physiology'], ['rsi_preox', 'Preoxygenation', 'and the safe apnoea time'], ['rsi_dose', 'Drug doses by weight', 'the calculator'], ['rsi_fail', 'When the tube does not go in', 'plans A to D']] },
+    NOTE, { src: [S.sccm, S.rev, S.intube, S.prevent, S.iris, S.das18] },
+    { find: flat(R.TIMELINE.map(x => [x.name, x.aim, x.trap].concat(x.todo))) }] };
+
+  T.rsi_assess = { title: 'How hard will this be', short: 'Assessing the airway', kicker: 'Two questions: will the view be difficult, and will the patient survive the attempt', blocks: [
+    { p: 'An airway can be difficult because of its shape or because of the patient’s physiology. The first makes the tube hard to pass. The second means that even an easy tube can end in an arrest. Ask both questions before any drug is drawn up, because the answers change the drugs, the people in the room and sometimes the whole plan.' },
+    { h: 'Anatomy: the MACOCHA score', p: 'Seven items, scored at the bedside of an ICU patient. In the cohort that produced it intubation was difficult in 11.3%, and a score of 3 or more picked those patients out.' },
+    { widget: 'rsimacocha', cls: 'full' },
+    { h: 'Ten more seconds of looking', ul: [
+      'Mouth: three of the patient’s fingers between the teeth, three from chin to hyoid, two from hyoid to thyroid notch.',
+      'Face: a beard, no teeth, a large tongue, facial injury. These make the mask hard as well as the blade.',
+      'Neck: a collar, a short thick neck, radiotherapy, a previous tracheostomy scar, a haematoma. Feel for the cricothyroid membrane now.',
+      'Obstruction: a hoarse or muffled voice, stridor, drooling. Do not paralyse this patient without a plan to keep them breathing.',
+      'History: a chart or an alert bracelet that says “difficult intubation” outranks every score.'] },
+    { h: 'Physiology: four ways the patient can arrest', p: 'Type what you have. Each problem that applies comes with what to do about it before induction.' },
+    { widget: 'rsiphys', cls: 'full' },
+    { h: 'When both are difficult', ul: [
+      'A difficult view in a patient with no reserve is the case for the most experienced operator and a second pair of hands, not for a trainee’s first attempt.',
+      'Keeping the patient breathing (an awake technique with topical anaesthesia) avoids both the apnoea and the loss of tone.',
+      'Mark the neck and open the scalpel before you start.'] },
+    { h: 'Pearls', ul: ['Most of MACOCHA is Mallampati: if the patient cannot open the mouth for you to look, assume the worst.', 'A shock index above 0.8 predicts hypotension after the tube; above 0.9 it has been linked to arrest.', 'A saturation in the low 90s on full support is not a starting point, it is the edge.'] },
+    { go: [['rsi_special', 'Special situations', 'what to change for each'], ['rsi_haemo', 'Blood pressure', 'resuscitate before you intubate'], ['proc_cric', 'Front-of-neck airway', 'find the membrane first']] },
+    NOTE, { src: [S.macocha, S.sam, S.mosier, S.heffner12, S.heffner13, S.das18] },
+    { find: flat(R.PHYS.map(x => [x.name, x.test, x.why].concat(x.act))) + ' ' + R.MACOCHA.map(m => m.label).join(' ') }] };
+
+  T.rsi_preox = { title: 'Preoxygenation and the safe apnoea time', short: 'Preoxygenation', kicker: 'The oxygen in the lung at induction is all the patient has until the tube is in', blocks: [
+    { p: 'When breathing stops, the body goes on taking about 250 mL of oxygen a minute out of the gas left in the lungs. How long the saturation holds depends on how much oxygen was put there first, how big the lung is, how fast it is being used, and how much blood bypasses the lung altogether. Move the sliders to see each one.' },
+    { widget: 'rsidesat', cls: 'full' },
+    { h: 'How to fill the lung', table: { head: ['Method', 'What it gives', 'When'], rows: [
+      ['Non-invasive ventilation, FiO2 1.0, PEEP 5–10', 'The most oxygen, and it opens collapsed lung', 'First choice in the hypoxaemic patient: hypoxaemia during intubation 9.1% against 18.5% with a mask. Not during vomiting, or on a face that will not seal.'],
+      ['High-flow nasal oxygen, 60 L/min', 'A little PEEP; stays on during laryngoscopy', 'When a mask is not tolerated, or the laryngoscopy is expected to be long.'],
+      ['Bag and mask with a PEEP valve, tight seal', 'Close to 100% if nothing leaks', 'When there is no ventilator to hand; lets you assist each breath.'],
+      ['Non-rebreather with the flow turned to flush', 'Approaches a bag and mask', 'The calm, breathing patient.'],
+      ['Non-rebreather at 15 L/min', 'About 60–70%', 'Not enough.']] } },
+    { h: 'Between the drugs and the blade', p: 'Once the patient is apnoeic, give gentle breaths through a mask with a PEEP valve until the paralytic has worked. In the trial that tested it, severe hypoxaemia fell from 22.8% to 10.9% and aspiration was no more frequent (2.5% against 4.0%). Hold off only when the patient is vomiting or bleeding into the airway.' },
+    { h: 'Oxygen during laryngoscopy', p: 'A nasal cannula at 15 L/min left on during laryngoscopy did not change the lowest saturation in two trials of 356 patients. It costs nothing and does no harm, but it does not replace positive pressure in a lung with shunt.' },
+    { h: 'Position', ul: ['Head and chest up: the lung holds more and the stomach stays down.', 'Raising the bed alone is not the position. In a trial of 260 patients a 25° ramp did not improve the saturation and gave a worse view (first-attempt success 76.2% against 85.4%).', 'What matters for the view is the head: raise it until the ear is level with the sternal notch and the face is parallel to the ceiling.'] },
+    { h: 'The patient who will not keep the mask on', p: 'Agitation and delirium defeat preoxygenation. Ketamine 1 mg/kg given slowly, with 0.5 mg/kg more if needed, leaves the patient dissociated but breathing; then apply the mask or non-invasive ventilation for three minutes, then paralyse. In 62 such patients the saturation rose from 89.9% to 98.8%. It has not been tested in a trial.' },
+    { h: 'How you know it has worked', ul: ['End-tidal oxygen of 85–90% or more, if your monitor shows it.', 'Three minutes of tidal breathing with no leak: the bag moves, the mask mists, the capnograph shows a square wave.', 'The saturation is a poor guide: it reads 100% long before the lung is full, and with shunt it never will.'] },
+    { h: 'Pearls', ul: ['After the saturation passes 90% it falls faster with every second: the steep part of the dissociation curve.', 'The pulse oximeter on a finger runs half a minute or more behind the lung.', 'Succinylcholine wearing off will not save a patient who cannot be oxygenated: critical desaturation comes first.', 'In severe shunt, preoxygenation buys seconds. Positive pressure before and during the apnoea buys the rest.'] },
+    { go: [['rsi_special', 'Special situations', 'severe hypoxaemia'], ['rsi_trials', 'The trials in one table', 'PREOXI, PreVent and the rest'], ['vent_settings', 'The settings, one by one', 'PEEP and FiO2 afterwards']] },
+    NOTE, { src: [S.preoxi, S.florali2, S.prevent, S.fellow, S.endao, S.ramp, S.dsi, S.benumof, S.sccm, S.rev] }] };
+
+  T.rsi_haemo = { title: 'Blood pressure: resuscitate before you intubate', short: 'Blood pressure', kicker: 'Cardiovascular collapse is the commonest complication, and most of it can be seen coming', blocks: [
+    { p: 'More patients are harmed during emergency intubation by a fall in blood pressure than by a difficult view. Four things happen within a minute: the induction drug dilates the vessels and depresses the heart, the distress that was holding the pressure up is switched off, positive pressure replaces negative and cuts venous return, and carbon dioxide rises. A patient who was just compensating stops compensating.' },
+    { h: 'Who will fall', ul: ['A shock index (heart rate ÷ systolic pressure) above 0.8 before induction.', 'A systolic pressure under 90 mm Hg or a vasopressor already running.', 'Sepsis, bleeding, dehydration: anything with an empty circulation.', 'Right-ventricular failure, tamponade, a large pulmonary embolism.', 'Severe asthma or COPD: the chest will trap gas as soon as you ventilate.', 'Severe acidosis.'] },
+    { h: 'What has been tested', table: { head: ['Measure', 'Evidence', 'In practice'], rows: [
+      ['A 500 mL fluid bolus before induction', 'Two trials, 337 and 1,065 patients, neither showing a benefit. In the larger, cardiovascular collapse was 21.0% with the bolus and 18.2% without', 'Not as a routine. Give fluid to the patient who is short of it.'],
+      ['A vasopressor started before induction', 'No completed trial in the emergency department or ICU; the guideline makes no recommendation', 'Reasonable when the shock index is high: a norepinephrine infusion at a low rate through a good line, turned up as you induce.'],
+      ['Push-dose vasopressor', 'No trial', 'Drawn up, labelled and in someone’s hand for every sick patient.'],
+      ['The induction agent', 'Ketamine against etomidate in 2,365 patients: collapse 22.1% against 17.0%', 'Etomidate when the pressure is the worry. Less of whichever you use.']] } },
+    { h: 'Two syringes to know how to make', table: { head: ['Drug', 'Mix', 'Strength', 'Dose', 'Note'], rows: R.PUSH.map(x => [x.name, x.mix, x.conc, x.dose, x.note]) } },
+    { h: 'The pressure falls after the tube', ol: [
+      'Look at the capnograph: is the tube still in the trachea, and is there any output?',
+      'Asthma or COPD: disconnect the circuit and let the chest empty. If the pressure returns, it was trapped gas; slow the rate.',
+      'Give the push-dose pressor and turn up the infusion. Halve the sedation you just started.',
+      'Lower the tidal volume and PEEP while you find the cause.',
+      'Ultrasound: sliding lung on both sides, the size of the right ventricle, fluid round the heart, an empty left ventricle.',
+      'No pulse: start compressions. Do not wait for a pressure.'] },
+    { h: 'Pearls', ul: ['The lowest pressure usually comes two to ten minutes after induction, when the room has relaxed.', 'A pressor running through a peripheral line for an hour is safer than a pressure of 60.', 'Half the usual induction dose is common practice in shock; it comes from physiology and experience, not from a trial.', 'The paralytic takes longer to work when the circulation is slow. Wait for it.'] },
+    { go: [['rsi_induct', 'Induction agents', 'which one, and how much'], ['rsi_dose', 'Drug doses by weight', 'with a setting for shock'], ['drips_vaso', 'Vasopressors', 'rates and mixes']] },
+    NOTE, { src: [S.intube, S.prepare, S.prepare2, S.heffner12, S.heffner13, S.rsi, S.pdp, S.sccm, S.rev] }] };
+
+  T.rsi_induct = { title: 'Induction agents', short: 'Induction agents', kicker: 'Etomidate, ketamine, propofol, midazolam: which, how much, and what the trials found', blocks: [
+    { p: 'The induction agent puts the patient to sleep for the few minutes of laryngoscopy. In a critically ill patient the choice is mostly about what each drug does to the blood pressure, because all of them work well enough on the brain.' },
+    { widget: 'rsiagent:ind', cls: 'full' },
+    { h: 'Ketamine or etomidate: three trials', table: { head: ['Trial', 'Patients', 'Result'], rows: [
+      ['KETASED, 2009', '469, French emergency services', 'No difference in organ failure over three days. More adrenal suppression after etomidate.'],
+      ['EvK, 2022', '801, one centre', 'More patients alive at day 7 after ketamine (85.1% against 77.3%); no difference by day 28.'],
+      ['RSI, 2025', '2,365, 14 emergency departments and ICUs', 'Death in hospital by day 28: ketamine 28.1%, etomidate 29.1%. Cardiovascular collapse during intubation: 22.1% against 17.0%.']] } },
+    { p: 'The largest trial settled the old argument in an unexpected direction: etomidate’s effect on the adrenal gland did not cost lives, and ketamine was the drug with more collapse. Either remains reasonable. Neither makes an unresuscitated patient safe.' },
+    { h: 'How much', ul: ['The full dose for a patient with a normal pressure: an underdosed patient is paralysed and aware.', 'About half for a patient in shock. Less drug reaches a smaller circulation more slowly and does more.', 'By actual weight unless the patient is very obese; the calculator shows which weight it has used.'] },
+    { h: 'Things added to the syringe', ul: ['Fentanyl 1–3 mcg/kg three minutes beforehand blunts the surge in pressure at laryngoscopy. Worth it for a ruptured aneurysm, a dissection or a tight head; a liability in shock.', 'Lidocaine before induction has no evidence behind it.', 'Hydrocortisone to cover etomidate: the guideline suggests against.'] },
+    { h: 'Pearls', ul: ['Propofol is the best anaesthetic of the four and the worst choice for most ICU intubations.', 'Ketamine raises the pressure by releasing the patient’s own catecholamines. When there are none left, what remains is a myocardial depressant.', 'Whatever you choose wears off in minutes. Have the infusion ready before you start.'] },
+    { go: [['rsi_dose', 'Drug doses by weight', 'the calculator'], ['rsi_nmb', 'Paralytics', 'the other syringe'], ['drips_sed', 'Sedation', 'what to run afterwards']] },
+    NOTE, { src: [S.rsi, S.evk, S.ketased, S.sccm, S.rev, S.ingrande] },
+    { find: flat(R.AGENTS.ind.map(a => [a.name, a.dose, a.pressure, a.pick, a.note].concat(a.how, a.good, a.bad))) }] };
+
+  T.rsi_nmb = { title: 'Paralytics', short: 'Paralytics', kicker: 'Rocuronium or succinylcholine, at a full dose, every time an induction agent is given', blocks: [
+    { p: 'A paralysed patient has an open jaw, still cords and no cough or vomit, and is intubated at the first attempt more often. The guideline’s one firm recommendation is to give a paralytic whenever an induction agent is given. The choice between the two drugs matters less than giving enough and waiting for it.' },
+    { widget: 'rsiagent:nmb', cls: 'full' },
+    { h: 'When not to give succinylcholine', ul: R.SUX_NO },
+    { h: 'Asleep for ten minutes, paralysed for an hour', p: 'Pick the pair you gave. The shaded stretch is the time the paralytic outlasts the induction agent: unless a sedative is running, the patient is awake in it and cannot show you.' },
+    { widget: 'rsikin', cls: 'full' },
+    { h: 'Sugammadex', ul: ['16 mg/kg, given about three minutes after rocuronium 1.2 mg/kg, brings muscle power back within a further two minutes or so.', 'For an 80 kg patient that is 1,280 mg: seven 200 mg vials, or three of 500 mg. Know where they are kept before you need them.', 'It returns muscle power. It does not wake the patient, and it does not open an airway that is swollen or full of blood.'] },
+    { h: 'What the comparisons show', ul: ['Out of hospital, 1,248 patients: first-attempt success 74.6% with rocuronium 1.2 mg/kg and 79.4% with succinylcholine 1 mg/kg; rocuronium was not shown to be as good.', 'In emergency departments, more than 4,000 intubations in a registry: 87.5% against 87.0%.', 'No trial has compared them in the ICU.'] },
+    { h: 'Pearls', ul: ['Rocuronium 0.6 mg/kg is an operating-theatre dose. For a rapid sequence it is 1.0–1.2.', 'Succinylcholine is dosed on actual weight, and underdosing is the usual error in the obese.', 'Write the time the paralytic went in on the chart: the next examination depends on it.', 'A patient who is paralysed cannot seize visibly. After status epilepticus, ask for an EEG.'] },
+    { go: [['rsi_dose', 'Drug doses by weight', 'the calculator'], ['drips_nmb', 'Neuromuscular blockade', 'infusions and monitoring'], ['rsi_confirm', 'The first ten minutes', 'sedation before it wears off']] },
+    NOTE, { src: [S.sccm, S.curasmur, S.near, S.sug, S.benumof, S.rev] },
+    { find: flat(R.AGENTS.nmb.map(a => [a.name, a.dose, a.pick, a.note].concat(a.how, a.good, a.bad))) }] };
+
+  T.rsi_dose = { title: 'Drug doses by weight', short: 'Dose calculator', kicker: 'Every syringe in the sequence for this patient, in milligrams and millilitres', blocks: [
+    { p: 'Enter the weight, height and sex. The table gives each drug as a range in milligrams and as a volume of the usual vial strength, says which weight it used, and adds the tube, its depth and the first tidal volume. Induction doses are rounded down and paralytic doses up, because too much of the first and too little of the second are the errors that matter.' },
+    { widget: 'rsidose', cls: 'full' },
+    { h: 'Which weight, and why', table: { head: ['Drug', 'Weight used here', 'Reason'], rows: [
+      ['Succinylcholine', 'Actual', 'The enzyme that clears it and the fluid it spreads through both increase with body weight.'],
+      ['Rocuronium', 'Ideal', 'It stays in lean tissue. One recent comparison could not show ideal-weight dosing to be as good as actual, so some units use actual.'],
+      ['Etomidate, ketamine, midazolam, fentanyl', 'Actual; adjusted from a BMI of 40', 'Fat-soluble drugs, but a single dose acts before it reaches fat. Evidence is thin.'],
+      ['Propofol', 'Actual; adjusted from a BMI of 30', 'Induction doses follow lean mass.'],
+      ['Sugammadex', 'Actual', 'As labelled.'],
+      ['Tidal volume', 'Predicted from height and sex', 'Lungs do not grow with weight.']] } },
+    { note: 'Check the strength printed on the vial before drawing up: ketamine in particular is stocked at 10, 50 and 100 mg/mL. Adult doses only. Hospital protocols differ, and yours governs.' },
+    { go: [['rsi_induct', 'Induction agents', 'which one'], ['rsi_nmb', 'Paralytics', 'which one'], ['rsi_haemo', 'Blood pressure', 'the push-dose syringes']] },
+    { src: [S.ingrande, S.sccm, S.sug] }] };
+
+  T.rsi_tube = { title: 'Laryngoscopy and passing the tube', short: 'Laryngoscopy', kicker: 'A video blade, a shaped tube, the right position, and no more than three tries', blocks: [
+    { p: 'Everything before this was to buy a minute or two of safe apnoea. Use it on one good attempt. The trials of the last decade have changed what a good attempt looks like: a camera on the blade, something inside the tube, and a head that has been positioned and not just a bed that has been tilted.' },
+    { widget: 'rsigrades', cls: 'full' },
+    { h: 'The blade', table: { head: ['Blade', 'How it works', 'Use it'], rows: [
+      ['Video, standard shape', 'A Macintosh curve with a camera. You can look down the blade or at the screen, and the tube follows the usual path.', 'The default. First-attempt success 85.1% against 70.8% with a direct laryngoscope in 1,417 patients.'],
+      ['Video, hyperangulated', 'A sharper curve that sees round the tongue without lifting it. The tube needs a rigid stylet bent to match, and a fine view can still be a hard pass.', 'A stiff neck, a small mouth, a larynx that sits high. Not yet compared with the standard shape in the critically ill.'],
+      ['Direct', 'A straight line of sight from your eye to the cords.', 'When blood or vomit keeps covering the camera, and when there is no camera.']] } },
+    { h: 'Tube, stylet, bougie', ul: ['Never the tube alone: a stylet raised first-attempt success from 71.5% to 78.2% in 999 patients.', 'Stylet or bougie: no difference across fifteen units (83.0% against 80.4%), after one department that used the bougie daily had found 98% against 87%.', 'Reach for the bougie when you can see the epiglottis but not the cords.', 'Shape the stylet straight with a bend of about 30° just behind the cuff. For a hyperangulated blade, copy the blade.', '7.0–7.5 for most women and 7.5–8.0 for most men; a size smaller ready. Larger if a bronchoscope will be needed.'] },
+    { h: 'Position', ul: ['Ear level with the sternal notch, face parallel to the ceiling. In the obese this takes a ramp of blankets under the shoulders and head.', 'Bed height: the patient’s head at the bottom of your sternum.', 'Tilting the whole bed head-up helps the lungs. It does not replace positioning the head.', 'A collar: front off, a second person holding the head still.'] },
+    { h: 'The attempt, in order', ol: ['Open the mouth wide with the right hand. Suction.', 'Blade in the midline (video) or from the right, sweeping the tongue left (direct).', 'Advance step by step: tongue, uvula, epiglottis. Do not go deep and pull back.', 'Tip into the vallecula; lift along the line of the handle. Never lever on the teeth.', 'Poor view: press on the thyroid cartilage with your own right hand until it improves, then have the assistant hold it there.', 'Tube in from the right corner of the mouth. Watch the tip, then the cuff, pass between the cords.', 'Stop when the cuff is just through. Hold the tube. Stylet out. Cuff up.'] },
+    { h: 'Cricoid pressure', p: 'In 3,472 patients at risk of aspiration, it occurred in 0.6% with cricoid pressure and 0.5% with a sham. The trial was too small to prove the two equal, but the view was worse and intubation took longer with pressure applied. It is not part of a routine sequence in the ICU. If someone is applying it and the view is poor, ask them to let go.' },
+    { h: 'Counting attempts', p: 'An attempt is a blade past the teeth. Three is the limit, and each must differ from the last: a better position, a different blade, a bougie, pressure on the larynx, another operator. Between attempts the saturation goes back above 95% by mask. A fourth belongs only to someone more expert.' },
+    { h: 'Pearls', ul: ['The commonest reason for a poor view is a head that was never positioned.', 'With a hyperangulated blade, a view that is too good puts the larynx too far from the tube. Back the blade out a little.', 'If you did not see the tube pass through the cords, say so.', 'Abandon an attempt as the saturation falls through 93%. From there it falls fast.'] },
+    { go: [['rsi_confirm', 'Confirming the tube', 'seven breaths of carbon dioxide'], ['rsi_fail', 'When the tube does not go in', 'plans A to D'], ['tree', 'The bronchial tree', 'what is beyond the cords']] },
+    NOTE, { src: [S.device, S.styleto, S.bougie, S.beam, S.ramp, S.iris, S.das18, S.rev] },
+    { find: flat(R.GRADES.map(g => ['grade ' + g.g, g.name, g.seen, g.act])) + ' Cormack Lehane' }] };
+
+  T.rsi_confirm = { title: 'Confirming the tube, and the first ten minutes', short: 'Confirm, and after', kicker: 'Seven breaths of carbon dioxide; then sedation, pressure and the ventilator', blocks: [
+    { p: 'Unrecognised oesophageal intubation still kills patients, in experienced hands as well as inexperienced ones. One test excludes it: carbon dioxide coming back with every breath, and going on coming back. Pick a trace.' },
+    { widget: 'rsicapno', cls: 'full' },
+    { h: 'Sustained exhaled carbon dioxide: the four tests', ol: ['The trace rises during exhalation and falls during inspiration.', 'Its height is the same or increasing over at least seven breaths.', 'The peak is more than 7.5 mm Hg (1 kPa) above the baseline.', 'The reading makes sense for this patient.'] },
+    { p: 'The operator and the assistant each say aloud whether the four are met. If they are not, the default is to take the tube out and oxygenate by mask or supraglottic airway. The same rule applies during cardiac arrest: a flat trace is not explained by the arrest.' },
+    { h: 'What does not confirm it', ul: ['Seeing the tube go through the cords: valuable, but people are sure and wrong.', 'Breath sounds, chest movement, misting of the tube.', 'A colour-change detector on its own: gastric gas can turn it for a few breaths.', 'The saturation: it can stay up for minutes after a well-preoxygenated oesophageal intubation.', 'A chest film: it shows how deep the tube is, not which tube it is in.'] },
+    { h: 'Then, where in the trachea', ul: ['About 21 cm at the teeth in women and 23 cm in men.', 'Breath sounds on both sides; the right main bronchus is the usual wrong turn.', 'On the film the tip sits about 5 cm above the carina with the head in a neutral position.', 'Cuff pressure 20–30 cm H2O, measured.'] },
+    { h: 'Hypotension after the tube', table: { head: ['Cause', 'Clue', 'Act'], rows: [
+      ['The induction drug and loss of drive', 'Within minutes, in a patient who was only just coping', 'Pressor push, then infusion; ease the sedation'],
+      ['Positive pressure', 'Worse with each rise in PEEP; empty ventricle on echo', 'Lower PEEP and tidal volume; fluid if truly empty'],
+      ['Trapped gas', 'Asthma or COPD; flow has not returned to zero before the next breath', 'Disconnect the circuit; then a slow rate and long expiry'],
+      ['Tension pneumothorax', 'High airway pressure, no sliding on one side', 'Decompress'],
+      ['Right heart', 'Dilated right ventricle', 'Norepinephrine; lower airway pressures; treat hypoxaemia and hypercapnia'],
+      ['Acidosis', 'The patient’s own minute ventilation was far higher than the ventilator’s', 'Raise the rate; blood gas']] } },
+    { h: 'Hypoxaemia after the tube', ul: ['Displaced: out, or down the right side. Check the depth and the capnograph.', 'Obstructed: a kink, a bite, a plug. Pass a suction catheter.', 'Pneumothorax.', 'Equipment: oxygen not connected, a ventilator set wrong. Take the patient off and bag.', 'Lung that collapsed during the apnoea: recruit, and set PEEP.'] },
+    { h: 'Sedation before the paralytic wears off', p: 'The induction agent lasts minutes and rocuronium lasts an hour. Awareness while paralysed is reported after emergency intubation, more often when rocuronium was the paralytic. Start an analgesic and a sedative as soon as the tube is tied, and do not wait for the patient to move.' },
+    { h: 'First ventilator settings', table: { head: ['Setting', 'Start with', 'Then'], rows: [
+      ['Tidal volume', '6–8 mL/kg of predicted body weight', 'Plateau pressure 30 cm H2O or less'],
+      ['Rate', '16–20; as high as 30 in severe acidosis; 10–12 in asthma', 'Blood gas at 15–30 minutes'],
+      ['PEEP', '5; 8–10 if hypoxaemic or obese and the pressure allows', 'By oxygenation and blood pressure'],
+      ['FiO2', '1.0', 'Down to a saturation of 92–96% within the hour']] } },
+    { h: 'Pearls', ul: ['No trace, wrong place.', 'Low and regular is tracheal. Fading is oesophageal.', 'Write down the view, the blade, the number of attempts and the depth: the next person to intubate this patient will need them.', 'Gastric tube, head up 30°, a film, and tell the family.'] },
+    { go: [['vent_settings', 'The settings, one by one', 'after the first hour'], ['drips_sed', 'Sedation', 'what to run'], ['proc_decomp', 'Decompressing a tension pneumothorax', 'if that is the cause']] },
+    NOTE, { src: [S.puma, S.das18, S.sccm, S.rev] },
+    { find: flat(R.CAPNO.map(c => [c.name, c.head, c.text])) }] };
+
+  T.rsi_fail = { title: 'When the tube does not go in', short: 'The failed airway', kicker: 'A plan with numbers in it, said aloud before the drugs are given', blocks: [
+    { p: 'Patients do not die because they were not intubated. They die because they were not oxygenated while someone kept trying. The plan below has limits written into it so that the decision to stop is made in advance, by the whole team, and not in the moment by the person holding the blade. Step through it.' },
+    { widget: 'rsiplan', cls: 'full' },
+    { h: 'The order of priorities', ol: ['Oxygen before the tube. A patient who is being oxygenated by mask or supraglottic airway is safe for now.', 'Help early. Call when the first attempt fails, not the third.', 'A fixed number of attempts, counted aloud by someone other than the operator.', 'Failure declared in words everyone has agreed: “failed intubation”, then “cannot intubate, cannot oxygenate”.', 'The neck, without delay, once the second is said.'] },
+    { h: 'Why teams get this wrong', ul: ['Fixation: the operator narrows on the cords and stops hearing the monitor.', 'Nobody is counting, so the fifth attempt feels like the third.', 'The junior who has noticed does not feel able to say so. Give that job to a named person before you start.', 'The scalpel is in a cupboard down the corridor.'] },
+    { h: 'What must be in the room', ul: ['A second-generation supraglottic airway in the right size.', 'Oral and nasal airways, and a second person for the mask.', 'A scalpel with a broad blade, a bougie, a 6.0 cuffed tube.', 'A bronchoscope within reach if you might intubate through a supraglottic airway.', 'Sugammadex, if rocuronium was given and breathing is worth having back.'] },
+    { h: 'Pearls', ul: ['Feel for the cricothyroid membrane before induction in every patient. It takes five seconds.', 'A supraglottic airway that is oxygenating is a success. Stop and think before you touch it.', 'More paralytic, not less, for the front-of-neck airway.', 'Afterwards: an airway alert in the notes, and tell the patient.'] },
+    { go: [['proc_cric', 'Front-of-neck airway', 'scalpel, bougie, tube'], ['rsi_assess', 'How hard will this be', 'seeing it coming'], ['proc_pdt', 'Percutaneous tracheostomy', 'the planned version']] },
+    NOTE, { src: [S.das18, S.das25, S.puma] },
+    { find: flat(R.PLANS.map(x => [x.name, x.aim, x.fail].concat(x.todo))) }] };
+
+  T.rsi_special = { title: 'Special situations', short: 'Special situations', kicker: 'Twelve patients in whom the standard sequence needs changing', blocks: [
+    { p: 'The standard sequence assumes a patient with some reserve and ordinary anatomy. Each of these breaks one of those assumptions. Pick the one in front of you.' },
+    { widget: 'rsisit', cls: 'full' },
+    { h: 'The pattern behind them', ul: ['Find the one thing most likely to kill this patient in the next five minutes and build the plan around it.', 'If apnoea is the danger (acidosis, obstruction, severe hypoxaemia), keep the patient breathing.', 'If the circulation is the danger (shock, right heart, tamponade), fix or support it first and use less drug.', 'If the airway is soiled, bring more suction than you think you need.', 'When two apply, call for the most senior help in the building.'] },
+    { go: [['rsi_assess', 'How hard will this be', 'the four physiological problems'], ['rsi_dose', 'Drug doses by weight', 'obesity and shock'], ['proc_peri', 'Pericardiocentesis', 'drain a tamponade first']] },
+    NOTE, { src: [S.sam, S.mosier, S.sccm, S.das18, S.puma] },
+    { find: flat(R.SITS.map(x => [x.name, x.trap].concat(x.rows.map(r => r.join(' '))))) }] };
+
+  T.rsi_trials = { title: 'The trials in one table', short: 'The evidence', kicker: 'The studies behind the sequence, sorted by the step they changed', blocks: [
+    { p: 'Emergency intubation is unusual in critical care: most of its steps have now been tested in randomised trials, many of them run in emergency departments and ICUs where residents and fellows did the intubating. Filter by step. Where a trial compared two things, the bars show the two results.' },
+    { widget: 'rsitrials', cls: 'full' },
+    { h: 'Still being tested', ul: R.ONGOING },
+    { h: 'Reading them', ul: ['First-attempt success and lowest saturation are stand-ins for what matters. Only the ketamine and etomidate trial was sized for mortality.', 'None could be blinded.', 'A single-centre result that a multicentre trial then fails to repeat (the bougie) is the usual story, not an exception.', 'The operators were mostly trainees. These results apply to you.'] },
+    NOTE, { src: [S.preoxi, S.florali2, S.prevent, S.fellow, S.endao, S.ramp, S.dsi, S.prepare, S.prepare2, S.rsi, S.evk, S.ketased, S.curasmur, S.near, S.device, S.styleto, S.bougie, S.beam, S.iris, S.intube, S.rev] },
+    { find: flat(R.TRIALS.map(t => [t.name, String(t.year), t.q, t.out, t.take])) }] };
+
+  R.ORDER = ['rsi_start', 'rsi_assess', 'rsi_preox', 'rsi_haemo', 'rsi_induct', 'rsi_nmb', 'rsi_dose', 'rsi_tube', 'rsi_confirm', 'rsi_fail', 'rsi_special', 'rsi_trials'];
+  R.topics = T; R.group = { title: 'Rapid sequence intubation', ids: R.ORDER.slice() };
+
+  /* file the group in the Procedures area, after the airway procedures, and point the intubation page at it */
+  if (K && K.topics && K.groups) {
+    const rec = K.P.proc_rsi;
+    if (rec && !rec.links.some(l => l[0] === 'rsi_start')) { rec.links.unshift(['rsi_start', 'Rapid sequence intubation, in depth', 'twelve pages on every step']); K.topics.proc_rsi = K.topic('proc_rsi'); }
+    K.learnTopics = Object.assign({}, K.topics, T);
+    K.learnGroups = []; K.groups.forEach(g => { K.learnGroups.push(g); if (g.title === 'Airway') K.learnGroups.push(R.group); });
+    K.learnCount = Object.keys(K.learnTopics).length;
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Real recordings: short strips from the sample records distributed with the WFDB Python package (MIT-LCP, MIT licence), which come from PhysioNet:
@@ -29400,6 +29965,243 @@ function procWidget(kind) {
   return null;
 }
 
+/* ========================================================================== Learn: rapid sequence intubation
+   The interface for src/rsi.js and rsi2.js: twelve small tools, one or two to a page. The sequence as a timeline, the MACOCHA
+   score, the four physiological checks, a curve of desaturation during apnoea, pickers for the induction agents and paralytics,
+   a timing chart of sleep against paralysis, a dose table by weight, the four laryngoscopic views, capnography traces, a stepper
+   through the failed-airway plan, a chooser of special situations and the trials with their results as bars.
+   Choices live in memory for the session; nothing typed here is stored. */
+const RK = window.PFT_RSI;
+const RS = { step: 'decide', mac: {}, phys: { spo2: '', sbp: '', hr: '', ph: '', pf: false, pressor: false, rv: false }, desat: Object.assign({ preset: 'ill' }, RK.DESAT_PRESETS[1]),
+  agent: { ind: 'eto', nmb: 'roc' }, kin: { ind: 'eto', nmb: 'roc' }, dose: { kg: '', cm: '', sex: 'm', shock: false, ketConc: 50 }, capno: 'trachea', plan: { at: 'A', n: 0, done: false }, sit: 'shock', trial: 'all' };
+const rsFig = (attr, kids, cls) => h('figure', { class: 'an-fig pr-fig rs-fig' + (cls ? ' ' + cls : ''), [attr]: '1' }, kids);
+const rsList = (a, tag) => h(tag || 'ul', {}, a.map(x => h('li', { text: x })));
+const rsSub = (title, a, cls) => (a && a.length ? h('div', { class: 'pr-sub ' + (cls || '') }, [h('h5', { text: title }), rsList(a)]) : null);
+function rsSeg(label, attr, opts, cur, pick) {   // a one-of-many control: opts is [[id, text], …]
+  return h('div', { class: 'seg rs-seg', role: 'radiogroup', 'aria-label': label }, opts.map(o => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(o[0] === cur), [attr]: String(o[0]), text: o[1],
+    onclick: (e) => { e.currentTarget.parentNode.querySelectorAll('.ch').forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); pick(o[0]); } })));
+}
+function rsInput(label, attr, val, unit, ph, onin) { const id = uid('rs');
+  return h('div', { class: 'pr-lido-in rs-in' }, [h('label', { for: id, text: label }), h('input', { type: 'text', inputmode: 'decimal', id: id, value: val, placeholder: ph || '', [attr]: '1', autocomplete: 'off', oninput: (e) => onin(e.target.value) }), unit ? h('span', { text: unit }) : null]); }
+const rsEl = (p, tag, attrs, text) => { const e = sv(tag, attrs || {}); if (text !== undefined) e.textContent = text; p.appendChild(e); return e; };
+const rsMin = (s) => (s === null ? 'over 10 min' : s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : ''));
+
+/* -------------------------------------------------------------------- the sequence */
+function rsiTimeFig() {
+  const L = RK.TIMELINE, panel = h('div', { class: 'rs-panel', 'data-rs-panel': '1', 'aria-live': 'polite' }), track = h('div', { class: 'rs-track', role: 'tablist', 'aria-label': 'The sequence' });
+  const draw = () => { const i = Math.max(0, L.findIndex(x => x.id === RS.step)), s = L[i];
+    track.querySelectorAll('.rs-stop').forEach((b, j) => { b.setAttribute('aria-selected', String(j === i)); b.classList.toggle('past', j < i); });
+    const cur = track.querySelector('.rs-stop[aria-selected="true"]'); if (cur && track.scrollWidth > track.clientWidth) track.scrollLeft = cur.offsetLeft - (track.clientWidth - cur.offsetWidth) / 2;   // keep the chosen stop in the middle
+    panel.setAttribute('data-rs-step', s.id);
+    evFill(panel, [h('div', { class: 'rs-panel-h' }, [h('span', { class: 'rs-at', text: s.at }), h('h4', { text: s.name }), h('span', { class: 'rs-count', text: (i + 1) + ' of ' + L.length })]),
+      h('p', { class: 'rs-aim', text: s.aim }), rsList(s.todo), h('p', { class: 'rs-trap' }, [h('b', { text: 'The trap. ' }), s.trap]),
+      h('div', { class: 'rs-nav' }, [h('button', { type: 'button', class: 'btn sm quiet', 'data-rs-prev': '1', disabled: i === 0 ? '' : null, text: '‹ Back', onclick: () => { RS.step = L[i - 1].id; draw(); } }),
+        h('button', { type: 'button', class: 'btn sm', 'data-rs-next': '1', disabled: i === L.length - 1 ? '' : null, text: 'Next ›', onclick: () => { RS.step = L[i + 1].id; draw(); } })])]); };
+  L.forEach(s => track.appendChild(h('button', { type: 'button', class: 'rs-stop', role: 'tab', 'data-rs-stop': s.id, onclick: () => { RS.step = s.id; draw(); } }, [h('i', {}), h('span', { class: 'rs-at', text: s.at }), h('span', { class: 'rs-nm', text: s.name })])));
+  draw(); requestAnimationFrame(draw);   // once more when laid out, so the track can centre the chosen stop
+  return rsFig('data-rs-time', [track, panel]);
+}
+
+/* -------------------------------------------------------------------- MACOCHA */
+function rsiMacFig() {
+  const out = h('div', { class: 'rs-out', 'data-rs-mac-out': '1', 'aria-live': 'polite' }), groups = ['Patient', 'Illness', 'Operator'];
+  const draw = () => { const m = RK.macocha(RS.mac); out.setAttribute('data-score', String(m.score));
+    evFill(out, [h('div', { class: 'rs-score' }, [h('b', { text: String(m.score) }), h('span', { text: 'of 12' })]),
+      cmVerdict(m.hard ? 'v2' : 'v0', m.hard ? 'Expect a difficult intubation' : 'No anatomical warning', m.hard ? 'Three or more. Most experienced operator, video laryngoscope and bougie in hand, supraglottic airway and scalpel open, and consider keeping the patient breathing.' : 'Under three. The score looks only at the view; check the physiology below before you relax.', 'data-rs-mac-verdict')]); };
+  const body = groups.map(g => h('div', { class: 'rs-tg-row' }, [h('span', { class: 'rs-tg-h', text: g })].concat(RK.MACOCHA.filter(m => m.group === g).map(m => cmToggle('data-rs-mac', m.id, m.label + '  +' + m.pts, RS.mac[m.id], (on) => { RS.mac[m.id] = on; draw(); })))));
+  const clear = h('button', { type: 'button', class: 'btn sm quiet', 'data-rs-mac-clear': '1', text: 'Clear', onclick: (e) => { RS.mac = {}; e.currentTarget.closest('figure').querySelectorAll('[data-rs-mac]').forEach(b => b.setAttribute('aria-pressed', 'false')); draw(); } });
+  draw();
+  return rsFig('data-rs-mac-fig', [h('div', { class: 'rs-tg' }, body), h('div', { class: 'rs-row' }, [out, clear])]);
+}
+
+/* -------------------------------------------------------------------- the physiologically difficult airway */
+function rsiPhysFig() {
+  const P = RS.phys, out = h('div', { class: 'rs-phys', 'data-rs-phys-out': '1', 'aria-live': 'polite' });
+  const draw = () => { const r = RK.phys(P); out.setAttribute('data-flags', r.flags.join(','));
+    const si = isFinite(r.si) ? h('p', { class: 'rs-si' + (r.siHigh ? ' hi' : ''), 'data-rs-si': r.si.toFixed(2) }, [h('b', { text: 'Shock index ' + r.si.toFixed(2) + '. ' }), r.siArrest ? 'Above 0.9: the range linked to arrest around intubation.' : r.siHigh ? 'Above 0.8: expect hypotension after induction.' : 'Not raised.']) : null;
+    evFill(out, [si].concat(RK.PHYS.map(x => { const on = r.flags.indexOf(x.id) >= 0;
+      return h('section', { class: 'pr-card rs-ph' + (on ? ' on' : ''), 'data-rs-pcard': x.id, 'data-on': String(on) }, [h('h4', {}, [h('span', { text: x.name }), h('span', { class: 'rs-flag', text: on ? 'applies' : 'not flagged' })]), h('p', { class: 'rs-test', text: x.test }), on ? h('p', { text: x.why }) : null, on ? rsList(x.act) : null]); }))); };
+  const inp = (label, key, unit, ph) => rsInput(label, 'data-rs-' + key, P[key], unit, ph, (v) => { P[key] = v; draw(); });
+  const tg = (key, label) => cmToggle('data-rs-ptg', key, label, P[key], (on) => { P[key] = on; draw(); });
+  const fig = rsFig('data-rs-phys-fig', [h('div', { class: 'rs-ins' }, [inp('Saturation', 'spo2', '%', '91'), inp('Systolic', 'sbp', 'mm Hg', '95'), inp('Heart rate', 'hr', '/min', '118'), inp('pH', 'ph', '', '7.25')]),
+    h('div', { class: 'rs-tg-row' }, [tg('pf', 'PaO2/FiO2 under 150'), tg('pressor', 'Vasopressor running'), tg('rv', 'Right ventricle failing')]),
+    h('div', { class: 'rs-row' }, [h('button', { type: 'button', class: 'btn sm quiet', 'data-rs-phys-ex': '1', text: 'Example: septic shock with pneumonia', onclick: () => { Object.assign(P, { spo2: '89', sbp: '86', hr: '124', ph: '7.18', pf: true, pressor: true, rv: false }); sync(); } }),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-rs-phys-clear': '1', text: 'Clear', onclick: () => { Object.assign(P, { spo2: '', sbp: '', hr: '', ph: '', pf: false, pressor: false, rv: false }); sync(); } })]), out]);
+  const sync = () => { ['spo2', 'sbp', 'hr', 'ph'].forEach(k => { fig.querySelector('[data-rs-' + k + ']').value = P[k]; }); fig.querySelectorAll('[data-rs-ptg]').forEach(b => b.setAttribute('aria-pressed', String(!!P[b.getAttribute('data-rs-ptg')]))); draw(); };
+  draw(); return fig;
+}
+
+/* -------------------------------------------------------------------- desaturation during apnoea */
+function rsiDesatFig() {
+  const D = RS.desat, W = 340, H = 196, x0 = 34, x1 = 330, y0 = 12, y1 = 164, X = (t) => x0 + (x1 - x0) * t / 600, Y = (s) => y1 - (y1 - y0) * (Math.max(50, Math.min(100, s)) - 50) / 50;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rs-svg', role: 'img', 'aria-label': 'Arterial saturation against minutes of apnoea' }), tiles = h('div', { class: 'pr-nums rs-tiles', 'data-rs-desat-out': '1' }), sl = h('div', { class: 'rs-sliders' });
+  const path = (pts) => pts.filter(p => p.sa >= 49).map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.sa).toFixed(1)).join(' ');
+  let res = null;
+  const draw = () => { res = RK.desat(D); const air = RK.desat(Object.assign({}, D, { eto2: 14 })); svg.textContent = '';
+    [100, 90, 80, 70, 60, 50].forEach(v => { rsEl(svg, 'line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), class: v === 90 ? 'rs-thr' : 'cm-grid' }); rsEl(svg, 'text', { x: x0 - 5, y: Y(v) + 3, class: 'cm-ax', 'text-anchor': 'end' }, v + '%'); });
+    [0, 2, 4, 6, 8, 10].forEach(m => rsEl(svg, 'text', { x: X(m * 60), y: y1 + 13, class: 'cm-ax', 'text-anchor': 'middle' }, String(m)));
+    rsEl(svg, 'text', { x: (x0 + x1) / 2, y: H - 4, class: 'cm-ax', 'text-anchor': 'middle' }, 'minutes after breathing stops');
+    rsEl(svg, 'path', { d: path(air.pts), class: 'rs-line air', 'data-rs-air': '1' }); rsEl(svg, 'path', { d: path(res.pts), class: 'rs-line', 'data-rs-curve': '1' });
+    const airEnd = air.pts.filter(p => p.sa >= 62).pop(), end = res.pts.filter(p => p.sa >= 74).pop();
+    if (airEnd) rsEl(svg, 'text', { x: Math.min(x1 - 2, X(airEnd.t) + 5), y: Y(62) + 12, class: 'cm-tx', 'text-anchor': X(airEnd.t) > 230 ? 'end' : 'start' }, 'room air');
+    if (end && Math.abs(D.eto2 - 14) > 3) rsEl(svg, 'text', { x: Math.min(x1 - 2, X(end.t) + 6), y: Y(76), class: 'cm-tx b', 'text-anchor': X(end.t) > 230 ? 'end' : 'start' }, 'preoxygenated');
+    if (res.t90 !== null && res.t90 > 0) { rsEl(svg, 'line', { x1: X(res.t90), y1: Y(90), x2: X(res.t90), y2: y1, class: 'rs-drop' }); rsEl(svg, 'circle', { cx: X(res.t90), cy: Y(90), r: 4, class: 'rs-dot' }); }
+    const cross = rsEl(svg, 'g', { class: 'rs-cross', 'data-rs-cross': '1', visibility: 'hidden' }), cl = rsEl(cross, 'line', { y1: y0, y2: y1 }), cd = rsEl(cross, 'circle', { r: 3.5 }), ct = rsEl(cross, 'text', { y: y0 + 9, class: 'cm-tx b' });
+    svg.onpointermove = (e) => { const b = svg.getBoundingClientRect(), t = Math.max(0, Math.min(600, ((e.clientX - b.left) / b.width * W - x0) / (x1 - x0) * 600)), p = res.pts[Math.round(t / 5)];
+      cross.setAttribute('visibility', 'visible'); cl.setAttribute('x1', X(p.t)); cl.setAttribute('x2', X(p.t)); cd.setAttribute('cx', X(p.t)); cd.setAttribute('cy', Y(p.sa)); ct.setAttribute('x', X(p.t) > 220 ? X(p.t) - 6 : X(p.t) + 6); ct.setAttribute('text-anchor', X(p.t) > 220 ? 'end' : 'start'); ct.textContent = rsMin(p.t) + ': ' + (p.sa < 50 ? 'under 50' : p.sa.toFixed(0)) + '%'; };
+    svg.onpointerleave = () => cross.setAttribute('visibility', 'hidden');
+    const tile = (k, v, a) => h('span', { class: 'pr-num', [a]: v }, [h('i', { text: k }), h('b', { text: v })]);
+    tiles.setAttribute('data-t90', String(res.t90)); tiles.setAttribute('data-air', String(air.t90));
+    evFill(tiles, [tile('Safe apnoea time, to 90%', res.t90 === 0 ? 'none: under 90% at the start' : rsMin(res.t90), 'data-rs-t90'), tile('Then 90% to 70% in', res.cliff === null ? 'beyond the chart' : rsMin(res.cliff), 'data-rs-cliff'),
+      tile('Without preoxygenation', air.t90 === 0 ? 'none' : rsMin(air.t90), 'data-rs-airt'), tile('Oxygen in the lung at induction', (res.store / 1000).toFixed(1) + ' L', 'data-rs-store')]); };
+  const mk = () => { evFill(sl, [cmSlider('End-tidal oxygen after preoxygenation', 'data-rs-eto2', 14, 95, 1, D.eto2, v => (v <= 15 ? 'room air' : v + '%'), v => { D.eto2 = v; D.preset = ''; draw(); }),
+    cmSlider('Lung volume at the end of a breath (FRC)', 'data-rs-frc', 0.8, 3, 0.05, D.frc, v => v.toFixed(2) + ' L', v => { D.frc = v; D.preset = ''; draw(); }),
+    cmSlider('Oxygen consumption', 'data-rs-vo2', 180, 450, 5, D.vo2, v => v + ' mL/min', v => { D.vo2 = v; D.preset = ''; draw(); }),
+    cmSlider('Shunt', 'data-rs-shunt', 0, 50, 1, D.shunt, v => v + '%', v => { D.shunt = v; D.preset = ''; draw(); })]); };
+  const seg = rsSeg('Patient', 'data-rs-preset', RK.DESAT_PRESETS.map(p => [p.id, p.name]), D.preset, (id) => { Object.assign(D, RK.DESAT_PRESETS.filter(p => p.id === id)[0], { preset: id }); mk(); draw(); });
+  mk(); draw();
+  return rsFig('data-rs-desat', [seg, h('div', { class: 'pr-two' }, [h('div', { class: 'rs-chart' }, [svg]), sl]), tiles,
+    h('p', { class: 'pr-cap', text: 'A teaching model: one bag of oxygen, a fixed rate of use, a fixed shunt. It reproduces the textbook figures (about eight minutes for a healthy adult, five when moderately ill, three in obesity) but it is not a prediction for a patient.' })]);
+}
+
+/* -------------------------------------------------------------------- induction agents and paralytics */
+function rsiAgentFig(mode) {
+  const list = RK.AGENTS[mode] || [], out = h('div', { class: 'pr-ap-out rs-agent', 'data-rs-agent-out': mode, 'aria-live': 'polite' });
+  const draw = () => { const a = list.filter(x => x.id === RS.agent[mode])[0] || list[0], d = RK.drug(a.id); out.setAttribute('data-rs-agent-on', a.id);
+    evFill(out, [h('h4', { text: a.name }), h('div', { class: 'pr-nums' }, [h('span', { class: 'pr-num' }, [h('i', { text: 'Dose' }), h('b', { text: a.dose })]), h('span', { class: 'pr-num' }, [h('i', { text: 'Works in' }), h('b', { text: d.onset[0] + '–' + d.onset[1] + ' s' })]),
+      h('span', { class: 'pr-num' }, [h('i', { text: 'Lasts' }), h('b', { text: d.dur[0] + '–' + d.dur[1] + ' min' })]), h('span', { class: 'pr-num' }, [h('i', { text: 'Blood pressure' }), h('b', { text: a.pressure })])]),
+      h('p', { class: 'pr-where' }, [h('b', { text: 'Choose it for: ' }), a.pick]), rsSub('How it works', a.how), h('div', { class: 'pr-pc' }, [rsSub('For', a.good, 'good'), rsSub('Against', a.bad, 'bad')]), h('p', { class: 'rs-note', text: a.note })]); };
+  draw();
+  return rsFig('data-rs-agent', [rsSeg(mode === 'ind' ? 'Induction agent' : 'Paralytic', 'data-rs-agent-btn', list.map(a => [a.id, a.name]), RS.agent[mode], (id) => { RS.agent[mode] = id; draw(); }), out]);
+}
+
+/* -------------------------------------------------------------------- asleep against paralysed */
+function rsiKinFig() {
+  const W = 340, H = 132, x0 = 74, x1 = 330, X = (m) => x0 + (x1 - x0) * m / 75, svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rs-svg', role: 'img', 'aria-label': 'How long the induction agent and the paralytic each last' }), out = h('div', { 'data-rs-kin-out': '1', 'aria-live': 'polite' });
+  const draw = () => { const a = RK.drug(RS.kin.ind), b = RK.drug(RS.kin.nmb), g = RK.gap(a.id, b.id); svg.textContent = '';
+    [0, 15, 30, 45, 60, 75].forEach(m => { rsEl(svg, 'line', { x1: X(m), y1: 14, x2: X(m), y2: 100, class: 'cm-grid' }); rsEl(svg, 'text', { x: X(m), y: 113, class: 'cm-ax', 'text-anchor': 'middle' }, String(m)); });
+    rsEl(svg, 'text', { x: (x0 + x1) / 2, y: 127, class: 'cm-ax', 'text-anchor': 'middle' }, 'minutes after the drugs');
+    if (g.exposed) rsEl(svg, 'rect', { x: X(g.from), y: 14, width: X(g.to) - X(g.from), height: 86, class: 'rs-gap', 'data-rs-gap': String(g.gap) });
+    const bar = (y, d, cls, label) => { rsEl(svg, 'rect', { x: X(0), y: y, width: X(d.dur[1]) - X(0), height: 18, rx: 4, class: 'rs-bar soft ' + cls }); rsEl(svg, 'rect', { x: X(0), y: y, width: X(d.dur[0]) - X(0), height: 18, rx: 4, class: 'rs-bar ' + cls });
+      rsEl(svg, 'text', { x: x0 - 6, y: y + 8, class: 'cm-tx b', 'text-anchor': 'end' }, label); rsEl(svg, 'text', { x: x0 - 6, y: y + 19, class: 'cm-ax', 'text-anchor': 'end' }, d.name.toLowerCase()); const far = X(d.dur[1]) > 250; rsEl(svg, 'text', { x: far ? X(d.dur[1]) : X(d.dur[1]) + 5, y: far ? y - 4 : y + 13, class: 'cm-tx', 'text-anchor': far ? 'end' : 'start' }, d.dur[0] + '–' + d.dur[1] + ' min'); };
+    bar(26, a, 'sleep', 'Asleep'); bar(64, b, 'block', 'Paralysed');
+    evFill(out, [cmVerdict(g.exposed ? 'v1' : 'v0', g.exposed ? 'Up to ' + g.gap + ' minutes paralysed after the sleep has worn off' : 'The paralysis is gone before the sleep is', g.exposed ? 'From about ' + g.from + ' minutes the induction agent may have gone while ' + b.name.toLowerCase() + ' has up to ' + (g.to - g.from) + ' more to run. Start an analgesic and a sedative as soon as the tube is secured.' : 'Succinylcholine wears off in ten minutes. The patient will move, cough and bite when it does, so sedation is still needed at once.', 'data-rs-kin-verdict')]); };
+  draw();
+  return rsFig('data-rs-kin', [h('div', { class: 'rs-row' }, [rsSeg('Induction agent', 'data-rs-kin-ind', RK.AGENTS.ind.map(a => [a.id, a.name]), RS.kin.ind, (id) => { RS.kin.ind = id; draw(); }), rsSeg('Paralytic', 'data-rs-kin-nmb', RK.AGENTS.nmb.map(a => [a.id, a.name]), RS.kin.nmb, (id) => { RS.kin.nmb = id; draw(); })]), h('div', { class: 'rs-chart wide' }, [svg]), out]);
+}
+
+/* -------------------------------------------------------------------- doses by weight */
+function rsiDoseFig() {
+  const D = RS.dose, out = h('div', { class: 'rs-dose-out', 'data-rs-dose-out': '1', 'aria-live': 'polite' });
+  const draw = () => {
+    if (String(D.kg).trim() === '' || String(D.cm).trim() === '') { out.setAttribute('data-state', 'empty'); evFill(out, [h('p', { class: 'fine', text: 'Type a weight and a height for the doses.' })]); return; }
+    const W = RK.weights(D.kg, D.cm, D.sex);
+    if (W.error) { out.setAttribute('data-state', 'error'); evFill(out, [h('p', { class: 'pr-err', 'data-rs-dose-err': '1', text: W.error })]); return; }
+    const rows = RK.doses(W, { shock: D.shock, ketConc: D.ketConc }), t = RK.tube(W), kind = { ind: 'Induction: one of', nmb: 'Paralytic: one of', rev: 'Within reach', adj: 'Optional' }; let last = '';
+    const fmt = (d) => (d.lo === d.hi ? d.lo : d.lo + '–' + d.hi) + ' ' + d.unit, ml = (d) => (d.mlLo === d.mlHi ? d.mlLo : d.mlLo + '–' + d.mlHi) + ' mL';
+    out.setAttribute('data-state', 'ok');
+    evFill(out, [h('p', { class: 'rs-wts', 'data-rs-wts': W.ibw.toFixed(1) }, ['Actual ', h('b', { text: W.tbw + ' kg' }), ' · ideal ', h('b', { text: W.ibw.toFixed(0) + ' kg' }), ' · adjusted ', h('b', { text: W.adj.toFixed(0) + ' kg' }), ' · BMI ', h('b', { text: W.bmi.toFixed(0) }), D.shock ? ' · doses for shock' : '']),
+      h('div', { class: 'rs-drugs', role: 'table', 'aria-label': 'Doses for this patient' }, rows.reduce((acc, d) => { const k = RK.drug(d.id).kind; if (k !== last) { acc.push(h('div', { class: 'rs-kind', role: 'row', text: kind[k] })); last = k; }
+        acc.push(h('div', { class: 'rs-drow', role: 'row', 'data-rs-drug': d.id, 'data-lo': String(d.lo), 'data-hi': String(d.hi), 'data-ml': String(d.mlHi), 'data-basis': d.basis }, [
+          h('span', { class: 'rs-d-n', role: 'cell' }, [h('span', { text: d.name }), h('small', { text: (d.perKg[0] === d.perKg[1] ? d.perKg[0] : d.perKg[0] + '–' + d.perKg[1]) + ' ' + d.unit + '/kg · ' + d.basis + ' weight, ' + d.kg.toFixed(0) + ' kg' })]),
+          h('b', { class: 'rs-d-mg', role: 'cell', text: fmt(d) }), h('span', { class: 'rs-d-ml', role: 'cell' }, [h('span', { text: ml(d) }), h('small', { text: 'of ' + d.conc + ' ' + d.unit + '/mL' })])])); return acc; }, [])),
+      h('div', { class: 'pr-nums' }, [h('span', { class: 'pr-num', 'data-rs-tube': t.size }, [h('i', { text: 'Tube' }), h('b', { text: t.size + ', and a size smaller' })]), h('span', { class: 'pr-num' }, [h('i', { text: 'Depth at the teeth' }), h('b', { text: 'about ' + t.depth + ' cm' })]),
+        h('span', { class: 'pr-num', 'data-rs-vt': t.vtLo + '-' + t.vtHi }, [h('i', { text: 'First tidal volume, 6–8 mL/kg predicted' }), h('b', { text: t.vtLo + '–' + t.vtHi + ' mL' })]), h('span', { class: 'pr-num' }, [h('i', { text: 'Push-dose pressor' }), h('b', { text: 'phenylephrine 50–200 mcg' })])]),
+      D.shock ? h('p', { class: 'fine', text: 'In shock the induction doses shown are about half the usual: common practice, not trial evidence. The paralytic is given in full, and takes longer to work.' }) : null]);
+  };
+  draw();
+  return rsFig('data-rs-dose', [h('div', { class: 'rs-ins' }, [rsInput('Weight', 'data-rs-kg', D.kg, 'kg', '80', v => { D.kg = v; draw(); }), rsInput('Height', 'data-rs-cm', D.cm, 'cm', '175', v => { D.cm = v; draw(); })]),
+    h('div', { class: 'rs-row' }, [rsSeg('Sex, for ideal weight', 'data-rs-sex', [['m', 'Male'], ['f', 'Female']], D.sex, (v) => { D.sex = v; draw(); }), cmToggle('data-rs-shock', '1', 'In shock', D.shock, (on) => { D.shock = on; draw(); }),
+      h('span', { class: 'rs-lab', text: 'Ketamine vial' }), rsSeg('Ketamine vial strength', 'data-rs-ket', [[10, '10 mg/mL'], [50, '50 mg/mL'], [100, '100 mg/mL']], D.ketConc, (v) => { D.ketConc = v; draw(); })]), out]);
+}
+
+/* -------------------------------------------------------------------- the view at laryngoscopy */
+function rsiGradesFig() {
+  const view = (g) => { const s = sv('svg', { viewBox: '0 0 100 100', class: 'rs-view', role: 'img', 'aria-label': 'Grade ' + g.g + ': ' + g.name });
+    rsEl(s, 'circle', { cx: 50, cy: 50, r: 46, class: 'rs-v-bg' });
+    if (g.g === '4') { rsEl(s, 'path', { d: 'M10 62 C 30 44 70 44 90 62 L 90 90 L 10 90 Z', class: 'rs-v-tongue' }); }
+    else { if (g.g === '1') { rsEl(s, 'path', { d: 'M50 30 L37 68 L63 68 Z', class: 'rs-v-glottis' }); rsEl(s, 'path', { d: 'M50 30 L37 68 M50 30 L63 68', class: 'rs-v-cord' }); }
+      if (g.g === '1' || g.g === '2') { if (g.g === '2') rsEl(s, 'path', { d: 'M44 56 L38 68 L62 68 L56 56 Z', class: 'rs-v-glottis' }); rsEl(s, 'ellipse', { cx: 40, cy: 72, rx: 7, ry: 5, class: 'rs-v-ary' }); rsEl(s, 'ellipse', { cx: 60, cy: 72, rx: 7, ry: 5, class: 'rs-v-ary' }); }
+      rsEl(s, 'path', { d: g.g === '1' ? 'M22 30 C 36 14 64 14 78 30 C 64 26 36 26 22 30 Z' : g.g === '2' ? 'M20 56 C 34 30 66 30 80 56 C 64 48 36 48 20 56 Z' : 'M16 74 C 30 34 70 34 84 74 C 66 62 34 62 16 74 Z', class: 'rs-v-epi' }); }
+    return s; };
+  return rsFig('data-rs-grades', [h('div', { class: 'rs-grades' }, RK.GRADES.map(g => h('section', { class: 'pr-card rs-grade', 'data-rs-grade': g.g }, [view(g), h('h4', { text: 'Grade ' + g.g }), h('p', { class: 'rs-g-n', text: g.name }), h('p', { class: 'rs-test', text: g.seen }), h('p', { text: g.act })]))),
+    h('p', { class: 'pr-cap', text: 'The view down the blade, graded as Cormack and Lehane did. Say the grade aloud: it tells the room what you need next, and it goes in the note.' })]);
+}
+
+/* -------------------------------------------------------------------- capnography after the tube */
+function rsiCapnoFig() {
+  const W = 340, H = 140, x0 = 30, x1 = 334, y0 = 10, y1 = 112, Y = (v) => y1 - (y1 - y0) * v / 45, svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rs-svg', role: 'img', 'aria-label': 'Capnography over the first eight breaths' }), out = h('div', { class: 'rs-out', 'data-rs-capno-out': '1', 'aria-live': 'polite' });
+  const draw = () => { const c = RK.CAPNO.filter(x => x.id === RS.capno)[0], s = RK.sustained(c.amp), bw = (x1 - x0) / c.amp.length; svg.textContent = '';
+    [0, 15, 30, 45].forEach(v => { rsEl(svg, 'line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), class: 'cm-grid' }); rsEl(svg, 'text', { x: x0 - 5, y: Y(v) + 3, class: 'cm-ax', 'text-anchor': 'end' }, String(v)); });
+    rsEl(svg, 'line', { x1: x0, y1: Y(7.5), x2: x1, y2: Y(7.5), class: 'rs-thr' }); rsEl(svg, 'text', { x: x1 - 2, y: Y(7.5) - 3, class: 'cm-ax', 'text-anchor': 'end' }, '7.5 mm Hg');
+    let d = 'M' + x0 + ' ' + Y(0); c.amp.forEach((a, i) => { const x = x0 + i * bw; d += ' L' + (x + bw * 0.12).toFixed(1) + ' ' + Y(0) + ' L' + (x + bw * 0.24).toFixed(1) + ' ' + Y(a * 0.92).toFixed(1) + ' L' + (x + bw * 0.62).toFixed(1) + ' ' + Y(a).toFixed(1) + ' L' + (x + bw * 0.7).toFixed(1) + ' ' + Y(0) + ' L' + (x + bw).toFixed(1) + ' ' + Y(0);
+      rsEl(svg, 'text', { x: x + bw * 0.45, y: y1 + 13, class: 'cm-ax', 'text-anchor': 'middle' }, String(i + 1)); });
+    rsEl(svg, 'path', { d: d, class: 'rs-line capno', 'data-rs-trace': c.id }); rsEl(svg, 'text', { x: (x0 + x1) / 2, y: H - 3, class: 'cm-ax', 'text-anchor': 'middle' }, 'breath after the tube');
+    const tick = (ok, text) => h('li', { class: ok ? 'ok' : 'no', text: (ok ? '✓ ' : '✗ ') + text });
+    out.setAttribute('data-ok', String(s.ok));
+    evFill(out, [cmVerdict(c.verdict, c.head, c.text, 'data-rs-capno-verdict'), h('ul', { class: 'rs-ticks' }, [tick(s.rises, 'Rises and falls with every breath'), tick(s.steady, 'As tall at the seventh breath as the first'), tick(s.tall, 'More than 7.5 mm Hg above the baseline')])]); };
+  draw();
+  return rsFig('data-rs-capno', [rsSeg('Trace', 'data-rs-capno-btn', RK.CAPNO.map(c => [c.id, c.name]), RS.capno, (id) => { RS.capno = id; draw(); }), h('div', { class: 'rs-chart wide' }, [svg]), out]);
+}
+
+/* -------------------------------------------------------------------- the failed airway, step by step */
+function rsiPlanFig() {
+  const P = RS.plan, body = h('div', { class: 'rs-plan', 'data-rs-plan-out': '1', 'aria-live': 'polite' }), strip = h('div', { class: 'rs-strip' });
+  const btn = (text, attr, fn, quiet) => h('button', { type: 'button', class: 'btn sm' + (quiet ? ' quiet' : ''), [attr]: '1', text: text, onclick: fn });
+  const go = (at) => { P.at = at; P.n = 0; P.done = false; draw(); };
+  const draw = () => { const cur = RK.PLANS.filter(x => x.id === P.at)[0]; body.setAttribute('data-rs-at', P.done ? 'done' : P.at); body.setAttribute('data-rs-n', String(P.n));
+    evFill(strip, [['A', 'Laryngoscopy'], ['B', 'Rescue oxygenation'], ['D', 'Front of neck']].map(x => h('span', { class: 'rs-chip' + ((P.at === x[0] || (P.at === 'S' && x[0] === 'B')) && !P.done ? ' on' : ''), text: x[1] })));
+    if (P.done) { evFill(body, [cmVerdict('v0', 'Tube in, carbon dioxide sustained', 'After ' + P.n + (P.n === 1 ? ' attempt' : ' attempts') + '. Secure it, start sedation, and write down what worked.', 'data-rs-plan-verdict'), h('div', { class: 'rs-nav' }, [btn('Start again', 'data-rs-plan-reset', () => go('A'), true)])]); return; }
+    const over = cur.limit && P.n >= cur.limit, acts = [];
+    if (P.at === 'A') { if (!over) acts.push(btn('Attempt failed', 'data-rs-plan-fail', () => { P.n++; draw(); })); acts.push(btn('Tube in, carbon dioxide sustained', 'data-rs-plan-ok', () => { P.n++; P.done = true; draw(); }, true)); if (P.n >= 1) acts.push(btn(over ? 'Declare it: go to rescue oxygenation' : 'Stop trying: rescue oxygenation', 'data-rs-plan-rescue', () => go('B'), !over)); }
+    if (P.at === 'B') { acts.push(btn('Saturation recovering', 'data-rs-plan-oxy', () => go('S'))); acts.push(btn('Cannot oxygenate', 'data-rs-plan-cico', () => go('D'))); }
+    if (P.at === 'S') { acts.push(btn('Losing the airway again', 'data-rs-plan-cico', () => go('D'))); acts.push(btn('Start again', 'data-rs-plan-reset', () => go('A'), true)); }
+    if (P.at === 'D') acts.push(btn('Start again', 'data-rs-plan-reset', () => go('A'), true));
+    evFill(body, [h('div', { class: 'rs-panel-h' }, [h('h4', { text: cur.name }), cur.limit && P.at === 'A' ? h('span', { class: 'rs-count', 'data-rs-tries': String(P.n), text: P.n + ' of ' + cur.limit + ' attempts used' }) : null]), h('p', { class: 'rs-aim', text: cur.aim }), rsList(cur.todo),
+      over && cur.fail ? h('p', { class: 'rs-trap', 'data-rs-plan-say': '1' }, [h('b', { text: 'Three attempts. ' }), cur.fail]) : P.at === 'B' ? h('p', { class: 'rs-trap' }, [h('b', { text: 'If it fails. ' }), cur.fail]) : null, h('div', { class: 'rs-nav' }, acts)]); };
+  draw();
+  return rsFig('data-rs-plan', [strip, body]);
+}
+
+/* -------------------------------------------------------------------- special situations */
+function rsiSitFig() {
+  const out = h('div', { class: 'pr-ap-out rs-sit', 'data-rs-sit-out': '1', 'aria-live': 'polite' });
+  const draw = () => { const s = RK.SITS.filter(x => x.id === RS.sit)[0] || RK.SITS[0]; out.setAttribute('data-rs-sit-on', s.id);
+    evFill(out, [h('h4', { text: s.name }), h('dl', { class: 'rs-dl' }, s.rows.reduce((a, r) => a.concat([h('dt', { text: r[0] }), h('dd', { text: r[1] })]), [])), h('p', { class: 'rs-trap' }, [h('b', { text: 'The trap. ' }), s.trap])]); };
+  draw();
+  return rsFig('data-rs-sit', [rsSeg('Situation', 'data-rs-sit-btn', RK.SITS.map(s => [s.id, s.name]), RS.sit, (id) => { RS.sit = id; draw(); }), out]);
+}
+
+/* -------------------------------------------------------------------- the trials */
+function rsiTrialsFig() {
+  const list = h('div', { class: 'rs-trials', 'data-rs-trials-out': '1', 'aria-live': 'polite' });
+  const draw = () => { const rows = RK.trials(RS.trial); list.setAttribute('data-n', String(rows.length));
+    evFill(list, rows.map(t => { const max = t.a ? (Math.max(t.a[1], t.b[1]) > 50 ? 100 : Math.max(t.a[1], t.b[1]) * 1.5) : 0;
+      const bar = (x, cls) => { const fill = h('i', { class: cls }); fill.style.width = (x[1] / max * 100).toFixed(1) + '%'; return h('div', { class: 'rs-b', 'data-v': String(x[1]) }, [h('span', { class: 'rs-b-l', text: x[0] }), h('span', { class: 'rs-b-t' }, [fill]), h('b', { text: x[1] + '%' })]); };
+      return h('section', { class: 'pr-card rs-trial', 'data-rs-trial': t.id }, [h('h4', {}, [h('span', { text: t.name + ', ' + t.year }), h('span', { class: 'rs-flag', text: t.n.toLocaleString('en-US') + ' patients' })]), h('p', { class: 'rs-test', text: t.where }), h('p', { class: 'rs-q', text: t.q }),
+        t.a ? h('div', { class: 'rs-bars', title: t.out }, [h('span', { class: 'rs-b-out', text: t.out + (t.low ? ' (lower is better)' : '') }), bar(t.a, 'a'), bar(t.b, 'b')]) : h('p', { class: 'rs-b-out', text: t.out }), h('p', { text: t.take })]); })); };
+  draw();
+  return rsFig('data-rs-trials', [rsSeg('Step', 'data-rs-step', RK.STEPS, RS.trial, (id) => { RS.trial = id; draw(); }), list]);
+}
+
+function rsiWidget(kind) {
+  if (typeof kind !== 'string' || kind.indexOf('rsi') !== 0) return null;
+  if (kind === 'rsitime') return rsiTimeFig();
+  if (kind === 'rsimacocha') return rsiMacFig();
+  if (kind === 'rsiphys') return rsiPhysFig();
+  if (kind === 'rsidesat') return rsiDesatFig();
+  if (kind === 'rsiagent:ind') return rsiAgentFig('ind');
+  if (kind === 'rsiagent:nmb') return rsiAgentFig('nmb');
+  if (kind === 'rsikin') return rsiKinFig();
+  if (kind === 'rsidose') return rsiDoseFig();
+  if (kind === 'rsigrades') return rsiGradesFig();
+  if (kind === 'rsicapno') return rsiCapnoFig();
+  if (kind === 'rsiplan') return rsiPlanFig();
+  if (kind === 'rsisit') return rsiSitFig();
+  if (kind === 'rsitrials') return rsiTrialsFig();
+  return null;
+}
+
 
 /* ========================================================================== Learn
    A reading section: topics from window.PFT_EDU, each ending with the glossary entries that belong to it. */
@@ -29417,7 +30219,7 @@ const LEARN_CATS = [
   { id: 'monitor', title: 'Bedside monitoring', topics: window.PFT_MONITOR.topics, groups: window.PFT_MONITOR.groups },
   { id: 'ecg', title: 'Cardiac conduction & ECG', topics: Object.assign({}, ECG.topics, (window.PFT_COND || { topics: {} }).topics, (window.PFT_LEADS || { topics: {} }).topics), groups: ECG.groups.concat((window.PFT_COND || { groups: [] }).groups, (window.PFT_LEADS || { groups: [] }).groups) },
   { id: 'cancer', title: 'Lung nodules & cancer screening', topics: NOD.topics, groups: NOD.groups },
-  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.topics, groups: window.PFT_PROC.groups }
+  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups }
 ];
 function learnCatOf(topic) { return LEARN_CATS.filter(c => c.topics[topic])[0] || LEARN_CATS[0]; }
 
@@ -29518,7 +30320,7 @@ function eduBlocks(id, topic) {
     if (b.table) { out.push(eduTable(b.table)); }
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });
@@ -29870,7 +30672,7 @@ const HOME_AREAS = [
   { id: 'monitor', icon: 'monitor', sub: 'The arterial line and its fluid column, CVP and its waves, cardiac output without a Swan (FloTrac and the HemoSphere, the ClearSight cuff, PiCCO), capnography, oximetry, NIRS, ICP, oesophageal and bladder pressures — set-up, pitfalls, troubleshooting; waveform patterns checked against real recordings; putting lines in with ultrasound', links: [['ln_art_patterns', 'Waveform patterns'], ['ln_fix', 'Fix the line'], ['ln_cvc', 'Line insertion'], ['mon_co', 'Output without a Swan'], ['mon_capno', 'Capnography'], ['mon_art', 'Arterial line'], ['mon_screen', 'Screen scenarios']] },
   { id: 'ecg', title: 'Conduction & ECG', icon: 'ecg', sub: 'How conduction writes the twelve leads — the classic lesions played, and a bench where every element of the system and every wall is a dial, each lead is shown as the sum of its parts, and the reading is made from the traces', links: [['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement']] },
   { id: 'cancer', title: 'Nodules & screening', icon: 'nodule', sub: 'Nodules, incidental findings and screening: Fleischner, Lung-RADS, the risk models, the VA programme', links: [['nodules', 'Nodules'], ['screening', 'Screening'], ['incidentals', 'Incidentals']] },
-  { id: 'proc', icon: 'needle', sub: 'Twenty-three bedside procedures, each the same way: when to do it and when not to, the approaches side by side with a landmark drawing, the steps, a checklist to tick through, what to watch afterwards, what goes wrong, and a one-page sheet to save and print', links: [['proc_cvc', 'Central line'], ['proc_rsi', 'Intubation'], ['proc_thora', 'Thoracentesis'], ['proc_lp', 'Lumbar puncture']] },
+  { id: 'proc', icon: 'needle', sub: 'Twenty-three bedside procedures, each the same way: when to do it and when not to, the approaches side by side with a landmark drawing, the steps, a checklist to tick through and a one-page sheet to print. Rapid sequence intubation has twelve pages of its own, from assessment and preoxygenation to the drugs by weight and the failed airway', links: [['proc_cvc', 'Central line'], ['rsi_start', 'RSI'], ['proc_thora', 'Thoracentesis'], ['proc_lp', 'Lumbar puncture']] },
   { id: 'pft', icon: 'loop', sub: 'How a study is read: z-scores, patterns, DLCO, volumes, challenge tests, the phrasing — with the examples', links: [['basics', 'Reading a PFT'], ['spiro', 'Spirometry'], ['vol', 'Lung volumes'], ['dlco', 'DLCO']] }
 ];
 function homeIcon(kind) {
@@ -29953,7 +30755,7 @@ function stepHome() {
     homeTile({ id: 'boards', setting: 'record', tag: HOME_SETTING.record, kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
   ]);
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Labs and scenarios' }), h('div', { class: 'home-chips' }, [
-    ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['proc_start', 'Procedure checklists'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
+    ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['proc_start', 'Procedure checklists'], ['rsi_dose', 'RSI drug doses'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
   ].filter(x => LEARN_CATS.some(c => c.topics[x[0]])).map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x[0], text: x[1], onclick: goLearn(x[0]) })))]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, h('h3', { class: 'home-h', text: 'Areas' }), grid, h('h3', { class: 'home-h', text: 'The record' }), record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));

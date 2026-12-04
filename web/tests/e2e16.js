@@ -39,7 +39,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(rows.join() === '4,4,4', 'the twelve areas sit in three full rows of four');
   const tints = await page.$$eval('[data-home-grid] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
   ok(new Set(tints).size === 2 && tints.every((t, i) => (i % 4 === 3) || t !== tints[i + 1]) && tints[0] !== tints[4], 'the two soft tones alternate along a row and down a column');
-  ok(/^24 topics$/.test(await D.txt('[data-home-tile="proc"] .ht-n')) && /^Procedures$/.test(await D.txt('[data-home-tile="proc"] h3')) && (await page.$$eval('[data-home-tile="proc"] [data-home-link]', a => a.map(e => e.getAttribute('data-home-link')).join())) === 'proc_cvc,proc_rsi,proc_thora,proc_lp', 'the Procedures card: 24 topics and four doors');
+  ok(/^36 topics$/.test(await D.txt('[data-home-tile="proc"] .ht-n')) && /^Procedures$/.test(await D.txt('[data-home-tile="proc"] h3')) && (await page.$$eval('[data-home-tile="proc"] [data-home-link]', a => a.map(e => e.getAttribute('data-home-link')).join())) === 'proc_cvc,rsi_start,proc_thora,proc_lp', 'the Procedures card: 36 topics (v8.14) and four doors');
   ok(await D.count('[data-home-lab="proc_start"]') === 1, 'the checklists are one of the labs on the home page');
   await page.fill('#home-search', 'thoracentesis'); await page.waitForTimeout(120);
   ok(await D.count('[data-home-hit="proc_thora"]') === 1, 'search finds a procedure by name');
@@ -48,12 +48,12 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(hitLp === 1 && await D.count('[data-home-hit="proc_cvc"]') === 1, 'and by a landmark or a checklist line inside its page');
   await page.fill('#home-search', ''); await page.waitForTimeout(80);
   await page.click('[data-home-tile="proc"]'); await page.waitForSelector('[data-learn-index="proc"]');
-  ok(/Procedures/.test(await D.txt('.ix-title')) && await D.txt('.ix-count') === '24 topics' && await D.count('.learn-body') === 0, 'the card opens the area as a list of its 24 pages');
+  ok(/Procedures/.test(await D.txt('.ix-title')) && await D.txt('.ix-count') === '36 topics' && await D.count('.learn-body') === 0, 'the card opens the area as a list of its 36 pages');
 
   // ================================================================ the area in Learn
   await D.go('proc_start');
   ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await page.$$eval('#learn-cat option', a => a.map(o => o.value).join()) === 'pft,airway,vent,ecmo,hemo,hl,drips,echo,monitor,ecg,cancer,proc', 'Procedures is the twelfth area in Learn');
-  ok(await D.count('#learn-nav .ln-group') === 8 && await D.count('#learn-nav .ln-btn[data-topic^="proc_"]') === 24, 'eight groups and 24 pages in the side list');
+  ok(await D.count('#learn-nav .ln-group') === 9 && await D.count('#learn-nav .ln-btn[data-topic^="proc_"]') === 24 && await D.count('#learn-nav .ln-btn[data-topic^="rsi_"]') === 12, 'nine groups in the side list: 24 procedure pages and the 12 on rapid sequence intubation');
   ok(await D.attr('[data-pr-dir]', 'data-pr-dir') === '23' && await D.count('[data-pr-dir] [data-pr-go]') === 23 && await D.count('[data-pr-dir] .pr-dir-g') === 7, 'the first page lists the 23 procedures in seven groups');
   ok(await D.attr('[data-pr-check="proc_start"]', 'data-pr-total') === '15' && await D.count('[data-pr-check="proc_start"] [data-pr-item]') === 15 && await D.count('[data-pr-one]') === 0, 'and carries the shared checklist of 15, with no sheet of its own');
   // lidocaine

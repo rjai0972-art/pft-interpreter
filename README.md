@@ -81,7 +81,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.13)
+## How the reading is built (version 8.14)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -584,6 +584,22 @@ the text. Ticks are kept until the app is closed and nothing is stored. The colo
 for titles; the dark theme is the charcoal with a lighter orange for text. The interpreter is a solid orange
 banner above the twelve area cards. The severity colours of a reading are unchanged. Only colours and
 typefaces were taken: no institution's name, seal or logo appears, and the home page says the app is a
-fellow's own study aid. `extras/` holds a reworked Anki deck
+fellow's own study aid. Version 8.14 adds rapid sequence intubation in depth: a group of twelve pages in
+Procedures, after the airway procedures, with the existing intubation page kept as the bedside checklist and
+one-pager. The sequence is a timeline of nine stops from the decision to the first ten minutes on the
+ventilator, each with its aim, what to do and the trap. Assessment has the MACOCHA score and four checks for
+a physiologically difficult airway (hypoxaemia, hypotension with the shock index, severe acidosis, the right
+ventricle), each with what to do before induction. Preoxygenation has a curve of saturation against minutes
+of apnoea from a one-compartment model (lung volume, oxygen consumption, shunt, end-tidal oxygen) set beside
+the same patient on room air. Then blood pressure with the push-dose syringes; the four induction agents and
+the two paralytics as pickers with dose, onset, duration and the case for and against; a chart of how long
+the paralytic outlasts the sleep; every drug by weight in milligrams and millilitres, with settings for
+shock and for the ketamine vial, induction doses rounded down and paralytic doses up, and the tube, depth
+and first tidal volume; laryngoscopy with the four views; capnography traces judged by the four tests for
+sustained exhaled carbon dioxide; the failed airway as a stepper through plans A to D with the attempts
+counted; twelve special situations read the same way (before, oxygen, drugs, after, the trap); and
+seventeen trials filtered by the step they changed, with the two results of each drawn as bars to scale.
+The figures were checked against the 2023 SCCM guideline, the DAS and PUMA guidelines and the trials
+themselves; each page lists its sources. `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
 dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).
