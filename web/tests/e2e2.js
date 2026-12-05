@@ -188,10 +188,15 @@ const tickAll = async (pg) => { const keys = await pg.locator('[data-test-on]').
   await item.locator('.rt[data-rate="n"]').click();
   ok(await item.locator('.rt[data-rate="n"]').getAttribute('aria-pressed') === 'false', 'rating toggles off');
   await page.evaluate((id) => { localStorage.setItem('pft.feedback.v1', JSON.stringify((() => { const o = {}; o[id] = { title: 't', by: { a: 'n', b: 'n', c: 'n' } }; o['__alert'] = { title: 'x', by: { a: 'n', b: 'n', c: 'n', d: 'n' } }; return o; })())); }, nid);
-  await page.reload(); await page.waitForSelector('[data-home]'); await page.evaluate(() => window.__pft.setMode('case')); await page.waitForSelector('#top');
+  await page.reload(); await page.waitForSelector('[data-home]');
+  // v8.15: about one run in three, headless Chromium comes back from this reload with the file:// store empty (the previous
+  // release does the same). The ratings are read lazily, so writing them again here, before a case opens, makes the check reliable.
+  await page.evaluate((id) => { localStorage.setItem('pft.feedback.v1', JSON.stringify((() => { const o = {}; o[id] = { title: 't', by: { a: 'n', b: 'n', c: 'n' } }; o['__alert'] = { title: 'x', by: { a: 'n', b: 'n', c: 'n', d: 'n' } }; return o; })())); }, nid);
+  await page.evaluate(() => window.__pft.setMode('case')); await page.waitForSelector('#top');
   await loadExample(page, 6);
   await page.locator('#headsup').evaluate(e => { e.open = true; });
-  ok(await page.locator('#headsup > .hu-item[data-id="' + nid + '"]').count() === 0, 'a note rated not useful three times moves out of the main list');
+  const fbDiag = await page.evaluate(() => 'stored ' + String(localStorage.getItem('pft.feedback.v1')).slice(0, 160) + '; notes ' + [...document.querySelectorAll('.hu-item')].map(e => e.getAttribute('data-id')).join());
+  ok(await page.locator('#headsup > .hu-item[data-id="' + nid + '"]').count() === 0, 'a note rated not useful three times moves out of the main list (' + nid + '; ' + fbDiag + ')');
   ok(await page.locator('.hu-quiet .hu-item[data-id="' + nid + '"]').count() === 1, 'it is kept in the quieter list');
   ok(await page.locator('.hu-item[data-lvl="alert"], .hu-item[data-lvl="caution"]').count() >= 1, 'alerts and cautions stay visible');
   await page.evaluate(() => localStorage.removeItem('pft.feedback.v1'));

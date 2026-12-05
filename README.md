@@ -81,7 +81,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.14)
+## How the reading is built (version 8.15)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -600,6 +600,31 @@ sustained exhaled carbon dioxide; the failed airway as a stepper through plans A
 counted; twelve special situations read the same way (before, oxygen, drugs, after, the trap); and
 seventeen trials filtered by the step they changed, with the two results of each drawn as bars to scale.
 The figures were checked against the 2023 SCCM guideline, the DAS and PUMA guidelines and the trials
-themselves; each page lists its sources. `extras/` holds a reworked Anki deck
+themselves; each page lists its sources.
+
+Version 8.15 adds **Scores & calculators**, a second tool beside the interpreter (a charcoal banner under
+the orange one on the home page, and a thirteenth area in Learn). It holds 41 pages. The first is an
+**acid-base analyser**: enter a pH and a PaCO2, and as much of the chemistry as is to hand, and it works the
+gas through the physiological method one numbered step at a time. It checks that the three numbers can go
+together (Henderson-Hasselbalch), names the primary disorder, and tests the compensation: Winters' formula
+for a metabolic acidosis, 0.7 x bicarbonate + 20 for a metabolic alkalosis, and for a respiratory disorder
+the bicarbonate and the pH expected if it is acute and if it is chronic, with the measured pH drawn on a
+scale between the two and the bedside shortcut (0.08 and 0.03 per 10 mm Hg) shown beside them. It then opens
+the anion gap and corrects it for albumin, runs the delta-delta (ratio, delta gap and corrected bicarbonate),
+the osmolar gap, the urine anion gap or urine chloride, and the A-a gradient when the inputs are there. The
+reading names every disorder present, a map plots the gas against the band each simple disorder should
+occupy, and the causes are listed for each disorder with the ones the other numbers point to (a lactate, a
+glucose, an osmolar gap, a urine chloride) marked and moved to the top. Nine worked gases are one tap away.
+The other 39 pages are single calculators in six groups (liver and gut, heart, clots and bleeding, lung, ICU
+and brain, kidney and electrolytes): MELD with MELD-Na and MELD 3.0, Child-Pugh, Maddrey, Glasgow-Blatchford,
+the pooled cohort equations for ASCVD risk, CHA2DS2-VASc, HAS-BLED, HEART, RCRI, QTc, Wells and Geneva for
+embolism, PERC, PESI, Wells for DVT, the 4Ts, Padua, the ISTH DIC score, A-a gradient and P/F, ROX, RSBI,
+predicted body weight and tidal volume, Light's criteria, CURB-65, BODE, GAP, STOP-BANG, RAPID, SOFA, qSOFA,
+the Glasgow coma scale, the ICH score, eGFR by CKD-EPI 2021 with Cockcroft-Gault, FENa and FEUrea, sodium
+corrected for glucose, free water deficit, the Adrogue-Madias infusate formula, corrected calcium and the
+osmolar gap. Each page has the inputs, a live result with its band, how it is scored, how to read it, what is
+worth knowing and the source papers. Units are those of US laboratories. Nothing typed is stored: values last
+for the session and go nowhere. The formulas were checked against their sources, the pooled cohort equations
+against the guideline's worked example. `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
 dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).

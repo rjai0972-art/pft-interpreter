@@ -702,3 +702,36 @@ Tests: `tests/rsi.test.js` (81: weights and every dose, MACOCHA, the checks, the
 monotonicity, each table, each trial's figures, the twelve pages and their links, the writing), `tests/e2e17.js` (73: where the
 group lives, search, all twelve pages, every tool exercised, storage untouched, a phone in the dark theme); `e2e16.js` follows
 36 topics and nine groups.
+
+v8.15, scores, calculators and the acid-base analyser.
+Three data files and one UI file. `src/acid.js` (`PFT_ACID`, node-testable): `FIELDS` (five groups of `[id, label, unit, min,
+max, placeholder, required]`), `HH`, `bicarb`, `resp(pco2, hco3)` (expected bicarbonate and pH if acute and if chronic, the
+shortcut values, `time` = acute | chronic | between | either, `add` = macid | malk), `analyse(values)` -> `{ need }` |
+`{ error }` | `{ v, hco3, hco3gas, consistent, side, primary, comp, ag, dd, osm, uag, ucl, aa, steps: [{ k, title, big, cls,
+text, rows }], disorders: [{ id, role, from, name, time }], causes: [{ id, title, lead, items: [{ t, d, hit, why }] }],
+pattern, summary, hints }`, plus `causes`, `pattern`, `RULES`, `CAUSETABLE`, `SRC`, `EXAMPLES`. Disorder ids are hagma, nagma,
+macid (no sodium or chloride given), malk, racid, ralk. A raised gap counts as an acidosis when the gas already shows a
+metabolic acidosis, or on its own at a corrected gap of 17 or more; the delta ratio decides between gap alone (0.8 to 2), gap
+with normal-gap (0.4 to 0.8), normal-gap read alone (under 0.4) and gap with alkalosis (over 2, unless a respiratory acidosis
+explains the high starting bicarbonate). Expected pH is Henderson-Hasselbalch on the expected bicarbonate, not the linear
+shortcut, which overstates acute hypercapnia above a PaCO2 of about 60.
+`src/calc.js` and `src/calc2.js` (`PFT_CALC`): `add(id, def)` with `def = { g, title, short, kicker, lead, fields, ex, calc(v,
+def), how, read, pearls, src }`; field builders `Nf` (number with unit and range), `B` (tick worth p points), `Sf` (options
+`[value, label, points]`); `run(id, values)` -> `{ need: [labels] }` | `{ error }` | `{ val, band, cls, text, extra, unit }`;
+helpers `pts`, `cut`, `sel`, `opt`; formulas kept callable for tests: `meld`, `PCE`/`pce`, `ckdepi`, `osm`. `topic(id)` builds
+a page (lead, `calc:<id>`, two tables, pearls, note, sources, a `find` block of field labels); `topics`, `groups` (Start,
+Acid-base, then the six groups), `count` (41).
+`src/ui_4x_calc.js`: `calcWidget(kind)` for `calc:<id>` (`[data-ck=id]`, `[data-ck-in|b|s=field]`, `[data-ck-seg=field]
+[data-ck-o=value]`, `[data-ck-out][data-state][data-val][data-cls]`, `[data-ck-ex]`, `[data-ck-clear]`; pickers with up to
+three short options are segmented, the rest are selects), `calcdir` (`[data-ck-dir][data-ck-shown]`, `[data-ck-q]`,
+`[data-ck-go=topic]`) and `acid` (`[data-ab]`, `[data-ab-ex=id]`, `[data-ab-clear]`, `[data-ab-g=group]`, `[data-ab-in=field]`,
+`[data-ab-out][data-state][data-ab-ids][data-ab-sum]`, `[data-ab-step=k][data-ab-big]`, `svg.ab-map [data-ab-pt]`,
+`[data-ab-scale]`, `[data-ab-cause=id] .ab-item.hit .ab-why`, `[data-ab-hints]`). State is `CKS`, in memory only. Styles are
+the `.ck-*` and `.ab-*` blocks. Home: `HOME_ORDER` gains `['calc', 'bedside']` as a second `.ht.tool` banner (`.calc`, ink
+on paper, inverted in the dark theme), so the area tiles start at the third child and the tint patterns move by one; the labs
+gain `calc_acid`.
+Tests: `tests/calc.test.js` (1383: every definition, example and range; MELD bounds; the pooled cohort equations against the
+guideline's 55-year-old; each score's cut-offs; the acid-base rules, the delta-delta thresholds, the nine examples, the
+pages), `tests/e2e18.js` (68: the banner, search, the directory filter, all 39 pages with their examples, MELD typed by hand,
+ticks and pickers, the analyser's examples, map, scale, causes, typed values and errors, the dark theme, a phone); `e2e16.js`,
+`e2e15.js` and `e2e7.js` follow fourteen home tiles and thirteen areas.

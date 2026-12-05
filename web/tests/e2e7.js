@@ -17,7 +17,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
 
   // ---- areas
   await page.locator('.vw[data-view="learn"]').click(); await page.waitForSelector('.learn-body');
-  ok(await page.locator('#learn-cat option').count() === 12, 'Learn offers twelve areas');
+  ok(await page.locator('#learn-cat option').count() === 13, 'Learn offers thirteen areas');
   ok(await page.locator('.learn-body').getAttribute('data-cat') === 'pft', 'PFT interpretation is the default area');
   const nPft = await page.locator('.ln-btn').count();
   ok(nPft >= 20, 'the PFT area keeps its topics (' + nPft + ')');
@@ -765,7 +765,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   ok(coRv < 3.5 && parseFloat(await txt('[data-ec-cell="Cardiac output"] b')) > coRv + 0.8 && /PVR ×0\.[4-7]/.test(await txt('[data-ec-dripread]')), 'VV RV failure: inhaled NO lowers the PVR and the output recovers');
   // ---- v8.4: the home as the fellow's guide
   await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home-grid]');
-  ok(await page.locator('[data-home-grid] > [data-home-tile]').count() === 13 && await page.locator('[data-home-record] > [data-home-tile]').count() === 3 && await page.locator('[data-home-tile][data-home-setting="icu"]').count() === 7 && await page.locator('[data-home-prog="nbe"]').count() === 1 && await page.locator('[data-home-tile="boards"]').count() === 1 && await page.locator('[data-home-tile="log"]').count() === 1 && await page.locator('[data-home-lab="conduction"]').count() === 1 && /fellow’s guide/.test(await txt('.home-tag')), 'the home page is the guide: thirteen tiles in one grid, the record (the boards, the logbook), the bench');
+  ok(await page.locator('[data-home-grid] > [data-home-tile]').count() === 14 && await page.locator('[data-home-record] > [data-home-tile]').count() === 3 && await page.locator('[data-home-tile][data-home-setting="icu"]').count() === 7 && await page.locator('[data-home-prog="nbe"]').count() === 1 && await page.locator('[data-home-tile="boards"]').count() === 1 && await page.locator('[data-home-tile="log"]').count() === 1 && await page.locator('[data-home-lab="conduction"]').count() === 1 && /fellow’s guide/.test(await txt('.home-tag')), 'the home page is the guide: thirteen tiles in one grid, the record (the boards, the logbook), the bench');
 
   // ---- v8.2: the echo logbook
   await page.evaluate(() => { try { localStorage.removeItem('pcd.echolog.v1'); } catch (e) {} window.__pft.setMode('learn', { topic: 'echo_log' }); }); await page.waitForSelector('[data-el-form]');
@@ -875,7 +875,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
 
   // ---- lung nodules and screening
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'nodules' })); await page.waitForSelector('[data-nod-risk]');
-  ok(await page.locator('#learn-cat').inputValue() === 'cancer' && await page.locator('#learn-cat option').count() === 12, 'a fourth Learn area: lung nodules & cancer screening');
+  ok(await page.locator('#learn-cat').inputValue() === 'cancer' && await page.locator('#learn-cat option').count() === 13, 'a fourth Learn area: lung nodules & cancer screening');
   ok(/Fleischner/.test(await txt('.learn-body')) && /Lung-RADS/.test(await txt('.learn-body')) && /Brock/.test(await txt('.learn-body')) && await page.locator('.learn-body table').count() >= 4, 'the nodule page carries the Fleischner, Lung-RADS and model tables');
   ok(await page.locator('[data-nod-risk] [data-model]').count() === 3 && /17%/.test(await txt('[data-nod-risk] [data-model="mayo"]')), 'three probability models computed for the default case (Mayo 17%): ' + await txt('[data-nod-risk-out]'));
   await page.locator('[data-nod-risk] [data-nod="size"]').fill('20'); await page.locator('[data-nod-risk] [data-nod="spic"]').check(); await page.waitForTimeout(80);

@@ -31,8 +31,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const bodyText = await page.evaluate(() => document.body.innerText);
   ok(!/\b(UT Austin|University of Texas|Dell Med|Longhorns?|Hook ’em|Hook 'em)\b/i.test(bodyText) && await D.count('img[src*="logo" i], svg[aria-label*="Texas" i]') === 0 && /not a publication of any hospital or university/.test(await D.txt('.home-foot')), 'colours and type only: no institution is named, no mark is shown, and the foot says whose this is');
 
-  // ================================================================ the home page with thirteen tiles
-  ok(await D.count('[data-home-grid] > [data-home-tile]') === 13 && await D.count('[data-home-grid] > [data-home-tile].learn') === 12 && await D.attr('[data-home-grid] > [data-home-tile]:first-child', 'data-home-tile') === 'interpret', 'the grid holds the interpreter and twelve areas');
+  // ================================================================ the home page (v8.15: fourteen tiles, two of them tool banners)
+  ok(await D.count('[data-home-grid] > [data-home-tile]') === 14 && await D.count('[data-home-grid] > [data-home-tile].learn') === 12 && await D.attr('[data-home-grid] > [data-home-tile]:first-child', 'data-home-tile') === 'interpret', 'the grid holds the interpreter, the calculators and twelve areas');
   const grid = await page.$eval('[data-home-grid]', e => e.getBoundingClientRect().width), ban = await page.$eval('[data-home-tile="interpret"]', e => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, bg: getComputedStyle(e).backgroundColor, fg: getComputedStyle(e.querySelector('h3')).color }; });
   ok(Math.abs(ban.w - grid) < 1 && ban.bg === 'rgb(191, 87, 0)' && ban.fg === 'rgb(255, 255, 255)' && ban.h < 110, 'the interpreter is a burnt-orange banner across the top, white on orange, one row high');
   const rows = await page.$$eval('[data-home-grid] > [data-home-tile].learn', a => { const m = {}; a.forEach(e => { const y = Math.round(e.getBoundingClientRect().top); m[y] = (m[y] || 0) + 1; }); return Object.keys(m).map(k => m[k]); });
@@ -52,7 +52,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the area in Learn
   await D.go('proc_start');
-  ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await page.$$eval('#learn-cat option', a => a.map(o => o.value).join()) === 'pft,airway,vent,ecmo,hemo,hl,drips,echo,monitor,ecg,cancer,proc', 'Procedures is the twelfth area in Learn');
+  ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await page.$$eval('#learn-cat option', a => a.map(o => o.value).join()) === 'pft,airway,vent,ecmo,hemo,hl,drips,echo,monitor,ecg,cancer,proc,calc', 'Procedures is the twelfth area in Learn (v8.15: calculators follow it)');
   ok(await D.count('#learn-nav .ln-group') === 9 && await D.count('#learn-nav .ln-btn[data-topic^="proc_"]') === 24 && await D.count('#learn-nav .ln-btn[data-topic^="rsi_"]') === 12, 'nine groups in the side list: 24 procedure pages and the 12 on rapid sequence intubation');
   ok(await D.attr('[data-pr-dir]', 'data-pr-dir') === '23' && await D.count('[data-pr-dir] [data-pr-go]') === 23 && await D.count('[data-pr-dir] .pr-dir-g') === 7, 'the first page lists the 23 procedures in seven groups');
   ok(await D.attr('[data-pr-check="proc_start"]', 'data-pr-total') === '15' && await D.count('[data-pr-check="proc_start"] [data-pr-item]') === 15 && await D.count('[data-pr-one]') === 0, 'and carries the shared checklist of 15, with no sheet of its own');
@@ -190,7 +190,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await ptok('--accent') === '#E67A2E' && await ptok('--brand') === '#BF5700' && await M.css('body', 'backgroundColor') === 'rgb(30, 38, 44)' && await ptok('--ink') === '#F4F2EC', 'dark: charcoal ground, a lighter orange for text and lines, the solid orange unchanged');
   ok(await M.css('.tb[aria-current="page"]', 'backgroundColor') === 'rgb(191, 87, 0)' && await M.css('[data-home-tile="interpret"]', 'backgroundColor') === 'rgb(191, 87, 0)', 'the active tab and the interpreter banner are solid burnt orange');
   const prow = await ph.$$eval('[data-home-grid] > [data-home-tile]', a => { const m = {}; a.forEach(e => { const y = Math.round(e.getBoundingClientRect().top); m[y] = (m[y] || 0) + 1; }); return Object.keys(m).sort((x, y) => x - y).map(k => m[k]); });
-  ok(prow.join() === '1,2,2,2,2,2,2' && await M.over() <= 0, 'phone: the banner, then the twelve areas two to a row, with nothing left over');
+  ok(prow.join() === '1,1,2,2,2,2,2,2' && await M.over() <= 0, 'phone: the two banners, then the twelve areas two to a row, with nothing left over');
   const ptints = await ph.$$eval('[data-home-grid] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
   ok(new Set(ptints).size === 2 && ptints[0] !== ptints[1] && ptints[0] !== ptints[2] && ptints[0] === ptints[3], 'and the two tones make a chequer');
   await M.go('proc_cvc');

@@ -2682,7 +2682,7 @@ body.has-pop { overflow: hidden; }
 .home.searching > :not(.home-top) { display: none; }
 .home-grid, .home-record { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ht, .ht.tool { border: 0; border-radius: 16px; background: var(--tint-b); padding: 14px 14px 12px; gap: 6px; }
-.home-grid .ht:nth-child(4n+1), .home-grid .ht:nth-child(4n+2), .home-record .ht:nth-child(odd) { background: var(--tint-a); }
+.home-grid .ht:nth-child(4n+2), .home-grid .ht:nth-child(4n+3), .home-record .ht:nth-child(odd) { background: var(--tint-a); }   /* the area tiles start at the third child, after the two tool banners */
 .ht:hover, .ht:focus-visible { transform: none; box-shadow: 0 0 0 2px var(--accent); }
 .ht-head { gap: 10px; align-items: flex-start; }
 .ht-name { display: grid; gap: 6px; min-width: 0; }
@@ -2696,9 +2696,9 @@ body.has-pop { overflow: hidden; }
   .ht-icon, .ht-sub, .ht-links, .ht-tag { display: none; }
 }
 @media (min-width: 760px) { .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .home-record { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ht-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(even) { background: var(--tint-a); } }
+  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(odd) { background: var(--tint-a); } }
 @media (min-width: 1100px) { .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(8n+1), .home-grid .ht:nth-child(8n+2), .home-grid .ht:nth-child(8n+4), .home-grid .ht:nth-child(8n+7) { background: var(--tint-a); } }
+  .home-grid .ht:nth-child(n) { background: var(--tint-b); } .home-grid .ht:nth-child(8n+2), .home-grid .ht:nth-child(8n+3), .home-grid .ht:nth-child(8n+5), .home-grid .ht:nth-child(8n) { background: var(--tint-a); } }
 :root[data-mode="home"] .brand { visibility: hidden; }
 /* rows: search results and the list of an area's topics */
 .ix-list { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
@@ -2984,6 +2984,97 @@ body.has-pop { overflow: hidden; }
 .learn-body .rs-fig p.rs-q { font-weight: 600; color: var(--ink); } .rs-bars { display: grid; gap: 4px; } .rs-b-out, .learn-body .rs-fig p.rs-b-out { font-size: 12px; color: var(--ink-2); }
 .rs-b { display: grid; grid-template-columns: minmax(84px, 34%) minmax(0, 1fr) 48px; gap: 8px; align-items: center; font-size: 13px; } .rs-b-l { color: var(--ink-2); line-height: 1.2; } .rs-b b { text-align: right; font-variant-numeric: tabular-nums; }
 .rs-b-t { display: block; height: 12px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .rs-b-t i { display: block; height: 100%; border-radius: 0 4px 4px 0; } .rs-b-t i.a { background: var(--accent); } .rs-b-t i.b { background: var(--muted); }
+
+/* ============================================================ v8.15: scores and calculators, and the acid-base analyser */
+/* home: the calculators are a second banner under the interpreter, in the ink colour of each theme */
+.home .home-grid > .ht.tool.calc { background: var(--ink); color: var(--bg); }
+.home .home-grid > .ht.tool.calc h3, .home .home-grid > .ht.tool.calc .ht-badge, .home .home-grid > .ht.tool.calc .ht-sub { color: var(--bg); }
+.home .home-grid > .ht.tool.calc .hi-line { stroke: var(--bg); } .home .home-grid > .ht.tool.calc .hi-fill { fill: none; stroke: var(--bg); }
+.home .home-grid > .ht.tool.calc .ht-link { background: transparent; border-color: var(--muted); color: var(--bg); }
+.home .home-grid > .ht.tool.calc .ht-link:hover, .home .home-grid > .ht.tool.calc .ht-link:focus-visible { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+.home .home-grid > .ht.tool.calc:hover, .home .home-grid > .ht.tool.calc:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+
+/* a calculator: fields, ticks, result */
+.ck-fig { gap: 14px; }
+.ck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 10px 12px; align-items: end; min-width: 0; }
+.ck-f { display: grid; gap: 4px; min-width: 0; align-content: end; }
+.ck-f > label, .ck-lab { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); }
+.ck-in { display: flex; align-items: center; gap: 6px; min-width: 0; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); padding: 0 10px; }
+.ck-in:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.ck-in input { flex: 1 1 auto; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; padding: 8px 0; }
+.ck-in input::placeholder { color: var(--muted); opacity: 0.55; }
+.ck-u { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.ck-self { grid-column: span 2; } @media (max-width: 420px) { .ck-self { grid-column: 1 / -1; } }
+.ck-self select { width: 100%; min-width: 0; font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 10px; text-overflow: ellipsis; }
+.ck-segf .seg { flex-wrap: nowrap; } .ck-segf .ch { flex: 1 1 0; min-width: 0; font-size: 13.5px; padding-inline: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-list { display: grid; gap: 6px; min-width: 0; } @media (min-width: 700px) { .ck-list.two { grid-template-columns: 1fr 1fr; } }
+.ck-b { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.35; min-width: 0; }
+.ck-b:hover { border-color: var(--line-strong); }
+.ck-box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; }
+.ck-b[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.ck-b[aria-pressed="true"] .ck-box { border-color: var(--accent); background: var(--accent); }
+.ck-b[aria-pressed="true"] .ck-box::after { content: ''; width: 9px; height: 5px; border-left: 2px solid var(--brand-ink); border-bottom: 2px solid var(--brand-ink); transform: rotate(-45deg) translate(1px, -1px); }
+.ck-p { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.ck-b[aria-pressed="true"] .ck-p { color: var(--ink); font-weight: 650; }
+.ck-out { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-strong); min-width: 0; }
+.ck-out[data-state="need"] { border-style: dashed; background: transparent; }
+.learn-body .ck-fig p.ck-need { color: var(--muted); font-size: 13.5px; }
+.ck-res { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
+.ck-val { display: flex; align-items: baseline; gap: 6px; min-width: 0; } .ck-val b { font-size: 34px; line-height: 1; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ck-val span { font-size: 13px; color: var(--muted); }
+.ck-band { display: inline-block; font-size: 13px; font-weight: 600; line-height: 1.5; padding: 1px 11px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); background: var(--surface); }
+.ck-band.v0 { border-color: transparent; background: var(--c-wnl-bg); color: var(--c-wnl); } .ck-band.v1 { border-color: transparent; background: var(--c-mod-bg); color: var(--c-mod); } .ck-band.v2 { border-color: transparent; background: var(--c-sev-bg); color: var(--c-sev); }
+.learn-body .pr-fig p.ck-text { font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.ck-rows { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 3px 16px; margin: 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+.ck-rows dt { color: var(--ink-2); } .ck-rows dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 550; overflow-wrap: anywhere; }
+.ck-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.ck-find { display: grid; gap: 4px; } .ck-find label { font-size: 12.5px; color: var(--ink-2); }
+.ck-find input { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 9px 12px; min-width: 0; width: 100%; }
+.learn-body .pr-fig p.ck-none { color: var(--muted); }
+.ck-dir .ck-find, .ck-dir .ck-none { grid-column: 1 / -1; }
+
+/* the acid-base analyser */
+.ab-fig { gap: 14px; }
+.ab-ex { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; } .ab-ex .ch { font-size: 13px; } .ab-ex .ch[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--brand-ink); }
+.ab-groups { display: grid; gap: 10px; min-width: 0; } @media (min-width: 900px) { .ab-groups { grid-template-columns: 1fr 1fr; } .ab-g[data-ab-g="clue"] { grid-column: 1 / -1; } }
+.ab-g { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px 10px; margin: 0; min-width: 0; display: grid; gap: 6px; background: var(--surface); }
+.ab-g legend { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); padding: 0 6px; }
+.ab-g .ck-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr)); gap: 8px 10px; } .ab-g .ck-in { background: var(--bg); }
+.learn-body .pr-fig p.ab-hint { font-size: 12px; color: var(--muted); }
+.ab-out { display: grid; gap: 14px; min-width: 0; }
+.ab-sum { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-strong); border-left-width: 5px; background: var(--surface); min-width: 0; }
+.ab-sum.v0 { border-left-color: var(--c-wnl); } .ab-sum.v1 { border-left-color: var(--c-mod); } .ab-sum.v2 { border-left-color: var(--c-sev); }
+.ab-sum i, .ab-hints i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.ab-sum b { font-size: 20px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; } .ab-sum span { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.ab-two { display: grid; gap: 14px; min-width: 0; align-items: start; } @media (min-width: 980px) { .ab-two { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .ab-mapbox { position: sticky; top: 76px; } }
+.ab-mapbox { display: grid; gap: 6px; min-width: 0; }
+.an-fig svg.ab-map, .an-fig svg.ab-scale { background: var(--surface); border: 1px solid var(--line); }
+.an-fig svg.ab-scale { border: 0; background: transparent; max-width: 420px; }
+.ab-iso { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 3; fill: none; } .ab-iso.mid { stroke: var(--muted); stroke-dasharray: none; }
+.ab-isot { fill: var(--muted); }
+.ab-band { stroke-width: 1; } .ab-band.met { fill: color-mix(in srgb, var(--pf-vein) 30%, transparent); stroke: var(--pf-vein); }
+.ab-band.resp { fill: color-mix(in srgb, var(--accent) 30%, transparent); stroke: var(--accent); } .ab-band.resp.acute { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-dasharray: 4 3; }
+.ab-norm { fill: color-mix(in srgb, var(--c-wnl) 35%, transparent); stroke: var(--c-wnl); stroke-width: 1; }
+.ab-lab { font-size: 10px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.ab-pt { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5; }
+.ab-rail { stroke: var(--line-strong); stroke-width: 2; stroke-linecap: round; } .ab-span { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; opacity: 0.45; } .ab-tick { stroke: var(--accent); stroke-width: 2; }
+.ab-meas { font-weight: 650; }
+.learn-body .ab-fig ol.ab-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.ab-step { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.ab-sh { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; }
+.ab-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 650; background: var(--ink); color: var(--bg); font-variant-numeric: tabular-nums; }
+.ab-sh h5, .ab-cause h5 { margin: 0; font-size: 14.5px; font-weight: 650; line-height: 1.3; } .ab-sh .ck-band { text-align: center; max-width: 100%; }
+@media (max-width: 480px) { .ab-sh { grid-template-columns: auto minmax(0, 1fr); } .ab-sh .ck-band { grid-column: 1 / -1; justify-self: start; } }
+.ab-rows { grid-template-columns: 1fr; gap: 0 12px; } .ab-rows dt { padding-top: 4px; font-size: 12px; } @media (min-width: 560px) { .ab-rows { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3px 14px; } .ab-rows dt { padding-top: 0; font-size: 13px; } }
+.learn-body .ab-fig h4.ab-h { margin: 6px 0 0; font-size: 17px; } .learn-body .pr-fig p.ab-note { font-size: 12.5px; color: var(--muted); margin-top: -8px; }
+.ab-causes { display: grid; gap: 10px; min-width: 0; } @media (min-width: 900px) { .ab-causes { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); } }
+.ab-cause { display: grid; gap: 6px; align-content: start; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.learn-body .pr-fig p.ab-lead { font-size: 13px; color: var(--ink-2); }
+.learn-body .ab-fig ul.ab-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.learn-body .ab-fig li.ab-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; padding: 7px 0 7px 10px; border-top: 1px solid var(--line); border-left: 3px solid transparent; font-size: 13.5px; line-height: 1.4; }
+.ab-item b { font-weight: 650; } .ab-item .ab-d { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; }
+.ab-item.hit { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.ab-why { font-size: 11.5px; line-height: 1.5; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--brand-ink); font-weight: 600; align-self: start; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ab-hints { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; border: 1px dashed var(--line-strong); min-width: 0; } .learn-body .ab-fig .ab-hints li { font-size: 13px; color: var(--ink-2); }
 
 </style>
 </head>
@@ -7412,7 +7503,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.14.0',
+  version: '8.15.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -18812,6 +18903,734 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ------------------------------------------------------------------ acid-base analysis (PFT_ACID). No DOM; node-testable.
+   analyse(values) works a blood gas and a chemistry panel through the physiological method: internal consistency, the primary
+   disorder, expected compensation (with the bicarbonate and pH an acute and a chronic respiratory disorder should give), the anion
+   gap corrected for albumin, the delta-delta, the osmolar and urine gaps, the A–a gradient, and the causes each finding points to.
+   Reference values: pH 7.40, PaCO2 40 mm Hg, bicarbonate 24 mEq/L, anion gap 12 mEq/L at an albumin of 4 g/dL. */
+(function (root) {
+  'use strict';
+  const A = {};
+  const num = (v) => { if (typeof v === 'number') return v; const x = parseFloat(String(v === undefined || v === null ? '' : v).trim().replace(',', '.')); return isFinite(x) ? x : NaN; };
+  const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, ''), f2 = (x) => (Math.round(x * 100) / 100).toFixed(2), r1 = (x) => Math.round(x * 10) / 10;
+  const HH = (hco3, pco2) => 6.1 + Math.log10(hco3 / (0.03 * pco2));
+  const bicarb = (ph, pco2) => 0.03 * pco2 * Math.pow(10, ph - 6.1);
+  A.HH = HH; A.bicarb = bicarb; A.num = num;
+  A.N = { ph: 7.40, pco2: 40, hco3: 24, ag: 12, alb: 4 };
+
+  /* [id, label, unit, min, max, placeholder, required] */
+  A.FIELDS = [
+    { g: 'gas', title: 'Blood gas', f: [['ph', 'pH', '', 6.5, 8, '7.31', 1], ['pco2', 'PaCO₂', 'mm Hg', 5, 200, '29', 1], ['hco3', 'Bicarbonate', 'mEq/L', 1, 60, '14']], hint: 'Leave the bicarbonate blank to use the one the gas implies.' },
+    { g: 'chem', title: 'Chemistry', f: [['na', 'Sodium', 'mEq/L', 100, 190, '138'], ['cl', 'Chloride', 'mEq/L', 60, 150, '88'], ['alb', 'Albumin', 'g/dL', 0.5, 6, '4.0']], hint: 'Sodium and chloride open the anion gap; albumin corrects it.' },
+    { g: 'clue', title: 'Clues to the cause', f: [['lac', 'Lactate', 'mmol/L', 0, 40, '1.8'], ['glu', 'Glucose', 'mg/dL', 20, 2000, '520'], ['bun', 'Urea nitrogen', 'mg/dL', 1, 300, '24'], ['mosm', 'Measured osmolality', 'mOsm/kg', 200, 500, ''], ['etoh', 'Ethanol', 'mg/dL', 0, 800, '']], hint: 'All optional. Each one moves a cause up or down the list.' },
+    { g: 'urine', title: 'Urine', f: [['una', 'Sodium', 'mEq/L', 1, 300, ''], ['uk', 'Potassium', 'mEq/L', 1, 200, ''], ['ucl', 'Chloride', 'mEq/L', 1, 300, '']], hint: 'For a normal-gap acidosis (all three) or a metabolic alkalosis (chloride).' },
+    { g: 'oxy', title: 'Oxygen', f: [['pao2', 'PaO₂', 'mm Hg', 20, 700, ''], ['fio2', 'FiO₂', '%', 21, 100, ''], ['age', 'Age', 'years', 16, 110, '']], hint: 'For the A–a gradient in a respiratory disorder.' }];
+
+  A.NAMES = { hagma: 'High anion gap metabolic acidosis', nagma: 'Normal anion gap metabolic acidosis', macid: 'Metabolic acidosis', malk: 'Metabolic alkalosis', racid: 'Respiratory acidosis', ralk: 'Respiratory alkalosis' };
+
+  /* expected bicarbonate and pH in a respiratory disorder, acute and chronic, and where the measured bicarbonate falls between them */
+  A.resp = function (pco2, hco3) {
+    const up = pco2 > 40, d = Math.abs(pco2 - 40), eA = up ? 24 + 0.1 * d : 24 - 0.2 * d, eC = up ? 24 + 0.35 * d : Math.max(12, 24 - 0.4 * d);
+    const span = Math.abs(eC - eA), frac = span > 0 ? (up ? (hco3 - eA) / span : (eA - hco3) / span) : 0;
+    const out = { up: up, d: d, hA: eA, hC: eC, phA: HH(eA, pco2), phC: HH(eC, pco2), sA: up ? 7.40 - 0.008 * d : 7.40 + 0.008 * d, sC: up ? 7.40 - 0.003 * d : 7.40 + 0.003 * d, span: span, frac: frac };
+    /* beyond full chronic compensation, or short of even the acute response: a metabolic disorder as well */
+    const over = up ? hco3 > eC + 3 : hco3 < eC - 3, under = up ? hco3 < eA - 2 : hco3 > eA + 2;
+    out.add = over ? (up ? 'malk' : 'macid') : under ? (up ? 'macid' : 'malk') : null;
+    out.time = out.add ? null : span < 3 ? 'either' : frac < 0.33 ? 'acute' : frac > 0.67 ? 'chronic' : 'between';
+    return out;
+  };
+
+  A.analyse = function (raw) {
+    const v = {}, need = []; raw = raw || {};
+    for (const grp of A.FIELDS) for (const f of grp.f) { const s = raw[f[0]], blank = s === undefined || s === null || String(s).trim() === '', x = num(s);
+      if (blank) { v[f[0]] = NaN; if (f[6]) need.push(f[1]); continue; }
+      if (!isFinite(x)) return { error: f[1] + ': a number is needed' };
+      if (x < f[3] || x > f[4]) return { error: f[1] + ' between ' + f[3] + ' and ' + f[4] + (f[2] ? ' ' + f[2] : '') };
+      v[f[0]] = x; }
+    if (need.length) return { need: need };
+    const has = (k) => isFinite(v[k]), ph = v.ph, pc = v.pco2, hGas = bicarb(ph, pc), h = has('hco3') ? v.hco3 : r1(hGas);
+    const o = { v: v, hco3: h, hco3gas: r1(hGas), steps: [], disorders: [], hints: [], causes: [] };
+    const D = (id, role, from, name) => { if (!o.disorders.some(x => x.id === id)) o.disorders.push({ id: id, role: role, from: from, name: name || A.NAMES[id] }); };
+    const drop = (id) => { o.disorders = o.disorders.filter(x => x.id !== id); };
+    const hasD = (id) => o.disorders.some(x => x.id === id);
+    const step = (k, title, big, cls, text, rows) => { const s = { k: k, title: title, big: big, cls: cls, text: text, rows: rows || [] }; o.steps.push(s); return s; };
+
+    /* 1 · do the three numbers agree? */
+    if (has('hco3')) { const phx = HH(h, pc), off = Math.abs(h - hGas) > 4 || Math.abs(phx - ph) > 0.07; o.consistent = !off;
+      step('check', 'Do the numbers agree?', off ? 'No' : 'Yes', off ? 'v1' : 'v0', off ? 'With this PaCO₂ and bicarbonate the pH should be ' + f2(phx) + ', not ' + f2(ph) + '. The gas implies a bicarbonate of ' + f1(hGas) + '. Check that the two samples were drawn together and that nothing was mistyped; the analysis below uses the bicarbonate you entered.' : 'The Henderson-Hasselbalch equation gives a pH of ' + f2(phx) + ' from this PaCO₂ and bicarbonate, which matches.', [['Bicarbonate implied by the gas', f1(hGas) + ' mEq/L'], ['Bicarbonate entered', f1(h) + ' mEq/L']]); }
+    else { o.consistent = true; step('check', 'Bicarbonate', f1(h), 'v0', 'No bicarbonate was entered, so the one implied by the pH and PaCO₂ is used.', [['From the gas', f1(h) + ' mEq/L']]); }
+
+    /* 2 · the primary disorder */
+    const side = ph < 7.38 ? 'acid' : ph > 7.42 ? 'alk' : 'norm', loH = h < 22, hiH = h > 26, hiC = pc > 45, loC = pc < 35;
+    const relH = Math.abs(h - 24) / 24, relC = Math.abs(pc - 40) / 40;
+    let prim = 'none', ptxt = '';
+    if (side === 'acid') prim = loH && hiC ? 'both-acid' : loH ? 'macid' : hiC ? 'racid' : (h < 24 && relH >= relC ? 'macid' : pc > 40 ? 'racid' : h < 24 ? 'macid' : 'none');
+    else if (side === 'alk') prim = hiH && loC ? 'both-alk' : hiH ? 'malk' : loC ? 'ralk' : (h > 24 && relH >= relC ? 'malk' : pc < 40 ? 'ralk' : h > 24 ? 'malk' : 'none');
+    else prim = loH && loC ? 'norm-low' : hiH && hiC ? 'norm-high' : 'none';
+    o.side = side; o.primary = prim;
+    const state = side === 'acid' ? 'Acidaemia' : side === 'alk' ? 'Alkalaemia' : 'Normal pH';
+    if (prim === 'macid') { D('macid', 'primary', 'gas'); ptxt = 'The pH is low and the bicarbonate is low: a metabolic acidosis is the primary disorder.'; }
+    else if (prim === 'racid') { D('racid', 'primary', 'gas'); ptxt = 'The pH is low and the PaCO₂ is high: a respiratory acidosis is the primary disorder.'; }
+    else if (prim === 'malk') { D('malk', 'primary', 'gas'); ptxt = 'The pH is high and the bicarbonate is high: a metabolic alkalosis is the primary disorder.'; }
+    else if (prim === 'ralk') { D('ralk', 'primary', 'gas'); ptxt = 'The pH is high and the PaCO₂ is low: a respiratory alkalosis is the primary disorder.'; }
+    else if (prim === 'both-acid') { D('macid', 'primary', 'gas'); D('racid', 'primary', 'gas'); ptxt = 'The bicarbonate is low and the PaCO₂ is high. Both push the pH down, so neither is compensating for the other: two primary acidoses.'; }
+    else if (prim === 'both-alk') { D('malk', 'primary', 'gas'); D('ralk', 'primary', 'gas'); ptxt = 'The bicarbonate is high and the PaCO₂ is low. Both push the pH up: two primary alkaloses.'; }
+    else if (prim === 'norm-low') { D('macid', 'primary', 'gas'); D('ralk', 'primary', 'gas'); ptxt = 'The pH is normal but the PaCO₂ and the bicarbonate are both low. Compensation does not bring the pH all the way back, so this is two disorders that cancel: a metabolic acidosis and a respiratory alkalosis. (A long-standing respiratory alkalosis is the one single disorder that can look like this.)'; }
+    else if (prim === 'norm-high') { D('racid', 'primary', 'gas'); D('malk', 'primary', 'gas'); ptxt = 'The pH is normal but the PaCO₂ and the bicarbonate are both high: a respiratory acidosis and a metabolic alkalosis that cancel.'; }
+    else ptxt = side === 'norm' ? 'pH, PaCO₂ and bicarbonate are all close to normal. The anion gap can still uncover a hidden disorder.' : 'The pH is off, but neither the PaCO₂ nor the bicarbonate is far enough from normal to name a disorder. Repeat the gas if the patient is unwell.';
+    step('primary', 'Primary disorder', state, side === 'norm' ? (prim === 'none' ? 'v0' : 'v1') : 'v2', ptxt, [['pH', f2(ph) + ' (7.38–7.42)'], ['PaCO₂', f1(pc) + ' mm Hg (35–45)'], ['Bicarbonate', f1(h) + ' mEq/L (22–26)']]);
+
+    /* 3 · is the compensation what this disorder should produce? */
+    if (prim === 'macid') { const e = 1.5 * h + 8, hi = pc > e + 2, lo = pc < e - 2; if (hi) D('racid', 'second', 'compensation'); if (lo) D('ralk', 'second', 'compensation');
+      o.comp = { kind: 'macid', exp: e, lo: e - 2, hi: e + 2 };
+      step('comp', 'Is the compensation right?', hi ? 'PaCO₂ too high' : lo ? 'PaCO₂ too low' : 'Appropriate', hi || lo ? 'v2' : 'v0', (hi ? 'The lungs should have brought the PaCO₂ down to about ' + Math.round(e) + '. It is higher, so there is a respiratory acidosis as well: the patient is tiring, sedated or obstructed. This is the dangerous combination.' : lo ? 'The PaCO₂ is lower than the acidosis alone would drive it: a respiratory alkalosis as well. Think of sepsis, salicylates, liver failure, pain or the ventilator.' : 'The PaCO₂ is where Winters’ formula puts it. Respiratory compensation is appropriate.') + (e < 12 ? ' A PaCO₂ of about 10–12 is as low as the lungs can go.' : ''), [['Expected PaCO₂', '1.5 × ' + f1(h) + ' + 8 = ' + f1(e) + ' ± 2'], ['Measured PaCO₂', f1(pc) + ' mm Hg']]); }
+    else if (prim === 'malk') { const e = 0.7 * h + 20, hi = pc > e + 5, lo = pc < e - 5; if (hi) D('racid', 'second', 'compensation'); if (lo) D('ralk', 'second', 'compensation');
+      o.comp = { kind: 'malk', exp: e, lo: e - 5, hi: e + 5 };
+      step('comp', 'Is the compensation right?', hi ? 'PaCO₂ too high' : lo ? 'PaCO₂ too low' : 'Appropriate', hi || lo ? 'v2' : 'v0', (hi ? 'The PaCO₂ is higher than hypoventilation in response to the alkalosis explains: a respiratory acidosis as well.' : lo ? 'The PaCO₂ should have risen and has not: a respiratory alkalosis as well.' : 'The PaCO₂ has risen about as far as expected.') + ' Compensation for a metabolic alkalosis is the least predictable of the four and rarely takes the PaCO₂ above 55.', [['Expected PaCO₂', '0.7 × ' + f1(h) + ' + 20 = ' + f1(e) + ' ± 5'], ['Measured PaCO₂', f1(pc) + ' mm Hg']]); }
+    else if (prim === 'racid' || prim === 'ralk') { const r = A.resp(pc, h), acid = prim === 'racid', word = acid ? 'acidosis' : 'alkalosis'; o.comp = Object.assign({ kind: prim }, r);
+      const dis = o.disorders.filter(x => x.id === prim)[0];
+      let big, cls = 'v1', txt;
+      if (r.add) { D(r.add, 'second', 'compensation'); big = A.NAMES[r.add] + ' as well'; cls = 'v2';
+        txt = (r.add === 'macid') === acid ? 'The bicarbonate is ' + (acid ? 'lower' : 'higher') + ' than even an acute respiratory ' + word + ' would leave it, so a metabolic ' + (acid ? 'acidosis' : 'alkalosis') + ' is present too.' : 'The bicarbonate has moved further than full chronic compensation would take it, so a metabolic ' + (acid ? 'alkalosis' : 'acidosis') + ' is present too.'; }
+      else if (r.time === 'acute') { big = 'Acute'; dis.name = 'Acute respiratory ' + word; dis.time = 'acute'; cls = 'v2'; txt = 'The bicarbonate has barely moved: this is acute, minutes to hours old, and the kidneys have not yet responded.'; }
+      else if (r.time === 'chronic') { big = 'Chronic'; dis.name = 'Chronic respiratory ' + word; dis.time = 'chronic'; cls = 'v0'; txt = 'The bicarbonate has ' + (acid ? 'risen' : 'fallen') + ' as far as renal compensation takes it: this has been present for days or longer.'; }
+      else if (r.time === 'between') { big = 'Between acute and chronic'; dis.name = 'Acute-on-chronic respiratory ' + word; dis.time = 'between';
+        txt = 'The bicarbonate lies between the acute and the chronic values. Three readings fit: an acute change on top of a chronic one, a chronic disorder with a metabolic ' + (acid ? 'acidosis' : 'alkalosis') + ', or an acute one with a metabolic ' + (acid ? 'alkalosis' : 'acidosis') + '. An old bicarbonate and the history decide.'; }
+      else { big = 'Acute or chronic'; cls = 'v1'; txt = 'The PaCO₂ is only ' + f1(r.d) + ' mm Hg from normal, so the acute and chronic values are ' + f1(r.span) + ' mEq/L apart, less than the measurements can resolve. The bicarbonate fits either.'; }
+      step('comp', 'Acute or chronic, and is the compensation right?', big, cls, txt, [['If acute', 'bicarbonate ' + f1(r.hA) + ', pH ' + f2(r.phA)], ['If chronic', 'bicarbonate ' + f1(r.hC) + ', pH ' + f2(r.phC)], ['Measured', 'bicarbonate ' + f1(h) + ', pH ' + f2(ph)], ['By the 0.08 and 0.03 per 10 mm Hg shortcut', 'pH ' + f2(r.sA) + ' acute, ' + f2(r.sC) + ' chronic']]); }
+    else if (prim.indexOf('both') === 0 || prim.indexOf('norm-') === 0) step('comp', 'Is the compensation right?', 'Not compensation', 'v2', prim.indexOf('both') === 0 ? 'When the PaCO₂ and the bicarbonate move in opposite directions, each makes the pH worse. There is nothing to test: both are primary.' : 'A pH this close to 7.40 with both values this far from normal is beyond what compensation does. Treat them as two disorders and find a cause for each.', []);
+
+    /* 4 · the anion gap, corrected for albumin */
+    const gasAcid = hasD('macid');
+    if (has('na') && has('cl')) { const ag = v.na - v.cl - h, agc = has('alb') ? ag + 2.5 * (4 - v.alb) : ag, dAG = agc - 12, raised = agc > 12, hidden = !gasAcid && agc >= 17, gap = raised && (gasAcid || hidden);
+      o.ag = { raw: ag, corr: agc, raised: raised, counts: gap, low: agc < 3 };
+      const rows = [['Sodium − chloride − bicarbonate', f1(v.na) + ' − ' + f1(v.cl) + ' − ' + f1(h) + ' = ' + f1(ag)]]; if (has('alb')) rows.push(['Corrected for albumin ' + f1(v.alb), f1(ag) + ' + 2.5 × (4 − ' + f1(v.alb) + ') = ' + f1(agc)]);
+      let atxt = gap ? (gasAcid ? 'The gap is raised: unmeasured anions account for the acidosis, or for part of it.' : 'The gap is ' + f1(agc) + ' although the gas shows no metabolic acidosis. A gap this wide means an organic acid is present; something else is holding the bicarbonate up.') : raised ? 'Slightly above 12, with no metabolic acidosis on the gas. This is within the error of four measurements, and alkalaemia itself adds two or three. Repeat it, and check a lactate and ketones if the picture fits.' : agc < 3 ? 'A low gap. After correcting for albumin, think of a paraprotein, lithium, bromide, or a laboratory error.' : gasAcid ? 'The gap is normal: chloride has replaced the lost bicarbonate.' : 'Normal.';
+      if (!has('alb')) atxt += ' Add the albumin: each 1 g/dL below 4 hides 2.5 mEq/L of gap.';
+      step('ag', 'Anion gap', f1(agc), gap ? 'v2' : raised || agc < 3 ? 'v1' : 'v0', atxt, rows);
+      if (gasAcid) { drop('macid'); const role = o.primary === 'macid' || o.primary === 'both-acid' || o.primary === 'norm-low' ? 'primary' : 'second';
+        if (gap) o.disorders.unshift({ id: 'hagma', role: role, from: 'gap', name: A.NAMES.hagma }); else o.disorders.unshift({ id: 'nagma', role: role, from: 'gap', name: A.NAMES.nagma }); }
+      else if (gap) D('hagma', 'second', 'gap');
+
+      /* 5 · delta-delta */
+      if (gap) { const dH = 24 - h, ratio = dH >= 1 ? dAG / dH : null, dgap = dAG - dH, corr = h + dAG, chronicCO2 = hasD('racid');
+        let verdict, dcls = 'v0', dtxt;
+        if (ratio !== null && ratio < 0.4) { verdict = 'Mostly a normal-gap acidosis'; dcls = 'v1'; drop('hagma'); const rl = gasAcid && (o.primary === 'macid' || o.primary === 'both-acid' || o.primary === 'norm-low') ? 'primary' : 'second'; o.disorders.unshift({ id: 'nagma', role: rl, from: 'delta', name: A.NAMES.nagma }); o.ag.counts = false;
+          dtxt = 'The bicarbonate has fallen far more than the gap has risen. The small rise in gap is within error: read this as a normal anion gap acidosis.'; }
+        else if (ratio !== null && ratio < 0.8) { verdict = 'Gap and normal-gap acidosis together'; dcls = 'v2'; D('nagma', 'second', 'delta'); dtxt = 'The bicarbonate has fallen further than the extra anions explain, so a normal anion gap acidosis is present as well. Common pairings: ketoacidosis after litres of saline, diarrhoea with lactic acidosis, and renal failure, which does both.'; }
+        else if (ratio !== null && ratio <= 2) { verdict = 'A gap acidosis alone'; dtxt = 'The rise in gap and the fall in bicarbonate match (ketoacidosis runs near 1, lactic acidosis near 1.6). No second metabolic disorder is needed to explain the numbers.' + (corr > 28 && ratio > 1 ? ' The simpler one-for-one method puts the starting bicarbonate at ' + f1(corr) + ', which would suggest an alkalosis; the ratio allows for the buffering that method ignores, so it is not counted here.' : ''); }
+        else { verdict = chronicCO2 ? 'Gap acidosis on a high bicarbonate' : 'Gap acidosis with a metabolic alkalosis'; dcls = 'v2'; if (!chronicCO2) D('malk', 'second', 'delta');
+          dtxt = 'The gap has risen more than the bicarbonate has fallen, so the bicarbonate started high: about ' + f1(corr) + ' before the acid arrived. ' + (chronicCO2 ? 'With a respiratory acidosis present, that is most likely the renal compensation for chronic hypercapnia; a metabolic alkalosis would look the same.' : 'A metabolic alkalosis is present as well: vomiting, gastric suction or diuretics are the usual reasons.'); }
+        o.dd = { dAG: dAG, dH: dH, ratio: ratio, gap: dgap, corr: corr, verdict: verdict };
+        step('dd', 'Delta-delta', ratio === null ? 'Δ gap ' + (dgap > 0 ? '+' : '') + f1(dgap) : f2(ratio), dcls, dtxt, [['Rise in anion gap', f1(agc) + ' − 12 = ' + f1(dAG)], ['Fall in bicarbonate', '24 − ' + f1(h) + ' = ' + f1(dH)], ['Delta ratio', ratio === null ? 'not defined: the bicarbonate has not fallen' : f1(dAG) + ' ÷ ' + f1(dH) + ' = ' + f2(ratio)], ['Delta gap', (dgap > 0 ? '+' : '') + f1(dgap) + ' (−6 to +6 is unremarkable)'], ['Corrected bicarbonate', f1(h) + ' + ' + f1(dAG) + ' = ' + f1(corr) + ' (22–28)']]); }
+    } else if (gasAcid || side !== 'norm' || prim !== 'none') o.hints.push('Add the sodium and chloride to open the anion gap' + (gasAcid ? ': it splits this acidosis into its two families.' : ': it can uncover a hidden acidosis.'));
+
+    /* 6 · osmolar gap */
+    if (has('mosm') && has('na') && has('glu') && has('bun')) { const calc = 2 * v.na + v.glu / 18 + v.bun / 2.8 + (has('etoh') ? v.etoh / 3.7 : 0), og = v.mosm - calc; o.osm = { calc: calc, gap: og, raised: og > 10 };
+      step('osm', 'Osmolar gap', (og > 0 ? '+' : '') + Math.round(og), og > 20 ? 'v2' : og > 10 ? 'v1' : 'v0', og > 10 ? 'An unmeasured osmole is present. With a gap acidosis that means methanol or ethylene glycol until a level says otherwise; propylene glycol if the patient is on a lorazepam or other glycol-based infusion. Ketoacidosis, lactic acidosis and renal failure raise it by less, usually under 20.' : 'Normal. A toxic alcohol taken many hours ago is not excluded: the osmolar gap closes as the anion gap opens.', [['Calculated', '2 × ' + f1(v.na) + ' + ' + f1(v.glu) + ' ÷ 18 + ' + f1(v.bun) + ' ÷ 2.8' + (has('etoh') ? ' + ' + f1(v.etoh) + ' ÷ 3.7' : '') + ' = ' + Math.round(calc)], ['Measured − calculated', Math.round(v.mosm) + ' − ' + Math.round(calc) + ' = ' + Math.round(og)]]); }
+    else if (hasD('hagma') && !has('mosm')) o.hints.push('A measured osmolality, with the glucose and urea nitrogen, screens for methanol and ethylene glycol.');
+
+    /* 7 · urine: anion gap for a normal-gap acidosis, chloride for a metabolic alkalosis */
+    if (hasD('nagma')) { if (has('una') && has('uk') && has('ucl')) { const u = v.una + v.uk - v.ucl; o.uag = { val: u, neg: u < 0, weak: v.una < 25 };
+        step('uag', 'Urine anion gap', (u > 0 ? '+' : '') + Math.round(u), u < 0 ? 'v0' : 'v1', (u < 0 ? 'Negative: the kidney is excreting ammonium with chloride, as it should in an acidosis. The bicarbonate is being lost elsewhere: diarrhoea or another gut loss, or it was diluted by saline.' : 'Positive: the kidney is not excreting ammonium. That points to a renal tubular acidosis (type 1 or 4) or reduced renal function.') + (v.una < 25 ? ' The urine sodium is under 25, which limits acid excretion whatever the cause and makes this test unreliable.' : ''), [['Sodium + potassium − chloride', f1(v.una) + ' + ' + f1(v.uk) + ' − ' + f1(v.ucl) + ' = ' + Math.round(u)]]); }
+      else o.hints.push('Urine sodium, potassium and chloride give the urine anion gap, which separates a gut loss from a renal one.'); }
+    if (hasD('malk')) { if (has('ucl')) { const low = v.ucl < 20, high = v.ucl > 40; o.ucl = { val: v.ucl, low: low, high: high };
+        step('ucl', 'Urine chloride', f1(v.ucl), low ? 'v0' : 'v1', low ? 'Under 20: chloride-responsive. The kidney is holding chloride because volume and chloride are depleted; saline and potassium will correct it.' : high ? 'Over 40: chloride-resistant. Mineralocorticoid excess, a diuretic still acting, or severe potassium depletion; saline will not correct it.' : 'Between 20 and 40: indeterminate. A recent diuretic dose is the usual reason.', []); }
+      else o.hints.push('A urine chloride sorts a metabolic alkalosis into saline-responsive and saline-resistant.'); }
+
+    /* 8 · A–a gradient */
+    if (has('pao2') && has('fio2')) { const fi = v.fio2 / 100, PA = fi * 713 - pc / 0.8, aa = PA - v.pao2, exp = has('age') ? v.age / 4 + 4 : 15, wide = aa > exp + (fi > 0.3 ? 10 : 0); o.aa = { PA: PA, val: aa, exp: exp, wide: wide };
+      step('aa', 'A–a gradient', String(Math.round(aa)), wide ? 'v1' : 'v0', (wide ? 'Wider than expected: the lung itself is involved (ventilation-perfusion mismatch or shunt).' : 'Not widened: the lungs are exchanging gas normally, which in a hypercapnic patient points to the drive, the nerves, the muscles or the chest wall.') + (fi > 0.3 ? ' On supplemental oxygen the normal gradient is wider and less well defined.' : ''), [['Alveolar PO₂', f2(fi) + ' × 713 − ' + f1(pc) + ' ÷ 0.8 = ' + Math.round(PA)], ['Gradient', Math.round(PA) + ' − ' + f1(v.pao2) + ' = ' + Math.round(aa) + ' (expected up to ' + Math.round(exp) + ')']]); }
+    else if (hasD('racid') || hasD('ralk')) o.hints.push('A PaO₂ and FiO₂ give the A–a gradient, which separates lung disease from a problem with the drive to breathe.');
+
+    /* order: primary disorders first */
+    o.disorders.sort((a, b) => (a.role === b.role ? 0 : a.role === 'primary' ? -1 : 1));
+    o.causes = A.causes(o);
+    o.pattern = A.pattern(o);
+    o.summary = o.disorders.length ? o.disorders.map((d, i) => (i ? d.name.charAt(0).toLowerCase() + d.name.slice(1) : d.name)).join(' with ').replace(/ with (?=.* with )/g, ', ') : 'No acid-base disorder identified';
+    return o;
+  };
+
+  /* causes for each disorder; an item is a "hit" when another number points to it */
+  A.causes = function (o) { const v = o.v, has = (k) => isFinite(v[k]), out = [], ids = o.disorders.map(d => d.id), any = (id) => ids.indexOf(id) >= 0;
+    const grp = (id, lead, items) => { items.sort((a, b) => (b.hit ? 1 : 0) - (a.hit ? 1 : 0)); out.push({ id: id, title: o.disorders.filter(d => d.id === id)[0].name, lead: lead, items: items }); };
+    const I = (t, d, hit, why) => ({ t: t, d: d, hit: !!hit, why: hit ? why : '' });
+    o.disorders.forEach(d => {
+      if (d.id === 'hagma') { const dAG = o.ag ? o.ag.corr - 12 : NaN, rest = has('lac') && isFinite(dAG) ? dAG - v.lac : NaN;
+        grp('hagma', 'GOLDMARK: glycols, oxoproline, L-lactate, D-lactate, methanol, aspirin, renal failure, ketoacidosis.' + (has('lac') && v.lac >= 2 && rest >= 5 ? ' Lactate accounts for about ' + f1(v.lac) + ' of the ' + f1(dAG) + ' extra mEq/L of gap, so another anion is there as well.' : ''), [
+          I('Lactic acidosis', 'Shock, sepsis, hypoxaemia, gut ischaemia, seizures; metformin, liver failure, thiamine deficiency, epinephrine and beta-agonists, linezolid, propofol, cyanide, carbon monoxide', has('lac') && v.lac >= 2, 'lactate ' + f1(v.lac)),
+          I('Ketoacidosis', 'Diabetic (with a near-normal glucose on an SGLT2 inhibitor), alcoholic, starvation. Measure beta-hydroxybutyrate', has('glu') && v.glu >= 250, 'glucose ' + Math.round(v.glu)),
+          I('Toxic alcohols', 'Methanol, ethylene glycol; propylene glycol from lorazepam and other infusions. Give fomepizole on suspicion', o.osm && o.osm.raised, 'osmolar gap ' + (o.osm ? Math.round(o.osm.gap) : '')),
+          I('Renal failure', 'Retained sulphate, phosphate and urate. Usually a filtration rate under 15–20, and a gap under 25', has('bun') && v.bun >= 60, 'urea nitrogen ' + Math.round(v.bun)),
+          I('Salicylate', 'A gap acidosis with a respiratory alkalosis is its signature. Send a level', any('ralk'), 'a respiratory alkalosis is present'),
+          I('Less common', '5-oxoproline (regular paracetamol in a malnourished or septic patient), D-lactate (short bowel), toluene, iron, isoniazid', false, '')]); }
+      else if (d.id === 'nagma') grp('nagma', 'Bicarbonate has been lost from the gut or the kidney, or diluted, and chloride has taken its place.', [
+          I('Loss from the gut', 'Diarrhoea, pancreatic or biliary fistula, ileal conduit, ureterosigmoidostomy', o.uag && o.uag.neg, 'urine anion gap negative'),
+          I('Chloride-rich fluid', 'Litres of 0.9% saline; parenteral nutrition rich in chloride', false, ''),
+          I('Renal tubular acidosis', 'Type 1, distal: low potassium, urine pH over 5.5, stones. Type 2, proximal: Fanconi syndrome, tenofovir, myeloma. Type 4: high potassium, with diabetes, ACE inhibitors, heparin, trimethoprim or adrenal insufficiency', o.uag && !o.uag.neg, 'urine anion gap positive'),
+          I('Reduced renal function', 'Before the gap opens, kidney disease gives a normal-gap acidosis', has('bun') && v.bun >= 40 && !(o.uag && o.uag.neg), 'urea nitrogen ' + Math.round(v.bun)),
+          I('Drugs', 'Acetazolamide, topiramate', false, ''),
+          I('Recovering ketoacidosis', 'Ketones lost in the urine cannot be turned back into bicarbonate', has('glu') && v.glu >= 250, 'glucose ' + Math.round(v.glu))]);
+      else if (d.id === 'macid') grp('macid', 'Without a sodium and chloride the acidosis cannot be placed in either family.', [I('High anion gap', 'Lactate, ketones, toxins, renal failure', has('lac') && v.lac >= 2, 'lactate ' + f1(v.lac)), I('Normal anion gap', 'Diarrhoea, saline, renal tubular acidosis', false, '')]);
+      else if (d.id === 'malk') grp('malk', 'Something generated the alkalosis and something is stopping the kidney from excreting the bicarbonate: volume, chloride or potassium depletion, or mineralocorticoid.', [
+          I('Chloride-responsive', 'Vomiting or gastric suction, diuretics taken earlier, volume contraction, the days after chronic hypercapnia is corrected, cystic fibrosis', o.ucl && o.ucl.low, 'urine chloride ' + (o.ucl ? f1(o.ucl.val) : '')),
+          I('Chloride-resistant, with hypertension', 'Primary hyperaldosteronism, Cushing syndrome, renal artery stenosis, liquorice', o.ucl && o.ucl.high, 'urine chloride ' + (o.ucl ? f1(o.ucl.val) : '')),
+          I('Chloride-resistant, without hypertension', 'A diuretic still acting, Bartter and Gitelman syndromes, severe potassium or magnesium depletion', o.ucl && o.ucl.high, 'urine chloride ' + (o.ucl ? f1(o.ucl.val) : '')),
+          I('Alkali given', 'Bicarbonate, citrate from transfusion or regional anticoagulation, acetate in parenteral nutrition, milk-alkali', false, '')]);
+      else if (d.id === 'racid') { const w = o.aa ? o.aa.wide : null;
+        grp('racid', d.time === 'chronic' ? 'Long-standing: the kidney has had days to respond.' : d.time === 'acute' ? 'New: find the cause now, because the pH is unprotected.' : 'Either the patient will not breathe, cannot breathe, or cannot clear the carbon dioxide being made.', [
+          I('Will not breathe: the drive', 'Opioids, benzodiazepines, anaesthesia; brainstem stroke; obesity hypoventilation; oxygen given to a chronic retainer', w === false, 'the A–a gradient is normal'),
+          I('Cannot breathe: nerve, muscle, chest wall', 'High cord injury, Guillain-Barré, myasthenia, motor neurone disease, phrenic palsy, kyphoscoliosis, flail chest', w === false, 'the A–a gradient is normal'),
+          I('Airway and lung', 'COPD or asthma exacerbation, upper airway obstruction, severe pneumonia or pulmonary oedema with fatigue', w === true, 'the A–a gradient is wide'),
+          I('On a ventilator', 'Minute volume too low, dead space rising (overdistension, embolism, low output), permissive hypercapnia by intent; extra carbon dioxide from fever, overfeeding or bicarbonate', false, '')]); }
+      else if (d.id === 'ralk') { const w = o.aa ? o.aa.wide : null;
+        grp('ralk', d.time === 'chronic' ? 'Long-standing: pregnancy, altitude, liver disease and chronic lung disease are the usual reasons.' : 'Something is driving ventilation: low oxygen, the brainstem, or a machine.', [
+          I('Hypoxaemia', 'Pulmonary embolism, pneumonia, pulmonary oedema, interstitial disease, early asthma, altitude', w === true, 'the A–a gradient is wide'),
+          I('Central drive', 'Sepsis, salicylates, liver failure, pregnancy, pain, anxiety, fever, stroke, meningitis', any('hagma') || (isFinite(v.lac) && v.lac >= 2), any('hagma') ? 'a gap acidosis is present: sepsis or salicylate' : 'lactate ' + f1(v.lac)),
+          I('On a ventilator', 'Minute volume set too high, or triggering from pain, agitation or a leak', false, '')]); }
+    });
+    return out; };
+
+  /* a line for the combinations that have a classic cause */
+  A.pattern = function (o) { const ids = o.disorders.map(d => d.id), any = (id) => ids.indexOf(id) >= 0, acid = any('hagma') || any('nagma') || any('macid');
+    if (any('hagma') && any('malk') && (any('ralk') || any('racid'))) return 'A triple disorder. Classic settings: alcoholic ketoacidosis with vomiting and withdrawal; salicylate poisoning with vomiting; a septic patient on diuretics.';
+    if (any('hagma') && any('ralk')) return 'A gap acidosis with a respiratory alkalosis: salicylate poisoning, sepsis, or liver failure with a raised lactate.';
+    if (any('hagma') && any('malk')) return 'A gap acidosis with a metabolic alkalosis: ketoacidosis or uraemia with vomiting, or lactic acidosis in a patient on diuretics.';
+    if (acid && any('racid')) return 'A metabolic and a respiratory acidosis together: cardiac arrest, shock with ventilatory failure, a tiring patient with ketoacidosis or asthma, or a poisoning that also sedates. The pH has no defence; support ventilation.';
+    if (any('malk') && any('racid')) return 'A respiratory acidosis with a metabolic alkalosis: COPD on diuretics or steroids, or a chronic retainer ventilated quickly to a normal PaCO₂.';
+    if (any('malk') && any('ralk')) return 'Two alkaloses: cirrhosis on diuretics, pregnancy with vomiting, a ventilated patient on gastric suction, massive transfusion. A pH above 7.55 causes arrhythmia and seizures.';
+    if (any('nagma') && any('ralk')) return 'A normal-gap acidosis with a respiratory alkalosis: check whether this is really a chronic respiratory alkalosis, whose renal compensation looks the same.';
+    return ''; };
+
+  A.RULES = [['Metabolic acidosis', 'PaCO₂ = 1.5 × bicarbonate + 8, ± 2 (Winters)'], ['Metabolic alkalosis', 'PaCO₂ = 0.7 × bicarbonate + 20, ± 5'], ['Respiratory acidosis, acute', 'Bicarbonate rises 1 for each 10 mm Hg of PaCO₂ above 40'], ['Respiratory acidosis, chronic', 'Bicarbonate rises 3.5 for each 10 mm Hg'], ['Respiratory alkalosis, acute', 'Bicarbonate falls 2 for each 10 mm Hg of PaCO₂ below 40'], ['Respiratory alkalosis, chronic', 'Bicarbonate falls 4 for each 10 mm Hg, to a floor of about 12']];
+  A.CAUSETABLE = [['High anion gap acidosis', 'Lactate, ketoacids, methanol and ethylene glycol, salicylate, renal failure, 5-oxoproline'], ['Normal anion gap acidosis', 'Diarrhoea, saline, renal tubular acidosis, early kidney disease, acetazolamide'], ['Metabolic alkalosis', 'Vomiting, diuretics, volume contraction, mineralocorticoid excess, alkali'], ['Respiratory acidosis', 'Sedatives, neuromuscular weakness, COPD, obesity hypoventilation, ventilator settings'], ['Respiratory alkalosis', 'Hypoxaemia, sepsis, salicylate, liver failure, pregnancy, pain, ventilator settings']];
+  A.SRC = ['Berend K, de Vries APJ, Gans ROB. Physiological approach to assessment of acid-base disturbances. N Engl J Med 2014;371:1434–45.', 'Albert MS, Dell RB, Winters RW. Quantitative displacement of acid-base equilibrium in metabolic acidosis. Ann Intern Med 1967;66:312–22.', 'Brackett NC, Cohen JJ, Schwartz WB. Carbon dioxide titration curve of normal man: effect of increasing degrees of acute hypercapnia on acid-base equilibrium. N Engl J Med 1965;272:6–12.', 'Krapf R, Beeler I, Hertner D, Hulter HN. Chronic respiratory alkalosis: the effect of sustained hyperventilation on renal regulation of acid-base equilibrium. N Engl J Med 1991;324:1394–401.', 'Figge J, Jabor A, Kazda A, Fencl V. Anion gap and hypoalbuminemia. Crit Care Med 1998;26:1807–10.', 'Wrenn K. The delta (Δ) gap: an approach to mixed acid-base disorders. Ann Emerg Med 1990;19:1310–3.', 'Rastegar A. Use of the ΔAG/ΔHCO₃⁻ ratio in the diagnosis of mixed acid-base disorders. J Am Soc Nephrol 2007;18:2429–31.', 'Kraut JA, Madias NE. Serum anion gap: its uses and limitations in clinical medicine. Clin J Am Soc Nephrol 2007;2:162–74.', 'Batlle DC, Hizon M, Cohen E, Gutterman C, Gupta R. The use of the urinary anion gap in the diagnosis of hyperchloremic metabolic acidosis. N Engl J Med 1988;318:594–9.', 'Mehta AN, Emmett JB, Emmett M. GOLD MARK: an anion gap mnemonic for the 21st century. Lancet 2008;372:892.'];
+
+  A.EXAMPLES = [
+    { id: 'dka', label: 'Ketoacidosis with vomiting', v: { ph: '7.31', pco2: '29', hco3: '14', na: '138', cl: '88', alb: '4.2', lac: '1.8', glu: '520', bun: '28' } },
+    { id: 'sepsis', label: 'Septic shock', v: { ph: '7.28', pco2: '24', hco3: '11', na: '137', cl: '104', alb: '2.2', lac: '9.5', glu: '132', bun: '34' } },
+    { id: 'copd', label: 'COPD exacerbation', v: { ph: '7.25', pco2: '78', hco3: '33', na: '139', cl: '96', alb: '3.8', pao2: '58', fio2: '28', age: '68' } },
+    { id: 'opioid', label: 'Opioid overdose', v: { ph: '7.21', pco2: '70', hco3: '27', na: '140', cl: '103', pao2: '62', fio2: '21', age: '31' } },
+    { id: 'asa', label: 'Salicylate', v: { ph: '7.45', pco2: '18', hco3: '12', na: '141', cl: '105', alb: '4.0', lac: '2.6', glu: '96' } },
+    { id: 'diarrhoea', label: 'Diarrhoea', v: { ph: '7.29', pco2: '30', hco3: '14', na: '138', cl: '114', alb: '3.9', una: '30', uk: '25', ucl: '85' } },
+    { id: 'vomit', label: 'Vomiting', v: { ph: '7.52', pco2: '48', hco3: '38', na: '136', cl: '86', alb: '4.0', ucl: '8' } },
+    { id: 'methanol', label: 'Methanol', v: { ph: '7.12', pco2: '18', hco3: '6', na: '140', cl: '100', alb: '4.1', lac: '2.4', glu: '100', bun: '14', mosm: '345' } },
+    { id: 'arrest', label: 'After a cardiac arrest', v: { ph: '6.98', pco2: '62', hco3: '14', na: '141', cl: '102', alb: '3.4', lac: '11' } }];
+
+  root.PFT_ACID = A;
+  if (typeof module !== 'undefined' && module.exports) module.exports = A;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ scores and calculators, part 1: the engine and the first eighteen
+   PFT_CALC holds each calculator as data: its fields, a calc(v) that returns the result, how it is scored, how to read it, pearls
+   and sources. run(id, values) validates and computes; topic(id) turns a definition into a Learn page. No DOM; node-testable.
+   Field types: n (a number with unit and range), b (a yes/no item worth p points), s (one of several options [value, label, points]).
+   US units throughout: mg/dL for creatinine, bilirubin, urea nitrogen, glucose and cholesterol; g/dL for albumin and haemoglobin. */
+(function (root) {
+  'use strict';
+  const C = {}, DEF = {}, ORDER = [];
+  const num = (v) => { if (typeof v === 'number') return v; const x = parseFloat(String(v === undefined || v === null ? '' : v).trim().replace(',', '.')); return isFinite(x) ? x : NaN; };
+  const ln = Math.log, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
+  const opt = (f, v) => { const cur = v[f.id] === undefined || v[f.id] === '' ? f.o[f.d || 0][0] : v[f.id]; return f.o.filter(o => String(o[0]) === String(cur))[0] || f.o[f.d || 0]; };
+  /* points from every yes/no item and every option that carries points */
+  const pts = (def, v) => def.fields.reduce((n, f) => n + (f.t === 'b' ? (v[f.id] ? (f.p || 0) : 0) : f.t === 's' && f.o[0].length > 2 ? opt(f, v)[2] : 0), 0);
+  const sel = (def, v, id) => opt(def.fields.filter(f => f.id === id)[0], v)[0];
+  /* a step function: the points of the last threshold the value has reached */
+  const cut = (x, steps, base) => steps.reduce((p, s) => (x >= s[0] ? s[1] : p), base || 0);
+  const R = (val, band, cls, text, extra, unit) => ({ val: val, band: band, cls: cls, text: text, extra: extra || [], unit: unit || '' });
+  const add = (id, def) => { def.id = id; DEF[id] = def; ORDER.push(id); };
+  C.num = num; C.cut = cut; C.pts = pts; C.DEF = DEF; C.ORDER = ORDER; C.add = add; C.R = R; C.opt = opt; C.sel = sel;
+  C.GROUPS = [['liver', 'Liver and gut'], ['heart', 'Heart'], ['clot', 'Clots and bleeding'], ['lung', 'Lung'], ['icu', 'ICU and brain'], ['kidney', 'Kidney and electrolytes']];
+
+  /* run a calculator: { need: [labels] } while numbers are missing, { error } when one is out of range, otherwise its result */
+  C.run = function (id, raw) {
+    const def = DEF[id]; if (!def) return null; const v = Object.assign({}, raw || {}), need = [];
+    for (const f of def.fields) { if (f.t !== 'n') continue; const blank = v[f.id] === undefined || String(v[f.id]).trim() === '', x = num(v[f.id]);
+      if (blank) { if (!f.opt) need.push(f.l); v[f.id] = NaN; continue; }
+      if (!isFinite(x)) return { error: f.l + ': a number is needed' };
+      if ((f.min !== undefined && x < f.min) || (f.max !== undefined && x > f.max)) return { error: f.l + ' between ' + f.min + ' and ' + f.max + (f.u ? ' ' + f.u : '') };
+      v[f.id] = x; }
+    if (need.length) return { need: need };
+    return def.calc(v, def);
+  };
+  C.max = (id) => { const d = DEF[id]; return d.fields.reduce((n, f) => n + (f.t === 'b' ? Math.max(0, f.p || 0) : f.t === 's' && f.o[0].length > 2 ? Math.max.apply(null, f.o.map(o => o[2])) : 0), 0); };
+
+  const B = (id, l, p) => ({ id: id, t: 'b', l: l, p: p });
+  const Nf = (id, l, u, min, max, ph, optional) => ({ id: id, t: 'n', l: l, u: u, min: min, max: max, ph: ph, opt: !!optional });
+  const Sf = (id, l, o, d) => ({ id: id, t: 's', l: l, o: o, d: d || 0 });
+  const SEX = Sf('sex', 'Sex', [['m', 'Male'], ['f', 'Female']]);
+  C.B = B; C.Nf = Nf; C.Sf = Sf; C.SEX = SEX;
+
+  /* ================================================================== liver and gut */
+  C.meld = function (v) {
+    const b = Math.max(1, v.bili), i = Math.max(1, v.inr), c = v.dial ? 4 : clamp(v.cr, 1, 4), na = clamp(v.na, 125, 137);
+    const meld = clamp(Math.round(10 * r1(0.957 * ln(c) + 0.378 * ln(b) + 1.120 * ln(i) + 0.643)), 6, 40);   /* OPTN: round to a tenth, then × 10 */
+    const meldna = meld > 11 ? clamp(Math.round(meld + 1.32 * (137 - na) - 0.033 * meld * (137 - na)), 6, 40) : meld;
+    let m3 = null;
+    if (isFinite(v.alb)) { const c3 = v.dial ? 3 : clamp(v.cr, 1, 3), a = clamp(v.alb, 1.5, 3.5);
+      m3 = clamp(Math.round((v.sex === 'f' ? 1.33 : 0) + 4.56 * ln(b) + 0.82 * (137 - na) - 0.24 * (137 - na) * ln(b) + 9.09 * ln(i) + 11.14 * ln(c3) + 1.85 * (3.5 - a) - 1.83 * (3.5 - a) * ln(c3) + 6), 6, 40); }
+    return { meld: meld, meldna: meldna, meld3: m3 };
+  };
+  add('meld', { g: 'liver', title: 'MELD, MELD-Na and MELD 3.0', short: 'MELD-Na', kicker: 'Three-month mortality in cirrhosis, and the number that orders the transplant list',
+    lead: 'The Model for End-stage Liver Disease turns bilirubin, INR and creatinine into a score from 6 to 40. MELD-Na added sodium in 2016. MELD 3.0, which US allocation has used since 2023, adds albumin and sex and lowers the ceiling on creatinine.',
+    fields: [Nf('bili', 'Bilirubin', 'mg/dL', 0.1, 60, '3.2'), Nf('inr', 'INR', '', 0.5, 15, '1.8'), Nf('cr', 'Creatinine', 'mg/dL', 0.1, 20, '1.4'), Nf('na', 'Sodium', 'mEq/L', 100, 170, '131'), Nf('alb', 'Albumin, for MELD 3.0', 'g/dL', 0.5, 6, '2.8', true), SEX, B('dial', 'Dialysis twice, or 24 h of CVVHD, in the past week', 0)],
+    ex: { bili: '3.2', inr: '1.8', cr: '1.4', na: '131', alb: '2.8', sex: 'f' },
+    calc: (v) => { const m = C.meld(Object.assign({}, v, { sex: v.sex || 'm' })), s = m.meldna, mort = s >= 40 ? '71%' : s >= 30 ? '53%' : s >= 20 ? '20%' : s >= 10 ? '6%' : '2%';
+      return R(s, s >= 30 ? 'Very high' : s >= 20 ? 'High' : s >= 15 ? 'Transplant benefit begins' : 'Lower', s >= 20 ? 'v2' : s >= 15 ? 'v1' : 'v0', 'MELD-Na ' + s + '. Three-month mortality without a transplant is about ' + mort + ' at this level. Survival benefit from transplantation starts at around 15.', [['MELD', String(m.meld)], ['MELD-Na', String(s)], ['MELD 3.0', m.meld3 === null ? 'needs albumin' : String(m.meld3)]]); },
+    how: [['MELD', '10 × (0.957 ln creatinine + 0.378 ln bilirubin + 1.120 ln INR + 0.643)'], ['Bounds', 'Values under 1.0 are set to 1.0; creatinine is capped at 4.0, and set to 4.0 on dialysis; the score runs from 6 to 40'], ['MELD-Na', 'MELD + 1.32 (137 − Na) − 0.033 × MELD × (137 − Na), with sodium held between 125 and 137; applied when MELD is above 11'],
+      ['MELD 3.0', '1.33 if female + 4.56 ln bilirubin + 0.82 (137 − Na) − 0.24 (137 − Na) ln bilirubin + 9.09 ln INR + 11.14 ln creatinine + 1.85 (3.5 − albumin) − 1.83 (3.5 − albumin) ln creatinine + 6; creatinine capped at 3.0, albumin held between 1.5 and 3.5']],
+    read: [['Under 10', 'Three-month mortality about 2%'], ['10–19', 'About 6%'], ['20–29', 'About 20%'], ['30–39', 'About 53%'], ['40', 'About 71%']],
+    pearls: ['Warfarin raises the INR and so the score, without the liver being worse.', 'A low sodium adds most when the MELD is low: at a MELD of 12, a sodium of 125 adds about eleven points.', 'MELD 3.0 gives women 1.33 points to offset the lower creatinine that a smaller muscle mass produces.', 'Above 20, elective surgery carries a prohibitive risk; above 15, think about a transplant referral.'],
+    src: ['Kamath PS, Wiesner RH, Malinchoc M, et al. A model to predict survival in patients with end-stage liver disease. Hepatology 2001;33:464–70.', 'Wiesner R, Edwards E, Freeman R, et al. Model for end-stage liver disease (MELD) and allocation of donor livers. Gastroenterology 2003;124:91–6.', 'Kim WR, Biggins SW, Kremers WK, et al. Hyponatremia and mortality among patients on the liver-transplant waiting list. N Engl J Med 2008;359:1018–26.', 'Kim WR, Mannalithara A, Heimbach JK, et al. MELD 3.0: the Model for End-stage Liver Disease updated for the modern era. Gastroenterology 2021;161:1887–95.'] });
+
+  add('child', { g: 'liver', title: 'Child-Pugh class', short: 'Child-Pugh', kicker: 'Five items, three classes: the older score, still the one that decides surgery and drug doses',
+    lead: 'Child-Pugh grades cirrhosis from two bedside findings and three blood tests. It is cruder than MELD but it is the language of hepatology drug labels, of surgical risk and of the Barcelona staging for liver cancer.',
+    fields: [Nf('bili', 'Bilirubin', 'mg/dL', 0.1, 60, '2.4'), Nf('alb', 'Albumin', 'g/dL', 0.5, 6, '3.0'), Nf('inr', 'INR', '', 0.5, 15, '1.9'), Sf('asc', 'Ascites', [['1', 'None', 1], ['2', 'Slight, or controlled by diuretics', 2], ['3', 'Moderate to severe, or refractory', 3]]), Sf('enc', 'Encephalopathy', [['1', 'None', 1], ['2', 'Grade 1–2', 2], ['3', 'Grade 3–4', 3]])],
+    ex: { bili: '2.4', alb: '3.0', inr: '1.9', asc: '2', enc: '1' },
+    calc: (v, d) => { const s = pts(d, v) + (v.bili > 3 ? 3 : v.bili >= 2 ? 2 : 1) + (v.alb < 2.8 ? 3 : v.alb <= 3.5 ? 2 : 1) + (v.inr > 2.3 ? 3 : v.inr >= 1.7 ? 2 : 1), k = s >= 10 ? 'C' : s >= 7 ? 'B' : 'A';
+      return R(s, 'Class ' + k, k === 'C' ? 'v2' : k === 'B' ? 'v1' : 'v0', k === 'A' ? 'Well-compensated. One-year survival near 100%, two-year about 85%. Abdominal surgery carries a mortality of about 10%.' : k === 'B' ? 'Significant functional compromise. One-year survival about 80%, two-year about 60%. Operative mortality about 30%.' : 'Decompensated. One-year survival about 45%, two-year about 35%. Operative mortality 70% or more; this is transplant territory.', [['Points', s + ' of 15'], ['Class', k]]); },
+    how: [['Bilirubin', 'Under 2 mg/dL: 1 · 2–3: 2 · over 3: 3'], ['Albumin', 'Over 3.5 g/dL: 1 · 2.8–3.5: 2 · under 2.8: 3'], ['INR', 'Under 1.7: 1 · 1.7–2.3: 2 · over 2.3: 3'], ['Ascites', 'None: 1 · slight: 2 · moderate or worse: 3'], ['Encephalopathy', 'None: 1 · grade 1–2: 2 · grade 3–4: 3']],
+    read: [['5–6', 'Class A'], ['7–9', 'Class B'], ['10–15', 'Class C']],
+    pearls: ['Two of the five items are judgements, so two doctors can disagree by a class.', 'In primary biliary cholangitis and sclerosing cholangitis the bilirubin cut-offs are higher: 4 and 10 mg/dL.', 'Many drug labels dose by Child-Pugh class, not MELD.'],
+    src: ['Pugh RNH, Murray-Lyon IM, Dawson JL, Pietroni MC, Williams R. Transection of the oesophagus for bleeding oesophageal varices. Br J Surg 1973;60:646–9.', 'Mansour A, Watson W, Shayani V, Pickleman J. Abdominal operations in patients with cirrhosis: still a major surgical challenge. Surgery 1997;122:730–5.'] });
+
+  add('maddrey', { g: 'liver', title: 'Maddrey discriminant function', short: 'Maddrey', kicker: 'Alcohol-associated hepatitis: is this severe enough for steroids?',
+    lead: 'The discriminant function picks out the patients with alcohol-associated hepatitis whose short-term mortality is high enough to justify prednisolone. It needs the prothrombin time in seconds and the laboratory’s control value, not the INR.',
+    fields: [Nf('pt', 'Prothrombin time', 's', 8, 120, '21'), Nf('ptc', 'Control prothrombin time', 's', 8, 20, '12'), Nf('bili', 'Bilirubin', 'mg/dL', 0.1, 60, '14')], ex: { pt: '21', ptc: '12', bili: '14' },
+    calc: (v) => { const s = r1(4.6 * (v.pt - v.ptc) + v.bili); return R(s, s >= 32 ? 'Severe' : 'Not severe', s >= 32 ? 'v2' : 'v0', s >= 32 ? '32 or more: one-month mortality of 30–50% without treatment. Consider prednisolone 40 mg daily if there is no uncontrolled infection or bleeding, and check the response at day 7 with the Lille score.' : 'Under 32: short-term survival above 90% with supportive care; steroids are not indicated.'); },
+    how: [['Formula', '4.6 × (prothrombin time − control, in seconds) + bilirubin in mg/dL']], read: [['Under 32', 'Not severe'], ['32 or more', 'Severe: consider steroids']],
+    pearls: ['A MELD above 20 identifies much the same patients and is easier to calculate.', 'Steroids improve survival at one month, not at six months or a year.', 'Stop steroids at day 7 if the Lille score is above 0.45: the patient is not responding.'],
+    src: ['Maddrey WC, Boitnott JK, Bedine MS, et al. Corticosteroid therapy of alcoholic hepatitis. Gastroenterology 1978;75:193–9.', 'Crabb DW, Im GY, Szabo G, Mellinger JL, Lucey MR. Diagnosis and treatment of alcohol-associated liver diseases: 2019 practice guidance from the AASLD. Hepatology 2020;71:306–33.'] });
+
+  add('gbs', { g: 'liver', title: 'Glasgow-Blatchford score', short: 'Glasgow-Blatchford', kicker: 'Upper gastrointestinal bleeding: who needs an intervention, and who can go home',
+    lead: 'The Blatchford score uses only what is known before endoscopy. Its strength is at the bottom: a score of 0 or 1 identifies patients who can safely be managed without admission.',
+    fields: [Nf('bun', 'Urea nitrogen', 'mg/dL', 1, 300, '34'), Nf('hb', 'Haemoglobin', 'g/dL', 2, 22, '10.8'), SEX, Nf('sbp', 'Systolic pressure', 'mm Hg', 30, 300, '98'), Nf('hr', 'Heart rate', '/min', 20, 250, '108'), B('mel', 'Melaena', 1), B('syn', 'Syncope', 2), B('liv', 'Liver disease', 2), B('hf', 'Heart failure', 2)],
+    ex: { bun: '34', hb: '10.8', sex: 'm', sbp: '98', hr: '108', mel: true },
+    calc: (v, d) => { const f = (v.sex || 'm') === 'f', s = pts(d, v) + cut(v.bun, [[18.2, 2], [22.4, 3], [28, 4], [70, 6]]) + (f ? (v.hb < 10 ? 6 : v.hb < 12 ? 1 : 0) : (v.hb < 10 ? 6 : v.hb < 12 ? 3 : v.hb < 13 ? 1 : 0)) + (v.sbp < 90 ? 3 : v.sbp < 100 ? 2 : v.sbp < 110 ? 1 : 0) + (v.hr >= 100 ? 1 : 0);
+      return R(s, s <= 1 ? 'Very low risk' : s >= 6 ? 'High risk' : 'Intermediate', s <= 1 ? 'v0' : s >= 6 ? 'v2' : 'v1', s <= 1 ? '0 or 1: outpatient management is reasonable, with early endoscopy arranged.' : s >= 6 ? '6 or more: over half of such patients needed a transfusion, endoscopic treatment or surgery. Admit and scope within 24 hours; sooner if unstable.' : 'Admit; endoscopy within 24 hours.', [['Score', s + ' of 23']]); },
+    how: [['Urea nitrogen', '18.2–22.3: 2 · 22.4–27.9: 3 · 28–69: 4 · 70 or more: 6'], ['Haemoglobin, men', '12–12.9: 1 · 10–11.9: 3 · under 10: 6'], ['Haemoglobin, women', '10–11.9: 1 · under 10: 6'], ['Systolic pressure', '100–109: 1 · 90–99: 2 · under 90: 3'], ['Other', 'Pulse 100 or more: 1 · melaena: 1 · syncope: 2 · liver disease: 2 · heart failure: 2']],
+    read: [['0–1', 'Can be managed as an outpatient'], ['2–5', 'Admit'], ['6 or more', 'More than half need an intervention']],
+    pearls: ['It predicts the need for intervention, not death. The Rockall and AIMS65 scores do that.', 'A raised urea with a normal creatinine is itself a clue to an upper source.', 'Do not let a low score overrule a patient who looks unwell.'],
+    src: ['Blatchford O, Murray WR, Blatchford M. A risk score to predict need for treatment for upper-gastrointestinal haemorrhage. Lancet 2000;356:1318–21.', 'Stanley AJ, Laine L, Dalton HR, et al. Comparison of risk scoring systems for patients presenting with upper gastrointestinal bleeding. BMJ 2017;356:i6432.'] });
+
+  /* ================================================================== heart */
+  /* 2013 pooled cohort equations: coefficients by sex and race, the cohort mean of the linear predictor, and ten-year baseline survival */
+  C.PCE = { wf: { a: -29.799, a2: 4.884, tc: 13.540, atc: -3.114, hdl: -13.578, ahdl: 3.149, ts: 2.019, ats: 0, us: 1.957, aus: 0, sm: 7.574, asm: -1.665, dm: 0.661, mean: -29.18, s0: 0.9665 },
+    bf: { a: 17.114, a2: 0, tc: 0.940, atc: 0, hdl: -18.920, ahdl: 4.475, ts: 29.291, ats: -6.432, us: 27.820, aus: -6.087, sm: 0.691, asm: 0, dm: 0.874, mean: 86.61, s0: 0.9533 },
+    wm: { a: 12.344, a2: 0, tc: 11.853, atc: -2.664, hdl: -7.990, ahdl: 1.769, ts: 1.797, ats: 0, us: 1.764, aus: 0, sm: 7.837, asm: -1.795, dm: 0.658, mean: 61.18, s0: 0.9144 },
+    bm: { a: 2.469, a2: 0, tc: 0.302, atc: 0, hdl: -0.307, ahdl: 0, ts: 1.916, ats: 0, us: 1.809, aus: 0, sm: 0.549, asm: 0, dm: 0.645, mean: 19.54, s0: 0.8954 } };
+  C.pce = function (o) { const k = C.PCE[(o.race === 'b' ? 'b' : 'w') + (o.sex === 'f' ? 'f' : 'm')], A = ln(o.age), T = ln(o.tc), H = ln(o.hdl), Sb = ln(o.sbp);
+    const x = k.a * A + k.a2 * A * A + k.tc * T + k.atc * A * T + k.hdl * H + k.ahdl * A * H + (o.bptx ? k.ts * Sb + k.ats * A * Sb : k.us * Sb + k.aus * A * Sb) + (o.smoke ? k.sm + k.asm * A : 0) + (o.dm ? k.dm : 0);
+    return 100 * (1 - Math.pow(k.s0, Math.exp(x - k.mean))); };
+  add('ascvd', { g: 'heart', title: 'ASCVD ten-year risk', short: 'ASCVD risk', kicker: 'The pooled cohort equations: heart attack or stroke in the next ten years',
+    lead: 'The 2013 ACC/AHA equations estimate the ten-year risk of a first heart attack, coronary death or stroke in adults aged 40 to 79 who have no cardiovascular disease. The number starts the conversation about a statin; it does not end it.',
+    fields: [Nf('age', 'Age', 'years', 40, 79, '58'), SEX, Sf('race', 'Race', [['w', 'White or other'], ['b', 'African American']]), Nf('tc', 'Total cholesterol', 'mg/dL', 130, 320, '212'), Nf('hdl', 'HDL cholesterol', 'mg/dL', 20, 100, '44'), Nf('sbp', 'Systolic pressure', 'mm Hg', 90, 200, '138'), B('bptx', 'On treatment for blood pressure', 0), B('dm', 'Diabetes', 0), B('smoke', 'Current smoker', 0)],
+    ex: { age: '58', sex: 'm', race: 'w', tc: '212', hdl: '44', sbp: '138', bptx: true },
+    calc: (v) => { const p = C.pce({ age: v.age, sex: v.sex || 'm', race: v.race || 'w', tc: v.tc, hdl: v.hdl, sbp: v.sbp, bptx: v.bptx, dm: v.dm, smoke: v.smoke }), s = r1(p);
+      return R(s, s >= 20 ? 'High' : s >= 7.5 ? 'Intermediate' : s >= 5 ? 'Borderline' : 'Low', s >= 20 ? 'v2' : s >= 7.5 ? 'v1' : 'v0', s >= 20 ? '20% or more: a high-intensity statin is recommended.' : s >= 7.5 ? '7.5% to under 20%: a moderate-intensity statin is reasonable. If the decision is uncertain, a coronary calcium score of zero supports holding off.' : s >= 5 ? '5% to under 7.5%: discuss a statin if risk enhancers are present (family history, LDL 160 or more, chronic kidney disease, inflammatory disease).' : 'Under 5%: lifestyle; no statin on risk alone.', [], '%'); },
+    how: [['Model', 'A Cox equation for each of four groups (white or African American, women or men), using the natural logs of age, total and HDL cholesterol and systolic pressure, with terms for treatment, smoking and diabetes'], ['Risk', '1 − S₀ ^ exp(sum − group mean), where S₀ is ten-year baseline survival: 0.9665, 0.9533, 0.9144 and 0.8954']],
+    read: [['Under 5%', 'Low'], ['5% to under 7.5%', 'Borderline'], ['7.5% to under 20%', 'Intermediate'], ['20% or more', 'High']],
+    pearls: ['It does not apply to anyone who already has cardiovascular disease, an LDL of 190 or more, or (for the statin decision) diabetes: they are treated regardless.', 'It overestimates in many modern cohorts and underestimates in South Asian and some other groups.', 'The AHA’s PREVENT equations (2023) drop race and add kidney function; they give lower numbers and are not interchangeable with these thresholds.', 'Age drives the result: almost every man over 65 crosses 7.5% on age alone.'],
+    src: ['Goff DC, Lloyd-Jones DM, Bennett G, et al. 2013 ACC/AHA guideline on the assessment of cardiovascular risk. Circulation 2014;129(suppl 2):S49–73.', 'Arnett DK, Blumenthal RS, Albert MA, et al. 2019 ACC/AHA guideline on the primary prevention of cardiovascular disease. Circulation 2019;140:e596–646.'] });
+
+  add('chads', { g: 'heart', title: 'CHA₂DS₂-VASc', short: 'CHA2DS2-VASc', kicker: 'Stroke risk in atrial fibrillation, and who should be anticoagulated',
+    lead: 'The score counts the risk factors for stroke in non-valvular atrial fibrillation. It is at its best at the low end, where it identifies the few patients who do not need an anticoagulant.',
+    fields: [Sf('age', 'Age', [['0', 'Under 65', 0], ['1', '65–74', 1], ['2', '75 or over', 2]]), Sf('sex', 'Sex', [['m', 'Male', 0], ['f', 'Female', 1]]), B('chf', 'Heart failure or reduced ejection fraction', 1), B('htn', 'Hypertension', 1), B('str', 'Previous stroke, TIA or embolism', 2), B('vasc', 'Vascular disease: infarct, peripheral arterial disease, aortic plaque', 1), B('dm', 'Diabetes', 1)],
+    ex: { age: '1', sex: 'f', htn: true, dm: true },
+    calc: (v, d) => { const s = pts(d, v), f = sel(d, v, 'sex') === 'f', nonsex = s - (f ? 1 : 0), risk = [0.2, 0.6, 2.2, 3.2, 4.8, 7.2, 9.7, 11.2, 10.8, 12.2][s];
+      return R(s, nonsex >= 2 ? 'Anticoagulate' : nonsex === 1 ? 'Consider anticoagulation' : 'Low risk', nonsex >= 2 ? 'v2' : nonsex === 1 ? 'v1' : 'v0', (nonsex >= 2 ? 'Two or more risk factors other than female sex: oral anticoagulation is recommended, a direct oral anticoagulant in preference to warfarin.' : nonsex === 1 ? 'One risk factor other than female sex: anticoagulation is reasonable; weigh it with the patient.' : 'No risk factor other than sex: no anticoagulant is needed.') + ' Stroke rate about ' + risk + '% a year without treatment.', [['Score', s + ' of 9']]); },
+    how: [['C', 'Congestive heart failure: 1'], ['H', 'Hypertension: 1'], ['A₂', 'Age 75 or over: 2'], ['D', 'Diabetes: 1'], ['S₂', 'Stroke, TIA or embolism: 2'], ['V', 'Vascular disease: 1'], ['A', 'Age 65–74: 1'], ['Sc', 'Female sex: 1']],
+    read: [['0 in men, 1 in women', 'No anticoagulant'], ['1 in men, 2 in women', 'Consider'], ['2 or more in men, 3 or more in women', 'Anticoagulate']],
+    pearls: ['Female sex is a risk modifier, not a risk factor: on its own it does not justify treatment.', 'It does not apply to mechanical valves or moderate to severe mitral stenosis, where warfarin is used regardless.', 'A high bleeding score is a list of things to fix, rarely a reason to withhold anticoagulation.'],
+    src: ['Lip GYH, Nieuwlaat R, Pisters R, Lane DA, Crijns HJGM. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach. Chest 2010;137:263–72.', 'Joglar JA, Chung MK, Armbruster AL, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. Circulation 2024;149:e1–156.', 'Friberg L, Rosenqvist M, Lip GYH. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in 182 678 patients with atrial fibrillation. Eur Heart J 2012;33:1500–10.'] });
+
+  add('hasbled', { g: 'heart', title: 'HAS-BLED', short: 'HAS-BLED', kicker: 'Bleeding risk on an anticoagulant: a list of things to correct',
+    lead: 'HAS-BLED estimates the yearly risk of major bleeding in patients anticoagulated for atrial fibrillation. Most of its items can be changed, which is the point of calculating it.',
+    fields: [B('htn', 'Uncontrolled hypertension, systolic over 160', 1), B('ren', 'Renal disease: dialysis, transplant or creatinine over 2.26 mg/dL', 1), B('liv', 'Liver disease: cirrhosis, or bilirubin over twice and enzymes over three times normal', 1), B('str', 'Previous stroke', 1), B('bld', 'Previous major bleeding, or a predisposition', 1), B('inr', 'Labile INR on warfarin', 1), B('age', 'Age over 65', 1), B('drug', 'Antiplatelet drug or NSAID', 1), B('alc', 'Alcohol, eight or more drinks a week', 1)],
+    ex: { htn: true, age: true, drug: true },
+    calc: (v, d) => { const s = pts(d, v), risk = [1.1, 1.0, 1.9, 3.7, 8.7, 12.5][Math.min(5, s)]; return R(s, s >= 3 ? 'High' : s === 2 ? 'Moderate' : 'Low', s >= 3 ? 'v2' : s === 2 ? 'v1' : 'v0', 'Major bleeding about ' + risk + '% a year. ' + (s >= 3 ? 'Three or more: review more often, and correct what can be corrected: the pressure, the aspirin, the alcohol.' : 'Anticoagulation is usually still the right decision.'), [['Score', s + ' of 9']]); },
+    how: [['H', 'Hypertension, uncontrolled: 1'], ['A', 'Abnormal renal or liver function: 1 each'], ['S', 'Stroke: 1'], ['B', 'Bleeding: 1'], ['L', 'Labile INR: 1'], ['E', 'Elderly, over 65: 1'], ['D', 'Drugs or alcohol: 1 each']],
+    read: [['0–1', 'Low: about 1% a year'], ['2', 'Moderate: about 2%'], ['3 or more', 'High: 4% and upward']],
+    pearls: ['Stroke risk and bleeding risk rise together; the net benefit of anticoagulation is usually greatest in the patients with the highest scores.', 'The labile-INR item only applies to warfarin.'],
+    src: ['Pisters R, Lane DA, Nieuwlaat R, de Vos CB, Crijns HJGM, Lip GYH. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation. Chest 2010;138:1093–100.'] });
+
+  add('heart', { g: 'heart', title: 'HEART score', short: 'HEART', kicker: 'Chest pain in the emergency department: six-week risk of a major cardiac event',
+    lead: 'History, ECG, Age, Risk factors and Troponin, each scored 0 to 2. A low score with a normal troponin supports early discharge.',
+    fields: [Sf('hx', 'History', [['0', 'Slightly suspicious', 0], ['1', 'Moderately suspicious', 1], ['2', 'Highly suspicious', 2]]), Sf('ecg', 'ECG', [['0', 'Normal', 0], ['1', 'Non-specific repolarisation change, bundle branch block, paced', 1], ['2', 'Significant ST deviation', 2]]), Sf('age', 'Age', [['0', 'Under 45', 0], ['1', '45–64', 1], ['2', '65 or over', 2]]),
+      Sf('rf', 'Risk factors', [['0', 'None', 0], ['1', 'One or two', 1], ['2', 'Three or more, or known atherosclerosis', 2]]), Sf('tn', 'Troponin', [['0', 'Normal', 0], ['1', 'One to three times the limit', 1], ['2', 'More than three times', 2]])],
+    ex: { hx: '1', ecg: '0', age: '1', rf: '1', tn: '0' },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 7 ? 'High' : s >= 4 ? 'Moderate' : 'Low', s >= 7 ? 'v2' : s >= 4 ? 'v1' : 'v0', s >= 7 ? '7–10: a major cardiac event within six weeks in half or more. Admit; early invasive strategy.' : s >= 4 ? '4–6: events in 12–17%. Admit for observation, serial troponin and non-invasive testing.' : '0–3: events in under 2%. Discharge is reasonable if a repeat troponin is normal.', [['Score', s + ' of 10']]); },
+    how: [['Each of five items', '0, 1 or 2 points'], ['Risk factors', 'Hypertension, cholesterol, diabetes, obesity (BMI over 30), smoking within three months, family history of premature coronary disease']],
+    read: [['0–3', 'Low: under 2%'], ['4–6', 'Moderate: 12–17%'], ['7–10', 'High: 50–65%']],
+    pearls: ['The history item is subjective and is where two clinicians differ.', 'A positive troponin puts the patient outside the low-risk pathway whatever the total.', 'The HEART pathway adds a second troponin at three hours to the low-risk group.'],
+    src: ['Six AJ, Backus BE, Kelder JC. Chest pain in the emergency room: value of the HEART score. Neth Heart J 2008;16:191–6.', 'Backus BE, Six AJ, Kelder JC, et al. A prospective validation of the HEART score for chest pain patients at the emergency department. Int J Cardiol 2013;168:2153–8.'] });
+
+  add('rcri', { g: 'heart', title: 'Revised cardiac risk index', short: 'RCRI', kicker: 'Cardiac complications of non-cardiac surgery, from six yes-or-no questions',
+    lead: 'The index of Lee and colleagues estimates the risk of infarction, cardiac arrest or cardiac death around major non-cardiac surgery. It is the screening step in most pre-operative pathways.',
+    fields: [B('surg', 'High-risk surgery: intraperitoneal, intrathoracic or suprainguinal vascular', 1), B('ihd', 'Ischaemic heart disease', 1), B('hf', 'Heart failure', 1), B('cva', 'Stroke or TIA', 1), B('ins', 'Diabetes treated with insulin', 1), B('cr', 'Creatinine over 2 mg/dL', 1)], ex: { surg: true, ins: true },
+    calc: (v, d) => { const s = pts(d, v), risk = ['3.9', '6.0', '10.1', '15'][Math.min(3, s)]; return R(s, s >= 2 ? 'Elevated' : s === 1 ? 'Intermediate' : 'Low', s >= 2 ? 'v2' : s === 1 ? 'v1' : 'v0', 'Major cardiac event within 30 days in about ' + risk + '% (pooled modern cohorts). ' + (s >= 1 ? 'With one or more, measure a natriuretic peptide before surgery and a troponin for two to three days afterwards.' : 'No further cardiac testing on the score alone.'), [['Score', s + ' of 6']]); },
+    how: [['Each of six items', '1 point']], read: [['0', 'About 4%'], ['1', 'About 6%'], ['2', 'About 10%'], ['3 or more', 'About 15%']],
+    pearls: ['The original 1999 rates (0.4%, 0.9%, 6.6%, 11%) predate routine troponin measurement and are too low.', 'It underestimates in vascular surgery.', 'It says nothing about pulmonary complications: use ARISCAT for those.'],
+    src: ['Lee TH, Marcantonio ER, Mangione CM, et al. Derivation and prospective validation of a simple index for prediction of cardiac risk of major noncardiac surgery. Circulation 1999;100:1043–9.', 'Duceppe E, Parlow J, MacDonald P, et al. Canadian Cardiovascular Society guidelines on perioperative cardiac risk assessment and management for patients who undergo noncardiac surgery. Can J Cardiol 2017;33:17–32.'] });
+
+  add('qtc', { g: 'heart', title: 'Corrected QT interval', short: 'QTc', kicker: 'Bazett, Fridericia, Framingham and Hodges from one measurement',
+    lead: 'The QT shortens as the heart speeds up, so it is corrected to a rate of 60. Bazett’s formula is the one the ECG machine prints and it overcorrects at fast rates, which is when the question usually comes up in the ICU.',
+    fields: [Nf('qt', 'QT interval', 'ms', 200, 800, '400'), Nf('hr', 'Heart rate', '/min', 30, 220, '104')], ex: { qt: '400', hr: '104' },
+    calc: (v) => { const rr = 60 / v.hr, baz = v.qt / Math.sqrt(rr), fri = v.qt / Math.cbrt(rr), fra = v.qt + 154 * (1 - rr), hod = v.qt + 1.75 * (v.hr - 60), s = Math.round(fri);
+      return R(s, s > 500 ? 'Markedly prolonged' : s > 460 ? 'Prolonged' : 'Normal', s > 500 ? 'v2' : s > 460 ? 'v1' : 'v0', (s > 500 ? 'Over 500 ms: the risk of torsades de pointes rises steeply. Stop offending drugs, correct potassium and magnesium, monitor.' : s > 460 ? 'Prolonged (normal up to about 450 in men and 460 in women). Review the drug chart and the electrolytes.' : 'Within the normal range.') + ' Fridericia is shown; at this rate Bazett gives ' + Math.round(baz) + '.', [['Fridericia', Math.round(fri) + ' ms'], ['Bazett', Math.round(baz) + ' ms'], ['Framingham', Math.round(fra) + ' ms'], ['Hodges', Math.round(hod) + ' ms']], 'ms'); },
+    how: [['Bazett', 'QT ÷ √RR'], ['Fridericia', 'QT ÷ ∛RR'], ['Framingham', 'QT + 154 × (1 − RR)'], ['Hodges', 'QT + 1.75 × (rate − 60)'], ['RR', '60 ÷ heart rate, in seconds']],
+    read: [['Up to 450 (men), 460 (women)', 'Normal'], ['To 500', 'Prolonged'], ['Over 500, or a rise of 60', 'High risk of torsades']],
+    pearls: ['Above 100 a minute Bazett overcorrects by 20–60 ms. Use Fridericia.', 'Measure in lead II or V5, from the start of the QRS to where the tangent of the T wave’s downslope meets the baseline.', 'With a wide QRS, subtract the excess over 100 ms, or follow the JT interval.', 'Magnesium treats torsades whatever the level.'],
+    src: ['Rautaharju PM, Surawicz B, Gettes LS. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part IV. Circulation 2009;119:e241–50.', 'Vandenberk B, Vandael E, Robyns T, et al. Which QT correction formulae to use for QT monitoring? J Am Heart Assoc 2016;5:e003264.'] });
+
+  /* ================================================================== clots and bleeding */
+  add('wellspe', { g: 'clot', title: 'Wells score for pulmonary embolism', short: 'Wells PE', kicker: 'Pre-test probability, and so D-dimer or scan',
+    lead: 'Seven items give the probability of pulmonary embolism before any test. The two-tier reading decides between a D-dimer and going straight to imaging.',
+    fields: [B('dvt', 'Clinical signs of deep vein thrombosis', 3), B('alt', 'Pulmonary embolism is the most likely diagnosis', 3), B('hr', 'Heart rate over 100', 1.5), B('imm', 'Immobilised for three days, or surgery within four weeks', 1.5), B('prev', 'Previous thrombosis or embolism', 1.5), B('haem', 'Haemoptysis', 1), B('ca', 'Cancer, treated within six months or palliative', 1)],
+    ex: { hr: true, imm: true, alt: true },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s > 4 ? 'PE likely' : 'PE unlikely', s > 4 ? 'v2' : s >= 2 ? 'v1' : 'v0', (s > 4 ? 'Over 4: go to CT pulmonary angiography; a D-dimer cannot exclude it.' : '4 or less: a negative D-dimer excludes pulmonary embolism. If it is positive, image.') + ' On the three-tier scale this is ' + (s > 6 ? 'high (about 38%)' : s >= 2 ? 'moderate (about 16%)' : 'low (about 1%)') + '.', [['Score', s + ' of 12.5']]); },
+    how: [['Signs of DVT', '3'], ['PE the most likely diagnosis', '3'], ['Heart rate over 100', '1.5'], ['Immobilisation or recent surgery', '1.5'], ['Previous DVT or PE', '1.5'], ['Haemoptysis', '1'], ['Malignancy', '1']],
+    read: [['4 or less', 'Unlikely: D-dimer'], ['Over 4', 'Likely: imaging'], ['Under 2 · 2–6 · over 6', 'Low · moderate · high']],
+    pearls: ['The heaviest item is a judgement: whether another diagnosis is less likely than embolism.', 'In a low-probability patient, PERC can spare even the D-dimer.', 'An age-adjusted D-dimer cut-off (age × 10 ng/mL over 50) is valid with a score of 4 or less.'],
+    src: ['Wells PS, Anderson DR, Rodger M, et al. Derivation of a simple clinical model to categorize patients’ probability of pulmonary embolism. Thromb Haemost 2000;83:416–20.', 'van Belle A, Büller HR, Huisman MV, et al. Effectiveness of managing suspected pulmonary embolism using an algorithm combining clinical probability, D-dimer testing, and computed tomography. JAMA 2006;295:172–9.'] });
+
+  add('perc', { g: 'clot', title: 'PERC rule', short: 'PERC', kicker: 'Eight findings whose absence lets you stop looking for an embolism',
+    lead: 'The pulmonary embolism rule-out criteria are for the patient you already think is at low risk (under 15%). If none of the eight is present, the chance of embolism is under 2% and no test is needed, not even a D-dimer.',
+    fields: [B('age', 'Age 50 or over', 1), B('hr', 'Heart rate 100 or over', 1), B('sat', 'Saturation under 95% on room air', 1), B('leg', 'Unilateral leg swelling', 1), B('haem', 'Haemoptysis', 1), B('surg', 'Surgery or trauma within four weeks', 1), B('prev', 'Previous thrombosis or embolism', 1), B('oest', 'Oestrogen use', 1)], ex: {},
+    calc: (v, d) => { const s = pts(d, v); return R(s, s === 0 ? 'PERC negative' : 'PERC positive', s === 0 ? 'v0' : 'v1', s === 0 ? 'None present: in a patient whose clinical probability is low, no further testing for pulmonary embolism is needed.' : s + ' present: the rule cannot be used. Go on to a D-dimer or imaging according to the Wells score.', [['Criteria present', s + ' of 8']]); },
+    how: [['Each of eight criteria', 'Present or absent; any one makes the rule positive']], read: [['None', 'Stop, if the pre-test probability is low'], ['One or more', 'Test']],
+    pearls: ['It only works downstream of a low gestalt probability. Applied to everyone, it misses embolisms.', 'Its purpose is to avoid the false-positive D-dimer and the scan that follows.'],
+    src: ['Kline JA, Mitchell AM, Kabrhel C, Richman PB, Courtney DM. Clinical criteria to prevent unnecessary diagnostic testing in emergency department patients with suspected pulmonary embolism. J Thromb Haemost 2004;2:1247–55.', 'Freund Y, Cachanado M, Aubry A, et al. Effect of the pulmonary embolism rule-out criteria on subsequent thromboembolic events among low-risk emergency department patients (PROPER). JAMA 2018;319:559–66.'] });
+
+  add('geneva', { g: 'clot', title: 'Revised Geneva score', short: 'Geneva', kicker: 'Pre-test probability of embolism without the judgement call',
+    lead: 'The revised Geneva score does the same job as Wells using only objective items, which makes it reproducible between clinicians.',
+    fields: [B('age', 'Age over 65', 1), B('prev', 'Previous thrombosis or embolism', 3), B('surg', 'Surgery or leg fracture within a month', 2), B('ca', 'Active cancer', 2), B('pain', 'Pain in one leg', 3), B('haem', 'Haemoptysis', 2), Sf('hr', 'Heart rate', [['0', 'Under 75', 0], ['3', '75–94', 3], ['5', '95 or over', 5]]), B('palp', 'Pain on deep palpation of a leg with oedema of that leg', 4)],
+    ex: { age: true, hr: '5' },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 11 ? 'High' : s >= 4 ? 'Intermediate' : 'Low', s >= 11 ? 'v2' : s >= 4 ? 'v1' : 'v0', s >= 11 ? '11 or more: embolism in about three-quarters. Image.' : s >= 4 ? '4–10: embolism in about 28%. D-dimer, then imaging if positive.' : '0–3: embolism in about 8%. A negative D-dimer excludes it.', [['Score', s + ' of 22']]); },
+    how: [['Age over 65', '1'], ['Previous DVT or PE', '3'], ['Surgery or fracture within a month', '2'], ['Active malignancy', '2'], ['Unilateral leg pain', '3'], ['Haemoptysis', '2'], ['Heart rate 75–94', '3'], ['Heart rate 95 or over', '5'], ['Leg tenderness with oedema', '4']],
+    read: [['0–3', 'Low: about 8%'], ['4–10', 'Intermediate: about 28%'], ['11 or more', 'High: about 74%']],
+    pearls: ['Wells and Geneva perform alike; pick one and use it consistently.', 'A heart rate under 75 on a beta-blocker makes this score falsely reassuring.'],
+    src: ['Le Gal G, Righini M, Roy PM, et al. Prediction of pulmonary embolism in the emergency department: the revised Geneva score. Ann Intern Med 2006;144:165–71.'] });
+
+  add('pesi', { g: 'clot', title: 'PESI and simplified PESI', short: 'PESI', kicker: 'A confirmed embolism: thirty-day mortality, and who can be treated at home',
+    lead: 'The pulmonary embolism severity index is used after the diagnosis. Classes I and II, or a simplified score of zero, identify patients whose risk of death is low enough for early discharge.',
+    fields: [Nf('age', 'Age', 'years', 18, 110, '72'), Sf('sex', 'Sex', [['m', 'Male', 10], ['f', 'Female', 0]]), B('ca', 'Cancer', 30), B('hf', 'Heart failure', 10), B('lung', 'Chronic lung disease', 10), B('hr', 'Heart rate 110 or over', 20), B('sbp', 'Systolic pressure under 100', 30), B('rr', 'Respiratory rate 30 or over', 20), B('temp', 'Temperature under 36 °C', 20), B('ams', 'Altered mental state', 60), B('sat', 'Saturation under 90%', 20)],
+    ex: { age: '72', sex: 'm', hr: true },
+    calc: (v, d) => { const s = pts(d, v) + Math.round(v.age), k = s > 125 ? 'V' : s > 105 ? 'IV' : s > 85 ? 'III' : s > 65 ? 'II' : 'I', sp = (v.age > 80 ? 1 : 0) + (v.ca ? 1 : 0) + (v.hf || v.lung ? 1 : 0) + (v.hr ? 1 : 0) + (v.sbp ? 1 : 0) + (v.sat ? 1 : 0), mort = { I: '0–1.6%', II: '1.7–3.5%', III: '3.2–7.1%', IV: '4.0–11.4%', V: '10–24.5%' }[k];
+      return R(s, 'Class ' + k, k === 'I' || k === 'II' ? 'v0' : k === 'III' ? 'v1' : 'v2', 'Thirty-day mortality ' + mort + '. ' + (k === 'I' || k === 'II' ? 'Low risk: outpatient or early-discharge treatment is reasonable if the right ventricle and the home circumstances allow.' : 'Not low risk: admit, and look at the right ventricle and the troponin to separate intermediate-low from intermediate-high.') + ' Simplified PESI ' + sp + (sp === 0 ? ' (low risk: mortality about 1%).' : ' (not low risk: about 11%).'), [['PESI', s + ' points, class ' + k], ['Simplified PESI', String(sp)]]); },
+    how: [['Age', 'In years'], ['Male sex', '10'], ['Cancer', '30'], ['Heart failure · chronic lung disease', '10 each'], ['Heart rate 110 or over', '20'], ['Systolic under 100', '30'], ['Respiratory rate 30 or over · temperature under 36 °C · saturation under 90%', '20 each'], ['Altered mental state', '60'], ['Simplified', 'One point each for age over 80, cancer, cardiopulmonary disease, heart rate, pressure and saturation']],
+    read: [['65 or less', 'Class I'], ['66–85', 'Class II'], ['86–105', 'Class III'], ['106–125', 'Class IV'], ['Over 125', 'Class V']],
+    pearls: ['A systolic pressure under 90 makes the embolism high-risk whatever the score.', 'PESI finds the patients who can go home; right-ventricular strain and troponin find the ones who may deteriorate.'],
+    src: ['Aujesky D, Obrosky DS, Stone RA, et al. Derivation and validation of a prognostic model for pulmonary embolism. Am J Respir Crit Care Med 2005;172:1041–6.', 'Jiménez D, Aujesky D, Moores L, et al. Simplification of the pulmonary embolism severity index for prognostication in patients with acute symptomatic pulmonary embolism. Arch Intern Med 2010;170:1383–9.', 'Konstantinides SV, Meyer G, Becattini C, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543–603.'] });
+
+  add('wellsdvt', { g: 'clot', title: 'Wells score for deep vein thrombosis', short: 'Wells DVT', kicker: 'A swollen leg: D-dimer or ultrasound',
+    lead: 'Nine findings add a point each and an alternative diagnosis takes two away. The result decides whether a negative D-dimer is enough to stop.',
+    fields: [B('ca', 'Active cancer', 1), B('par', 'Paralysis, paresis or a recent plaster cast of the leg', 1), B('bed', 'Bedridden for three days, or major surgery within twelve weeks', 1), B('tend', 'Tenderness along the deep veins', 1), B('leg', 'Entire leg swollen', 1), B('calf', 'Calf more than 3 cm larger than the other side', 1), B('pit', 'Pitting oedema, confined to that leg', 1), B('coll', 'Collateral superficial veins, not varicose', 1), B('prev', 'Previous deep vein thrombosis', 1), B('alt', 'Another diagnosis at least as likely', -2)],
+    ex: { calf: true, pit: true, bed: true },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 2 ? 'DVT likely' : 'DVT unlikely', s >= 2 ? 'v2' : 'v0', s >= 2 ? '2 or more: go to compression ultrasound. If it is negative, a D-dimer decides whether to repeat it in a week.' : 'Under 2: a negative D-dimer excludes thrombosis. If positive, ultrasound.', [['Score', String(s)]]); },
+    how: [['Each of nine findings', '1'], ['An alternative diagnosis as likely or more', '−2']], read: [['Under 2', 'Unlikely'], ['2 or more', 'Likely']],
+    pearls: ['In an inpatient the D-dimer is almost always raised: scan on suspicion.', 'Cellulitis, a ruptured Baker’s cyst and a calf haematoma are the usual alternatives.'],
+    src: ['Wells PS, Anderson DR, Rodger M, et al. Evaluation of D-dimer in the diagnosis of suspected deep-vein thrombosis. N Engl J Med 2003;349:1227–35.'] });
+
+  add('fourt', { g: 'clot', title: '4Ts score for heparin-induced thrombocytopenia', short: '4Ts (HIT)', kicker: 'A falling platelet count on heparin: how likely is HIT?',
+    lead: 'The 4Ts score is the gate to testing. A low score makes heparin-induced thrombocytopenia so unlikely that the antibody should not be sent, which matters because the antibody is often positive without the disease.',
+    fields: [Sf('t1', 'Thrombocytopenia', [['2', 'Fall of more than 50% with a nadir of 20 or more', 2], ['1', 'Fall of 30–50%, or a nadir of 10–19', 1], ['0', 'Fall under 30%, or a nadir under 10', 0]], 2), Sf('t2', 'Timing of the fall', [['2', 'Days 5–10, or within a day after heparin in the past 30 days', 2], ['1', 'Consistent but unclear, after day 10, or within a day after heparin 30–100 days ago', 1], ['0', 'Within four days and no recent heparin', 0]], 2),
+      Sf('t3', 'Thrombosis or other sequelae', [['2', 'New thrombosis, skin necrosis, or a systemic reaction to a bolus', 2], ['1', 'Progressive or recurrent thrombosis, red skin lesions, or suspected', 1], ['0', 'None', 0]], 2), Sf('t4', 'Other causes of thrombocytopenia', [['2', 'None apparent', 2], ['1', 'Possible', 1], ['0', 'Definite', 0]], 2)],
+    ex: { t1: '2', t2: '2', t3: '0', t4: '1' },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 6 ? 'High' : s >= 4 ? 'Intermediate' : 'Low', s >= 6 ? 'v2' : s >= 4 ? 'v1' : 'v0', s >= 6 ? '6–8: HIT in about two-thirds. Stop all heparin, start a non-heparin anticoagulant now, and send the tests.' : s >= 4 ? '4–5: HIT in about 14%. Stop heparin, use an alternative anticoagulant, and send the immunoassay.' : '0–3: HIT in under 1%. Do not test; look for another cause and continue heparin if it is needed.', [['Score', s + ' of 8']]); },
+    how: [['Each of four items', '0, 1 or 2 points']], read: [['0–3', 'Low: under 1%'], ['4–5', 'Intermediate: about 14%'], ['6–8', 'High: about 64%']],
+    pearls: ['In the ICU sepsis, drugs and devices nearly always count as a possible other cause.', 'Do not give platelets, and do not start warfarin until the count has recovered.', 'Flushes and heparin-coated lines count as heparin.'],
+    src: ['Lo GK, Juhl D, Warkentin TE, Sigouin CS, Eichler P, Greinacher A. Evaluation of pretest clinical score (4 T’s) for the diagnosis of heparin-induced thrombocytopenia in two clinical settings. J Thromb Haemost 2006;4:759–65.', 'Cuker A, Gimotty PA, Crowther MA, Warkentin TE. Predictive value of the 4Ts scoring system for heparin-induced thrombocytopenia: a systematic review and meta-analysis. Blood 2012;120:4160–7.'] });
+
+  add('padua', { g: 'clot', title: 'Padua prediction score', short: 'Padua', kicker: 'A medical inpatient: does this patient need thromboprophylaxis?',
+    lead: 'Padua sorts hospitalised medical patients into those whose risk of venous thromboembolism justifies pharmacological prophylaxis and those in whom it does not.',
+    fields: [B('ca', 'Active cancer', 3), B('prev', 'Previous venous thromboembolism', 3), B('mob', 'Reduced mobility for three days or more', 3), B('thr', 'Known thrombophilia', 3), B('surg', 'Trauma or surgery within a month', 2), B('age', 'Age 70 or over', 1), B('hf', 'Heart or respiratory failure', 1), B('mi', 'Acute myocardial infarction or ischaemic stroke', 1), B('inf', 'Acute infection or rheumatological disorder', 1), B('bmi', 'BMI 30 or over', 1), B('horm', 'Hormonal treatment', 1)],
+    ex: { mob: true, hf: true, inf: true },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 4 ? 'High risk' : 'Low risk', s >= 4 ? 'v2' : 'v0', s >= 4 ? '4 or more: thromboembolism in 11% without prophylaxis. Give pharmacological prophylaxis unless the bleeding risk forbids it.' : 'Under 4: thromboembolism in 0.3%. Pharmacological prophylaxis is not needed.', [['Score', s + ' of 20']]); },
+    how: [['Cancer · previous VTE · reduced mobility · thrombophilia', '3 each'], ['Recent trauma or surgery', '2'], ['Age 70 or over · heart or respiratory failure · infarct or stroke · infection or rheumatological disease · obesity · hormones', '1 each']],
+    read: [['Under 4', 'Low: 0.3%'], ['4 or more', 'High: 11% without prophylaxis']],
+    pearls: ['Almost every ICU patient scores 4 or more.', 'Weigh it against bleeding: active ulcer, platelets under 50, recent bleeding.'],
+    src: ['Barbar S, Noventa F, Rossetto V, et al. A risk assessment model for the identification of hospitalized medical patients at risk for venous thromboembolism: the Padua Prediction Score. J Thromb Haemost 2010;8:2450–7.'] });
+
+  add('dic', { g: 'clot', title: 'ISTH score for overt DIC', short: 'DIC score', kicker: 'Four routine tests, in a patient with a cause',
+    lead: 'The International Society on Thrombosis and Haemostasis score applies only when there is an underlying disorder known to cause disseminated intravascular coagulation: sepsis, trauma, malignancy, an obstetric catastrophe.',
+    fields: [Sf('plt', 'Platelets', [['0', 'Over 100', 0], ['1', '50–100', 1], ['2', 'Under 50', 2]]), Sf('dd', 'D-dimer or fibrin degradation products', [['0', 'Not raised', 0], ['2', 'Moderately raised', 2], ['3', 'Strongly raised', 3]]), Sf('pt', 'Prothrombin time prolonged by', [['0', 'Under 3 s', 0], ['1', '3–6 s', 1], ['2', 'Over 6 s', 2]]), Sf('fib', 'Fibrinogen', [['0', 'Over 100 mg/dL', 0], ['1', 'Under 100 mg/dL', 1]])],
+    ex: { plt: '1', dd: '3', pt: '1', fib: '0' },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 5 ? 'Overt DIC' : 'Not overt DIC', s >= 5 ? 'v2' : 'v0', s >= 5 ? '5 or more: compatible with overt DIC. Treat the cause; transfuse for bleeding or before procedures, not for numbers. Repeat daily.' : 'Under 5: suggestive at most. Repeat in one to two days, since the trend is more useful than one value.', [['Score', s + ' of 8']]); },
+    how: [['Platelets (× 10⁹/L)', 'Over 100: 0 · 50–100: 1 · under 50: 2'], ['D-dimer', 'Normal: 0 · moderate rise: 2 · strong rise: 3'], ['Prothrombin time', 'Prolonged under 3 s: 0 · 3–6 s: 1 · over 6 s: 2'], ['Fibrinogen', 'Over 100 mg/dL: 0 · under: 1']],
+    read: [['Under 5', 'Not overt; repeat'], ['5 or more', 'Overt DIC']],
+    pearls: ['Fibrinogen is an acute-phase protein and is often normal in septic DIC; a falling value matters more than a low one.', 'Liver failure produces the same numbers. A normal factor VIII points to the liver.'],
+    src: ['Taylor FB, Toh CH, Hoots WK, Wada H, Levi M. Towards definition, clinical and laboratory criteria, and a scoring system for disseminated intravascular coagulation. Thromb Haemost 2001;86:1327–30.'] });
+
+  root.PFT_CALC = C;
+  if (typeof module !== 'undefined' && module.exports) module.exports = C;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ scores and calculators, part 2: lung, ICU, kidney, and the pages
+   Adds the remaining definitions to PFT_CALC, then builds the Learn topics: one page per calculator, a directory, and the
+   acid-base pages (the analysis itself is in acid.js). */
+(function (root) {
+  'use strict';
+  const C = root.PFT_CALC || (typeof require === 'function' ? require('./calc.js') : null);
+  const add = C.add, R = C.R, B = C.B, Nf = C.Nf, Sf = C.Sf, SEX = C.SEX, pts = C.pts, cut = C.cut, sel = C.sel;
+  const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const fio = (v) => (v > 1 ? v / 100 : v);
+
+  /* ================================================================== lung */
+  add('aagrad', { g: 'lung', title: 'A–a gradient and P/F ratio', short: 'A–a gradient', kicker: 'Is the lung itself at fault, and how badly is it failing to oxygenate?',
+    lead: 'The alveolar gas equation gives the oxygen tension the alveoli should hold; subtracting the arterial value gives the gradient. A normal gradient with hypoxaemia means hypoventilation or a low inspired oxygen, not lung disease.',
+    fields: [Nf('pao2', 'PaO₂', 'mm Hg', 20, 700, '62'), Nf('paco2', 'PaCO₂', 'mm Hg', 8, 150, '34'), Nf('fio2', 'FiO₂', '%', 21, 100, '21'), Nf('age', 'Age', 'years', 16, 110, '54'), Nf('patm', 'Barometric pressure', 'mm Hg', 400, 800, '760', true)],
+    ex: { pao2: '62', paco2: '34', fio2: '21', age: '54' },
+    calc: (v) => { const f = fio(v.fio2), pb = isFinite(v.patm) ? v.patm : 760, PA = f * (pb - 47) - v.paco2 / 0.8, aa = Math.round(PA - v.pao2), exp = Math.round(v.age / 4 + 4), pf = Math.round(v.pao2 / f);
+      return R(aa, aa > exp ? 'Widened' : 'Normal', aa > exp + 10 ? 'v2' : aa > exp ? 'v1' : 'v0', (aa > exp ? 'Wider than the ' + exp + ' expected at this age: ventilation-perfusion mismatch, shunt or a diffusion limit. ' : 'Within the ' + exp + ' expected at this age: if the patient is hypoxaemic, the cause is hypoventilation or a low inspired oxygen. ') + 'P/F ratio ' + pf + (pf <= 100 ? ': severe by the Berlin bands.' : pf <= 200 ? ': moderate by the Berlin bands.' : pf <= 300 ? ': mild by the Berlin bands.' : '.') + (f > 0.3 ? ' The expected gradient rises with FiO₂, so read it with caution on supplemental oxygen.' : ''), [['Alveolar PO₂', Math.round(PA) + ' mm Hg'], ['A–a gradient', aa + ' mm Hg'], ['Expected for age', 'up to ' + exp], ['P/F ratio', String(pf)]], 'mm Hg'); },
+    how: [['Alveolar PO₂', 'FiO₂ × (barometric pressure − 47) − PaCO₂ ÷ 0.8'], ['Gradient', 'Alveolar PO₂ − PaO₂'], ['Expected', 'Age ÷ 4 + 4, on room air'], ['P/F', 'PaO₂ ÷ FiO₂ as a fraction']],
+    read: [['Normal gradient, hypoxaemic', 'Hypoventilation, altitude'], ['Wide, corrects with oxygen', 'V/Q mismatch'], ['Wide, does not correct', 'Shunt'], ['P/F 300 · 200 · 100', 'Mild · moderate · severe ARDS, with PEEP of 5 or more']],
+    pearls: ['Sea-level pressure is assumed unless you enter another: at 1600 m use about 630.', 'On high FiO₂ the gradient widens in normal lungs; the P/F ratio is the better number there.', 'A venous sample gives a gradient of several hundred. Check the saturation matches.'],
+    src: ['Mellemgaard K. The alveolar-arterial oxygen difference: its size and components in normal man. Acta Physiol Scand 1966;67:10–20.', 'ARDS Definition Task Force. Acute respiratory distress syndrome: the Berlin definition. JAMA 2012;307:2526–33.'] });
+
+  add('rox', { g: 'lung', title: 'ROX index', short: 'ROX', kicker: 'On high-flow nasal oxygen: is it working, or is it time to intubate?',
+    lead: 'The ROX index divides the saturation-to-FiO₂ ratio by the respiratory rate. It was derived in pneumonia treated with high-flow oxygen and is read at 2, 6 and 12 hours.',
+    fields: [Nf('spo2', 'SpO₂', '%', 50, 100, '92'), Nf('fio2', 'FiO₂', '%', 21, 100, '60'), Nf('rr', 'Respiratory rate', '/min', 6, 70, '30'), Sf('t', 'Hours on high flow', [['2', '2 h'], ['6', '6 h'], ['12', '12 h or more']], 2)],
+    ex: { spo2: '92', fio2: '60', rr: '30', t: '12' },
+    calc: (v, d) => { const s = r2(v.spo2 / fio(v.fio2) / v.rr), t = sel(d, v, 't'), lo = { 2: 2.85, 6: 3.47, 12: 3.85 }[t];
+      return R(s, s >= 4.88 ? 'Low risk of failure' : s < lo ? 'High risk of failure' : 'Indeterminate', s >= 4.88 ? 'v0' : s < lo ? 'v2' : 'v1', s >= 4.88 ? '4.88 or more: high flow is likely to succeed. Continue and wean the FiO₂.' : s < lo ? 'Below ' + lo + ' at ' + t + ' hours: failure is likely. Prepare to intubate before the patient is exhausted.' : 'Between ' + lo + ' and 4.88: undecided. Optimise the flow, treat the cause, and repeat in one to two hours; a falling value is a bad sign.'); },
+    how: [['Formula', '(SpO₂ ÷ FiO₂ as a fraction) ÷ respiratory rate']], read: [['4.88 or more, at 2, 6 or 12 h', 'Low risk of intubation'], ['Under 2.85 at 2 h', 'High risk'], ['Under 3.47 at 6 h', 'High risk'], ['Under 3.85 at 12 h', 'High risk']],
+    pearls: ['The trend matters more than one value.', 'A saturation of 100% makes the index meaningless: turn the FiO₂ down until it is 92–96%.', 'It was not built for hypercapnic failure or for patients already on NIV.', 'Delayed intubation after failed high flow carries a higher mortality: the index exists to prevent that.'],
+    src: ['Roca O, Messika J, Caralt B, et al. Predicting success of high-flow nasal cannula in pneumonia patients with hypoxemic respiratory failure: the utility of the ROX index. J Crit Care 2016;35:200–5.', 'Roca O, Caralt B, Messika J, et al. An index combining respiratory rate and oxygenation to predict outcome of nasal high-flow therapy. Am J Respir Crit Care Med 2019;199:1368–76.'] });
+
+  add('rsbi', { g: 'lung', title: 'Rapid shallow breathing index', short: 'RSBI', kicker: 'Before extubation: breaths per minute for each litre of tidal volume',
+    lead: 'Patients who fail a breathing trial breathe fast and shallow. The index of Yang and Tobin puts a number on that, measured after a minute or more of unsupported breathing.',
+    fields: [Nf('rr', 'Respiratory rate', '/min', 4, 70, '24'), Nf('vt', 'Tidal volume', 'mL', 50, 1500, '380')], ex: { rr: '24', vt: '380' },
+    calc: (v) => { const s = Math.round(v.rr / (v.vt / 1000)); return R(s, s < 105 ? 'Favourable' : 'Unfavourable', s < 80 ? 'v0' : s < 105 ? 'v1' : 'v2', s < 105 ? 'Under 105: about four in five such patients are weaned successfully. It supports extubation if the airway, cough and mental state do too.' : '105 or more: weaning is likely to fail. Look for the reason: fluid, secretions, weakness, bronchospasm, sedation.', [], '/min/L'); },
+    how: [['Formula', 'Respiratory rate ÷ tidal volume in litres']], read: [['Under 105', 'Likely to wean'], ['105 or more', 'Likely to fail']],
+    pearls: ['Measure it on a T-piece or with minimal support; pressure support flatters it.', 'It predicts failure better than it predicts success: a low value does not test the airway.', 'Small women and patients with restrictive lungs run higher values and still do well.'],
+    src: ['Yang KL, Tobin MJ. A prospective study of indexes predicting the outcome of trials of weaning from mechanical ventilation. N Engl J Med 1991;324:1445–50.'] });
+
+  add('pbw', { g: 'lung', title: 'Predicted body weight and tidal volume', short: 'Tidal volume', kicker: 'Lung size follows height, not weight',
+    lead: 'Protective ventilation sets the tidal volume by predicted body weight, which depends only on height and sex. Using the actual weight in an obese patient overdistends the lung.',
+    fields: [Nf('cm', 'Height', 'cm', 120, 220, '165'), SEX], ex: { cm: '165', sex: 'f' },
+    calc: (v) => { const w = r1((v.sex === 'f' ? 45.5 : 50) + 0.91 * (v.cm - 152.4)), ml = (k) => Math.round(w * k / 5) * 5; return R(w, '6 mL/kg is ' + ml(6) + ' mL', 'v0', 'Start at 6 mL/kg: ' + ml(6) + ' mL. Go down to 4 mL/kg (' + ml(4) + ' mL) if the plateau pressure is above 30; 8 mL/kg (' + ml(8) + ' mL) is the ceiling.', [['4 mL/kg', ml(4) + ' mL'], ['6 mL/kg', ml(6) + ' mL'], ['8 mL/kg', ml(8) + ' mL']], 'kg'); },
+    how: [['Men', '50 + 0.91 × (height in cm − 152.4)'], ['Women', '45.5 + 0.91 × (height in cm − 152.4)']], read: [['6 mL/kg', 'The starting volume in ARDS'], ['4–8 mL/kg', 'The protective range']],
+    pearls: ['Measure the height; do not ask. Estimates are wrong by several centimetres and bias high for short women.', 'Plateau pressure under 30 and driving pressure under 15 matter as much as the volume.'],
+    src: ['Acute Respiratory Distress Syndrome Network. Ventilation with lower tidal volumes as compared with traditional tidal volumes for acute lung injury and the acute respiratory distress syndrome. N Engl J Med 2000;342:1301–8.'] });
+
+  add('lights', { g: 'lung', title: 'Light’s criteria', short: 'Light’s criteria', kicker: 'A pleural effusion: exudate or transudate?',
+    lead: 'Any one of three ratios marks the fluid as an exudate. The criteria almost never miss an exudate but mislabel about a quarter of transudates, usually heart failure after diuresis.',
+    fields: [Nf('pp', 'Pleural protein', 'g/dL', 0.1, 10, '3.4'), Nf('sp', 'Serum protein', 'g/dL', 2, 12, '6.2'), Nf('pl', 'Pleural LDH', 'U/L', 5, 20000, '310'), Nf('sl', 'Serum LDH', 'U/L', 30, 5000, '240'), Nf('uln', 'Upper limit of normal for serum LDH', 'U/L', 100, 400, '222'), Nf('sa', 'Serum albumin, optional', 'g/dL', 0.5, 6, '3.6', true), Nf('pa', 'Pleural albumin, optional', 'g/dL', 0.1, 6, '2.0', true)],
+    ex: { pp: '3.4', sp: '6.2', pl: '310', sl: '240', uln: '222' },
+    calc: (v) => { const a = v.pp / v.sp, b = v.pl / v.sl, c = v.pl / (v.uln * 2 / 3), n = (a > 0.5 ? 1 : 0) + (b > 0.6 ? 1 : 0) + (c > 1 ? 1 : 0), grad = isFinite(v.sa) && isFinite(v.pa) ? r1(v.sa - v.pa) : null, pg = r1(v.sp - v.pp), over = n > 0 && ((grad !== null && grad > 1.2) || pg > 3.1);
+      return R(n, n ? (over ? 'Exudate by Light, transudate by gradient' : 'Exudate') : 'Transudate', n ? (over ? 'v1' : 'v2') : 'v0', n ? (over ? 'The criteria call this an exudate, but the serum–pleural gradient (' + (grad !== null && grad > 1.2 ? 'albumin ' + grad : 'protein ' + pg) + ' g/dL) points to a transudate: typical of heart failure on diuretics.' : n + ' of 3 met: an exudate. Send cell count, pH, glucose, culture and cytology; find the cause.') : 'None met: a transudate. Heart failure, cirrhosis or nephrosis; treat the cause.', [['Protein ratio', r2(a) + (a > 0.5 ? ' (over 0.5)' : '')], ['LDH ratio', r2(b) + (b > 0.6 ? ' (over 0.6)' : '')], ['Pleural LDH ÷ two-thirds of the limit', r2(c) + (c > 1 ? ' (over 1)' : '')], ['Protein gradient', pg + ' g/dL'], ['Albumin gradient', grad === null ? 'not entered' : grad + ' g/dL']]); },
+    how: [['Exudate if any one', 'Pleural ÷ serum protein over 0.5 · pleural ÷ serum LDH over 0.6 · pleural LDH over two-thirds of the laboratory’s upper limit for serum'], ['Second look', 'Serum − pleural albumin over 1.2 g/dL, or protein gradient over 3.1 g/dL, suggests a transudate after all']],
+    read: [['None', 'Transudate'], ['One or more', 'Exudate'], ['Exudate with a wide gradient', 'Probably a diuresed transudate']],
+    pearls: ['Draw the serum within a day of the tap.', 'A pleural NT-proBNP above 1500 pg/mL also identifies heart failure.', 'pH under 7.2, glucose under 60 or a positive Gram stain in a parapneumonic effusion means it needs a drain.'],
+    src: ['Light RW, Macgregor MI, Luchsinger PC, Ball WC. Pleural effusions: the diagnostic separation of transudates and exudates. Ann Intern Med 1972;77:507–13.', 'Romero-Candeira S, Fernández C, Martín C, Sánchez-Paya J, Hernández L. Influence of diuretics on the concentration of proteins and other components of pleural transudates in patients with heart failure. Am J Med 2001;110:681–6.'] });
+
+  add('curb', { g: 'lung', title: 'CURB-65', short: 'CURB-65', kicker: 'Community-acquired pneumonia: home, ward or ICU',
+    lead: 'Five findings, one point each, give the thirty-day mortality of community-acquired pneumonia and a first answer to where the patient should be treated.',
+    fields: [B('c', 'Confusion, new', 1), B('u', 'Urea nitrogen over 19 mg/dL (urea over 7 mmol/L)', 1), B('r', 'Respiratory rate 30 or more', 1), B('b', 'Systolic under 90 or diastolic 60 or less', 1), B('a', 'Age 65 or over', 1)], ex: { u: true, a: true },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 3 ? 'Severe' : s === 2 ? 'Moderate' : 'Low', s >= 3 ? 'v2' : s === 2 ? 'v1' : 'v0', s >= 3 ? '3–5: thirty-day mortality about 22%. Admit; assess for the ICU at 4 or 5.' : s === 2 ? '2: mortality about 9%. Admit, or supervise closely as an outpatient.' : '0–1: mortality about 1.5%. Home treatment is usually suitable.', [['Score', s + ' of 5']]); },
+    how: [['Each of five items', '1 point']], read: [['0–1', 'Low: 1.5%'], ['2', 'Moderate: 9.2%'], ['3–5', 'Severe: 22%']],
+    pearls: ['It misses the young patient with severe hypoxaemia: check the saturation, which the score ignores.', 'The ATS/IDSA guideline prefers the pneumonia severity index for the admission decision and its own major and minor criteria for the ICU.'],
+    src: ['Lim WS, van der Eerden MM, Laing R, et al. Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study. Thorax 2003;58:377–82.', 'Metlay JP, Waterer GW, Long AC, et al. Diagnosis and treatment of adults with community-acquired pneumonia. Am J Respir Crit Care Med 2019;200:e45–67.'] });
+
+  add('bode', { g: 'lung', title: 'BODE index', short: 'BODE', kicker: 'COPD: survival from four measurements, not FEV₁ alone',
+    lead: 'Body mass, Obstruction, Dyspnoea and Exercise capacity together predict death in COPD better than the FEV₁. A score of 7 or more is one of the triggers for a transplant referral.',
+    fields: [Nf('fev1', 'FEV₁, post-bronchodilator', '% predicted', 5, 140, '42'), Nf('walk', 'Six-minute walk', 'm', 0, 900, '280'), Sf('mrc', 'mMRC dyspnoea', [['0', '0–1: breathless on hurrying or on hills', 0], ['2', '2: slower than peers on the level', 1], ['3', '3: stops after 100 m', 2], ['4', '4: breathless dressing', 3]]), Nf('bmi', 'BMI', 'kg/m²', 10, 70, '20')],
+    ex: { fev1: '42', walk: '280', mrc: '3', bmi: '20' },
+    calc: (v, d) => { const s = pts(d, v) + (v.fev1 >= 65 ? 0 : v.fev1 >= 50 ? 1 : v.fev1 >= 36 ? 2 : 3) + (v.walk >= 350 ? 0 : v.walk >= 250 ? 1 : v.walk >= 150 ? 2 : 3) + (v.bmi > 21 ? 0 : 1), q = s >= 7 ? 4 : s >= 5 ? 3 : s >= 3 ? 2 : 1, sv = [80, 67, 57, 18][q - 1];
+      return R(s, 'Quartile ' + q, q === 4 ? 'v2' : q >= 2 ? 'v1' : 'v0', 'Four-year survival about ' + sv + '%.' + (s >= 7 ? ' At 7 or more, consider listing for lung transplantation.' : s >= 5 ? ' At 5–6, consider referral to a transplant centre.' : ''), [['Score', s + ' of 10']]); },
+    how: [['FEV₁ % predicted', '65 or more: 0 · 50–64: 1 · 36–49: 2 · 35 or less: 3'], ['Six-minute walk', '350 m or more: 0 · 250–349: 1 · 150–249: 2 · under 150: 3'], ['mMRC', '0–1: 0 · 2: 1 · 3: 2 · 4: 3'], ['BMI', 'Over 21: 0 · 21 or less: 1']],
+    read: [['0–2', 'About 80% alive at four years'], ['3–4', '67%'], ['5–6', '57%'], ['7–10', '18%']],
+    pearls: ['Each one-point rise increases the hazard of death by about a third.', 'Rehabilitation lowers the score, and patients whose score falls live longer.'],
+    src: ['Celli BR, Cote CG, Marin JM, et al. The body-mass index, airflow obstruction, dyspnea, and exercise capacity index in chronic obstructive pulmonary disease. N Engl J Med 2004;350:1005–12.', 'Leard LE, Holm AM, Valapour M, et al. Consensus document for the selection of lung transplant candidates: an update from the ISHLT. J Heart Lung Transplant 2021;40:1349–79.'] });
+
+  add('gap', { g: 'lung', title: 'GAP index', short: 'GAP (IPF)', kicker: 'Idiopathic pulmonary fibrosis: stage and mortality from sex, age and two lung function values',
+    lead: 'Gender, Age and Physiology give a stage from I to III with one-, two- and three-year mortality. It needs nothing beyond the clinic visit.',
+    fields: [Sf('sex', 'Sex', [['f', 'Female', 0], ['m', 'Male', 1]], 1), Nf('age', 'Age', 'years', 18, 110, '68'), Nf('fvc', 'FVC', '% predicted', 10, 150, '62'), Nf('dlco', 'DLCO, if it could be done', '% predicted', 5, 150, '38', true), B('cant', 'Could not perform the DLCO', 3)],
+    ex: { sex: 'm', age: '68', fvc: '62', dlco: '38' },
+    calc: (v, d) => { if (!v.cant && !isFinite(v.dlco)) return { need: ['DLCO, or tick that it could not be performed'] };
+      const s = pts(d, v) + (v.age > 65 ? 2 : v.age > 60 ? 1 : 0) + (v.fvc > 75 ? 0 : v.fvc >= 50 ? 1 : 2) + (v.cant ? 0 : v.dlco > 55 ? 0 : v.dlco > 35 ? 1 : 2), st = s >= 6 ? 3 : s >= 4 ? 2 : 1, m = [[5.6, 10.9, 16.3], [16.2, 29.9, 42.1], [39.2, 62.1, 76.8]][st - 1];
+      return R(s, 'Stage ' + ['I', 'II', 'III'][st - 1], st === 3 ? 'v2' : st === 2 ? 'v1' : 'v0', 'Mortality ' + m[0] + '% at one year, ' + m[1] + '% at two and ' + m[2] + '% at three.' + (st >= 2 ? ' Refer for transplant assessment if the patient is a candidate.' : ''), [['Points', s + ' of 8']]); },
+    how: [['Gender', 'Female: 0 · male: 1'], ['Age', '60 or under: 0 · 61–65: 1 · over 65: 2'], ['FVC % predicted', 'Over 75: 0 · 50–75: 1 · under 50: 2'], ['DLCO % predicted', 'Over 55: 0 · 36–55: 1 · 35 or less: 2 · cannot perform: 3']],
+    read: [['0–3', 'Stage I: 5.6% at one year'], ['4–5', 'Stage II: 16.2%'], ['6–8', 'Stage III: 39.2%']],
+    pearls: ['It was built before antifibrotic drugs; modern cohorts do somewhat better stage for stage.', 'It ignores the trajectory: a 10% fall in FVC over six months matters more than the stage.'],
+    src: ['Ley B, Ryerson CJ, Vittinghoff E, et al. A multidimensional index and staging system for idiopathic pulmonary fibrosis. Ann Intern Med 2012;156:684–91.'] });
+
+  add('stopbang', { g: 'lung', title: 'STOP-BANG', short: 'STOP-BANG', kicker: 'Eight questions that screen for obstructive sleep apnoea',
+    lead: 'Four symptoms and four measurements. It is sensitive, not specific: a low score makes moderate or severe sleep apnoea unlikely, and a high one earns a sleep study.',
+    fields: [B('s', 'Snores loudly', 1), B('t', 'Tired or sleepy in the daytime', 1), B('o', 'Observed to stop breathing in sleep', 1), B('p', 'Pressure: treated for hypertension', 1), B('b', 'BMI over 35', 1), B('a', 'Age over 50', 1), B('n', 'Neck over 40 cm (16 in)', 1), B('g', 'Gender male', 1)], ex: { s: true, t: true, p: true, g: true },
+    calc: (v, d) => { const s = pts(d, v), stop = (v.s ? 1 : 0) + (v.t ? 1 : 0) + (v.o ? 1 : 0) + (v.p ? 1 : 0), hi = s >= 5 || (stop >= 2 && (v.g || v.b || v.n)); return R(s, hi ? 'High risk' : s >= 3 ? 'Intermediate' : 'Low risk', hi ? 'v2' : s >= 3 ? 'v1' : 'v0', hi ? 'High risk of moderate to severe sleep apnoea: arrange a sleep study, and tell the anaesthetist before any surgery.' : s >= 3 ? '3–4: intermediate. A sleep study is reasonable, sooner if there are cardiovascular comorbidities.' : '0–2: moderate or severe sleep apnoea is unlikely.', [['Score', s + ' of 8']]); },
+    how: [['Each of eight items', '1 point'], ['High risk', '5 or more, or two of the four STOP items with male sex, BMI over 35 or a large neck']], read: [['0–2', 'Low'], ['3–4', 'Intermediate'], ['5–8', 'High']],
+    pearls: ['At 3 or more it finds over 90% of moderate to severe disease but half the positives are false.', 'A serum bicarbonate of 28 or more with a positive screen raises the specificity, and suggests hypoventilation.'],
+    src: ['Chung F, Yegneswaran B, Liao P, et al. STOP questionnaire: a tool to screen patients for obstructive sleep apnea. Anesthesiology 2008;108:812–21.', 'Chung F, Abdullah HR, Liao P. STOP-Bang questionnaire: a practical approach to screen for obstructive sleep apnea. Chest 2016;149:631–8.'] });
+
+  add('rapid', { g: 'lung', title: 'RAPID score', short: 'RAPID', kicker: 'Pleural infection: three-month mortality at the first tap',
+    lead: 'Renal function, Age, Purulence, Infection source and Dietary state (albumin). Counter to instinct, frank pus carries the better outlook.',
+    fields: [Nf('bun', 'Urea nitrogen', 'mg/dL', 1, 300, '26'), Nf('age', 'Age', 'years', 18, 110, '72'), Sf('pur', 'Fluid', [['0', 'Purulent', 0], ['1', 'Not purulent', 1]], 1), Sf('src', 'Acquired', [['0', 'In the community', 0], ['1', 'In hospital', 1]]), Nf('alb', 'Albumin', 'g/dL', 0.5, 6, '2.4')],
+    ex: { bun: '26', age: '72', pur: '1', src: '0', alb: '2.4' },
+    calc: (v, d) => { const s = pts(d, v) + (v.bun > 22.4 ? 2 : v.bun >= 14 ? 1 : 0) + (v.age > 70 ? 2 : v.age >= 50 ? 1 : 0) + (v.alb < 2.7 ? 1 : 0); return R(s, s >= 5 ? 'High risk' : s >= 3 ? 'Medium risk' : 'Low risk', s >= 5 ? 'v2' : s >= 3 ? 'v1' : 'v0', s >= 5 ? '5–7: about three in ten die within three months. Drain early, discuss intrapleural therapy or surgery early, and attend to nutrition.' : s >= 3 ? '3–4: three-month mortality about 9%.' : '0–2: three-month mortality about 2%.', [['Score', s + ' of 7']]); },
+    how: [['Urea nitrogen', 'Under 14 mg/dL: 0 · 14–22.4: 1 · over 22.4: 2 (urea 5 and 8 mmol/L)'], ['Age', 'Under 50: 0 · 50–70: 1 · over 70: 2'], ['Purulence', 'Purulent: 0 · not: 1'], ['Source', 'Community: 0 · hospital: 1'], ['Albumin', '2.7 g/dL or more: 0 · under: 1']],
+    read: [['0–2', 'Low: 2.3%'], ['3–4', 'Medium: 9.2%'], ['5–7', 'High: 29.3%']],
+    pearls: ['It predicts death, not the need for surgery.', 'Mortality figures are from the PILOT validation study.'],
+    src: ['Rahman NM, Kahan BC, Miller RF, Gleeson FV, Nunn AJ, Maskell NA. A clinical score (RAPID) to identify those at risk for poor outcome at presentation in patients with pleural infection. Chest 2014;145:848–55.', 'Corcoran JP, Psallidas I, Gerry S, et al. Prospective validation of the RAPID clinical risk prediction score in adult patients with pleural infection: the PILOT study. Eur Respir J 2020;56:2000130.'] });
+
+  /* ================================================================== ICU and brain */
+  add('sofa', { g: 'icu', title: 'SOFA score', short: 'SOFA', kicker: 'Six organs, 0 to 4 each: the definition of sepsis and a daily measure of how sick',
+    lead: 'The Sequential Organ Failure Assessment grades each organ system. A rise of 2 or more from baseline with infection defines sepsis. Followed daily, the trend says more than any one value.',
+    fields: [Nf('pf', 'PaO₂ ÷ FiO₂', '', 20, 700, '180'), B('vent', 'On ventilatory support', 0), Nf('plt', 'Platelets', '× 10⁹/L', 1, 1500, '95'), Nf('bili', 'Bilirubin', 'mg/dL', 0.1, 60, '1.4'),
+      Sf('cv', 'Circulation', [['0', 'MAP 70 or more', 0], ['1', 'MAP under 70', 1], ['2', 'Dopamine 5 or less, or any dobutamine', 2], ['3', 'Norepinephrine or epinephrine 0.1 μg/kg/min or less, or dopamine over 5', 3], ['4', 'Norepinephrine or epinephrine over 0.1, or dopamine over 15', 4]]), Nf('gcs', 'Glasgow coma scale', '', 3, 15, '14'), Nf('cr', 'Creatinine', 'mg/dL', 0.1, 20, '1.6'), Nf('uo', 'Urine output, optional', 'mL/day', 0, 10000, '900', true)],
+    ex: { pf: '180', vent: true, plt: '95', bili: '1.4', cv: '3', gcs: '14', cr: '1.6' },
+    calc: (v, d) => { const rs = v.pf >= 400 ? 0 : v.pf >= 300 ? 1 : v.pf >= 200 ? 2 : !v.vent ? 2 : v.pf >= 100 ? 3 : 4, co = v.plt >= 150 ? 0 : v.plt >= 100 ? 1 : v.plt >= 50 ? 2 : v.plt >= 20 ? 3 : 4, li = v.bili < 1.2 ? 0 : v.bili < 2 ? 1 : v.bili < 6 ? 2 : v.bili < 12 ? 3 : 4, cv = pts(d, v), ne = v.gcs >= 15 ? 0 : v.gcs >= 13 ? 1 : v.gcs >= 10 ? 2 : v.gcs >= 6 ? 3 : 4;
+      let rn = v.cr < 1.2 ? 0 : v.cr < 2 ? 1 : v.cr < 3.5 ? 2 : v.cr < 5 ? 3 : 4; if (isFinite(v.uo)) rn = Math.max(rn, v.uo < 200 ? 4 : v.uo < 500 ? 3 : 0);
+      const s = rs + co + li + cv + ne + rn; return R(s, s >= 12 ? 'Very high' : s >= 8 ? 'High' : s >= 2 ? 'Organ dysfunction' : 'Minimal', s >= 8 ? 'v2' : s >= 2 ? 'v1' : 'v0', (s >= 2 ? 'A rise of 2 or more from baseline with suspected infection meets the definition of sepsis; hospital mortality is over 10%. ' : '') + (s >= 12 ? 'Scores above 11 carry a mortality of more than half.' : s >= 8 ? 'Scores of 8–11 carry a mortality of roughly 15–50%.' : 'Scores under 8 carry a mortality under about 10–15%.'), [['Respiration', String(rs)], ['Coagulation', String(co)], ['Liver', String(li)], ['Circulation', String(cv)], ['Brain', String(ne)], ['Kidney', String(rn)], ['Total', s + ' of 24']]); },
+    how: [['PaO₂/FiO₂', '400 or more: 0 · under 400: 1 · under 300: 2 · under 200 on support: 3 · under 100 on support: 4'], ['Platelets', '150 or more: 0 · under 150: 1 · under 100: 2 · under 50: 3 · under 20: 4'], ['Bilirubin, mg/dL', 'Under 1.2: 0 · 1.2–1.9: 1 · 2–5.9: 2 · 6–11.9: 3 · 12 or more: 4'], ['Circulation', 'MAP under 70: 1 · then by vasopressor dose, 2 to 4'], ['Glasgow coma scale', '15: 0 · 13–14: 1 · 10–12: 2 · 6–9: 3 · under 6: 4'], ['Creatinine, mg/dL', 'Under 1.2: 0 · 1.2–1.9: 1 · 2–3.4: 2 · 3.5–4.9 or urine under 500 mL/day: 3 · 5 or more or urine under 200: 4']],
+    read: [['Rise of 2 or more with infection', 'Sepsis'], ['Under 8', 'Mortality under about 15%'], ['8–11', 'Roughly 15–50%'], ['Over 11', 'More than half']],
+    pearls: ['Score the worst value in each 24 hours. Assume a baseline of zero unless organ dysfunction was known before.', 'Use the Glasgow coma scale the patient would have without sedation.', 'A falling score over the first 48 hours predicts survival better than the admission value.'],
+    src: ['Vincent JL, Moreno R, Takala J, et al. The SOFA (Sepsis-related Organ Failure Assessment) score to describe organ dysfunction/failure. Intensive Care Med 1996;22:707–10.', 'Singer M, Deutschman CS, Seymour CW, et al. The third international consensus definitions for sepsis and septic shock (Sepsis-3). JAMA 2016;315:801–10.', 'Ferreira FL, Bota DP, Bross A, Mélot C, Vincent JL. Serial evaluation of the SOFA score to predict outcome in critically ill patients. JAMA 2001;286:1754–8.'] });
+
+  add('qsofa', { g: 'icu', title: 'qSOFA', short: 'qSOFA', kicker: 'Three bedside signs that an infected patient is likely to do badly',
+    lead: 'Quick SOFA needs no blood tests. Two of three flags a patient outside the ICU as at risk of death or a long ICU stay. It is a prompt to look for organ dysfunction, not a screening test for sepsis.',
+    fields: [B('rr', 'Respiratory rate 22 or more', 1), B('ams', 'Altered mentation', 1), B('sbp', 'Systolic pressure 100 or less', 1)], ex: { rr: true, sbp: true },
+    calc: (v, d) => { const s = pts(d, v); return R(s, s >= 2 ? 'Positive' : 'Negative', s >= 2 ? 'v2' : s === 1 ? 'v1' : 'v0', s >= 2 ? 'Two or more: hospital mortality three- to fourteen-fold higher. Measure lactate, calculate the SOFA score, and treat as sepsis until shown otherwise.' : 'Under two. This does not exclude sepsis: the score misses more than half of cases early on.', [['Score', s + ' of 3']]); },
+    how: [['Each of three signs', '1 point']], read: [['0–1', 'Not flagged'], ['2–3', 'High risk of a poor outcome']],
+    pearls: ['The Surviving Sepsis guideline advises against using it alone to screen: it is specific but insensitive.', 'NEWS2 and SIRS find more sepsis earlier, at the cost of more false alarms.'],
+    src: ['Seymour CW, Liu VX, Iwashyna TJ, et al. Assessment of clinical criteria for sepsis. JAMA 2016;315:762–74.', 'Evans L, Rhodes A, Alhazzani W, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021. Crit Care Med 2021;49:e1063–143.'] });
+
+  add('gcs', { g: 'icu', title: 'Glasgow coma scale', short: 'GCS', kicker: 'Eyes, voice and movement: report the three parts, not just the sum',
+    lead: 'The scale records the best response in each of three components. The motor score carries most of the prognostic information, and the same total can describe very different patients.',
+    fields: [Sf('e', 'Eyes', [['4', '4 · open spontaneously', 4], ['3', '3 · open to voice', 3], ['2', '2 · open to pressure', 2], ['1', '1 · do not open', 1]]), Sf('v', 'Verbal', [['5', '5 · oriented', 5], ['4', '4 · confused', 4], ['3', '3 · words', 3], ['2', '2 · sounds', 2], ['1', '1 · none', 1]]), Sf('m', 'Motor', [['6', '6 · obeys commands', 6], ['5', '5 · localises', 5], ['4', '4 · normal flexion (withdraws)', 4], ['3', '3 · abnormal flexion', 3], ['2', '2 · extension', 2], ['1', '1 · none', 1]])],
+    ex: { e: '2', v: '2', m: '4' },
+    calc: (v, d) => { const s = pts(d, v), e = sel(d, v, 'e'), vb = sel(d, v, 'v'), m = sel(d, v, 'm'); return R(s, s <= 8 ? 'Severe' : s <= 12 ? 'Moderate' : 'Mild', s <= 8 ? 'v2' : s <= 12 ? 'v1' : 'v0', 'E' + e + ' V' + vb + ' M' + m + '. ' + (s <= 8 ? '8 or less: coma. Airway reflexes are unreliable; decide about intubation on the trajectory and the cause, not the number alone.' : s <= 12 ? '9–12: moderate impairment. Repeat hourly; a fall of 2 is a change that needs a cause.' : '13–15: mild impairment.'), [['Total', s + ' of 15']]); },
+    how: [['Eyes', '1 to 4'], ['Verbal', '1 to 5; record T if intubated'], ['Motor', '1 to 6'], ['Stimulus', 'Fingertip pressure, then trapezius pinch or supraorbital notch']], read: [['13–15', 'Mild'], ['9–12', 'Moderate'], ['3–8', 'Severe: coma']],
+    pearls: ['If a component cannot be tested, write NT; do not score it as 1.', 'Sedation, paralysis, aphasia and a swollen eye all invalidate parts of it.', 'Pupils add independent information: the GCS-P subtracts one point for each unreactive pupil.'],
+    src: ['Teasdale G, Jennett B. Assessment of coma and impaired consciousness: a practical scale. Lancet 1974;2:81–4.', 'Teasdale G, Maas A, Lecky F, Manley G, Stocchetti N, Murray G. The Glasgow Coma Scale at 40 years: standing the test of time. Lancet Neurol 2014;13:844–54.'] });
+
+  add('ich', { g: 'icu', title: 'ICH score', short: 'ICH score', kicker: 'Intracerebral haemorrhage: thirty-day mortality from the first scan',
+    lead: 'Five items from the examination and the CT. It was built to standardise communication, and its authors warn against using it alone to limit care.',
+    fields: [Sf('gcs', 'Glasgow coma scale', [['0', '13–15', 0], ['1', '5–12', 1], ['2', '3–4', 2]]), B('vol', 'Volume 30 mL or more', 1), B('ivh', 'Blood in the ventricles', 1), B('inf', 'Infratentorial origin', 1), B('age', 'Age 80 or over', 1)], ex: { gcs: '1', vol: true },
+    calc: (v, d) => { const s = pts(d, v), m = [0, 13, 26, 72, 97, 100, 100][s]; return R(s, s >= 3 ? 'High' : s >= 1 ? 'Intermediate' : 'Low', s >= 3 ? 'v2' : s >= 1 ? 'v1' : 'v0', 'Thirty-day mortality about ' + m + '% in the original cohort. These figures include patients whose care was withdrawn early; guidelines advise full treatment for at least the first day before judging prognosis.', [['Score', s + ' of 6']]); },
+    how: [['Glasgow coma scale', '13–15: 0 · 5–12: 1 · 3–4: 2'], ['Volume', '30 mL or more: 1 (ABC ÷ 2 on the CT)'], ['Intraventricular blood · infratentorial · age 80 or over', '1 each']],
+    read: [['0', '0%'], ['1', '13%'], ['2', '26%'], ['3', '72%'], ['4', '97%'], ['5–6', '100%']],
+    pearls: ['Volume by ABC ÷ 2: the largest diameter, the diameter at right angles to it, and the number of slices times their thickness.', 'A self-fulfilling prophecy is the main bias in every haemorrhage score.'],
+    src: ['Hemphill JC, Bonovich DC, Besmertis L, Manley GT, Johnston SC. The ICH score: a simple, reliable grading scale for intracerebral hemorrhage. Stroke 2001;32:891–7.', 'Greenberg SM, Ziai WC, Cordonnier C, et al. 2022 guideline for the management of patients with spontaneous intracerebral hemorrhage. Stroke 2022;53:e282–361.'] });
+
+  /* ================================================================== kidney and electrolytes */
+  C.ckdepi = (cr, age, sex) => { const f = sex === 'f', k = f ? 0.7 : 0.9, a = f ? -0.241 : -0.302; return 142 * Math.pow(Math.min(cr / k, 1), a) * Math.pow(Math.max(cr / k, 1), -1.2) * Math.pow(0.9938, age) * (f ? 1.012 : 1); };
+  add('egfr', { g: 'kidney', title: 'eGFR and creatinine clearance', short: 'eGFR', kicker: 'CKD-EPI 2021 for staging, Cockcroft-Gault for drug doses',
+    lead: 'The 2021 CKD-EPI equation estimates filtration from creatinine, age and sex, without a term for race. Cockcroft-Gault is older and less accurate but is still what most drug labels were written with.',
+    fields: [Nf('cr', 'Creatinine', 'mg/dL', 0.1, 20, '1.4'), Nf('age', 'Age', 'years', 18, 110, '67'), SEX, Nf('kg', 'Weight, for Cockcroft-Gault', 'kg', 30, 300, '78', true)], ex: { cr: '1.4', age: '67', sex: 'f', kg: '78' },
+    calc: (v) => { const sex = v.sex || 'm', g = Math.round(C.ckdepi(v.cr, v.age, sex)), cg = isFinite(v.kg) ? Math.round((140 - v.age) * v.kg / (72 * v.cr) * (sex === 'f' ? 0.85 : 1)) : null, st = g >= 90 ? 'G1' : g >= 60 ? 'G2' : g >= 45 ? 'G3a' : g >= 30 ? 'G3b' : g >= 15 ? 'G4' : 'G5';
+      return R(g, 'Stage ' + st, g < 30 ? 'v2' : g < 60 ? 'v1' : 'v0', (g >= 60 ? 'Chronic kidney disease only if there is albuminuria or another marker of damage for three months.' : g >= 30 ? 'Moderately reduced. Review doses of renally cleared drugs and avoid nephrotoxins.' : g >= 15 ? 'Severely reduced. Refer to nephrology; plan for replacement therapy.' : 'Kidney failure.') + ' Neither estimate is valid while the creatinine is changing.', [['CKD-EPI 2021', g + ' mL/min/1.73 m²'], ['Cockcroft-Gault', cg === null ? 'needs weight' : cg + ' mL/min']], 'mL/min/1.73 m²'); },
+    how: [['CKD-EPI 2021', '142 × min(Cr/κ, 1)^α × max(Cr/κ, 1)^−1.200 × 0.9938^age × 1.012 if female; κ 0.7 (women) or 0.9 (men); α −0.241 or −0.302'], ['Cockcroft-Gault', '(140 − age) × weight ÷ (72 × creatinine), × 0.85 in women']],
+    read: [['90 or more', 'G1'], ['60–89', 'G2'], ['45–59', 'G3a'], ['30–44', 'G3b'], ['15–29', 'G4'], ['Under 15', 'G5']],
+    pearls: ['In acute kidney injury the creatinine lags by a day or more: assume the true filtration is far lower than the estimate.', 'Low muscle mass (the long-stay ICU patient, cirrhosis, amputation) makes both equations overestimate. Cystatin C helps.', 'For Cockcroft-Gault in obesity, use adjusted body weight.'],
+    src: ['Inker LA, Eneanya ND, Coresh J, et al. New creatinine- and cystatin C–based equations to estimate GFR without race. N Engl J Med 2021;385:1737–49.', 'Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron 1976;16:31–41.'] });
+
+  add('fena', { g: 'kidney', title: 'Fractional excretion of sodium and urea', short: 'FENa', kicker: 'Oliguric kidney injury: is the tubule still holding on to sodium?',
+    lead: 'A kidney that is underperfused but intact reabsorbs sodium avidly. The fractional excretion measures that, and the urea version does the same job when a diuretic has spoiled the sodium.',
+    fields: [Nf('una', 'Urine sodium', 'mEq/L', 1, 300, '18'), Nf('pna', 'Serum sodium', 'mEq/L', 100, 180, '138'), Nf('ucr', 'Urine creatinine', 'mg/dL', 1, 600, '95'), Nf('pcr', 'Serum creatinine', 'mg/dL', 0.1, 20, '2.6'), Nf('uun', 'Urine urea nitrogen, optional', 'mg/dL', 10, 3000, '310', true), Nf('bun', 'Serum urea nitrogen, optional', 'mg/dL', 1, 300, '52', true)],
+    ex: { una: '18', pna: '138', ucr: '95', pcr: '2.6', uun: '310', bun: '52' },
+    calc: (v) => { const fe = r2(v.una * v.pcr / (v.pna * v.ucr) * 100), fu = isFinite(v.uun) && isFinite(v.bun) ? r1(v.uun * v.pcr / (v.bun * v.ucr) * 100) : null;
+      return R(fe, fe < 1 ? 'Sodium-avid' : fe > 2 ? 'Tubular injury pattern' : 'Indeterminate', fe < 1 ? 'v0' : fe > 2 ? 'v2' : 'v1', (fe < 1 ? 'Under 1%: prerenal physiology (volume depletion, heart failure, cirrhosis), though contrast injury, rhabdomyolysis and early obstruction do the same.' : fe > 2 ? 'Over 2%: acute tubular injury, or a diuretic, or chronic kidney disease.' : '1–2%: does not discriminate.') + (fu === null ? '' : ' Fractional excretion of urea ' + fu + '%: ' + (fu < 35 ? 'under 35% supports a prerenal state, even on diuretics.' : fu > 50 ? 'over 50% supports tubular injury.' : 'in the grey zone.')), [['FENa', fe + '%'], ['FEUrea', fu === null ? 'not entered' : fu + '%']], '%'); },
+    how: [['FENa', '(urine Na × serum creatinine) ÷ (serum Na × urine creatinine) × 100'], ['FEUrea', '(urine urea × serum creatinine) ÷ (serum urea × urine creatinine) × 100']],
+    read: [['FENa under 1%', 'Prerenal'], ['FENa over 2%', 'Tubular injury'], ['FEUrea under 35%', 'Prerenal'], ['FEUrea over 50%', 'Tubular injury']],
+    pearls: ['It was validated in oliguria. In a patient passing good volumes it means little.', 'Both perform poorly in sepsis and in chronic kidney disease.', 'The urine sediment (muddy brown casts) is at least as useful.'],
+    src: ['Espinel CH. The FENa test: use in the differential diagnosis of acute renal failure. JAMA 1976;236:579–81.', 'Carvounis CP, Nisar S, Guro-Razuman S. Significance of the fractional excretion of urea in the differential diagnosis of acute renal failure. Kidney Int 2002;62:2223–9.'] });
+
+  add('nagluc', { g: 'kidney', title: 'Sodium corrected for glucose', short: 'Corrected sodium', kicker: 'Hyperglycaemia: what the sodium will be once the glucose is normal',
+    lead: 'Glucose draws water out of cells and dilutes the sodium. The corrected value shows the water deficit hidden behind a normal or low measured sodium in DKA and the hyperosmolar state.',
+    fields: [Nf('na', 'Sodium', 'mEq/L', 100, 180, '128'), Nf('glu', 'Glucose', 'mg/dL', 40, 2000, '720')], ex: { na: '128', glu: '720' },
+    calc: (v) => { const a = r1(v.na + 1.6 * (v.glu - 100) / 100), b = r1(v.na + 2.4 * (v.glu - 100) / 100), osm = Math.round(2 * v.na + v.glu / 18); return R(a, a > 145 ? 'Hypernatraemic underneath' : a < 135 ? 'Truly low' : 'Normal underneath', a > 145 ? 'v2' : a < 135 ? 'v1' : 'v0', (a > 145 ? 'A large free water deficit is hidden: the sodium will rise as the glucose falls. Change to hypotonic fluid once the circulation is restored.' : a < 135 ? 'The sodium is low even allowing for the glucose.' : 'The measured sodium is explained by the glucose.') + ' Effective osmolality ' + osm + ' mOsm/kg' + (osm > 320 ? ', in the hyperosmolar range.' : '.'), [['Factor 1.6 (Katz)', a + ' mEq/L'], ['Factor 2.4 (Hillier)', b + ' mEq/L'], ['Effective osmolality', osm + ' mOsm/kg']], 'mEq/L'); },
+    how: [['Katz', 'Sodium + 1.6 × (glucose − 100) ÷ 100'], ['Hillier', 'Sodium + 2.4 × (glucose − 100) ÷ 100, closer above 400 mg/dL'], ['Effective osmolality', '2 × sodium + glucose ÷ 18']],
+    read: [['Corrected sodium high', 'Free water deficit: hypotonic fluid'], ['Corrected sodium low or normal', 'Isotonic fluid']],
+    pearls: ['The corrected sodium should rise as the glucose falls. If it does not, too much free water is going in: a risk for cerebral oedema.', 'Use the measured sodium for the anion gap.'],
+    src: ['Katz MA. Hyperglycemia-induced hyponatremia: calculation of expected serum sodium depression. N Engl J Med 1973;289:843–4.', 'Hillier TA, Abbott RD, Barrett EJ. Hyponatremia: evaluating the correction factor for hyperglycemia. Am J Med 1999;106:399–403.'] });
+
+  const tbwf = (v) => { const old = v.age >= 65, f = v.sex === 'f'; return f ? (old ? 0.45 : 0.5) : (old ? 0.5 : 0.6); };
+  add('fwd', { g: 'kidney', title: 'Free water deficit', short: 'Water deficit', kicker: 'Hypernatraemia: how much water is missing',
+    lead: 'The deficit is the water needed to bring the sodium back to 140. It is a starting estimate: ongoing losses have to be added, and the sodium rechecked every few hours.',
+    fields: [Nf('na', 'Sodium', 'mEq/L', 141, 200, '158'), Nf('kg', 'Weight', 'kg', 30, 300, '70'), Nf('age', 'Age', 'years', 18, 110, '78'), SEX], ex: { na: '158', kg: '70', age: '78', sex: 'f' },
+    calc: (v) => { const tbw = v.kg * tbwf({ age: v.age, sex: v.sex || 'm' }), def = r1(tbw * (v.na / 140 - 1)), per = r1(tbw * (v.na / (v.na - 10) - 1)), rate = Math.round(per * 1000 / 24 / 5) * 5; return R(def, 'Litres short', v.na >= 160 ? 'v2' : 'v1', 'About ' + def + ' L of water to reach 140. To lower the sodium by 10 mEq/L in a day, give about ' + per + ' L of free water (' + rate + ' mL/h), plus insensible and ongoing losses.', [['Total body water', r1(tbw) + ' L'], ['Deficit to 140', def + ' L'], ['For a fall of 10 in 24 h', per + ' L']], 'L'); },
+    how: [['Deficit', 'Total body water × (sodium ÷ 140 − 1)'], ['Total body water', 'Weight × 0.6 (men), 0.5 (women and older men), 0.45 (older women)']],
+    read: [['Chronic or unknown duration', 'Lower by no more than 10–12 mEq/L a day'], ['Acute, under 48 h', 'Can be corrected faster']],
+    pearls: ['D5W is all free water; 0.45% saline is half.', 'Replace potassium as well: it raises the sodium as sodium does.', 'In diabetes insipidus the urine losses dwarf the deficit; give desmopressin.'],
+    src: ['Adrogué HJ, Madias NE. Hypernatremia. N Engl J Med 2000;342:1493–9.'] });
+
+  add('nainf', { g: 'kidney', title: 'Sodium change per litre of fluid', short: 'Sodium infusate', kicker: 'The Adrogué-Madias formula: what a litre of this fluid will do to the sodium',
+    lead: 'Before starting hypertonic saline or dextrose water, estimate the effect of one litre. The formula treats the body as a closed tank, so it is a first guess that the next sodium level has to confirm.',
+    fields: [Nf('na', 'Serum sodium', 'mEq/L', 95, 200, '112'), Nf('kg', 'Weight', 'kg', 30, 300, '64'), Nf('age', 'Age', 'years', 18, 110, '71'), SEX, Sf('fl', 'Fluid', [['513', '3% saline (513)'], ['154', '0.9% saline (154)'], ['130', 'Lactated Ringer’s (130)'], ['77', '0.45% saline (77)'], ['0', '5% dextrose (0)']]), Nf('k', 'Potassium added to each litre', 'mEq', 0, 80, '0', true), Nf('goal', 'Change wanted in 24 h', 'mEq/L', 1, 12, '6', true)],
+    ex: { na: '112', kg: '64', age: '71', sex: 'f', fl: '513' },
+    calc: (v, d) => { const tbw = v.kg * tbwf({ age: v.age, sex: v.sex || 'm' }), inf = parseFloat(sel(d, v, 'fl')) + (isFinite(v.k) ? v.k : 0), per = r1((inf - v.na) / (tbw + 1)), goal = isFinite(v.goal) ? v.goal : 6;
+      if (Math.abs(per) < 0.05) return R(0, 'No change', 'v1', 'This fluid has the same tonicity as the serum and will not move the sodium.', [['Total body water', r1(tbw) + ' L']], 'mEq/L per litre');
+      const litres = goal / Math.abs(per), rate = Math.round(litres * 1000 / 24);
+      return R(per, per > 0 ? 'Raises the sodium' : 'Lowers the sodium', 'v1', 'One litre changes the sodium by about ' + (per > 0 ? '+' : '') + per + ' mEq/L. For a change of ' + goal + ' in 24 hours: ' + r2(litres) + ' L, or ' + rate + ' mL/h. Recheck the sodium every two to four hours; the formula does not see a water diuresis.', [['Total body water', r1(tbw) + ' L'], ['Per litre', (per > 0 ? '+' : '') + per + ' mEq/L'], ['Rate for ' + goal + ' in 24 h', rate + ' mL/h']], 'mEq/L per litre'); },
+    how: [['Change per litre', '(infusate sodium + infusate potassium − serum sodium) ÷ (total body water + 1)'], ['Total body water', 'Weight × 0.6 (men), 0.5 (women and older men), 0.45 (older women)']],
+    read: [['Chronic hyponatraemia', 'Raise by 4–6 mEq/L in the first day; never more than 8'], ['Severe symptoms', '100–150 mL boluses of 3% saline, up to three']],
+    pearls: ['Overcorrection usually comes from the kidney, not the drip: once the cause is removed, dilute urine pours out. Watch the urine output.', 'If the sodium rises too fast, give desmopressin and dextrose water to bring it back.', 'High-risk patients for osmotic demyelination: sodium under 105, alcohol use, malnutrition, hypokalaemia, liver disease.'],
+    src: ['Adrogué HJ, Madias NE. Hyponatremia. N Engl J Med 2000;342:1581–9.', 'Verbalis JG, Goldsmith SR, Greenberg A, et al. Diagnosis, evaluation, and treatment of hyponatremia: expert panel recommendations. Am J Med 2013;126(suppl 1):S1–42.'] });
+
+  add('cacorr', { g: 'kidney', title: 'Calcium corrected for albumin', short: 'Corrected calcium', kicker: 'A low albumin lowers the total calcium without touching the ionised fraction',
+    lead: 'About 40% of calcium travels bound to albumin. The correction estimates what the total would be at a normal albumin. It is a rough guide, and in the critically ill it is often wrong.',
+    fields: [Nf('ca', 'Calcium', 'mg/dL', 3, 20, '7.6'), Nf('alb', 'Albumin', 'g/dL', 0.5, 6, '2.1')], ex: { ca: '7.6', alb: '2.1' },
+    calc: (v) => { const s = r1(v.ca + 0.8 * (4 - v.alb)); return R(s, s > 10.5 ? 'High' : s < 8.5 ? 'Low' : 'Normal', s > 12 || s < 7.5 ? 'v2' : s > 10.5 || s < 8.5 ? 'v1' : 'v0', (s > 10.5 ? 'Hypercalcaemia after correction.' : s < 8.5 ? 'Still low after correction.' : 'Normal once the albumin is allowed for.') + ' If the answer matters, measure the ionised calcium.', [], 'mg/dL'); },
+    how: [['Formula', 'Calcium + 0.8 × (4 − albumin in g/dL)']], read: [['8.5–10.5 mg/dL', 'Normal'], ['Over 12', 'Symptomatic hypercalcaemia likely'], ['Under 7.5', 'Check the ionised value and the QT']],
+    pearls: ['In ICU patients the corrected value misclassifies about a third against ionised calcium.', 'Alkalaemia lowers the ionised fraction without changing the total: the hyperventilating patient with tingling fingers.'],
+    src: ['Payne RB, Little AJ, Williams RB, Milner JR. Interpretation of serum calcium in patients with abnormal serum proteins. BMJ 1973;4:643–6.', 'Slomp J, van der Voort PHJ, Gerritsen RT, Berk JAM, Bakker AJ. Albumin-adjusted calcium is not suitable for diagnosis of hyper- and hypocalcemia in the critically ill. Crit Care Med 2003;31:1389–93.'] });
+
+  C.osm = (v) => 2 * v.na + v.glu / 18 + v.bun / 2.8 + (isFinite(v.etoh) ? v.etoh / 3.7 : 0);
+  add('osmgap', { g: 'kidney', title: 'Osmolar gap', short: 'Osmolar gap', kicker: 'Something osmotically active that the chemistry panel does not measure',
+    lead: 'The gap between the measured osmolality and the one calculated from sodium, glucose and urea is the screening test for methanol and ethylene glycol when a level will take hours.',
+    fields: [Nf('mosm', 'Measured osmolality', 'mOsm/kg', 200, 500, '338'), Nf('na', 'Sodium', 'mEq/L', 100, 180, '139'), Nf('glu', 'Glucose', 'mg/dL', 20, 2000, '108'), Nf('bun', 'Urea nitrogen', 'mg/dL', 1, 300, '18'), Nf('etoh', 'Ethanol, optional', 'mg/dL', 0, 800, '0', true)],
+    ex: { mosm: '338', na: '139', glu: '108', bun: '18' },
+    calc: (v) => { const c = Math.round(C.osm(v)), g = Math.round(v.mosm - c); return R(g, g > 20 ? 'Markedly raised' : g > 10 ? 'Raised' : 'Normal', g > 20 ? 'v2' : g > 10 ? 'v1' : 'v0', g > 10 ? 'Over 10: an unmeasured osmole. With an anion gap acidosis think methanol or ethylene glycol and treat with fomepizole before the level returns. Also isopropanol and propylene glycol; ketoacidosis, lactic acidosis and renal failure raise it modestly.' : '10 or less. This does not exclude a toxic alcohol taken hours ago: as the parent compound is metabolised the osmolar gap closes and the anion gap opens.', [['Calculated osmolality', c + ' mOsm/kg'], ['Gap', g + ' mOsm/kg']], 'mOsm/kg'); },
+    how: [['Calculated', '2 × sodium + glucose ÷ 18 + urea nitrogen ÷ 2.8 + ethanol ÷ 3.7'], ['Gap', 'Measured − calculated']], read: [['−10 to +10', 'Normal'], ['Over 10', 'Unmeasured osmoles'], ['Over 20–25', 'Toxic alcohol until shown otherwise']],
+    pearls: ['The laboratory must measure by freezing-point depression; vapour-pressure methods miss volatile alcohols.', 'An osmolar gap with ketones and no acidosis is isopropanol.', 'Lorazepam infusions carry propylene glycol: an osmolar gap above 10–12 in a patient on high doses predicts toxicity.'],
+    src: ['Purssell RA, Pudek M, Brubacher J, Abu-Laban RB. Derivation and validation of a formula to calculate the contribution of ethanol to the osmolal gap. Ann Emerg Med 2001;38:653–9.', 'Kraut JA, Xing SX. Approach to the evaluation of a patient with an increased serum osmolal gap and high-anion-gap metabolic acidosis. Am J Kidney Dis 2011;58:480–4.'] });
+
+  /* ================================================================== pages */
+  const T = {}, GTITLE = {}; C.GROUPS.forEach(g => { GTITLE[g[0]] = g[1]; });
+  C.tid = (id) => 'calc_' + id;
+  C.topic = function (id) { const d = C.DEF[id], tbl = (head, rows) => ({ table: { head: head, rows: rows } });
+    return { title: d.title, short: d.short, kicker: d.kicker, blocks: [{ p: d.lead }, { widget: 'calc:' + id },
+      { h: 'How it is scored' }, tbl(['Item', 'Points or formula'], d.how), { h: 'Reading the result' }, tbl(['Result', 'Meaning'], d.read), { h: 'Worth knowing' }, { ul: d.pearls },
+      { note: 'A study aid. It does not store what you enter, and it does not replace the patient in front of you or your hospital’s own protocols.' }, { src: d.src },
+      { find: d.fields.map(f => f.l + (f.o ? ' ' + f.o.map(o => o[1]).join(' ') : '')).join(' · ') }] }; };
+  C.ORDER.forEach(id => { T[C.tid(id)] = C.topic(id); });
+
+  T.calc_start = { title: 'Scores and calculators', short: 'All calculators', kicker: 'The numbers a fellow is asked for on rounds, each with how it is built and where it comes from', blocks: [
+    { p: 'Every calculator here shows its arithmetic: the items, the points, the cut-offs and the paper they come from.' },
+    { widget: 'calcdir' },
+    { note: 'Units are those of US laboratories: mg/dL for creatinine, bilirubin, glucose and urea nitrogen, g/dL for albumin and haemoglobin. Nothing you type is stored or sent anywhere; values last until the page is closed.' },
+    { h: 'Using a score well' },
+    { ul: ['A score answers the question it was built for, in the patients it was built on. PERC is for a patient you already think is low risk; CURB-65 is for pneumonia acquired in the community; the pooled cohort equations are for people with no cardiovascular disease.', 'Most scores are better at one end. Blatchford, PERC and the 4Ts are for ruling out; a high value on each is less informative than a low one.', 'Probabilities quoted with a score come from its original cohort. Read them as an order of magnitude.', 'When the score and your judgement disagree, find out why before following either.'] },
+    { go: [['calc_acid', 'Acid-base analyser', 'a gas and a chemistry panel, worked step by step'], ['calc_meld', 'MELD-Na', 'with MELD 3.0'], ['calc_ascvd', 'ASCVD risk', 'pooled cohort equations'], ['calc_sofa', 'SOFA', 'six organs']] }] };
+
+  const A = (typeof root.PFT_ACID !== 'undefined' && root.PFT_ACID) || (typeof require === 'function' ? require('./acid.js') : null);
+  T.calc_acid = { title: 'Acid-base analyser', short: 'Acid-base', kicker: 'Enter the gas and the chemistry; read the disorders, the expected compensation and the likely causes', blocks: [
+    { p: 'The analyser follows the physiological method used at the bedside. It names the primary disorder, tests whether the compensation is what that disorder should produce (with the bicarbonate and pH expected if a respiratory disorder is acute and if it is chronic), opens the anion gap and corrects it for albumin, runs the delta-delta, and then lists causes, putting first the ones your other numbers point to.' },
+    { widget: 'acid' },
+    { h: 'The rules it applies' },
+    { table: { head: ['Primary disorder', 'Expected compensation'], rows: A.RULES } },
+    { p: 'Reference values: pH 7.40, PaCO₂ 40 mm Hg, bicarbonate 24 mEq/L, anion gap 12 mEq/L at an albumin of 4 g/dL. Compensation moves the pH toward normal and never past it; a pH on the wrong side of 7.40 for the primary disorder means a second disorder.' },
+    { fold: 'Expected pH: the shortcut and why the analyser does not rely on it', blocks: [
+      { p: 'The bedside shortcut says the pH moves 0.08 for every 10 mm Hg of PaCO₂ in an acute respiratory disorder and 0.03 when it is chronic. It is accurate within about 20 mm Hg of normal. Further out it overstates an acute acidosis, because pH is a logarithm and the same change in hydrogen ions moves it less as acidity rises: at a PaCO₂ of 80 the shortcut predicts 7.08, while the human studies put it near 7.15.' },
+      { p: 'So the analyser works out the expected bicarbonate first (the rule the human studies actually measured), converts that to a pH with the Henderson-Hasselbalch equation, and shows the shortcut values beside it for comparison.' }] },
+    { fold: 'The anion gap and the delta-delta', blocks: [
+      { ul: ['Anion gap = sodium − chloride − bicarbonate. Use the measured sodium, not one corrected for glucose.', 'Albumin is the main unmeasured anion. Add 2.5 mEq/L to the gap for every 1 g/dL the albumin is below 4: an ICU patient with an albumin of 2 and a gap of 11 has a corrected gap of 16.', 'Delta ratio = (anion gap − 12) ÷ (24 − bicarbonate). Under 0.4: a normal-gap acidosis. 0.4 to 0.8: gap and normal-gap acidosis together. 0.8 to 2: a gap acidosis alone (ketoacidosis nearer 1, lactic acidosis nearer 1.6). Over 2: a gap acidosis with a metabolic alkalosis, or a bicarbonate that was high beforehand from chronic hypercapnia.', 'Delta gap = (anion gap − 12) − (24 − bicarbonate). Above +6 an alkalosis is hidden; below −6 a normal-gap acidosis is.', 'Corrected bicarbonate = bicarbonate + (anion gap − 12): what the bicarbonate was before the acid arrived. Above 28 means a metabolic alkalosis as well; below 22 a normal-gap acidosis as well.', 'Each of these stacks the error of three or four measurements. A borderline result is not a diagnosis.'] }] },
+    { h: 'Causes by disorder' },
+    { table: { head: ['Disorder', 'Think of'], rows: A.CAUSETABLE } },
+    { h: 'Where it goes wrong' },
+    { ul: ['A venous gas is fine for pH and bicarbonate (pH about 0.03 lower, PCO₂ 4–6 higher in a stable patient) and unreliable for PCO₂ in shock.', 'The bicarbonate on a gas is calculated from pH and PCO₂; the one on the chemistry panel is measured total CO₂ and runs 1–2 higher. More than 3–4 apart means the samples were not drawn together, or one is wrong.', 'A normal pH with an abnormal PCO₂ and bicarbonate is two disorders, not none.', 'A normal anion gap does not exclude lactic acidosis: half of patients with a lactate of 3–5 have a gap in the normal range, more if the albumin is low.', 'The rules describe a steady state. Metabolic compensation for a respiratory change takes two to five days; respiratory compensation takes hours.'] },
+    { note: 'A study aid. The analysis is only as good as the numbers and cannot see the patient; it lists possibilities, not a diagnosis.' },
+    { src: A.SRC },
+    { go: [['calc_osmgap', 'Osmolar gap', 'on its own'], ['calc_aagrad', 'A–a gradient', 'and P/F ratio'], ['vent_start', 'Ventilation', 'changing the PaCO₂'], ['calc_start', 'All calculators', '']] },
+    { find: 'ABG arterial blood gas pH PaCO2 bicarbonate HCO3 anion gap delta-delta delta ratio Winters formula compensation expected pH acute chronic respiratory acidosis alkalosis metabolic acidosis alkalosis osmolar gap urine anion gap urine chloride lactate aetiology etiology causes HAGMA NAGMA GOLDMARK MUDPILES' }] };
+
+  const groups = [{ title: 'Start', ids: ['calc_start'] }, { title: 'Acid-base', ids: ['calc_acid'] }].concat(C.GROUPS.map(g => ({ title: g[1], ids: C.ORDER.filter(id => C.DEF[id].g === g[0]).map(C.tid) })));
+  C.topics = T; C.groups = groups; C.count = Object.keys(T).length; C.GTITLE = GTITLE;
+  if (typeof module !== 'undefined' && module.exports) module.exports = C;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* Real recordings: short strips from the sample records distributed with the WFDB Python package (MIT-LCP, MIT licence), which come from PhysioNet:
    the MIMIC Database (record 041: ECG, arterial and pulmonary artery pressure, respiration), the MIMIC-III Waveform Database Matched Subset
    (s00001, record 3975656: a radial arterial line being zeroed and flushed, then its trace) and the Physiologic Response to Changes in Posture
@@ -30202,6 +31021,132 @@ function rsiWidget(kind) {
   return null;
 }
 
+/* ------------------------------------------------------------------ scores and calculators: the widgets
+   calc:<id>  one calculator (fields, live result, Example and Clear)     calcdir  the directory, with a filter
+   acid       the acid-base analyser: inputs, the reading, a PaCO2–bicarbonate map, the steps, the causes.
+   Everything typed lives in CKS for the session and nowhere else. */
+const CK = window.PFT_CALC, AB = window.PFT_ACID;
+const CKS = { v: {}, ab: {} };
+
+function calcWidget(kind) {
+  if (kind === 'calcdir') return calcDirFig();
+  if (kind === 'acid') return acidFig();
+  if (kind.indexOf('calc:') === 0 && CK.DEF[kind.slice(5)]) return calcFig(kind.slice(5));
+  return null;
+}
+/* "Bilirubin", "INR" → "bilirubin, INR": lower-case a label unless it opens with an abbreviation */
+const ckWord = (s) => { s = s.replace(/, (optional|for .*|if .*)$/, ''); return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; };
+const ckJoin = (a) => { a = a.map(ckWord); return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+const ckRows = (rows, cls) => h('dl', { class: cls || 'ck-rows' }, rows.reduce((a, x) => a.concat([h('dt', { text: x[0] }), h('dd', { text: x[1] })]), []));
+
+/* -------------------------------------------------------------------- one calculator */
+function calcFig(id) {
+  const def = CK.DEF[id], st = CKS.v[id] || (CKS.v[id] = {});
+  const out = h('div', { class: 'ck-out', 'data-ck-out': id, 'aria-live': 'polite' });
+  const paint = () => { const r = CK.run(id, st); out.removeAttribute('data-val'); out.removeAttribute('data-cls');
+    if (r.need) { out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', text: 'Enter ' + ckJoin(r.need) + '.' })]); return; }
+    if (r.error) { out.setAttribute('data-state', 'error'); evFill(out, [h('p', { class: 'pr-err', text: r.error + '.' })]); return; }
+    out.setAttribute('data-state', 'ok'); out.setAttribute('data-val', String(r.val)); out.setAttribute('data-cls', r.cls);
+    evFill(out, [h('div', { class: 'ck-res' }, [h('div', { class: 'ck-val' }, [h('b', { text: String(r.val) }), r.unit ? h('span', { text: r.unit }) : null]), h('span', { class: 'ck-band ' + r.cls, 'data-ck-band': r.cls, text: r.band })]),
+      h('p', { class: 'ck-text', text: r.text }), r.extra.length ? ckRows(r.extra) : null]); };
+  const field = (f) => {
+    if (f.t === 'n') { const iid = uid('ck');
+      return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: f.l }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f.id] === undefined ? '' : String(st[f.id]), placeholder: f.ph || '', 'data-ck-in': f.id, autocomplete: 'off', oninput: (e) => { st[f.id] = e.target.value; paint(); } }), f.u ? h('span', { class: 'ck-u', text: f.u }) : null])]); }
+    if (f.t === 'b') return h('button', { type: 'button', class: 'ck-b', 'aria-pressed': String(!!st[f.id]), 'data-ck-b': f.id, onclick: (e) => { st[f.id] = !st[f.id]; e.currentTarget.setAttribute('aria-pressed', String(st[f.id])); paint(); } },
+      [h('span', { class: 'ck-box', 'aria-hidden': 'true' }), h('span', { class: 'ck-bl', text: f.l }), f.p ? h('span', { class: 'ck-p', text: (f.p > 0 ? '+' : '−') + Math.abs(f.p) }) : null]);
+    const cur = String(CK.opt(f, st)[0]);
+    if (f.o.length <= 3 && f.o.every(o => o[1].length <= 14)) return h('div', { class: 'ck-f ck-segf', 'data-ck-seg': f.id }, [h('span', { class: 'ck-lab', text: f.l }), rsSeg(f.l, 'data-ck-o', f.o.map(o => [String(o[0]), o[1]]), cur, (x) => { st[f.id] = x; paint(); })]);
+    const sid = uid('ck'), sel = h('select', { id: sid, 'data-ck-s': f.id, onchange: (e) => { st[f.id] = e.target.value; paint(); } }, f.o.map(o => h('option', { value: String(o[0]), text: o[1] }))); sel.value = cur;
+    return h('div', { class: 'ck-f ck-self' }, [h('label', { for: sid, text: f.l }), sel]);
+  };
+  const nums = def.fields.filter(f => f.t !== 'b'), ticks = def.fields.filter(f => f.t === 'b');
+  const fig = h('figure', { class: 'an-fig pr-fig ck-fig', 'data-ck': id });
+  const again = (vals) => { CKS.v[id] = vals; fig.replaceWith(calcFig(id)); };
+  evFill(fig, [nums.length ? h('div', { class: 'ck-grid' }, nums.map(field)) : null, ticks.length ? h('div', { class: 'ck-list' + (ticks.length > 5 ? ' two' : '') }, ticks.map(field)) : null, out,
+    h('div', { class: 'ck-acts' }, [Object.keys(def.ex).length ? h('button', { type: 'button', class: 'btn sm', 'data-ck-ex': id, text: 'Example', onclick: () => again(Object.assign({}, def.ex)) }) : null, h('button', { type: 'button', class: 'btn sm quiet', 'data-ck-clear': id, text: 'Clear', onclick: () => again({}) })])]);
+  paint();
+  return fig;
+}
+
+/* -------------------------------------------------------------------- the directory */
+function calcDirFig() {
+  const fig = h('figure', { class: 'an-fig pr-fig pr-dir ck-dir', 'data-ck-dir': String(CK.ORDER.length) });
+  const row = (tid, title, sub, words) => h('button', { type: 'button', class: 'ix-row', 'data-ck-go': tid, 'data-ck-text': (title + ' ' + sub + ' ' + (words || '')).toLowerCase(), onclick: () => setMode('learn', { topic: tid }) }, [h('span', { class: 'ix-tx' }, [h('span', { class: 'ix-t', text: title }), h('span', { class: 'ix-s', text: sub })])]);
+  const sec = (title, rows) => h('section', { class: 'pr-dir-g' }, [h('h4', { text: title }), h('div', { class: 'ix-list' }, rows)]);
+  const secs = [sec('Acid-base', [row('calc_acid', 'Acid-base analyser', 'A gas and a chemistry panel, worked step by step to the likely causes', 'abg anion gap delta winters compensation ph')])]
+    .concat(CK.GROUPS.map(g => sec(g[1], CK.ORDER.filter(id => CK.DEF[id].g === g[0]).map(id => row(CK.tid(id), CK.DEF[id].title, CK.DEF[id].kicker, CK.DEF[id].short + ' ' + g[1] + ' ' + CK.DEF[id].lead)))));
+  const none = h('p', { class: 'ck-none', text: 'Nothing matches. Try another word.' }); none.hidden = true;
+  const filter = (q) => { q = q.trim().toLowerCase(); let n = 0;
+    secs.forEach(s => { let m = 0; s.querySelectorAll('.ix-row').forEach(r => { const ok = !q || q.split(/\s+/).every(w => r.getAttribute('data-ck-text').indexOf(w) >= 0); r.hidden = !ok; if (ok) m++; }); s.hidden = !m; n += m; });
+    none.hidden = n > 0; fig.setAttribute('data-ck-shown', String(n)); };
+  const qid = uid('ck');
+  evFill(fig, [h('div', { class: 'ck-find' }, [h('label', { for: qid, text: 'Find a calculator' }), h('input', { type: 'search', id: qid, 'data-ck-q': '1', placeholder: 'MELD, embolism, sodium…', autocomplete: 'off', oninput: (e) => filter(e.target.value) })])].concat(secs, [none]));
+  fig.setAttribute('data-ck-shown', String(CK.ORDER.length + 1));
+  return fig;
+}
+
+/* -------------------------------------------------------------------- the acid-base analyser */
+/* PaCO2 against bicarbonate: lines of equal pH fan out from the origin; each band is where one simple disorder should sit */
+function acidMap(o) {
+  const W = 360, H = 272, L = 36, R = 26, T = 20, B = 30, kx = (W - L - R) / 90, ky = (H - T - B) / 50, x = (p) => L + (Math.min(100, Math.max(10, p)) - 10) * kx, y = (b) => H - B - Math.min(50, Math.max(0, b)) * ky;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'ab-map', role: 'img', 'aria-label': 'PaCO2 ' + Math.round(o.v.pco2) + ' and bicarbonate ' + Math.round(o.hco3) + ' plotted against the bands expected for each simple acid-base disorder' });
+  const el = (tag, attrs, text) => rsEl(svg, tag, attrs, text), pt = (p, b) => x(p).toFixed(1) + ',' + y(b).toFixed(1);
+  [10, 20, 30, 40, 50].forEach(b => { el('line', { x1: L, x2: W - R, y1: y(b), y2: y(b), class: 'cm-grid' }); el('text', { x: L - 5, y: y(b) + 3.5, class: 'cm-ax', 'text-anchor': 'end' }, String(b)); });
+  [20, 40, 60, 80, 100].forEach(p => { el('line', { x1: x(p), x2: x(p), y1: T, y2: H - B, class: 'cm-grid' }); el('text', { x: x(p), y: H - B + 13, class: 'cm-ax', 'text-anchor': 'middle' }, String(p)); });
+  el('text', { x: (L + W - R) / 2, y: H - 3, class: 'cm-ax', 'text-anchor': 'middle' }, 'PaCO₂, mm Hg');
+  el('text', { x: 10, y: (T + H - B) / 2, class: 'cm-ax', 'text-anchor': 'middle', transform: 'rotate(-90 10 ' + (T + H - B) / 2 + ')' }, 'Bicarbonate, mEq/L');
+  /* lines of equal pH, labelled in the margin where each leaves the plot */
+  [7.0, 7.2, 7.4, 7.6].forEach(ph => { const k = 0.03 * Math.pow(10, ph - 6.1), pe = Math.min(100, 50 / k), top = pe < 100; el('line', { x1: x(10), y1: y(10 * k), x2: x(pe), y2: y(pe * k), class: 'ab-iso' + (ph === 7.4 ? ' mid' : '') });
+    el('text', { x: top ? x(pe) : W - R + 3, y: top ? T - 6 : y(100 * k) + 3.5, class: 'cm-ax ab-isot', 'text-anchor': top ? 'middle' : 'start' }, (top ? 'pH ' : '') + ph.toFixed(1)); });
+  const band = (cls, pts, title) => { const g = el('polygon', { points: pts.map(q => pt(q[0], q[1])).join(' '), class: 'ab-band ' + cls }); rsEl(g, 'title', {}, title); };
+  band('met', [[1.5 * 4 + 6, 4], [1.5 * 22 + 6, 22], [1.5 * 22 + 10, 22], [1.5 * 4 + 10, 4]], 'Metabolic acidosis: PaCO2 = 1.5 × bicarbonate + 8, ± 2');
+  band('met', [[0.7 * 26 + 15, 26], [0.7 * 48 + 15, 48], [0.7 * 48 + 25, 48], [0.7 * 26 + 25, 26]], 'Metabolic alkalosis: PaCO2 = 0.7 × bicarbonate + 20, ± 5');
+  band('resp acute', [[45, 22.5], [100, 28], [100, 32], [45, 26.5]], 'Acute respiratory acidosis: bicarbonate rises 1 per 10 mm Hg');
+  band('resp', [[45, 22.75], [100, 42], [100, 48], [45, 28.75]], 'Chronic respiratory acidosis: bicarbonate rises 3.5 per 10 mm Hg');
+  band('resp acute', [[35, 21], [12, 16.4], [12, 20.4], [35, 25]], 'Acute respiratory alkalosis: bicarbonate falls 2 per 10 mm Hg');
+  band('resp', [[35, 19], [12, 9.8], [12, 15.8], [35, 25]], 'Chronic respiratory alkalosis: bicarbonate falls 4 per 10 mm Hg');
+  const box = el('rect', { x: x(35), y: y(26), width: x(45) - x(35), height: y(22) - y(26), class: 'ab-norm' }); rsEl(box, 'title', {}, 'Normal: PaCO2 35–45, bicarbonate 22–26');
+  /* labels: along the two hypercapnia bands, beside the others */
+  const along = (text, p, b, slope) => { const cx = x(p), cy = y(b) + 3.5; el('text', { x: cx, y: cy, class: 'cm-tx ab-lab', 'text-anchor': 'middle', transform: 'rotate(' + (-Math.atan(slope * ky / kx) * 180 / Math.PI).toFixed(1) + ' ' + cx.toFixed(1) + ' ' + y(b).toFixed(1) + ')' }, text); };
+  along('Chronic respiratory acidosis', 74, 35.9, 0.35); along('Acute respiratory acidosis', 76, 27.6, 0.1);
+  [['Metabolic alkalosis', 41, 40, 'end'], ['Metabolic acidosis', 25, 2.2, 'start'], ['Respiratory', 11, 31, 'start'], ['alkalosis', 11, 28.2, 'start']].forEach(t => el('text', { x: x(t[1]), y: y(t[2]), class: 'cm-tx ab-lab', 'text-anchor': t[3] }, t[0]));
+  const g = el('circle', { cx: x(o.v.pco2), cy: y(o.hco3), r: 5.5, class: 'ab-pt', 'data-ab-pt': Math.round(o.v.pco2) + ',' + Math.round(o.hco3) }); rsEl(g, 'title', {}, 'This gas: PaCO2 ' + o.v.pco2 + ', bicarbonate ' + o.hco3 + ', pH ' + o.v.ph);
+  return svg;
+}
+/* the measured pH between the values an acute and a chronic respiratory disorder would give */
+function acidScale(o) {
+  const c = o.comp, ph = o.v.ph; if (!c || !(c.kind === 'racid' || c.kind === 'ralk') || Math.abs(c.phA - c.phC) < 0.04) return null;
+  const lo0 = Math.min(c.phA, c.phC, ph), hi0 = Math.max(c.phA, c.phC, ph), pad = (hi0 - lo0) * 0.12 + 0.02, lo = lo0 - pad, hi = hi0 + pad, W = 360, x = (p) => 14 + (p - lo) / (hi - lo) * (W - 28);
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' 74', class: 'ab-scale', role: 'img', 'data-ab-scale': ph.toFixed(2), 'aria-label': 'Measured pH ' + ph.toFixed(2) + '; expected ' + c.phA.toFixed(2) + ' if acute and ' + c.phC.toFixed(2) + ' if chronic' });
+  const el = (tag, attrs, text) => rsEl(svg, tag, attrs, text), left = c.phA < c.phC;
+  el('line', { x1: x(lo), x2: x(hi), y1: 38, y2: 38, class: 'ab-rail' }); el('line', { x1: x(c.phA), x2: x(c.phC), y1: 38, y2: 38, class: 'ab-span' });
+  [[c.phA, 'If acute ', left], [c.phC, 'If chronic ', !left]].forEach(t => { el('line', { x1: x(t[0]), x2: x(t[0]), y1: 31, y2: 45, class: 'ab-tick' }); el('text', { x: x(t[0]) + (t[2] ? 3 : -3), y: 62, class: 'cm-tx', 'text-anchor': t[2] ? 'end' : 'start' }, t[1] + t[0].toFixed(2)); });
+  el('circle', { cx: x(ph), cy: 38, r: 6, class: 'ab-pt' });
+  const mx = x(ph); el('text', { x: Math.min(W - 6, Math.max(6, mx)), y: 20, class: 'cm-tx ab-meas', 'text-anchor': mx < 70 ? 'start' : mx > W - 70 ? 'end' : 'middle' }, 'Measured ' + ph.toFixed(2));
+  return svg;
+}
+function acidFig() {
+  const st = CKS.ab, fig = h('figure', { class: 'an-fig pr-fig ab-fig', 'data-ab': '1' }), out = h('div', { class: 'ab-out', 'data-ab-out': '1', 'aria-live': 'polite' });
+  const paint = () => { const o = AB.analyse(st); ['data-ab-sum', 'data-ab-ids'].forEach(a => out.removeAttribute(a));
+    if (o.need) { out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', text: 'Enter a pH and a PaCO₂ to begin, or pick an example.' })]); return; }
+    if (o.error) { out.setAttribute('data-state', 'error'); evFill(out, [h('p', { class: 'pr-err', text: o.error + '.' })]); return; }
+    out.setAttribute('data-state', 'ok'); out.setAttribute('data-ab-sum', o.summary); out.setAttribute('data-ab-ids', o.disorders.map(d => d.id).join(','));
+    const steps = o.steps.map((s, i) => h('li', { class: 'ab-step ' + s.cls, 'data-ab-step': s.k, 'data-ab-big': s.big }, [h('div', { class: 'ab-sh' }, [h('span', { class: 'ab-n', text: String(i + 1) }), h('h5', { text: s.title }), h('span', { class: 'ck-band ' + s.cls, text: s.big })]),
+      h('p', { text: s.text }), s.k === 'comp' ? acidScale(o) : null, s.rows.length ? ckRows(s.rows, 'ck-rows ab-rows') : null]));
+    const causes = o.causes.map(c => h('section', { class: 'ab-cause', 'data-ab-cause': c.id }, [h('h5', { text: c.title }), h('p', { class: 'ab-lead', text: c.lead }),
+      h('ul', { class: 'ab-items' }, c.items.map(it => h('li', { class: 'ab-item' + (it.hit ? ' hit' : ''), 'data-ab-hit': it.hit ? '1' : '0' }, [h('b', { text: it.t }), it.hit ? h('span', { class: 'ab-why', text: it.why }) : null, h('span', { class: 'ab-d', text: it.d })])))]));
+    evFill(out, [h('div', { class: 'ab-sum ' + (o.disorders.length ? (o.disorders.length > 1 ? 'v2' : 'v1') : 'v0') }, [h('i', { text: o.disorders.length > 1 ? 'Reading · ' + o.disorders.length + ' disorders' : 'Reading' }), h('b', { text: o.summary }), o.pattern ? h('span', { text: o.pattern }) : null]),
+      h('div', { class: 'ab-two' }, [h('div', { class: 'ab-mapbox' }, [acidMap(o), h('p', { class: 'pr-cap', text: 'The dot is this gas. Inside one band it fits that disorder alone; between bands or outside them, more than one is at work. Blue bands are metabolic, orange respiratory (dashed when acute, solid when chronic); the green box is normal. The fine lines are equal pH.' })]), h('ol', { class: 'ab-steps' }, steps)]),
+      causes.length ? h('h4', { class: 'ab-h', text: 'Possible causes' }) : null, causes.length ? h('p', { class: 'ab-note', text: 'Causes your other numbers point to are marked and listed first.' }) : null, causes.length ? h('div', { class: 'ab-causes' }, causes) : null,
+      o.hints.length ? h('div', { class: 'ab-hints', 'data-ab-hints': String(o.hints.length) }, [h('i', { text: 'To take it further' }), h('ul', {}, o.hints.map(t => h('li', { text: t })))]) : null]); };
+  const again = (vals, ex) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, vals); st.__ex = ex || ''; fig.replaceWith(acidFig()); };
+  const input = (f) => { const iid = uid('ab'); return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: f[1] }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f[0]] === undefined ? '' : String(st[f[0]]), placeholder: f[5] || '', 'data-ab-in': f[0], autocomplete: 'off', oninput: (e) => { st[f[0]] = e.target.value; paint(); } }), f[2] ? h('span', { class: 'ck-u', text: f[2] }) : null])]); };
+  evFill(fig, [h('div', { class: 'ab-ex' }, [h('span', { class: 'ck-lab', text: 'Examples' })].concat(AB.EXAMPLES.map(x => h('button', { type: 'button', class: 'ch', 'aria-pressed': String(st.__ex === x.id), 'data-ab-ex': x.id, text: x.label, onclick: () => again(Object.assign({}, x.v), x.id) })), [h('button', { type: 'button', class: 'btn sm quiet', 'data-ab-clear': '1', text: 'Clear', onclick: () => again({}) })])),
+    h('div', { class: 'ab-groups' }, AB.FIELDS.map(g => h('fieldset', { class: 'ab-g', 'data-ab-g': g.g }, [h('legend', { text: g.title }), h('div', { class: 'ck-grid' }, g.f.map(input)), h('p', { class: 'ab-hint', text: g.hint })]))), out]);
+  paint();
+  return fig;
+}
+
 
 /* ========================================================================== Learn
    A reading section: topics from window.PFT_EDU, each ending with the glossary entries that belong to it. */
@@ -30219,7 +31164,8 @@ const LEARN_CATS = [
   { id: 'monitor', title: 'Bedside monitoring', topics: window.PFT_MONITOR.topics, groups: window.PFT_MONITOR.groups },
   { id: 'ecg', title: 'Cardiac conduction & ECG', topics: Object.assign({}, ECG.topics, (window.PFT_COND || { topics: {} }).topics, (window.PFT_LEADS || { topics: {} }).topics), groups: ECG.groups.concat((window.PFT_COND || { groups: [] }).groups, (window.PFT_LEADS || { groups: [] }).groups) },
   { id: 'cancer', title: 'Lung nodules & cancer screening', topics: NOD.topics, groups: NOD.groups },
-  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups }
+  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups },
+  { id: 'calc', title: 'Scores & calculators', topics: window.PFT_CALC.topics, groups: window.PFT_CALC.groups }
 ];
 function learnCatOf(topic) { return LEARN_CATS.filter(c => c.topics[topic])[0] || LEARN_CATS[0]; }
 
@@ -30320,7 +31266,7 @@ function eduBlocks(id, topic) {
     if (b.table) { out.push(eduTable(b.table)); }
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });
@@ -30678,6 +31624,7 @@ const HOME_AREAS = [
 function homeIcon(kind) {
   const svg = sv('svg', { viewBox: '0 0 64 48', class: 'ht-icon', 'aria-hidden': 'true' });
   const p = (d, cls) => svg.appendChild(sv('path', { d: d, class: cls || 'hi-line' }));
+  if (kind === 'calc') { p('M14 6 H50 V42 H14 Z', 'hi-fill'); p('M20 12 H44 V20 H20 Z', 'hi-line'); [[22, 27], [32, 27], [42, 27], [22, 35], [32, 35]].forEach(q => p('M' + (q[0] - 2) + ' ' + q[1] + ' h4', 'hi-line')); p('M42 33 v5 M39.5 35.5 h5', 'hi-line'); }
   if (kind === 'loop') { p('M8 40 L8 8', 'hi-axis'); p('M8 40 L58 40', 'hi-axis'); p('M12 40 C 14 12 30 6 44 14 C 52 20 56 34 56 40 C 48 44 20 44 12 40 Z', 'hi-fill'); p('M12 40 C 14 12 30 6 44 14 C 52 20 56 34 56 40', 'hi-line hi-anim'); }
   if (kind === 'lungs') { p('M32 6 L32 20', 'hi-line'); p('M32 20 L22 28 M32 20 L42 28', 'hi-line'); p('M28 22 C 14 22 8 34 10 44 L26 44 C 30 44 30 36 28 22 Z', 'hi-fill'); p('M36 22 C 50 22 56 34 54 44 L38 44 C 34 44 34 36 36 22 Z', 'hi-fill'); }
   if (kind === 'vent') { p('M6 36 L14 36 L14 12 L26 12 L26 36 L40 36 C 46 36 48 30 48 24', 'hi-line hi-anim'); p('M6 44 L58 44', 'hi-axis'); p('M50 36 L58 36', 'hi-line'); }
@@ -30706,7 +31653,7 @@ function homeTile(o) {
   return h('div', { class: 'ht' + (o.kind ? ' ' + o.kind : ''), 'data-home-tile': o.id, 'data-home-setting': o.setting || null, role: 'link', tabindex: '0', 'aria-label': o.title,
     onclick: () => o.go(), onkeydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.go(); } } }, [head, sub, linkEls]);
 }
-const HOME_ORDER = [['interpret', 'clinic'], ['pft', 'clinic'], ['cancer', 'clinic'], ['airway', 'bronch'], ['proc', 'bedside'], ['vent', 'icu'], ['ecmo', 'icu'], ['hemo', 'icu'], ['hl', 'icu'], ['drips', 'icu'], ['monitor', 'icu'], ['ecg', 'icu'], ['echo', 'probe']];
+const HOME_ORDER = [['interpret', 'clinic'], ['calc', 'bedside'], ['pft', 'clinic'], ['cancer', 'clinic'], ['airway', 'bronch'], ['proc', 'bedside'], ['vent', 'icu'], ['ecmo', 'icu'], ['hemo', 'icu'], ['hl', 'icu'], ['drips', 'icu'], ['monitor', 'icu'], ['ecg', 'icu'], ['echo', 'probe']];
 const HOME_SETTING = { clinic: 'Clinic', bronch: 'Bronchoscopy suite', bedside: 'Bedside', icu: 'ICU', probe: 'With the probe', record: 'The record' };
 function homeProgress(goLearn) {
   const chips = [];
@@ -30727,6 +31674,9 @@ function stepHome() {
   const areaTile = (id, setting) => {
     if (id === 'interpret') return homeTile({ id: 'interpret', setting: setting, tag: HOME_SETTING[setting], kind: 'tool', icon: 'loop', title: 'PFT interpreter', badge: 'tool', sub: 'Enter a study — spirometry, lung volumes, DLCO, challenge tests, 6MWD — and get a clinic-ready reading in the ERS/ATS 2022 language, with the prior for comparison.', go: goCase,
       links: [['case', 'New case', () => { priorAdded = false; loadState(freshState(), 'ctx'); }], ['examples', 'Worked examples', goLearn('examples')], ['bank', 'Case bank', () => setMode('bank')], ['basics', 'How it reads', goLearn('basics')]] });
+    if (id === 'calc') { const n = window.PFT_CALC.ORDER.length;
+      return homeTile({ id: 'calc', setting: setting, tag: HOME_SETTING[setting], kind: 'tool calc', icon: 'calc', title: 'Scores & calculators', badge: 'tool', sub: 'An acid-base analyser that works a gas through to its likely causes, and ' + n + ' scores with their arithmetic and sources: MELD-Na, Child-Pugh, ASCVD, Wells, SOFA, eGFR and the rest.', go: goLearn('calc_start'),
+        links: [['calc_acid', 'Acid-base', goLearn('calc_acid')], ['calc_meld', 'MELD-Na', goLearn('calc_meld')], ['calc_ascvd', 'ASCVD', goLearn('calc_ascvd')], ['calc_start', 'All ' + n, goLearn('calc_start')]] }); }
     const a = HOME_AREAS.filter(x => x.id === id)[0]; if (!a) return null;
     const cat = LEARN_CATS.filter(c => c.id === a.id)[0]; if (!cat) return null;
     const first = cat.groups[0].ids[0];
@@ -30755,7 +31705,7 @@ function stepHome() {
     homeTile({ id: 'boards', setting: 'record', tag: HOME_SETTING.record, kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
   ]);
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Labs and scenarios' }), h('div', { class: 'home-chips' }, [
-    ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['proc_start', 'Procedure checklists'], ['rsi_dose', 'RSI drug doses'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
+    ['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['proc_start', 'Procedure checklists'], ['rsi_dose', 'RSI drug doses'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
   ].filter(x => LEARN_CATS.some(c => c.topics[x[0]])).map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x[0], text: x[1], onclick: goLearn(x[0]) })))]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, h('h3', { class: 'home-h', text: 'Areas' }), grid, h('h3', { class: 'home-h', text: 'The record' }), record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
