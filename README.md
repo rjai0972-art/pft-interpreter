@@ -81,7 +81,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.15)
+## How the reading is built (version 8.16)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -625,6 +625,32 @@ corrected for glucose, free water deficit, the Adrogue-Madias infusate formula, 
 osmolar gap. Each page has the inputs, a live result with its band, how it is scored, how to read it, what is
 worth knowing and the source papers. Units are those of US laboratories. Nothing typed is stored: values last
 for the session and go nowhere. The formulas were checked against their sources, the pooled cohort equations
-against the guideline's worked example. `extras/` holds a reworked Anki deck
+against the guideline's worked example.
+
+Version 8.16 reshapes **Procedures** from one long list into a tree. The area opens on eight rows: **Before you
+start** (the shared introduction: time-out, checklist, local anaesthetic, bleeding risk) and seven groups, each
+saying what it holds: Lines and access, Airway, Pleura, Bronchoscopy, Abdomen and spine, Heart, At the bedside.
+A group opens its own page, where every procedure is a card with its sites as chips (internal jugular, subclavian
+or femoral for a central line; radial, femoral, axillary or dorsalis pedis for an arterial line), and a chip opens
+the procedure with that site already chosen. Lines and access adds two tables: which line for the job, and the
+three central veins side by side. The side rail opens only the group you are in, every page carries a breadcrumb
+(Procedures > Lines and access), and the back arrow goes up one level.
+**Intubation is now one page.** The twelve RSI pages became fifteen numbered steps of *Tracheal intubation* that
+open in place, in the order the procedure runs: assess, preoxygenate, blood pressure, the plan and kit, induction
+agent, paralytic, doses, laryngoscopy, confirmation, the failed airway, special situations, the trials, the
+checklist and the one-page sheet, under the nine-stop timeline. Every tool from the old pages is in its step.
+Old links, search hits and remembered visits open the right step.
+The **Intubation buddy** takes sex, height and weight (cm or inches, kg or pounds), optional vital signs, the
+situation (no lung disease, ARDS, asthma or COPD, metabolic acidosis, brain injury) and four switches (in shock,
+difficult anatomy expected, bronchoscopy likely, no succinylcholine). It returns one plan: a seven-line briefing
+to read aloud; induction agent and paralytic in mg and mL on the weight each drug follows, halved for induction
+in shock; sugammadex and the two push-dose pressors; tube size and a size smaller; depth at the teeth by height
+(height in cm / 10 + 4) with the 21/23 rule beside it; blade (standard video blade size 3, size 4 from 185 cm,
+hyperangulated when difficult anatomy is expected); rescue device (i-gel by the maker's weight bands) and
+front-of-neck kit; first ventilator settings from predicted body weight (tidal volume, rate, minute ventilation,
+PEEP, FiO2, I:E, with the goals and what to watch for in that situation); and fentanyl, propofol and ketamine for
+the first hour as pump rates. Warnings appear for hypoxaemia, a shock index above 0.8, a pH under 7.2, a BMI of
+35 or more, and a hypertensive brain injury. The plan saves as a one-page sheet with no patient identifiers, and
+nothing typed is stored. `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
 dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).

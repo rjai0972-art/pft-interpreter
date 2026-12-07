@@ -164,6 +164,7 @@ function renderViews() {
 }
 function setMode(m, opts) {
   mode = m; opts = opts || {};
+  if (m === 'learn' && opts.topic) { const al = ((window.PFT_PROC || {}).alias || {})[opts.topic]; if (al) opts = Object.assign({}, opts, { topic: al[0], term: opts.term || al[1] }); }   // a page that became a section of another
   if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; learnIndex = !!opts.index; if (!learnIndex) rememberVisit(learnTopic); }
   render(); window.scrollTo(0, 0);
   const mm = $('main'); if (mm) mm.focus({ preventScroll: true });

@@ -13,34 +13,37 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (sel) => pg.locator(sel).count(), attr: (sel, a) => pg.getAttribute(sel, a),
     over: () => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    go: async (t) => { await pg.evaluate((x) => window.__pft.setMode('learn', { topic: x }), t); await pg.waitForSelector('.learn-body[data-topic="' + t + '"]'); await pg.waitForTimeout(90); },
+    // v8.16: the twelve pages are sections of the intubation page; an old id opens its section
+    go: async (t) => { const to = await pg.evaluate((x) => { const a = (window.PFT_PROC.alias || {})[x]; window.__pft.setMode('learn', { topic: x }); return a ? a[0] : x; }, t); await pg.waitForSelector('.learn-body[data-topic="' + to + '"]'); await pg.waitForTimeout(140); },
     type: async (sel, v) => { await pg.fill(sel, v); await pg.waitForTimeout(40); } });
   const D = mk(page);
   await page.goto(FILE); await page.waitForSelector('[data-home]');
   const IDS = await page.evaluate(() => window.PFT_RSI.ORDER);
 
   // ================================================================ where it lives
-  ok(/^36 topics$/.test(await D.txt('[data-home-tile="proc"] .ht-n')) && await D.count('[data-home-tile="proc"] [data-home-link="rsi_start"]') === 1 && await D.count('[data-home-lab="rsi_dose"]') === 1 && await D.count('[data-home-lab="rsi_preox"]') === 1, 'home: Procedures has 36 topics, a door to RSI, and two of its tools among the labs');
+  const AL = await page.evaluate(() => window.PFT_PROC.alias);
+  ok(/^32 topics$/.test(await D.txt('[data-home-tile="proc"] .ht-n')) && await D.count('[data-home-tile="proc"] [data-home-link="proc_rsi"]') === 1 && await D.count('[data-home-tile="proc"] [data-home-link="rsi_buddy"]') === 1 && await D.count('[data-home-lab="rsi_buddy"]') === 1 && await D.count('[data-home-lab="rsi_preox"]') === 1, 'home: Procedures has 32 pages, doors to intubation and the buddy, and two of its tools among the labs');
   await D.type('#home-search', 'succinylcholine'); const h1 = await D.count('[data-home-hit="rsi_nmb"]');
   await D.type('#home-search', 'MACOCHA'); const h2 = await D.count('[data-home-hit="rsi_assess"]');
   await D.type('#home-search', 'hyperangulated'); const h3 = await D.count('[data-home-hit="rsi_tube"]');
   await D.type('#home-search', 'breath stacking'); const h4 = await D.count('[data-home-hit="rsi_special"]');
   ok(h1 === 1 && h2 === 1 && h3 === 1 && h4 === 1, 'search finds the pages by a drug, a score, a blade, and a line inside the situation chooser');
   await D.type('#home-search', '');
-  await page.click('[data-home-tile="proc"] [data-home-link="rsi_start"]'); await page.waitForSelector('.learn-body[data-topic="rsi_start"]');
-  ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await D.count('#learn-nav .ln-group') === 9 && await D.count('#learn-nav .ln-btn[data-topic^="rsi_"]') === 12 && (await page.$$eval('#learn-nav .ln-group', a => a.map(g => g.querySelectorAll('.ln-btn').length).join())) === '1,5,3,12,5,3,2,3,2', 'the door opens the first page; the side list has the group of twelve after the airway procedures');
-  ok(IDS.length === 12 && (await page.$$eval('#learn-nav .ln-btn[data-topic^="rsi_"]', a => a.map(b => b.getAttribute('data-topic')).join())) === IDS.join(), 'in the order of the sequence');
+  await page.click('[data-home-tile="proc"] [data-home-link="proc_rsi"]'); await page.waitForSelector('.learn-body[data-topic="proc_rsi"]');
+  ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await D.count('#learn-nav .ln-group') === 8 && await D.count('#learn-nav .ln-btn[data-topic^="rsi_"]') === 1 && (await page.$$eval('#learn-nav .ln-group', a => a.map(g => g.querySelectorAll('.ln-btn').length).join())) === '1,6,5,6,4,3,4,3', 'the door opens the intubation page; the rail has eight groups and one RSI entry, the buddy');
+  ok(IDS.length === 12 && IDS.every(id => AL[id]) && (await page.$$eval('.learn-body details.edu-sec', a => a.map(d => d.getAttribute('data-sec')).join())) === 'means,assess,preox,haemo,plan,induct,nmb,dose,tube,confirm,fail,special,trials,check,sheet', 'the twelve old pages are aliases, and the page has fifteen sections in the order of the sequence');
 
   // ================================================================ every page
   const want = { rsi_start: ['[data-rs-time]'], rsi_assess: ['[data-rs-mac-fig]', '[data-rs-phys-fig]'], rsi_preox: ['[data-rs-desat]'], rsi_haemo: [], rsi_induct: ['[data-rs-agent]'], rsi_nmb: ['[data-rs-agent]', '[data-rs-kin]'], rsi_dose: ['[data-rs-dose]'], rsi_tube: ['[data-rs-grades]'], rsi_confirm: ['[data-rs-capno]'], rsi_fail: ['[data-rs-plan]'], rsi_special: ['[data-rs-sit]'], rsi_trials: ['[data-rs-trials]'] };
   const targets = new Set();
-  for (const id of IDS) { await D.go(id); let all = true; for (const s of want[id]) if (await D.count('.learn-body ' + s) !== 1) all = false;
-    ok(all && await D.over() <= 0 && (await D.txt('.learn-body')).length > 1500 && await D.count('.learn-body .edu-src li, .learn-body [data-src] li, .learn-body .src li') >= 0, id + ': the page and its tools are there and nothing runs off the side');
+  want.rsi_start = []; want.rsi_dose = ['[data-bd]'];   // the timeline now sits above the sections, and the dose calculator became the buddy
+  for (const id of IDS) { await D.go(id); const scope = AL[id][1] ? '#term-' + AL[id][1] + '[open] ' : '.learn-body '; let all = await D.count(scope.trim()) === 1; for (const s of want[id]) if (await D.count(scope + s) !== 1) all = false;
+    ok(all && await D.over() <= 0 && (await D.txt(scope.trim())).length > (id === 'rsi_dose' ? 600 : 1500) && await D.count('.learn-body .edu-src li, .learn-body [data-src] li, .learn-body .src li') >= 0, id + ': the page and its tools are there and nothing runs off the side');
     (await page.$$eval('.learn-body [data-go-topic]', a => a.map(e => e.getAttribute('data-go-topic')))).forEach(t => targets.add(t)); }
   let missing = ''; for (const t of targets) { await page.evaluate((x) => window.__pft.setMode('learn', { topic: x }), t); await page.waitForTimeout(50); if (!(await D.count('.learn-body[data-topic="' + t + '"]'))) missing += t + ' '; }
-  ok(targets.size >= 15 && missing === '', 'every “see also” on the twelve pages opens a page that exists (' + targets.size + (missing ? '; missing ' + missing : '') + ')');
+  ok(targets.size >= 5 && missing === '', 'every “see also” on the twelve pages opens a page that exists (' + targets.size + (missing ? '; missing ' + missing : '') + ')');
   await D.go('proc_rsi');
-  ok(await D.count('.learn-body [data-go-topic="rsi_start"]') === 1, 'the intubation checklist page points to the group');
+  ok(await D.count('.learn-body [data-go-topic="rsi_buddy"]') >= 2 && await D.count('.learn-body > [data-rs-time]') === 1, 'the intubation page points to the buddy, and the timeline sits above the sections');
 
   // ================================================================ the sequence
   await D.go('rsi_start');
@@ -82,35 +85,33 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ agents, timing, doses
   await D.go('rsi_induct');
-  ok(await D.count('[data-rs-agent-btn]') === 4 && await D.attr('[data-rs-agent-out]', 'data-rs-agent-on') === 'eto' && /0\.2–0\.3 mg\/kg/.test(await D.txt('[data-rs-agent-out]')) && /15–45 s/.test(await D.txt('[data-rs-agent-out]')), 'induction agents open on etomidate: dose, onset, duration');
+  ok(await D.count('#term-sec-induct [data-rs-agent-btn]') === 4 && await D.attr('#term-sec-induct [data-rs-agent-out]', 'data-rs-agent-on') === 'eto' && /0\.2–0\.3 mg\/kg/.test(await D.txt('#term-sec-induct [data-rs-agent-out]')) && /15–45 s/.test(await D.txt('#term-sec-induct [data-rs-agent-out]')), 'induction agents open on etomidate: dose, onset, duration');
   await page.click('[data-rs-agent-btn="ket"]');
-  ok(await D.attr('[data-rs-agent-out]', 'data-rs-agent-on') === 'ket' && /Bronchodilator/.test(await D.txt('[data-rs-agent-out] .pr-sub.good')) && /22\.1% against 17\.0%/.test(await D.txt('[data-rs-agent-out] .pr-sub.bad')) && /Choose it for/.test(await D.txt('[data-rs-agent-out]')), 'ketamine: when to choose it, and the case for and against with the trial’s figures');
+  ok(await D.attr('#term-sec-induct [data-rs-agent-out]', 'data-rs-agent-on') === 'ket' && /Bronchodilator/.test(await D.txt('#term-sec-induct [data-rs-agent-out] .pr-sub.good')) && /22\.1% against 17\.0%/.test(await D.txt('#term-sec-induct [data-rs-agent-out] .pr-sub.bad')) && /Choose it for/.test(await D.txt('#term-sec-induct [data-rs-agent-out]')), 'ketamine: when to choose it, and the case for and against with the trial’s figures');
   await D.go('rsi_nmb');
-  ok(await D.count('[data-rs-agent] [data-rs-agent-btn]') === 2 && /1\.0–1\.2 mg\/kg/.test(await D.txt('[data-rs-agent-out]')) && await D.attr('[data-rs-agent-out]', 'data-rs-agent-on') === 'roc', 'paralytics open on rocuronium');
-  await page.click('[data-rs-agent] [data-rs-agent-btn="sux"]');
-  ok(/actual weight/.test(await D.txt('[data-rs-agent-out]')) && /Malignant hyperthermia/.test(await D.txt('[data-rs-agent-out] .pr-sub.bad')), 'succinylcholine: by actual weight, with its hazards');
+  ok(await D.count('#term-sec-nmb [data-rs-agent-btn]') === 2 && /1\.0–1\.2 mg\/kg/.test(await D.txt('#term-sec-nmb [data-rs-agent-out]')) && await D.attr('#term-sec-nmb [data-rs-agent-out]', 'data-rs-agent-on') === 'roc', 'paralytics open on rocuronium');
+  await page.click('#term-sec-nmb [data-rs-agent-btn="sux"]');
+  ok(/actual weight/.test(await D.txt('#term-sec-nmb [data-rs-agent-out]')) && /Malignant hyperthermia/.test(await D.txt('#term-sec-nmb [data-rs-agent-out] .pr-sub.bad')), 'succinylcholine: by actual weight, with its hazards');
   ok(await D.attr('[data-rs-gap]', 'data-rs-gap') === '67' && await D.attr('[data-rs-kin-verdict]', 'data-rs-kin-verdict') === 'v1' && /Up to 67 minutes/.test(await D.txt('[data-rs-kin-verdict]')) && await D.count('[data-rs-kin] .rs-bar') === 4, 'etomidate with rocuronium: up to 67 minutes paralysed after the sleep has gone');
   await page.click('[data-rs-kin-nmb="sux"]'); await page.click('[data-rs-kin-ind="ket"]');
   ok(await D.count('[data-rs-gap]') === 0 && await D.attr('[data-rs-kin-verdict]', 'data-rs-kin-verdict') === 'v0' && /10–20 min/.test(await D.txt('[data-rs-kin] svg')), 'ketamine with succinylcholine: no such window');
   ok(await D.count('.learn-body li') >= 7 && /Malignant hyperthermia in the patient or the family/.test(await D.txt('.learn-body')), 'the seven reasons not to give succinylcholine are listed');
+  // v8.16: the dose calculator became the intubation buddy (tested in depth in e2e19); the old id lands there
   await D.go('rsi_dose');
-  ok(await D.attr('[data-rs-dose-out]', 'data-state') === 'empty' && await D.count('[data-rs-drug]') === 0, 'the dose table waits for a weight and a height');
-  await D.type('[data-rs-kg]', '80'); const half = await D.attr('[data-rs-dose-out]', 'data-state'); await D.type('[data-rs-cm]', '175');
-  const row = (id) => page.$eval('[data-rs-drug="' + id + '"]', e => e.getAttribute('data-lo') + '-' + e.getAttribute('data-hi') + '/' + e.getAttribute('data-ml') + '/' + e.getAttribute('data-basis'));
-  ok(half === 'empty' && await D.attr('[data-rs-dose-out]', 'data-state') === 'ok' && await D.count('[data-rs-drug]') === 8 && await row('eto') === '16-24/12/actual' && await row('ket') === '80-160/3.2/actual' && await row('roc') === '80-90/9/ideal' && await row('sux') === '80-120/6/actual' && await row('sug') === '1280-1280/12.8/actual', '80 kg, 175 cm: etomidate 16–24 mg, ketamine 80–160, rocuronium 80–90 by ideal weight, succinylcholine 80–120, sugammadex 1,280');
-  ok(/ideal 70 kg/.test((await D.txt('[data-rs-wts]')).replace(/\s+/g, ' ')) && await D.attr('[data-rs-tube]', 'data-rs-tube') === '7.5–8.0' && await D.attr('[data-rs-vt]', 'data-rs-vt') === '420-560' && /about 23 cm/.test(await D.txt('[data-rs-dose-out]')), 'with the three weights, the tube, its depth and a tidal volume from height');
-  await page.click('[data-rs-ket="10"]'); const k10 = await row('ket'); await page.click('[data-rs-ket="100"]');
-  ok(k10 === '80-160/16/actual' && await row('ket') === '80-160/1.6/actual' && /of 100 mg\/mL/.test(await D.txt('[data-rs-drug="ket"]')), 'the ketamine volume follows the vial: 16 mL of 10 mg/mL, 1.6 mL of 100');
-  await page.click('[data-rs-shock]');
-  ok(await row('eto') === '8-16/8/actual' && await row('ket') === '40-80/0.8/actual' && await row('roc') === '90-90/9/ideal' && await row('sux') === '120-120/6/actual' && /not trial evidence/.test(await D.txt('[data-rs-dose-out]')), 'in shock: half the induction dose, the whole paralytic, and a line saying where that comes from');
-  await page.click('[data-rs-shock]'); await page.click('[data-rs-sex="f"]'); await D.type('[data-rs-kg]', '140'); await D.type('[data-rs-cm]', '165');
-  ok(await row('eto') === '18-26/13/adjusted' && await row('sux') === '140-210/10.5/actual' && await row('roc') === '60-70/7/ideal' && await row('pro') === '90-180/18/adjusted' && await D.attr('[data-rs-tube]', 'data-rs-tube') === '7.0–7.5' && await D.attr('[data-rs-vt]', 'data-rs-vt') === '340-460', 'a woman of 140 kg: induction by adjusted weight, succinylcholine by actual, rocuronium by ideal, tidal volume by height');
-  await D.type('[data-rs-kg]', '12');
-  ok(await D.attr('[data-rs-dose-out]', 'data-state') === 'error' && await D.count('[data-rs-dose-err]') === 1 && await D.count('[data-rs-drug]') === 0, 'a child’s weight is refused, with no numbers shown');
-  await D.type('[data-rs-kg]', '70'); await D.go('rsi_induct'); await D.go('rsi_dose');
-  ok(await page.$eval('[data-rs-kg]', e => e.value) === '70' && await D.attr('[data-rs-sex="f"]', 'aria-checked') === 'true' && await D.count('[data-rs-drug]') === 8, 'the patient is still there on coming back to the page');
+  ok(await D.count('.learn-body[data-topic="rsi_buddy"] [data-bd]') === 1 && await D.attr('[data-bd-out]', 'data-state') === 'need' && await D.count('[data-bd-drug]') === 0, 'the old dose page opens the buddy, which waits for a weight and a height');
+  await D.type('[data-bd-in="kg"]', '80'); const half = await D.attr('[data-bd-out]', 'data-state'); await D.type('[data-bd-in="cm"]', '175');
+  const row = (id) => page.$eval('[data-bd-drug="' + id + '"]', e => e.getAttribute('data-lo') + '-' + e.getAttribute('data-hi') + '/' + e.getAttribute('data-ml'));
+  ok(half === 'need' && await D.attr('[data-bd-out]', 'data-state') === 'ok' && await row('eto') === '16-24/12' && await row('ket') === '80-160/3.2' && await row('roc') === '80-90/9' && await row('sux') === '80-120/6' && await row('sug') === '1280-1280/12.8', 'the same doses as before: etomidate 16–24 mg, ketamine 80–160, rocuronium 80–90, succinylcholine 80–120, sugammadex 1,280');
+  await page.click('[data-bd-ket="10"]'); const k10 = await row('ket'); await page.click('[data-bd-ket="100"]');
+  ok(k10 === '80-160/16' && await row('ket') === '80-160/1.6', 'the ketamine volume follows the vial: 16 mL of 10 mg/mL, 1.6 mL of 100');
+  await page.click('[data-bd-tg="shock"]');
+  ok(await row('eto') === '8-16/8' && await row('ket') === '40-80/0.8' && await row('roc') === '90-90/9' && await D.attr('[data-bd-out]', 'data-shock') === '1', 'in shock: half the induction dose, the paralytic in full');
+  await page.click('[data-bd-tg="shock"]'); await D.type('[data-bd-in="kg"]', '12');
+  ok(await D.attr('[data-bd-out]', 'data-state') === 'error' && await D.count('[data-bd-drug]') === 0, 'a child’s weight is refused, with no numbers shown');
+  await D.type('[data-bd-in="kg"]', '70'); await D.go('rsi_induct'); await D.go('rsi_dose');
+  ok(await page.$eval('[data-bd-in="kg"]', e => e.value) === '70' && await D.count('[data-bd-drug]') >= 6, 'the patient is still there on coming back to the page');
   const store = () => page.evaluate(() => JSON.stringify(Object.assign({}, localStorage)) + '|' + JSON.stringify(Object.assign({}, sessionStorage)));
-  const st0 = await store(); await D.type('[data-rs-kg]', '91'); await page.click('[data-rs-shock]'); await page.click('[data-rs-shock]');
+  const st0 = await store(); await D.type('[data-bd-in="kg"]', '91'); await page.click('[data-bd-tg="shock"]'); await page.click('[data-bd-tg="shock"]');
   ok(await store() === st0, 'typing a patient writes nothing to storage');
 
   // ================================================================ views, capnography, the plan
@@ -158,8 +159,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await M.go('rsi_start'); await ph.tap('[data-rs-next]'); await ph.tap('[data-rs-next]'); await ph.tap('[data-rs-next]'); await ph.tap('[data-rs-next]'); await ph.waitForTimeout(80);
   const tk = await ph.$eval('.rs-track', e => { const c = e.querySelector('[aria-selected="true"]').getBoundingClientRect(), b = e.getBoundingClientRect(); return { scroll: e.scrollWidth > e.clientWidth, left: e.scrollLeft, inside: c.left >= b.left - 1 && c.right <= b.right + 1 }; });
   ok(tk.scroll && tk.left > 0 && tk.inside && await M.attr('[data-rs-panel]', 'data-rs-step') === 'induce' && await M.over() <= 0, 'phone: the track scrolls inside its own strip and keeps the chosen stop in view');
-  await M.go('rsi_dose'); await M.type('[data-rs-kg]', '80'); await M.type('[data-rs-cm]', '175');
-  ok(await M.count('[data-rs-drug]') === 8 && await M.over() <= 0 && await ph.$eval('[data-rs-drug="sux"]', e => { const r = e.getBoundingClientRect(), m = e.querySelector('.rs-d-ml').getBoundingClientRect(); return m.right <= r.right + 1 && m.left > r.left + 120; }) && await ph.$eval('.rs-drugs', e => e.scrollWidth <= e.clientWidth), 'phone: every dose and its volume are on screen without scrolling the table');
+  await M.go('rsi_dose'); await M.type('[data-bd-in="kg"]', '80'); await M.type('[data-bd-in="cm"]', '175');
+  ok(await M.count('[data-bd-drug]') === 6 && await M.over() <= 0 && await ph.$eval('[data-bd-drug="sux"]', e => { const r = e.getBoundingClientRect(), m = e.querySelector('.rs-d-ml').getBoundingClientRect(); return m.right <= r.right + 1 && m.left > r.left + 120; }) && await ph.$eval('.rs-drugs', e => e.scrollWidth <= e.clientWidth), 'phone: every dose and its volume are on screen without scrolling the table');
   await M.go('rsi_preox');
   ok(await ph.$eval('[data-rs-desat] .pr-two', e => getComputedStyle(e).gridTemplateColumns.split(' ').length) === 1 && await ph.$eval('[data-rs-desat] svg.rs-svg', e => e.getBoundingClientRect().width) <= 390 && await ph.$eval('[data-rs-curve]', e => getComputedStyle(e).stroke) === 'rgb(230, 122, 46)', 'phone, dark: the chart sits above its sliders and takes the lighter orange');
   await M.go('rsi_trials');

@@ -3076,6 +3076,79 @@ body.has-pop { overflow: hidden; }
 .ab-why { font-size: 11.5px; line-height: 1.5; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--brand-ink); font-weight: 600; align-self: start; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .ab-hints { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; border: 1px dashed var(--line-strong); min-width: 0; } .learn-body .ab-fig .ab-hints li { font-size: 13px; color: var(--ink-2); }
 
+/* ============================================================ v8.16: Procedures as a tree, intubation on one page, the buddy */
+/* the rail: a group is a row that opens to its pages */
+.learn-nav.tree .ln-group + .ln-group { margin-top: 2px; }
+.ln-head { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.ln-head::before { content: '▸'; font-size: 10px; color: var(--muted); width: 10px; flex: none; }
+.ln-group.tree.open > .ln-head::before { content: '▾'; }
+.ln-ht { flex: 1 1 auto; min-width: 0; display: grid; } .ln-sub { display: none; }
+.ln-n { flex: none; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 7px; line-height: 1.6; background: var(--surface); }
+.ln-group.tree > ul { margin: 1px 0 6px 13px; border-left: 1px solid var(--line-strong); padding-left: 6px; }
+.learn-nav.tree > .ln-group:first-child .ln-btn { font-weight: 600; color: var(--ink); padding-left: 27px; }
+.learn-nav.tree > .ln-group:first-child .ln-btn[aria-current="true"], .ln-head[aria-current="true"] { color: var(--accent); }
+/* the area list: groups only, each with what is inside it */
+.learn-index .learn-nav.tree { gap: 8px; }
+.learn-index .ln-group.tree > .ln-head { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 12px 14px; }
+.learn-index .ln-head::before { content: none; }
+.learn-index .ln-sub { display: block; font-size: 12px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.learn-index .learn-nav.tree > .ln-group:first-child .ln-btn { padding-left: 14px; }
+.learn-index .learn-nav.tree .ln-btn[aria-current="true"] { color: var(--ink); background: transparent; }
+.learn-index .ln-btn .ln-n { margin-left: auto; } .learn-index .ln-head.ln-btn::after { margin-left: 0; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; } .crumbs .lnk { font-size: 12.5px; }
+
+/* a long page in numbered steps that open in place */
+.sec-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .sec-ctl .fine { flex: 1 1 220px; min-width: 0; }
+.edu-sec { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); min-width: 0; }
+.edu-sec > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; }
+.edu-sec > summary::-webkit-details-marker { display: none; }
+.edu-sec > summary::after { content: '▸'; color: var(--muted); font-size: 12px; } .edu-sec[open] > summary::after { content: '▾'; }
+.edu-sec > summary:hover { background: var(--surface-2); } .edu-sec > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.edu-sec[open] > summary { border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; background: var(--tint-a); }
+.sec-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 650; background: var(--ink); color: var(--bg); font-variant-numeric: tabular-nums; }
+.sec-t { display: grid; gap: 1px; min-width: 0; } .sec-t b { font-size: 15.5px; font-weight: 650; line-height: 1.3; } .sec-t span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.edu-sec-body { padding: 14px; display: grid; gap: 12px; min-width: 0; }
+.learn-body .edu-sec-body > h3 { font-size: 15.5px; margin: 8px 0 0; } .learn-body .edu-sec-body > h3:first-child { margin-top: 0; }
+.edu-sec.flash { outline-offset: 0; border-radius: 14px; }
+@media (max-width: 520px) { .edu-sec > summary { gap: 10px; padding: 10px 12px; } .edu-sec-body { padding: 12px 10px; } }
+
+/* a group's page: each procedure a card, its sites as chips */
+.ph-fig { display: grid; gap: 8px; } @media (min-width: 900px) { .ph-fig { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.ph-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); min-width: 0; display: grid; }
+.ph-go { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); border-radius: 14px; min-width: 0; }
+.ph-go::after { content: '›'; font-size: 20px; line-height: 1; color: var(--muted); flex: none; } .ph-go:hover { background: var(--surface-2); }
+.ph-tx { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; } .ph-tx b { font-size: 16px; font-weight: 650; line-height: 1.25; } .ph-tx span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.ph-sites { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 0 14px 12px; min-width: 0; } .ph-sites i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-right: 2px; flex-basis: 100%; }
+.ph-sites .ch { font-size: 13px; }
+.ph-cats .ix-row .ln-n { margin-left: auto; }
+
+/* the intubation buddy */
+.bd-fig { gap: 14px; }
+.bd-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; min-width: 0; }
+.bd-fig .ab-g .seg { flex-wrap: wrap; gap: 4px; } .bd-fig .ab-g .seg .ch { font-size: 13px; }
+.bd-segf { min-width: 0; } .bd-meas { min-width: 0; } .bd-mrow { display: flex; gap: 6px; align-items: center; min-width: 0; } .bd-mrow .ck-in { width: 84px; flex: none; }
+.bd-fig .bd-unit { flex-wrap: nowrap; } .bd-unit .ch { padding-inline: 8px; }
+.bd-row > .ck-f:has([data-bd-in="age"]) { width: 86px; }
+.bd-tgs { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.bd-out { display: grid; gap: 12px; min-width: 0; }
+.learn-body .bd-fig p.bd-wts { font-size: 13.5px; }
+.bd-alerts { display: grid; gap: 6px; min-width: 0; }
+.bd-alert { display: grid; gap: 2px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--c-mod); background: var(--c-mod-bg); font-size: 13.5px; line-height: 1.45; min-width: 0; }
+.bd-alert b { font-weight: 650; } .bd-alert[data-bd-alert="shock"], .bd-alert[data-bd-alert="hypox"], .bd-alert[data-bd-alert="acid"] { border-left-color: var(--c-sev); background: var(--c-sev-bg); }
+.bd-brief { border: 1px solid var(--line-strong); border-left: 5px solid var(--accent); border-radius: 14px; background: var(--surface); padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.bd-bh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.learn-body .bd-fig .bd-brief h4, .learn-body .bd-fig .bd-card h4 { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
+.bd-brief dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14.5px; line-height: 1.45; } .bd-brief dt { font-weight: 650; white-space: nowrap; } .bd-brief dd { margin: 0; min-width: 0; }
+@media (max-width: 480px) { .bd-brief dl { grid-template-columns: 1fr; gap: 0; } .bd-brief dt { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); padding-top: 6px; } }
+.bd-cards { display: grid; gap: 12px; min-width: 0; } @media (min-width: 1040px) { .bd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.bd-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.bd-drow.on { background: color-mix(in srgb, var(--accent) 9%, transparent); } .bd-drow[data-on="0"] .rs-d-mg { font-weight: 500; font-size: 14.5px; }
+.bd-tag { font-style: normal; font-size: 11px; margin-left: 6px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap; }
+.bd-tile small { font-size: 11.5px; color: var(--ink-2); line-height: 1.35; } .bd-tile b { font-size: 15px; overflow-wrap: anywhere; }
+.bd-card[data-bd-card="tube"] .pr-nums, .bd-card[data-bd-card="vent"] .pr-nums { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.learn-body .bd-fig ul.bd-notes { margin: 0; padding-left: 18px; display: grid; gap: 4px; } .learn-body .bd-fig .bd-notes li { font-size: 13.5px; line-height: 1.45; }
+.edu-sec, .pr-fig[id^="term-ap-"] { scroll-margin-top: 72px; }
+
 </style>
 </head>
 <body>
@@ -7503,7 +7576,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.15.0',
+  version: '8.16.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -18903,6 +18976,249 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ------------------------------------------------------------------ v8.16: the intubation buddy, intubation on one page,
+   and Procedures as a tree. Loads after rsi2.js. No DOM; node-testable.
+   1. R.buddy(patient) turns sex, height, weight, a few vital signs and the clinical situation into one plan: drugs in mg and mL,
+      tube and depth, blade, rescue devices, first ventilator settings, sedation for the first hour, and a briefing to read aloud.
+   2. The twelve RSI pages become sections of the one intubation page (proc_rsi). Their old ids stay valid as aliases that open
+      the right section, so links, search hits and remembered visits still land.
+   3. The Procedures area gets a hub page for each group; Learn draws it as a tree: Procedures > Lines and access > Central line. */
+(function (root) {
+  'use strict';
+  const R = root.PFT_RSI, K = root.PFT_PROC, T = R.topics, num = R.num;
+  const half = (x) => Math.round(x * 2) / 2, r1 = (x) => Math.round(x * 10) / 10, ten = (x) => Math.round(x / 10) * 10, fx = (x) => x.toFixed(1);
+
+  /* ================================================================== the buddy */
+  /* first ventilator settings by situation: mL/kg of predicted weight, rate, PEEP, I:E, saturation target */
+  R.SCEN = [
+    { id: 'std', name: 'No lung disease', hint: 'Airway protection, overdose, a procedure', vt: 7, vtLo: 6, vtHi: 8, rr: 16, rrLo: 14, rrHi: 18, peep: 5, ie: '1:2', sat: '92–96%',
+      notes: ['Normal lungs are still injured by large breaths: stay at 6–8 mL/kg of predicted weight.', 'Blood gas at 15–30 minutes; adjust the rate for the PaCO₂, not the volume.'] },
+    { id: 'ards', name: 'Hypoxaemic, ARDS likely', hint: 'Pneumonia, aspiration, sepsis with bilateral infiltrates', vt: 6, vtLo: 4, vtHi: 6, rr: 22, rrLo: 20, rrHi: 30, peep: 10, ie: '1:1.5 to 1:2', sat: '88–95%',
+      notes: ['Plateau pressure above 30: step down toward 4 mL/kg and accept a higher PaCO₂, to a pH of about 7.20–7.25.', 'Rate up to 35 to keep the minute ventilation the patient had; watch the flow trace for breath stacking.', 'PEEP by the FiO₂ table: 8–10 at an FiO₂ of 0.5–0.6, 10–14 at 0.7–0.8, more above that.', 'P/F still under 150 after the first hours: think about turning prone.'] },
+    { id: 'obs', name: 'Asthma or COPD', hint: 'Air trapping is the danger', vt: 7, vtLo: 6, vtHi: 8, rr: 10, rrLo: 8, rrHi: 12, peep: 5, peepTxt: '0–5', ie: '1:4 or longer', sat: '88–92% in COPD, 92–96% in asthma',
+      notes: ['Time to breathe out is the treatment: a low rate, a short inspiration (flow 60–80 L/min or more), I:E 1:4 or longer.', 'Accept a high PaCO₂ while the pH stays above about 7.20.', 'Check that expiratory flow returns to zero before each breath, and measure intrinsic PEEP with an expiratory hold.', 'Sudden hypotension: disconnect the circuit and let the chest empty, then think of a pneumothorax.'] },
+    { id: 'acid', name: 'Severe metabolic acidosis', hint: 'Ketoacidosis, salicylate, lactic acidosis', vt: 8, vtLo: 6, vtHi: 8, rr: 28, rrLo: 24, rrHi: 32, peep: 5, ie: '1:2', sat: '92–96%',
+      notes: ['The patient was breathing 20–30 L/min to hold the pH. An ordinary rate lets the PaCO₂ climb and the pH collapse.', 'Blood gas at 15 minutes. Raise the rate first, then the volume.', 'At rates above 30 watch for breath stacking.'] },
+    { id: 'neuro', name: 'Brain injury', hint: 'Stroke, haemorrhage, trauma, raised intracranial pressure', vt: 7, vtLo: 6, vtHi: 8, rr: 16, rrLo: 14, rrHi: 20, peep: 5, ie: '1:2', sat: '94–98%',
+      notes: ['Aim for a PaCO₂ of 35–40: a high value raises intracranial pressure, and hyperventilation cuts blood flow to the brain.', 'Head up 30°, and tie the tube without compressing the neck veins.', 'Hyperventilate only as a bridge while herniation is being treated.'] }];
+  R.scen = (id) => R.SCEN.filter(s => s.id === id)[0] || R.SCEN[0];
+  /* tube depth at the upper teeth from height (the "Chula" formula), to the nearest half centimetre; and the older rule by sex */
+  R.depth = (cm) => half(num(cm) / 10 + 4);
+  R.depthRule = (sex) => (sex === 'f' ? 21 : 23);
+  /* i-gel by the maker's weight bands: 3 for 30–60 kg, 4 for 50–90, 5 above 90 */
+  R.igel = (kg) => { const w = num(kg); return w < 50 ? { size: '3', band: '30–60 kg', note: '' } : w <= 90 ? { size: '4', band: '50–90 kg', note: w <= 60 ? 'a 3 also covers this weight' : '' } : { size: '5', band: 'over 90 kg', note: 'in obesity size by build: often a 4' }; };
+  R.EXAMPLES = [
+    { id: 'pna', label: 'Pneumonia, 82 kg man', v: { sex: 'm', cm: '178', kg: '82', spo2: '88', sbp: '118', hr: '112', scen: 'ards' } },
+    { id: 'shock', label: 'Septic shock, 130 kg', v: { sex: 'm', cm: '175', kg: '130', spo2: '94', sbp: '84', hr: '124', scen: 'ards', shock: true } },
+    { id: 'asthma', label: 'Asthma, 58 kg woman', v: { sex: 'f', cm: '160', kg: '58', spo2: '91', sbp: '134', hr: '128', scen: 'obs' } },
+    { id: 'dka', label: 'Ketoacidosis, pH 7.02', v: { sex: 'f', cm: '168', kg: '64', spo2: '98', sbp: '102', hr: '118', ph: '7.02', hco3: '5', scen: 'acid' } },
+    { id: 'ich', label: 'Brain haemorrhage', v: { sex: 'm', cm: '183', kg: '90', spo2: '97', sbp: '196', hr: '72', scen: 'neuro' } }];
+
+  R.buddy = function (o) {
+    o = o || {}; const blank = (x) => x === undefined || x === null || String(x).trim() === '';
+    if (blank(o.kg) || blank(o.cm)) return { need: true };
+    const W = R.weights(o.kg, o.cm, o.sex); if (W.error) return { error: W.error };
+    for (const f of [['spo2', 'Saturation', 40, 100], ['sbp', 'Systolic pressure', 30, 300], ['hr', 'Heart rate', 20, 250], ['ph', 'pH', 6.5, 7.8], ['hco3', 'Bicarbonate', 1, 60], ['age', 'Age', 16, 110]]) {
+      if (blank(o[f[0]])) continue; const x = num(o[f[0]]); if (!isFinite(x) || x < f[2] || x > f[3]) return { error: f[1] + ' between ' + f[2] + ' and ' + f[3] }; }
+    const P = R.phys({ spo2: o.spo2, sbp: o.sbp, hr: o.hr, ph: o.ph }), flag = (id) => P.flags.indexOf(id) >= 0, sbp = num(o.sbp);
+    /* shock (a systolic under 90, or said to be) halves the induction dose; a high shock index alone only warns */
+    const shock = !!o.shock || (isFinite(sbp) && sbp < 90), risk = !shock && P.siHigh, hypox = flag('hypox'), acid = flag('acid'), sc = R.scen(o.scen), big = W.bmi >= 35, age = num(o.age);
+    const out = { W: W, pbw: W.ibw, scen: sc.id, shock: shock, risk: risk, si: P.si, alerts: [] };
+    const A = (id, title, text) => out.alerts.push({ id: id, title: title, text: text });
+    if (hypox) A('hypox', 'Oxygen first', 'Saturation ' + num(o.spo2) + '% on the support the patient has now. Preoxygenate with non-invasive ventilation or high flow, head up, and keep oxygen running through the attempt. The most experienced operator takes the first look.');
+    if (shock) A('shock', 'Pressure first', (isFinite(sbp) ? 'Systolic ' + sbp + (isFinite(P.si) ? ', shock index ' + fx(P.si) : '') + '. ' : '') + 'Have a vasopressor running and a push-dose syringe in a hand before induction. The induction doses below are reduced; the paralytic is not.');
+    if (risk) A('risk', 'The pressure is likely to fall', 'Shock index ' + fx(P.si) + ' (heart rate ÷ systolic; above 0.8 predicts hypotension after the tube). Norepinephrine connected, a push-dose syringe in a hand, and the lower end of the induction range. Tick “in shock” if the patient is already on a pressor.');
+    if (sc.id === 'neuro' && isFinite(sbp) && sbp >= 160) A('htn', 'Laryngoscopy will push the pressure higher', 'Systolic ' + sbp + '. Fentanyl three minutes before induction blunts the surge; have a short-acting antihypertensive drawn up.');
+    if (acid) A('acid', 'The breathing is holding the pH', 'pH ' + num(o.ph) + '. Keep the apnoea as short as you can, and set the ventilator to the minute ventilation the patient had.');
+    if (big) A('obese', 'Ramp', 'BMI ' + Math.round(W.bmi) + '. Build the ramp until the ear is level with the sternal notch, and preoxygenate sitting up with CPAP or non-invasive ventilation. The safe apnoea time is short.');
+    if (o.diff) A('diff', 'Difficult anatomy expected', 'Ask whether this can be done awake. Second operator in the room, front-of-neck kit open, and the failed-airway plan said aloud.');
+    if (isFinite(age) && age >= 70) A('age', 'Over 70', 'Induction agents act for longer and drop the pressure further: use the lower end of each range.');
+
+    /* drugs */
+    const D = (id) => R.dose(id, W, { shock: shock, conc: id === 'ket' ? o.ketConc : undefined });
+    const autoInd = sc.id === 'obs' ? 'ket' : 'eto', ind = ['eto', 'ket', 'pro'].indexOf(o.ind) >= 0 ? o.ind : autoInd;
+    const whyInd = { eto: shock ? 'Etomidate moves the pressure least; the default in shock.' : sc.id === 'neuro' ? 'Etomidate lowers intracranial pressure and keeps the blood pressure.' : 'Etomidate is the default when nothing argues for another agent.',
+      ket: sc.id === 'obs' ? 'Ketamine relaxes the airways, and the patient keeps breathing until the paralytic works.' : 'Ketamine keeps the airway reflexes and adds analgesia; in the largest trial it caused more cardiovascular collapse than etomidate.',
+      pro: shock ? 'Propofol drops the pressure most of the three. In shock choose another agent.' : 'Propofol suits the hypertensive patient with a seizure or a head injury; it drops the pressure most.' };
+    out.ind = { pick: ind, auto: autoInd, why: whyInd[ind], warn: ind === 'pro' && shock, rows: ['eto', 'ket', 'pro'].map(D) };
+    let nmb = o.nmb === 'sux' ? 'sux' : 'roc', nwarn = '';
+    if (nmb === 'sux' && o.nosux) { nmb = 'roc'; nwarn = 'Succinylcholine is marked as contraindicated, so rocuronium is used.'; }
+    out.nmb = { pick: nmb, why: nmb === 'roc' ? 'Rocuronium has no contraindication that matters here. It lasts about an hour: sedation must be running before the induction agent wears off.' : 'Succinylcholine wears off in under ten minutes. Not with a raised potassium, burns or crush injury more than a day old, denervation, myopathy, or a history of malignant hyperthermia.', warn: nwarn, nosux: !!o.nosux, rows: ['roc', 'sux'].map(D) };
+    out.rev = nmb === 'roc' ? D('sug') : null;
+    out.pre = sc.id === 'neuro' ? D('fen') : null;
+    out.push = R.PUSH;
+
+    /* tube, depth, blade, rescue */
+    const f = W.sex === 'f', size = f ? (o.bronch ? 7.5 : 7.0) : (o.bronch ? 8.0 : 7.5), dep = R.depth(W.cm), rule = R.depthRule(W.sex);
+    out.tube = { size: fx(size), ready: fx(size - 0.5), range: f ? '7.0–7.5' : '7.5–8.0', depth: dep, rule: rule, far: Math.abs(dep - rule) >= 1.5,
+      why: o.bronch ? 'The larger size because a bronchoscope is likely: the tube should be 2 mm wider than the scope, so 8.0 for a therapeutic scope and 7.5 for a diagnostic one.' : 'The usual size for ' + (f ? 'a woman' : 'a man') + '. Choose ' + fx(size + 0.5) + ' if a bronchoscope will be needed.' };
+    const tall = W.cm >= 185;
+    out.blade = o.diff ? { first: 'Hyperangulated video blade', with: 'on a rigid stylet shaped to the blade', ready: 'Standard video blade size 3, and a bougie', why: 'A stiff neck, a small mouth or a high larynx: the sharper curve sees round the tongue. A good view can still be a hard pass, so shape the stylet to the blade.' }
+      : { first: 'Video laryngoscope, standard blade, size ' + (tall ? '4' : '3'), with: 'on a stylet (straight to the cuff, then bent 30°)', ready: 'Size ' + (tall ? '3' : '4') + ' blade, and a bougie', why: tall ? 'A size 4 is reasonable at this height. With a video blade the two sizes performed alike; with a direct blade the 3 did better.' : 'A size 3 fits most adults. With a direct laryngoscope the 3 had better first-attempt success than the 4 in two ICU cohorts.' };
+    out.blade.dl = 'Direct laryngoscope: Macintosh ' + (tall ? '3 or 4' : '3');
+    const g = R.igel(W.tbw);
+    out.rescue = { sga: 'i-gel size ' + g.size, band: g.band, note: g.note, mask: 'Two-person mask with oral and nasal airways', fona: 'Scalpel with a broad blade, bougie, 6.0 cuffed tube' };
+
+    /* ventilator */
+    const vt = ten(sc.vt * W.ibw), rr = sc.rr; let peep = sc.peep, peepTxt = sc.peepTxt || String(sc.peep); const vn = sc.notes.slice();
+    if ((big || hypox) && sc.id !== 'ards' && sc.id !== 'obs') { peep = 8; peepTxt = '8–10'; vn.unshift((big ? 'Obesity' : 'Hypoxaemia') + ': start with more PEEP, 8–10, if the blood pressure allows.'); }
+    if (shock && peep >= 8) { peep = sc.id === 'ards' ? 8 : 5; peepTxt = String(peep); vn.unshift('In shock, PEEP and a large breath both cut venous return: start at ' + peep + ' and go up toward ' + (sc.id === 'ards' ? '10–14' : '8–10') + ' as the pressure is secured.'); }
+    if (sc.id === 'acid' && !blank(o.hco3)) vn.unshift('With a bicarbonate of ' + num(o.hco3) + ' the PaCO₂ to aim for is about ' + Math.round(1.5 * num(o.hco3) + 8) + ' (1.5 × bicarbonate + 8), until the acidosis is treated.');
+    out.vent = { mode: 'Volume control (assist-control)', perKg: sc.vt, vt: vt, vtLo: ten(sc.vtLo * W.ibw), vtHi: ten(sc.vtHi * W.ibw), rr: rr, rrLo: sc.rrLo, rrHi: sc.rrHi, mv: r1(vt * rr / 1000), peep: peep, peepTxt: peepTxt, fio2: '1.0', ie: sc.ie, sat: sc.sat, notes: vn,
+      goals: ['Plateau pressure 30 or less', 'Driving pressure (plateau − PEEP) 15 or less', 'FiO₂ down to a saturation of ' + sc.sat + ' within the hour'] };
+
+    /* the first hour: analgesia, then a sedative, in mL/h at the usual bag strengths */
+    const mlh = (lo, hi, perMl) => r1(lo / perMl) + '–' + r1(hi / perMl) + ' mL/h', kg = W.tbw;
+    const prop = { id: 'prop', name: 'Propofol', dose: '5–50 mcg/kg/min', rate: mlh(5 * kg * 60 / 1000, 50 * kg * 60 / 1000, 10), bag: '10 mg/mL', note: shock ? 'Start low, once the pressure is held.' : 'No bolus in a patient whose pressure is soft.' };
+    const ket = { id: 'ket', name: 'Ketamine', dose: '0.5–2 mg/kg/h', rate: mlh(0.5 * kg, 2 * kg, 4), bag: '4 mg/mL', note: (sc.id === 'obs' ? 'Bronchodilates; a reasonable first sedative here.' : 'Holds the pressure better than propofol.') + ' Bag: 1,000 mg in 250 mL.' };
+    out.after = [{ id: 'fent', name: 'Fentanyl', dose: '25–100 mcg bolus, then 25–200 mcg/h', rate: mlh(25, 200, 10), bag: '10 mcg/mL', note: 'Analgesia first.' }].concat(shock || sc.id === 'obs' ? [ket, prop] : [prop, ket]);
+    out.afterNote = nmb === 'roc' ? 'Rocuronium outlasts the induction agent by nearly an hour. Start these as soon as the tube is tied; dexmedetomidine alone is not deep enough while the patient is paralysed.' : 'Start these as soon as the tube is tied.';
+
+    /* the briefing, to be read aloud before the drugs */
+    const pick = (rows, id) => rows.filter(x => x.id === id)[0], amt = (d) => (d.lo === d.hi ? d.lo : d.lo + '–' + d.hi) + ' ' + d.unit, ml = (d) => (d.mlLo === d.mlHi ? d.mlLo : d.mlLo + '–' + d.mlHi) + ' mL';
+    const di = pick(out.ind.rows, ind), dn = pick(out.nmb.rows, nmb);
+    out.brief = [
+      ['Oxygen', hypox || big ? 'Non-invasive ventilation or high flow, head up, three minutes; oxygen stays on through the attempt.' : 'Tight mask at 15 L/min or more, head up, three minutes; nasal oxygen stays on through the attempt.'],
+      ['Pressure', shock ? 'Norepinephrine running. Push-dose phenylephrine 50–200 mcg in a hand.' : risk ? 'Norepinephrine connected. Push-dose phenylephrine 50–200 mcg in a hand.' : 'Push-dose phenylephrine 50–200 mcg drawn up and labelled.'],
+      ['Drugs', (out.pre && isFinite(sbp) && sbp >= 160 ? 'Fentanyl ' + amt(out.pre) + ' three minutes ahead. ' : '') + di.name + ' ' + amt(di) + ' (' + ml(di) + '), then ' + dn.name.toLowerCase() + ' ' + amt(dn) + ' (' + ml(dn) + ').'],
+      ['Plan A', out.blade.first + '; ' + out.tube.size + ' tube ' + out.blade.with + '; ' + fx(dep).replace('.0', '') + ' cm at the teeth. Three attempts at most.'],
+      ['Plan B', out.rescue.sga + ', or a two-person mask with airways.'],
+      ['Plan C', 'Front of neck: scalpel, bougie, 6.0 tube.'],
+      ['After', 'Carbon dioxide for seven breaths. Ventilator ' + vt + ' mL × ' + rr + ', PEEP ' + peepTxt + ', FiO₂ 1.0. Fentanyl and ' + out.after[1].name.toLowerCase() + ' running.']];
+    return out;
+  };
+  /* the plan as a one-page sheet: plain HTML, no patient identifiers */
+  R.sheet = function (o) {
+    const b = R.buddy(o); if (!b || b.need || b.error) return ''; const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), W = b.W;
+    const amt = (d) => (d.lo === d.hi ? d.lo : d.lo + '–' + d.hi) + ' ' + d.unit, ml = (d) => (d.mlLo === d.mlHi ? d.mlLo : d.mlLo + '–' + d.mlHi) + ' mL', row = (a, c) => '<tr><th>' + e(a) + '</th><td>' + e(c) + '</td></tr>';
+    const di = b.ind.rows.filter(x => x.id === b.ind.pick)[0], dn = b.nmb.rows.filter(x => x.id === b.nmb.pick)[0];
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intubation plan</title><style>body{font:14px/1.45 system-ui,sans-serif;color:#222;max-width:720px;margin:24px auto;padding:0 16px}h1{font-size:22px;margin:0 0 2px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#555;margin:18px 0 4px;border-bottom:1px solid #ccc;padding-bottom:2px}table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:600;width:34%;vertical-align:top;padding:3px 8px 3px 0}td{padding:3px 0}p{margin:4px 0}.s{color:#555;font-size:12px}@media print{body{margin:0}}</style></head><body>' +
+      '<h1>Intubation plan</h1><p class="s">' + e((W.sex === 'f' ? 'Woman' : 'Man') + ', ' + W.cm + ' cm, ' + W.tbw + ' kg · predicted weight ' + Math.round(W.ibw) + ' kg · BMI ' + Math.round(W.bmi) + ' · ' + R.scen(b.scen).name + (b.shock ? ' · shock' : '')) + '</p>' +
+      (b.alerts.length ? '<h2>Before the drugs</h2>' + b.alerts.map(a => '<p><b>' + e(a.title) + '.</b> ' + e(a.text) + '</p>').join('') : '') +
+      '<h2>Briefing</h2><table>' + b.brief.map(x => row(x[0], x[1])).join('') + '</table>' +
+      '<h2>Drugs</h2><table>' + row(di.name, amt(di) + ' = ' + ml(di) + ' of ' + di.conc + ' ' + di.unit + '/mL') + row(dn.name, amt(dn) + ' = ' + ml(dn) + ' of ' + dn.conc + ' ' + dn.unit + '/mL') + (b.rev ? row('Sugammadex, rescue', amt(b.rev) + ' = ' + ml(b.rev)) : '') + b.push.map(p => row(p.name + ', push dose', p.dose + ' of ' + p.conc)).join('') + '</table>' +
+      '<h2>Tube and blade</h2><table>' + row('Tube', b.tube.size + ' (a ' + b.tube.ready + ' ready)') + row('Depth at the teeth', b.tube.depth + ' cm by height; the 21/23 rule says ' + b.tube.rule) + row('Blade', b.blade.first + '; ' + b.blade.ready.charAt(0).toLowerCase() + b.blade.ready.slice(1) + ' ready') + row('Rescue', b.rescue.sga + '; ' + b.rescue.fona.charAt(0).toLowerCase() + b.rescue.fona.slice(1)) + '</table>' +
+      '<h2>Ventilator</h2><table>' + row('Mode', b.vent.mode) + row('Tidal volume', b.vent.vt + ' mL (' + b.vent.perKg + ' mL/kg predicted; range ' + b.vent.vtLo + '–' + b.vent.vtHi + ')') + row('Rate', b.vent.rr + ' (' + b.vent.rrLo + '–' + b.vent.rrHi + '); minute ventilation ' + b.vent.mv + ' L/min') + row('PEEP', b.vent.peepTxt) + row('FiO₂', '1.0, then down to ' + b.vent.sat) + row('I:E', b.vent.ie) + '</table>' + b.vent.notes.map(n => '<p class="s">' + e(n) + '</p>').join('') +
+      '<h2>First hour</h2><table>' + b.after.map(a => row(a.name, a.dose + ' = ' + a.rate + ' of ' + a.bag)).join('') + '</table>' +
+      '<p class="s">A study aid. Adult doses; check every vial strength. The local protocol and the supervising physician govern what is done.</p></body></html>';
+  };
+
+  /* ================================================================== intubation on one page */
+  const NOTE = T.rsi_trials.blocks.filter(b => b.note && Object.keys(b).length === 1)[0];
+  const body = (id, drop) => T[id].blocks.filter(b => !b.go && b !== NOTE && !(drop && drop(b)));
+  const P0 = K.topic('proc_rsi').blocks, at = (h) => P0.findIndex(b => b.h === h), cut = (a, b) => P0.slice(at(a), b ? at(b) : P0.length).filter(x => !x.go && !x.note && !x.src && !x.find);
+  /* alt: the name the section had as a page of its own, so a search for the old title still finds it */
+  const sec = (id, title, sub, blocks) => ({ sec: id, title: title, sub: sub, alt: T['rsi_' + id] ? T['rsi_' + id].title + ' ' + (T['rsi_' + id].short || '') : id === 'means' ? T.rsi_start.title + ' ' + T.rsi_start.short : '', blocks: blocks });
+  const NUMS = { table: { head: ['Drug', 'Dose', 'Weight used'], rows: [['Etomidate', '0.2–0.3 mg/kg', 'Actual; adjusted from a BMI of 40'], ['Ketamine', '1–2 mg/kg', 'Actual; adjusted from a BMI of 40'], ['Propofol', '1–2 mg/kg', 'Actual; adjusted from a BMI of 30'], ['Rocuronium', '1.0–1.2 mg/kg', 'Ideal'], ['Succinylcholine', '1.0–1.5 mg/kg', 'Actual'], ['Sugammadex, rescue', '16 mg/kg', 'Actual']] } };
+  const BUD = [['rsi_buddy', 'Open the intubation buddy', 'the doses, tube, blade and ventilator for this patient']];
+  const SECS = [
+    ['Before the drugs', [
+      sec('means', 'What “rapid sequence” means now', 'The definition has moved; what the guideline says', body('rsi_start', b => b.widget === 'rsitime' || b === T.rsi_start.blocks[0])),
+      sec('assess', 'Assess: how hard will this be', T.rsi_assess.kicker, body('rsi_assess')),
+      sec('preox', 'Preoxygenate, and the safe apnoea time', T.rsi_preox.kicker, body('rsi_preox')),
+      sec('haemo', 'Blood pressure: resuscitate first', T.rsi_haemo.kicker, body('rsi_haemo')),
+      sec('plan', 'The plan and the kit', 'Video or direct, awake or asleep, and what must be on the bed', cut('The plan', 'The procedure, in order'))]],
+    ['The drugs', [
+      sec('induct', 'Induction agent', T.rsi_induct.kicker, body('rsi_induct')),
+      sec('nmb', 'Paralytic', T.rsi_nmb.kicker, body('rsi_nmb')),
+      sec('dose', 'Doses by weight', 'Which weight each drug follows; the buddy does the arithmetic', [{ p: 'Every dose in the sequence is by weight, and not all by the same weight. The table gives the range and the weight each drug follows; the intubation buddy turns them into milligrams and millilitres for one patient.' }, NUMS, { go: BUD }].concat(body('rsi_dose', b => b.widget === 'rsidose' || b === T.rsi_dose.blocks[0])))]],
+    ['The tube', [
+      sec('tube', 'Laryngoscopy and passing the tube', T.rsi_tube.kicker, body('rsi_tube')),
+      sec('confirm', 'Confirm, and the first ten minutes', T.rsi_confirm.kicker, body('rsi_confirm')),
+      sec('fail', 'When the tube does not go in', T.rsi_fail.kicker, body('rsi_fail'))]],
+    ['Variations and evidence', [
+      sec('special', 'Special situations', T.rsi_special.kicker, body('rsi_special')),
+      sec('trials', 'The trials in one table', T.rsi_trials.kicker, body('rsi_trials'))]],
+    ['At the bedside', [
+      sec('check', 'Steps, checklist, monitoring, complications', 'The sequence to follow and tick through, and what to watch afterwards', cut('The procedure, in order', 'One-pager')),
+      sec('sheet', 'One-pager', 'A single sheet to save and print', cut('One-pager'))]]];
+  const UNI = { title: 'Tracheal intubation', short: 'Intubation', alt: 'RSI rapid sequence intubation', kicker: 'Rapid sequence intubation on one page, in the order you do it', blocks: [
+    { p: 'In the ICU the danger is rarely the view. It is the fall in oxygen and pressure around induction. Each step below opens in place; the timeline shows where it sits in the sequence.' },
+    { go: BUD }, { widget: 'rsitime', cls: 'full' }, { widget: 'procglance:proc_rsi', cls: 'full' }, { secctl: 'proc_rsi' }]
+    .concat(SECS.reduce((a, g) => a.concat([{ h: g[0] }], g[1]), []), [
+      { go: [['rsi_buddy', 'Intubation buddy', 'this patient’s plan'], ['proc_cric', 'Front-of-neck airway', 'when you cannot intubate and cannot oxygenate'], ['drips_sed', 'Sedation', 'what to run afterwards'], ['vent_settings', 'The settings, one by one', 'the ventilator after the tube']] },
+      NOTE, { find: 'RSI rapid sequence intubation induction paralytic etomidate ketamine propofol rocuronium succinylcholine sugammadex preoxygenation MACOCHA laryngoscopy bougie stylet capnography failed airway' }]) };
+  R.SECS = SECS.reduce((a, g) => a.concat(g[1].map(s => s.sec)), []);
+  /* old page ids open the section that now holds them */
+  const ALIAS = { rsi_start: ['proc_rsi', 'sec-means'], rsi_assess: ['proc_rsi', 'sec-assess'], rsi_preox: ['proc_rsi', 'sec-preox'], rsi_haemo: ['proc_rsi', 'sec-haemo'], rsi_induct: ['proc_rsi', 'sec-induct'], rsi_nmb: ['proc_rsi', 'sec-nmb'],
+    rsi_dose: ['rsi_buddy', ''], rsi_tube: ['proc_rsi', 'sec-tube'], rsi_confirm: ['proc_rsi', 'sec-confirm'], rsi_fail: ['proc_rsi', 'sec-fail'], rsi_special: ['proc_rsi', 'sec-special'], rsi_trials: ['proc_rsi', 'sec-trials'],
+    rsi_plan: ['proc_rsi', 'sec-plan'], rsi_check: ['proc_rsi', 'sec-check'], rsi_sheet: ['proc_rsi', 'sec-sheet'] };
+
+  const BUDDY = { title: 'Intubation buddy', short: 'Intubation buddy', alt: 'RSI dose calculator drug doses by weight tube size ventilator settings', kicker: 'Enter the patient; read back the drugs, the tube, the blade and the first ventilator settings as one plan', blocks: [
+    { p: 'Sex, height and weight are enough to start. Vital signs and the situation change the doses and the ventilator. Nothing typed is stored or sent.' },
+    { widget: 'rsibuddy', cls: 'full' },
+    { h: 'How it decides' },
+    { table: { head: ['Item', 'Rule it applies', 'Where the rule comes from'], rows: [
+      ['Predicted weight', '50 kg (men) or 45.5 kg (women) plus 2.3 kg for each inch over five feet', 'The ARDS Network formula. Tidal volume follows it, because lungs do not grow with weight.'],
+      ['Induction and paralytic doses', 'The ranges on the intubation page, each on the weight that drug follows; induction about halved in shock', 'SCCM guideline 2023 for the agents. The dose reduction in shock is common practice, not trial evidence.'],
+      ['Tube size', '7.0 for a woman and 7.5 for a man; half a size larger when a bronchoscope is likely', 'Convention, and the rule that a tube should be 2 mm wider than the scope passed through it.'],
+      ['Tube depth', 'Height in cm ÷ 10, plus 4, at the upper teeth', 'The Chula formula. Height predicts depth; sex adds nothing once height is known, so the 21 and 23 cm rule is shown only for comparison.'],
+      ['Blade', 'Standard-shape video blade size 3; size 4 from 185 cm; hyperangulated when difficult anatomy is expected', 'Video over direct from the DEVICE trial. Size 3 over 4 from two observational ICU cohorts with a direct blade.'],
+      ['Rescue airway', 'i-gel 3 under 50 kg, 4 from 50 to 90 kg, 5 above', 'The maker’s weight bands, which overlap.'],
+      ['Ventilator', '6–8 mL/kg of predicted weight; rate, PEEP and I:E by the situation', 'ARDS Network for the volume; the situation rows are below.'],
+      ['Sedation', 'Fentanyl, then propofol or ketamine, as mL/h at the usual bag strengths', 'The same ranges as the infusions area.']] } },
+    { fold: 'First ventilator settings, by situation', blocks: [
+      { table: { head: ['Situation', 'Volume, mL/kg predicted', 'Rate', 'PEEP', 'I:E', 'Saturation'], rows: R.SCEN.map(s => [s.name, s.vt + ' (' + s.vtLo + '–' + s.vtHi + ')', s.rr + ' (' + s.rrLo + '–' + s.rrHi + ')', s.peepTxt || String(s.peep), s.ie, s.sat]) } },
+      { p: 'These are starting values for the first minutes. A blood gas at 15 to 30 minutes, the plateau pressure and the flow trace decide what happens next. Obesity or hypoxaemia moves the starting PEEP to 8–10 when the blood pressure allows.' }] },
+    { fold: 'Tube depth: height, not sex', blocks: [
+      { p: 'The 21 cm for women and 23 cm for men rule came from 83 adults in one US hospital. Later work found that height is what predicts the distance from teeth to mid-trachea, and that sex adds nothing once height is in the model. The rule puts the tube too deep in short patients: in one series of 240 adults, fixing the tube at 21 or 23 cm placed it too deep in 36%.' },
+      { p: 'The height formula puts a 150 cm patient at 19 cm and a 190 cm patient at 23 cm. Whatever the number, the cuff should sit just past the cords under vision, both sides of the chest should move, and the film should show the tip 3–5 cm above the carina with the head neutral.' }] },
+    { fold: 'Blade size: why the 3', blocks: [
+      { ul: ['Direct laryngoscope, six trials pooled (584 intubations): first-attempt success 81.2% with a size 3 against 71.1% with a size 4, after weighting for who was given which.', 'Direct laryngoscope, French ICUs (2,139 intubations): 79.5% with a 3 against 73.3% with a 4.', 'Standard-shape video blade, two trials pooled (1,220 patients): 84.6% with a 3 against 87.6% with a 4, a difference that chance explains.', 'All three are observational. Operators reach for a 4 in patients who look difficult, and weighting cannot remove all of that.'] }] },
+    NOTE,
+    { go: [['proc_rsi', 'Tracheal intubation', 'every step on one page'], ['vent_settings', 'The settings, one by one', 'after the first numbers'], ['drips_sed', 'Sedation', 'the infusions in full'], ['calc_pbw', 'Predicted body weight', 'the calculator alone']] },
+    { src: ['Acquisto NM, Mosier JM, Bittner EA, et al. Society of Critical Care Medicine clinical practice guidelines for rapid sequence intubation in the critically ill adult patient. Crit Care Med 2023;51:1411–30.',
+      'Techanivate A, Rodanant O, Charoenraj P, Kumwilaisak K. Depth of endotracheal tubes in Thai adult patients. J Med Assoc Thai 2005;88:775–81.',
+      'Roberts JR, Spadafora M, Cone DC. Proper depth placement of oral endotracheal tubes in adults prior to radiographic confirmation. Acad Emerg Med 1995;2:20–4.',
+      'Varshney M, Sharma K, Kumar R, Varshney PG. Appropriate depth of placement of oral endotracheal tube and its possible determinants in Indian adult patients. Indian J Anaesth 2011;55:488–93.',
+      'Mandal D, Ghosh TR, Pahari S. Accuracy in placing oral cuffed endotracheal tube to correct depth in Indian adults based on conventional guidelines. World J Biol Pharm Health Sci 2024;18(1). doi:10.30574/wjbphs.2024.18.1.0128.',
+      'Landefeld KR, Koike S, Ran R, et al. Effect of laryngoscope blade size on first pass success of tracheal intubation in critically ill adults. Crit Care Explor 2023;5:e0855.',
+      'Godet T, De Jong A, Garin C, et al. Impact of Macintosh blade size on endotracheal intubation success in intensive care units: a retrospective multicenter observational MacSize-ICU study. Intensive Care Med 2022;48:1176–84.',
+      'Landefeld KR, Singer-Englar T, Aggarwal NR, et al. Secondary analysis of two randomised trials comparing size 3 and size 4 standard-geometry video laryngoscope blades in critically ill adults. Chest Crit Care 2026;4:100257. doi:10.1016/j.chstcc.2026.100257.',
+      'Prekker ME, Driver BE, Trent SA, et al. Video versus direct laryngoscopy for tracheal intubation of critically ill adults (DEVICE). N Engl J Med 2023;389:418–29.',
+      'Du Rand IA, Blaikley J, Booton R, et al. British Thoracic Society guideline for diagnostic flexible bronchoscopy in adults. Thorax 2013;68(suppl 1):i1–44.',
+      'Intersurgical. i-gel supraglottic airway: instructions for use and size guide (3: 30–60 kg; 4: 50–90 kg; 5: 90 kg and over).',
+      'Acute Respiratory Distress Syndrome Network. Ventilation with lower tidal volumes as compared with traditional tidal volumes for acute lung injury and the acute respiratory distress syndrome. N Engl J Med 2000;342:1301–8.',
+      'Weingart SD. Managing initial mechanical ventilation in the emergency department. Ann Emerg Med 2016;68:614–7.',
+      'Leatherman J. Mechanical ventilation for severe asthma. Chest 2015;147:1671–80.',
+      'Devlin JW, Skrobik Y, Gélinas C, et al. Clinical practice guidelines for the prevention and management of pain, agitation/sedation, delirium, immobility, and sleep disruption in adult patients in the ICU. Crit Care Med 2018;46:e825–73.'] },
+    { find: 'RSI dose calculator intubation buddy etomidate ketamine propofol rocuronium succinylcholine sugammadex mg mL endotracheal tube size depth blade Macintosh video laryngoscope i-gel tidal volume predicted body weight PEEP ventilator settings fentanyl propofol infusion' }] };
+
+  /* ================================================================== Procedures as a tree */
+  const HUBS = [
+    ['lines', 'Lines and access', 'Vein, artery, pulmonary artery and bone: which line for the job, and which site for the line', 'Choose the line by what it has to do, then the site by what could go wrong in this patient. Each line below opens to its sites, landmarks, steps and checklist.', ['proc_cvc', 'proc_hd', 'proc_art', 'proc_pac', 'proc_io']],
+    ['airway', 'Airway', 'The tube, the plan for this patient, the tracheostomy and the front of the neck', 'Intubation is one page that runs in the order you do it, with a buddy that works out the plan for one patient. The two surgical airways follow.', ['proc_rsi', 'rsi_buddy', 'proc_pdt', 'proc_cric']],
+    ['pleura', 'Pleura', 'Fluid and air: the needle, the drain, the emergency, and what goes down the drain', 'Ultrasound chooses the site for fluid; the safe triangle is the default for air. Each page has its approaches side by side.', ['proc_thora', 'proc_ctube', 'proc_decomp', 'proc_ipc', 'proc_lytic']],
+    ['bronch', 'Bronchoscopy', 'Looking, washing, sampling the airway and the nodes beside it', 'The route in, the lavage, the biopsy and the staging examination, each with what to check before and what to watch after.', ['proc_bronch', 'proc_bx', 'proc_ebus']],
+    ['abdo', 'Abdomen and spine', 'Ascites and cerebrospinal fluid', 'Two needles where the landmarks are reliable and ultrasound makes them more so.', ['proc_para', 'proc_lp']],
+    ['heart', 'Heart', 'Draining the pericardium, shocking and pacing', 'The procedures that cannot wait for someone else to arrive.', ['proc_peri', 'proc_cv', 'proc_tvp']],
+    ['bedside', 'At the bedside', 'Turning the patient prone, and the apnoea test', 'Two team procedures in which the checklist does most of the work.', ['proc_prone', 'proc_apnea']]];
+  const LINES_EXTRA = [
+    { h: 'Which line for the job' },
+    { table: { head: ['You need', 'Line', 'First site'], rows: [
+      ['Vasopressors for more than a few hours, irritant drugs, no peripheral access, central venous saturation', 'Central venous catheter', 'Right internal jugular under ultrasound; subclavian if it will stay long and the lung and clotting allow'],
+      ['Dialysis, continuous renal replacement, plasma exchange', 'Dialysis catheter', 'Right internal jugular, then femoral, then left internal jugular; not the subclavian'],
+      ['Beat-to-beat pressure, frequent blood gases, a vasoactive drug being titrated', 'Arterial line', 'Radial; femoral in shock when the radial cannot be felt'],
+      ['Pulmonary pressures, cardiac output or mixed venous saturation that will change what you do', 'Pulmonary artery catheter', 'Right internal jugular, through an introducer sheath'],
+      ['Arrest or near-arrest with no vein', 'Intraosseous needle', 'Proximal humerus or proximal tibia; replace within a day'],
+      ['Litres of fluid or blood, fast', 'Two large peripheral cannulas, or an introducer sheath', 'A triple-lumen catheter is long and narrow, and slow']] } },
+    { h: 'The three central veins, side by side' }, { table: K.compare('proc_cvc') }];
+  const short = (id) => (K.P[id] ? K.P[id].short : id === 'rsi_buddy' ? 'Intubation buddy' : id);
+  const hubTopic = (hb) => ({ title: hb[1], short: hb[1], kicker: hb[2], hub: hb[0], blocks: [{ p: hb[3] }, { widget: 'prochub:' + hb[0], cls: 'full' }].concat(hb[0] === 'lines' ? LINES_EXTRA : [],
+    [{ go: [['proc_start', 'Before you start', 'consent, time-out, local anaesthetic, bleeding risk']] }, { find: hb[4].map(short).join(' · ') }]) });
+
+  if (K && K.topics) {
+    const rec = K.P.proc_rsi; rec.links = rec.links.filter(l => l[0] !== 'rsi_start'); rec.links.unshift(['rsi_buddy', 'Intubation buddy', 'the plan for this patient']);
+    const L = Object.assign({}, K.topics); L.proc_rsi = UNI; L.rsi_buddy = BUDDY;
+    L.proc_start = Object.assign({}, K.topics.proc_start, { title: 'Before you start', short: 'Before you start', blocks: K.topics.proc_start.blocks.map(b => (b.widget === 'procdir' ? { widget: 'proccats', cls: 'full' } : b)) });
+    HUBS.forEach(hb => { L['proc_g_' + hb[0]] = hubTopic(hb); });
+    K.learnTopics = L;
+    K.learnGroups = [{ title: 'Before you start', ids: ['proc_start'] }].concat(HUBS.map(hb => ({ title: hb[1], key: hb[0], hub: 'proc_g_' + hb[0], ids: ['proc_g_' + hb[0]].concat(hb[4]) })));
+    K.learnCount = Object.keys(L).length; K.tree = true; K.HUBS = HUBS.map(hb => ({ key: hb[0], id: 'proc_g_' + hb[0], title: hb[1], kicker: hb[2], ids: hb[4] })); K.alias = ALIAS; K.short = short;
+  }
+  R.UNI = UNI; R.BUDDY = BUDDY; R.ALIAS = ALIAS;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ------------------------------------------------------------------ acid-base analysis (PFT_ACID). No DOM; node-testable.
    analyse(values) works a blood gas and a chemistry panel through the physiological method: internal consistency, the primary
    disorder, expected compensation (with the bicarbonate and pH an acute and a chronic respiratory disorder should give), the anion
@@ -20606,6 +20922,7 @@ function renderViews() {
 }
 function setMode(m, opts) {
   mode = m; opts = opts || {};
+  if (m === 'learn' && opts.topic) { const al = ((window.PFT_PROC || {}).alias || {})[opts.topic]; if (al) opts = Object.assign({}, opts, { topic: al[0], term: opts.term || al[1] }); }   // a page that became a section of another
   if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; learnIndex = !!opts.index; if (!learnIndex) rememberVisit(learnTopic); }
   render(); window.scrollTo(0, 0);
   const mm = $('main'); if (mm) mm.focus({ preventScroll: true });
@@ -30778,7 +31095,7 @@ function procWidget(kind) {
   if (k === 'proclido') return procLidoFig();
   if (!PK.P[id]) return null;
   if (k === 'procglance') return procGlanceFig(id);
-  if (k === 'procap') return procApFig(id);
+  if (k === 'procap') { const f = procApFig(id); f.id = 'term-ap-' + id; return f; }   // a hub page can land on the picker with a site chosen
   if (k === 'proccheck') return procCheckFig(id);
   if (k === 'procone') return procOneFig(id);
   return null;
@@ -31147,6 +31464,109 @@ function acidFig() {
   return fig;
 }
 
+/* ------------------------------------------------------------------ v8.16: the intubation buddy, and the Procedures tree
+   rsibuddy        patient in, plan out: briefing, drugs, tube and blade, ventilator, the first hour; saves as a one-page sheet
+   prochub:<key>   a group's page: each procedure as a card, with its sites as chips that open the page on that site
+   proccats        the seven groups as rows, on Before you start
+   What is typed lives in BS for the session and nowhere else. */
+const BS = { sex: 'm', cm: '', kg: '', hu: 'cm', wu: 'kg', age: '', spo2: '', sbp: '', hr: '', ph: '', hco3: '', scen: 'std', shock: false, diff: false, bronch: false, nosux: false, ind: 'auto', nmb: 'roc', ketConc: 50, ex: '' };
+const BS0 = Object.assign({}, BS);
+function buddyWidget(kind) {
+  if (kind === 'rsibuddy') return buddyFig();
+  if (kind === 'proccats') return procCatsFig();
+  if (typeof kind === 'string' && kind.indexOf('prochub:') === 0) return procHubFig(kind.slice(8));
+  return null;
+}
+/* the engine works in cm and kg; the boxes may be in inches and pounds */
+const bsIn = () => { const n = (v) => parseFloat(String(v).replace(',', '.')), blank = (v) => String(v).trim() === '';
+  return Object.assign({}, BS, { cm: blank(BS.cm) ? '' : (BS.hu === 'in' ? n(BS.cm) * 2.54 : BS.cm), kg: blank(BS.kg) ? '' : (BS.wu === 'lb' ? n(BS.kg) / 2.2046 : BS.kg) }); };
+function buddyFig() {
+  const fig = h('figure', { class: 'an-fig pr-fig bd-fig', 'data-bd': '1' }), out = h('div', { class: 'bd-out', 'data-bd-out': '1', 'aria-live': 'polite' });
+  const again = () => fig.replaceWith(buddyFig());
+  const amt = (d) => (d.lo === d.hi ? d.lo : d.lo + '–' + d.hi) + ' ' + d.unit, ml = (d) => (d.mlLo === d.mlHi ? d.mlLo : d.mlLo + '–' + d.mlHi) + ' mL';
+  const drow = (d, tag, on) => h('div', { class: 'rs-drow bd-drow' + (on ? ' on' : ''), role: 'row', 'data-bd-drug': d.id, 'data-lo': String(d.lo), 'data-hi': String(d.hi), 'data-ml': String(d.mlHi), 'data-on': on ? '1' : '0' }, [
+    h('span', { class: 'rs-d-n', role: 'cell' }, [h('span', {}, [d.name, tag ? h('i', { class: 'bd-tag', text: tag }) : null]), h('small', { text: (d.perKg[0] === d.perKg[1] ? d.perKg[0] : d.perKg[0] + '–' + d.perKg[1]) + ' ' + d.unit + '/kg · ' + d.basis + ' weight, ' + d.kg.toFixed(0) + ' kg' })]),
+    h('b', { class: 'rs-d-mg', role: 'cell', text: amt(d) }), h('span', { class: 'rs-d-ml', role: 'cell' }, [h('span', { text: ml(d) }), h('small', { text: 'of ' + d.conc + ' ' + d.unit + '/mL' })])]);
+  const tile = (label, big, small, attr) => h('span', { class: 'pr-num bd-tile', [attr || 'data-bd-t']: String(big) }, [h('i', { text: label }), h('b', { text: String(big) }), small ? h('small', { text: small }) : null]);
+  const card = (key, title, kids) => h('section', { class: 'bd-card', 'data-bd-card': key }, [h('h4', { text: title })].concat(kids));
+  const paint = () => {
+    const b = RK.buddy(bsIn()); ['data-vt', 'data-rr', 'data-tube', 'data-depth', 'data-ind', 'data-nmb', 'data-shock', 'data-peep', 'data-pbw'].forEach(a => out.removeAttribute(a));
+    if (b.need) { out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', text: 'Enter a height and a weight to build the plan, or pick an example.' })]); return; }
+    if (b.error) { out.setAttribute('data-state', 'error'); evFill(out, [h('p', { class: 'pr-err', text: b.error + '.' })]); return; }
+    const W = b.W, v = b.vent, pick = (rows, id) => rows.filter(x => x.id === id)[0];
+    out.setAttribute('data-state', 'ok'); out.setAttribute('data-vt', String(v.vt)); out.setAttribute('data-rr', String(v.rr)); out.setAttribute('data-peep', v.peepTxt); out.setAttribute('data-tube', b.tube.size); out.setAttribute('data-depth', String(b.tube.depth));
+    out.setAttribute('data-ind', b.ind.pick); out.setAttribute('data-nmb', b.nmb.pick); out.setAttribute('data-shock', b.shock ? '1' : b.risk ? 'risk' : '0'); out.setAttribute('data-pbw', W.ibw.toFixed(1));
+    const indRows = [pick(b.ind.rows, b.ind.pick)].concat(b.ind.rows.filter(x => x.id !== b.ind.pick)), nmbRows = [pick(b.nmb.rows, b.nmb.pick)].concat(b.nmb.rows.filter(x => x.id !== b.nmb.pick && !(x.id === 'sux' && b.nmb.nosux)));
+    evFill(out, [
+      h('p', { class: 'rs-wts bd-wts', 'data-bd-wts': '1' }, ['Actual ', h('b', { text: Math.round(W.tbw) + ' kg' }), ' · predicted ', h('b', { text: W.ibw.toFixed(0) + ' kg' }), ' · adjusted ', h('b', { text: W.adj.toFixed(0) + ' kg' }), ' · BMI ', h('b', { text: W.bmi.toFixed(0) }), ' · ', RK.scen(b.scen).name, b.shock ? ' · doses for shock' : '']),
+      b.alerts.length ? h('div', { class: 'bd-alerts', 'data-bd-alerts': String(b.alerts.length) }, b.alerts.map(a => h('div', { class: 'bd-alert', 'data-bd-alert': a.id }, [h('b', { text: a.title }), h('span', { text: a.text })]))) : null,
+      h('section', { class: 'bd-brief', 'data-bd-brief': '1' }, [h('div', { class: 'bd-bh' }, [h('h4', { text: 'The plan, said aloud before the drugs' }), h('button', { type: 'button', class: 'btn sm', 'data-bd-save': '1', text: 'Save the plan', onclick: () => saveFile('intubation-plan.html', RK.sheet(bsIn()), 'text/html') })]),
+        h('dl', {}, b.brief.reduce((a, x) => a.concat([h('dt', { text: x[0] }), h('dd', { 'data-bd-line': x[0], text: x[1] })]), []))]),
+      h('div', { class: 'bd-cards' }, [
+        card('drugs', 'Drugs', [h('div', { class: 'rs-drugs', role: 'table', 'aria-label': 'Doses for this patient' }, [].concat(
+            b.pre ? [h('div', { class: 'rs-kind', role: 'row', text: 'Three minutes ahead, if the pressure surge matters' }), drow(b.pre, '', false)] : [],
+            [h('div', { class: 'rs-kind', role: 'row', text: 'Induction' })], indRows.map((d, i) => drow(d, i ? 'or' : (b.ind.pick === b.ind.auto ? 'suggested' : 'chosen'), !i)),
+            [h('div', { class: 'rs-kind', role: 'row', text: 'Paralytic' })], nmbRows.map((d, i) => drow(d, i ? 'or' : '', !i)),
+            b.rev ? [h('div', { class: 'rs-kind', role: 'row', text: 'Within reach' }), drow(b.rev, '', false)] : [])),
+          h('p', { class: 'fine', 'data-bd-why': 'ind', text: b.ind.why + ' ' + b.nmb.why }), b.ind.warn ? h('p', { class: 'pr-err', 'data-bd-warn': 'pro', text: 'Propofol in shock: choose etomidate or ketamine unless there is a reason not to.' }) : null, b.nmb.warn ? h('p', { class: 'pr-err', 'data-bd-warn': 'sux', text: b.nmb.warn }) : null,
+          h('div', { class: 'pr-nums' }, b.push.map(p => h('span', { class: 'pr-num bd-tile', 'data-bd-push': p.name }, [h('i', { text: p.name + ', push dose · ' + p.conc }), h('b', { text: p.dose }), h('small', { text: p.mix })])))]),
+        card('tube', 'Tube, blade, rescue', [h('div', { class: 'pr-nums' }, [
+            tile('Tube', b.tube.size, 'a ' + b.tube.ready + ' ready', 'data-bd-tube'), tile('Depth at the teeth', b.tube.depth + ' cm', 'by height; the 21/23 rule says ' + b.tube.rule, 'data-bd-depth'),
+            tile('Blade', b.blade.first, 'Tube ' + b.blade.with, 'data-bd-blade'), tile('Also open', b.blade.ready, b.blade.dl, 'data-bd-ready'),
+            tile('Plan B', b.rescue.sga, b.rescue.band + (b.rescue.note ? '; ' + b.rescue.note : ''), 'data-bd-sga'), tile('Plan C', 'Front of neck', b.rescue.fona, 'data-bd-fona')]),
+          h('p', { class: 'fine', text: b.tube.why + ' ' + b.blade.why + (b.tube.far ? ' This height puts the depth well away from the 21/23 rule: trust the height.' : '') })]),
+        card('vent', 'First ventilator settings', [h('div', { class: 'pr-nums' }, [
+            tile('Mode', v.mode, '', 'data-bd-mode'), tile('Tidal volume', v.vt + ' mL', v.perKg + ' mL/kg predicted · range ' + v.vtLo + '–' + v.vtHi, 'data-bd-vt'), tile('Rate', String(v.rr), v.rrLo + '–' + v.rrHi + ' · ' + v.mv + ' L/min', 'data-bd-rr'),
+            tile('PEEP', v.peepTxt, 'cm H₂O', 'data-bd-peep'), tile('FiO₂', v.fio2, 'then down to ' + v.sat, 'data-bd-fio2'), tile('I:E', v.ie, '', 'data-bd-ie')]),
+          h('ul', { class: 'bd-notes' }, v.notes.concat(v.goals).map(t => h('li', { text: t })))]),
+        card('after', 'The first hour', [h('div', { class: 'rs-drugs', role: 'table', 'aria-label': 'Infusions after the tube' }, b.after.map((a, i) => h('div', { class: 'rs-drow bd-drow' + (i < 2 ? ' on' : ''), role: 'row', 'data-bd-inf': a.id }, [
+            h('span', { class: 'rs-d-n', role: 'cell' }, [h('span', {}, [a.name, i === 2 ? h('i', { class: 'bd-tag', text: 'or' }) : null]), h('small', { text: a.dose + '. ' + a.note })]), h('b', { class: 'rs-d-mg', role: 'cell', 'data-bd-rate': a.rate, text: a.rate }), h('span', { class: 'rs-d-ml', role: 'cell' }, [h('small', { text: 'of ' + a.bag })])]))),
+          h('p', { class: 'fine', text: b.afterNote })])])]);
+  };
+  const inp = (key, label, unit, ph) => { const id = uid('bd'); return h('div', { class: 'ck-f' }, [h('label', { for: id, text: label }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: id, value: String(BS[key]), placeholder: ph || '', 'data-bd-in': key, autocomplete: 'off', oninput: (e) => { BS[key] = e.target.value; paint(); } }), unit ? h('span', { class: 'ck-u', text: unit }) : null])]); };
+  const segf = (label, attr, opts, cur, pick, cls) => h('div', { class: 'ck-f bd-segf ' + (cls || '') }, [h('span', { class: 'ck-lab', text: label }), rsSeg(label, attr, opts, cur, pick)]);
+  const conv = (key, unitKey, to, f) => { const x = parseFloat(String(BS[key]).replace(',', '.')); if (BS[unitKey] !== to && isFinite(x)) BS[key] = String(Math.round(f(x))); BS[unitKey] = to; again(); };
+  const unit = (key, unitKey, a, b, f, g) => h('div', { class: 'seg rs-seg bd-unit', role: 'radiogroup', 'aria-label': 'Unit' }, [[a, f], [b, g]].map(o => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(BS[unitKey] === o[0]), ['data-bd-' + unitKey]: o[0], text: o[0], onclick: () => conv(key, unitKey, o[0], o[1]) })));
+  const meas = (key, label, ph, unitKey, a, b, f, g) => { const id = uid('bd'); return h('div', { class: 'ck-f bd-meas' }, [h('label', { for: id, text: label }), h('span', { class: 'bd-mrow' }, [h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: id, value: String(BS[key]), placeholder: ph, 'data-bd-in': key, autocomplete: 'off', oninput: (e) => { BS[key] = e.target.value; paint(); } })]), unit(key, unitKey, a, b, f, g)])]); };
+  const tg = (key, label) => cmToggle('data-bd-tg', key, label, BS[key], (on) => { BS[key] = on; paint(); });
+  evFill(fig, [
+    h('div', { class: 'ab-ex bd-ex' }, [h('span', { class: 'ck-lab', text: 'Examples' })].concat(RK.EXAMPLES.map(x => h('button', { type: 'button', class: 'ch', 'aria-pressed': String(BS.ex === x.id), 'data-bd-ex': x.id, text: x.label, onclick: () => { Object.assign(BS, BS0, x.v, { ex: x.id }); again(); } })),
+      [h('button', { type: 'button', class: 'btn sm quiet', 'data-bd-clear': '1', text: 'Clear', onclick: () => { Object.assign(BS, BS0); again(); } })])),
+    h('div', { class: 'ab-groups bd-groups' }, [
+      h('fieldset', { class: 'ab-g', 'data-bd-g': 'pt' }, [h('legend', { text: 'Patient' }), h('div', { class: 'bd-row' }, [segf('Sex', 'data-bd-sex', [['m', 'Male'], ['f', 'Female']], BS.sex, (x) => { BS.sex = x; paint(); }),
+        meas('cm', 'Height', BS.hu === 'in' ? '69' : '175', 'hu', 'cm', 'in', (x) => x * 2.54, (x) => x / 2.54), meas('kg', 'Weight', BS.wu === 'lb' ? '176' : '80', 'wu', 'kg', 'lb', (x) => x / 2.2046, (x) => x * 2.2046), inp('age', 'Age', 'y', '')]),
+        h('p', { class: 'ab-hint', text: 'Height sets the tube depth, the tidal volume and the rocuronium; weight sets the rest.' })]),
+      h('fieldset', { class: 'ab-g', 'data-bd-g': 'now' }, [h('legend', { text: 'Right now' }), h('div', { class: 'ck-grid' }, [inp('spo2', 'SpO₂', '%', ''), inp('sbp', 'Systolic', 'mm Hg', ''), inp('hr', 'Heart rate', '/min', ''), inp('ph', 'pH', '', ''), inp('hco3', 'Bicarbonate', 'mEq/L', '')]),
+        h('p', { class: 'ab-hint', text: 'All optional. They set the warnings, and a systolic under 90 switches to shock doses.' })]),
+      h('fieldset', { class: 'ab-g', 'data-bd-g': 'sit' }, [h('legend', { text: 'Situation' }), rsSeg('Situation', 'data-bd-scen', RK.SCEN.map(s => [s.id, s.name]), BS.scen, (x) => { BS.scen = x; if (BS.ind !== 'auto') { BS.ind = 'auto'; again(); } else paint(); }),
+        h('div', { class: 'bd-tgs' }, [tg('shock', 'In shock or on a pressor'), tg('diff', 'Difficult anatomy expected'), tg('bronch', 'Bronchoscopy likely'), tg('nosux', 'No succinylcholine')]),
+        h('p', { class: 'ab-hint', text: 'The situation sets the ventilator and the suggested induction agent.' })]),
+      h('fieldset', { class: 'ab-g', 'data-bd-g': 'choice' }, [h('legend', { text: 'Your choices' }), h('div', { class: 'bd-row' }, [
+        segf('Induction', 'data-bd-ind', [['auto', 'Suggest'], ['eto', 'Etomidate'], ['ket', 'Ketamine'], ['pro', 'Propofol']], BS.ind, (x) => { BS.ind = x; paint(); }, 'wide'),
+        segf('Paralytic', 'data-bd-nmb', [['roc', 'Rocuronium'], ['sux', 'Succinylcholine']], BS.nmb, (x) => { BS.nmb = x; paint(); }, 'wide'),
+        segf('Ketamine vial, mg/mL', 'data-bd-ket', [[10, '10'], [50, '50'], [100, '100']], BS.ketConc, (x) => { BS.ketConc = x; paint(); })])])]),
+    out]);
+  paint();
+  return fig;
+}
+
+/* -------------------------------------------------------------------- a group's page */
+const HUB_SECS = [['sec-assess', 'Assess'], ['sec-preox', 'Preoxygenate'], ['sec-induct', 'Drugs'], ['sec-tube', 'The tube'], ['sec-fail', 'Failed airway'], ['sec-check', 'Checklist']];
+function procHubFig(key) {
+  const hb = (PK.HUBS || []).filter(x => x.key === key)[0]; if (!hb) return null;
+  const go = (id, term) => () => { learnTerm = ''; setMode('learn', { topic: id, term: term || '' }); };
+  return h('figure', { class: 'an-fig pr-fig ph-fig', 'data-ph-hub': key }, hb.ids.map(id => { const t = PK.learnTopics[id], r = PK.P[id];
+    const chips = id === 'proc_rsi' ? HUB_SECS.map(s => h('button', { type: 'button', class: 'ch', 'data-ph-sec': s[0], text: s[1], onclick: go(id, s[0]) }))
+      : r && r.aps && r.aps.length ? r.aps.map(a => h('button', { type: 'button', class: 'ch', 'data-ph-ap': id + ':' + a.id, text: a.name, onclick: () => { PRS.ap[id] = a.id; go(id, 'ap-' + id)(); } })) : [];
+    return h('article', { class: 'ph-card', 'data-ph': id }, [
+      h('button', { type: 'button', class: 'ph-go', 'data-ph-go': id, onclick: go(id) }, [h('span', { class: 'ph-tx' }, [h('b', { text: t.title }), h('span', { text: t.kicker || '' })])]),
+      chips.length ? h('div', { class: 'ph-sites' }, [h('i', { text: id === 'proc_rsi' ? 'Jump to' : r.apLabel })].concat(chips)) : null]); }));
+}
+function procCatsFig() {
+  return h('figure', { class: 'an-fig pr-fig ph-cats', 'data-pc': String((PK.HUBS || []).length) }, [h('div', { class: 'ix-list' }, (PK.HUBS || []).map(hb =>
+    h('button', { type: 'button', class: 'ix-row', 'data-pc-go': hb.id, onclick: () => { learnTerm = ''; setMode('learn', { topic: hb.id }); } }, [h('span', { class: 'ix-tx' }, [h('span', { class: 'ix-t', text: hb.title }), h('span', { class: 'ix-s', text: hb.ids.map(PK.short).join(' · ') })]), h('span', { class: 'ln-n', text: String(hb.ids.length) })])))]);
+}
+
 
 /* ========================================================================== Learn
    A reading section: topics from window.PFT_EDU, each ending with the glossary entries that belong to it. */
@@ -31164,7 +31584,7 @@ const LEARN_CATS = [
   { id: 'monitor', title: 'Bedside monitoring', topics: window.PFT_MONITOR.topics, groups: window.PFT_MONITOR.groups },
   { id: 'ecg', title: 'Cardiac conduction & ECG', topics: Object.assign({}, ECG.topics, (window.PFT_COND || { topics: {} }).topics, (window.PFT_LEADS || { topics: {} }).topics), groups: ECG.groups.concat((window.PFT_COND || { groups: [] }).groups, (window.PFT_LEADS || { groups: [] }).groups) },
   { id: 'cancer', title: 'Lung nodules & cancer screening', topics: NOD.topics, groups: NOD.groups },
-  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups },
+  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups, tree: !!window.PFT_PROC.tree },
   { id: 'calc', title: 'Scores & calculators', topics: window.PFT_CALC.topics, groups: window.PFT_CALC.groups }
 ];
 function learnCatOf(topic) { return LEARN_CATS.filter(c => c.topics[topic])[0] || LEARN_CATS[0]; }
@@ -31247,11 +31667,27 @@ function eduFold(key, title, kids, defOpen) {
   if (FOLD_OPEN[key] === undefined ? defOpen : FOLD_OPEN[key]) d.setAttribute('open', '');
   return d;
 }
-function eduBlocks(id, topic) {
-  const out = [];
+/* v8.16: a section is a numbered step of a long page that opens in place. Its id is a term target, so a link can open it. */
+function eduSec(id, b, n) {
+  const key = 'sec:' + b.sec;
+  const d = h('details', { class: 'edu-sec', id: 'term-sec-' + b.sec, 'data-sec': b.sec, ontoggle: (e) => { FOLD_OPEN[key] = e.target.open; if (e.target.open) window.dispatchEvent(new Event('resize')); } }, [
+    h('summary', {}, [h('span', { class: 'sec-n', text: String(n) }), h('span', { class: 'sec-t' }, [h('b', { text: b.title }), b.sub ? h('span', { text: b.sub }) : null])]),
+    h('div', { class: 'edu-sec-body' }, eduBlocks(id + '-' + b.sec, { blocks: b.blocks || [] }, { noLead: true }))]);
+  if (FOLD_OPEN[key]) d.setAttribute('open', '');
+  return d;
+}
+function eduSecCtl(n) {
+  const all = (e, open) => { const art = e.currentTarget.closest('.learn-body'); if (art) art.querySelectorAll('details.edu-sec').forEach(d => { d.open = open; FOLD_OPEN['sec:' + d.getAttribute('data-sec')] = open; }); };
+  return h('div', { class: 'sec-ctl', 'data-sec-ctl': String(n) }, [h('span', { class: 'fine', text: n + ' steps. Each opens in place; a search of the page looks inside them.' }),
+    h('button', { type: 'button', class: 'btn sm quiet', 'data-sec-all': 'open', text: 'Open all', onclick: (e) => all(e, true) }), h('button', { type: 'button', class: 'btn sm quiet', 'data-sec-all': 'close', text: 'Close all', onclick: (e) => all(e, false) })]);
+}
+function eduBlocks(id, topic, opt) {
+  const out = []; let secN = 0;
   const firstW = topic.blocks.findIndex(b => b.widget);
   topic.blocks.forEach((b, bi) => {
-    if (b.p && firstW > 0 && bi < firstW && !b.h) { out.push(eduLead(id + '-' + bi, b.p)); return; }
+    if (b.p && firstW > 0 && bi < firstW && !b.h && !(opt && opt.noLead)) { out.push(eduLead(id + '-' + bi, b.p)); return; }
+    if (b.sec) { out.push(eduSec(id, b, ++secN)); return; }
+    if (b.secctl) { out.push(eduSecCtl(topic.blocks.filter(x => x.sec).length)); return; }
     if (b.terms) { eduTerms(id).forEach(x => out.push(x)); return; }
     if (b.catalog) { catalogBrowser().forEach(x => out.push(x)); return; }
     if (b.examples) { out.push(h('div', { class: 'ex-list' }, X.EXAMPLES.map(e => h('button', { type: 'button', class: 'ex', 'data-example': e.name,
@@ -31266,7 +31702,7 @@ function eduBlocks(id, topic) {
     if (b.table) { out.push(eduTable(b.table)); }
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });
@@ -31279,24 +31715,34 @@ function stepLearn() {
   const catSel = h('select', { class: 'learn-cat', id: 'learn-cat', 'aria-label': 'Learning area', onchange: (e) => {
     const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0], index: learnIndex }); } },
     LEARN_CATS.map(c => h('option', { value: c.id, selected: c.id === cat.id, text: c.title })));
-  const nav = h('nav', { class: 'learn-nav', id: 'learn-nav', 'aria-label': 'Learn topics' }, cat.groups.map(g => h('div', { class: 'ln-group' }, [
-    h('h3', { text: g.title }),
-    h('ul', {}, g.ids.filter(id => topics[id]).map(id => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title,
-      onclick: () => { learnTerm = ''; setMode('learn', { topic: id }); } })])))])));
+  /* v8.16: an area marked as a tree draws each group as a row that opens to its pages; the group's own page is its hub */
+  const curG = cat.groups.filter(g => g.ids.indexOf(learnTopic) >= 0)[0], goTopic = (id) => () => { learnTerm = ''; setMode('learn', { topic: id }); };
+  const lnBtn = (id) => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title, onclick: goTopic(id) })]);
+  const nav = h('nav', { class: 'learn-nav' + (cat.tree ? ' tree' : ''), id: 'learn-nav', 'aria-label': 'Learn topics' }, cat.groups.map(g => {
+    const ids = g.ids.filter(id => topics[id]);
+    if (!cat.tree || !g.hub) return h('div', { class: 'ln-group' }, [cat.tree ? null : h('h3', { text: g.title }), h('ul', {}, ids.map(lnBtn))]);
+    const open = !learnIndex && g === curG, kids = ids.filter(id => id !== g.hub);
+    return h('div', { class: 'ln-group tree' + (open ? ' open' : ''), 'data-ln-group': g.key }, [
+      h('button', { type: 'button', class: 'ln-btn ln-head', 'data-topic': g.hub, 'aria-current': g.hub === learnTopic ? 'true' : null, 'aria-expanded': String(open), onclick: goTopic(g.hub) }, [
+        h('span', { class: 'ln-ht' }, [h('span', { text: g.title }), h('span', { class: 'ln-sub', text: kids.map(id => topics[id].short || topics[id].title).join(' · ') })]), h('span', { class: 'ln-n', text: String(kids.length) })]),
+      h('ul', { hidden: open ? null : '' }, kids.map(lnBtn))]);
+  }));
   const toggle = h('button', { type: 'button', class: 'btn sm learn-toggle', 'aria-expanded': 'false', 'aria-controls': 'learn-nav', text: 'Topics ▾', onclick: () => { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(o)); } });
   if (learnIndex) {       /* the area as a list: every topic a row, grouped as in the rail */
     const n = cat.groups.reduce((x, g) => x + g.ids.filter(id => topics[id]).length, 0); nav.classList.add('open');
     $('main').appendChild(h('div', { class: 'learn learn-index', 'data-learn-index': cat.id }, [
       h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-home': '1', 'aria-label': 'All areas', title: 'All areas', text: '‹', onclick: () => setMode('home') }), catSel]),
-      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', text: 'Area' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: n + (n === 1 ? ' topic' : ' topics') })]), nav]));
+      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', text: 'Area' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: cat.tree ? cat.groups.filter(g => g.hub).length + ' groups · ' + cat.groups.reduce((x, g) => x + (g.hub ? g.ids.filter(id => topics[id] && id !== g.hub).length : 0), 0) + ' pages' : n + (n === 1 ? ' topic' : ' topics') })]), nav]));
     return;
   }
-  const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'aria-label': 'All topics in ' + cat.title, title: 'All topics in ' + cat.title, text: '‹', onclick: () => setMode('learn', { topic: learnTopic, index: true }) });
+  const hubBack = cat.tree && curG && curG.hub && curG.hub !== learnTopic ? curG.hub : null, toIndex = () => setMode('learn', { topic: learnTopic, index: true });   // in a tree, back goes up one level
+  const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'data-back-to': hubBack || 'index', 'aria-label': hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, title: hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, text: '‹', onclick: hubBack ? goTopic(hubBack) : toIndex });
+  const crumbs = cat.tree ? h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, [h('button', { type: 'button', class: 'lnk', 'data-crumb': 'area', text: cat.title, onclick: toIndex })].concat(hubBack ? [h('span', { 'aria-hidden': 'true', text: '›' }), h('button', { type: 'button', class: 'lnk', 'data-crumb': 'group', text: curG.title, onclick: goTopic(hubBack) })] : [])) : null;
   const lead = GL.terms['test.' + learnTopic];
   const idx = cat.groups.reduce((a, g) => a.concat(g.ids), []).filter(id => topics[id]), pos = idx.indexOf(learnTopic);
   const prev = pos > 0 ? idx[pos - 1] : null, next = pos < idx.length - 1 ? idx[pos + 1] : null;
   const article = h('article', { class: 'card learn-body', 'data-topic': learnTopic, 'data-cat': cat.id }, [
-    h('div', { class: 'step-head' }, [h('p', { class: 'kicker', text: t.kicker || '' }), h('h2', { text: t.title }), lead && lead.w ? h('p', { class: 'intro', text: lead.w }) : null]),
+    h('div', { class: 'step-head' }, [crumbs, h('p', { class: 'kicker', text: t.kicker || '' }), h('h2', { text: t.title }), lead && lead.w ? h('p', { class: 'intro', text: lead.w }) : null]),
     eduBlocks(learnTopic, t),
     S.tests[learnTopic] ? h('div', { class: 'learn-go' }, [h('button', { type: 'button', class: 'btn sm', text: 'Go to this test in the current case →', onclick: () => goto(learnTopic) })]) : null,
     h('div', { class: 'nav' }, [
@@ -31618,7 +32064,7 @@ const HOME_AREAS = [
   { id: 'monitor', icon: 'monitor', sub: 'The arterial line and its fluid column, CVP and its waves, cardiac output without a Swan (FloTrac and the HemoSphere, the ClearSight cuff, PiCCO), capnography, oximetry, NIRS, ICP, oesophageal and bladder pressures — set-up, pitfalls, troubleshooting; waveform patterns checked against real recordings; putting lines in with ultrasound', links: [['ln_art_patterns', 'Waveform patterns'], ['ln_fix', 'Fix the line'], ['ln_cvc', 'Line insertion'], ['mon_co', 'Output without a Swan'], ['mon_capno', 'Capnography'], ['mon_art', 'Arterial line'], ['mon_screen', 'Screen scenarios']] },
   { id: 'ecg', title: 'Conduction & ECG', icon: 'ecg', sub: 'How conduction writes the twelve leads — the classic lesions played, and a bench where every element of the system and every wall is a dial, each lead is shown as the sum of its parts, and the reading is made from the traces', links: [['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement']] },
   { id: 'cancer', title: 'Nodules & screening', icon: 'nodule', sub: 'Nodules, incidental findings and screening: Fleischner, Lung-RADS, the risk models, the VA programme', links: [['nodules', 'Nodules'], ['screening', 'Screening'], ['incidentals', 'Incidentals']] },
-  { id: 'proc', icon: 'needle', sub: 'Twenty-three bedside procedures, each the same way: when to do it and when not to, the approaches side by side with a landmark drawing, the steps, a checklist to tick through and a one-page sheet to print. Rapid sequence intubation has twelve pages of its own, from assessment and preoxygenation to the drugs by weight and the failed airway', links: [['proc_cvc', 'Central line'], ['rsi_start', 'RSI'], ['proc_thora', 'Thoracentesis'], ['proc_lp', 'Lumbar puncture']] },
+  { id: 'proc', icon: 'needle', sub: 'Twenty-three bedside procedures in seven groups, from lines and access to the pleura. Each has when to do it and when not to, the sites side by side with a landmark drawing, the steps, a checklist and a one-page sheet. Intubation is one page, with a buddy that works out the doses, tube, blade and ventilator for one patient', links: [['proc_g_lines', 'Lines & access'], ['proc_rsi', 'Intubation'], ['rsi_buddy', 'Intubation buddy'], ['proc_g_pleura', 'Pleura']] },
   { id: 'pft', icon: 'loop', sub: 'How a study is read: z-scores, patterns, DLCO, volumes, challenge tests, the phrasing — with the examples', links: [['basics', 'Reading a PFT'], ['spiro', 'Spirometry'], ['vol', 'Lung volumes'], ['dlco', 'DLCO']] }
 ];
 function homeIcon(kind) {
@@ -31705,8 +32151,8 @@ function stepHome() {
     homeTile({ id: 'boards', setting: 'record', tag: HOME_SETTING.record, kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
   ]);
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Labs and scenarios' }), h('div', { class: 'home-chips' }, [
-    ['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['proc_start', 'Procedure checklists'], ['rsi_dose', 'RSI drug doses'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
-  ].filter(x => LEARN_CATS.some(c => c.topics[x[0]])).map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x[0], text: x[1], onclick: goLearn(x[0]) })))]);
+    ['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['rsi_buddy', 'Intubation buddy'], ['proc_start', 'Procedure checklists'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
+  ].filter(x => LEARN_CATS.some(c => c.topics[x[0]]) || ((window.PFT_PROC || {}).alias || {})[x[0]]).map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x[0], text: x[1], onclick: goLearn(x[0]) })))]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, h('h3', { class: 'home-h', text: 'Areas' }), grid, h('h3', { class: 'home-h', text: 'The record' }), record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
 }
@@ -31716,7 +32162,11 @@ function homeText(v) { if (v == null) return ''; if (typeof v === 'string') retu
 function homeSearch(q) {
   const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); if (!words.length || String(q).trim().length < 2) return null;
   if (!HOME_IX) { HOME_IX = []; LEARN_CATS.forEach(c => c.groups.forEach(g => g.ids.forEach(id => { const t = c.topics[id]; if (!t) return; const bl = t.blocks || [];
-    HOME_IX.push({ id: id, title: t.title, cat: c.title, a: (t.title + ' ' + (t.short || '')).toLowerCase(), b: ((t.kicker || '') + ' ' + c.title + ' ' + bl.map(x => (x.h || '') + ' ' + (typeof x.fold === 'string' ? x.fold : '')).join(' ')).toLowerCase(), c: homeText(bl).toLowerCase() }); }))); }
+    const secs = bl.filter(x => x.sec), flat = secs.length ? bl.filter(x => !x.sec) : bl, al = (window.PFT_PROC || {}).alias || {};
+    HOME_IX.push({ id: id, title: t.title, cat: c.title, a: (t.title + ' ' + (t.short || '') + ' ' + (t.alt || '')).toLowerCase(), b: ((t.kicker || '') + ' ' + c.title + ' ' + bl.map(x => (x.h || '') + ' ' + (typeof x.fold === 'string' ? x.fold : '')).join(' ')).toLowerCase(), c: homeText(flat).toLowerCase() });
+    /* v8.16: each section of a long page is found on its own, under the id that opens it */
+    secs.forEach(x => { const sid = Object.keys(al).filter(k => al[k][0] === id && al[k][1] === 'sec-' + x.sec)[0]; if (!sid) return;
+      HOME_IX.push({ id: sid, title: x.title, cat: c.title + ' · ' + t.title, a: (x.title + ' ' + (x.alt || '')).toLowerCase(), b: ((x.sub || '') + ' ' + (x.blocks || []).map(y => y.h || '').join(' ')).toLowerCase(), c: homeText(x.blocks || []).toLowerCase() }); }); }))); }
   const all = (hay) => words.every(w => hay.indexOf(w) >= 0), out = [[], [], []];
   HOME_IX.forEach(x => { if (all(x.a)) out[0].push(x); else if (all(x.a + ' ' + x.b)) out[1].push(x); else if (all(x.a + ' ' + x.b + ' ' + x.c)) out[2].push({ id: x.id, title: x.title, cat: x.cat, where: 'in the text' }); });
   return out[0].concat(out[1], out[2]).slice(0, 40);

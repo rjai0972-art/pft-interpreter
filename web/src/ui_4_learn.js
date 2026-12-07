@@ -15,7 +15,7 @@ const LEARN_CATS = [
   { id: 'monitor', title: 'Bedside monitoring', topics: window.PFT_MONITOR.topics, groups: window.PFT_MONITOR.groups },
   { id: 'ecg', title: 'Cardiac conduction & ECG', topics: Object.assign({}, ECG.topics, (window.PFT_COND || { topics: {} }).topics, (window.PFT_LEADS || { topics: {} }).topics), groups: ECG.groups.concat((window.PFT_COND || { groups: [] }).groups, (window.PFT_LEADS || { groups: [] }).groups) },
   { id: 'cancer', title: 'Lung nodules & cancer screening', topics: NOD.topics, groups: NOD.groups },
-  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups },
+  { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups, tree: !!window.PFT_PROC.tree },
   { id: 'calc', title: 'Scores & calculators', topics: window.PFT_CALC.topics, groups: window.PFT_CALC.groups }
 ];
 function learnCatOf(topic) { return LEARN_CATS.filter(c => c.topics[topic])[0] || LEARN_CATS[0]; }
@@ -98,11 +98,27 @@ function eduFold(key, title, kids, defOpen) {
   if (FOLD_OPEN[key] === undefined ? defOpen : FOLD_OPEN[key]) d.setAttribute('open', '');
   return d;
 }
-function eduBlocks(id, topic) {
-  const out = [];
+/* v8.16: a section is a numbered step of a long page that opens in place. Its id is a term target, so a link can open it. */
+function eduSec(id, b, n) {
+  const key = 'sec:' + b.sec;
+  const d = h('details', { class: 'edu-sec', id: 'term-sec-' + b.sec, 'data-sec': b.sec, ontoggle: (e) => { FOLD_OPEN[key] = e.target.open; if (e.target.open) window.dispatchEvent(new Event('resize')); } }, [
+    h('summary', {}, [h('span', { class: 'sec-n', text: String(n) }), h('span', { class: 'sec-t' }, [h('b', { text: b.title }), b.sub ? h('span', { text: b.sub }) : null])]),
+    h('div', { class: 'edu-sec-body' }, eduBlocks(id + '-' + b.sec, { blocks: b.blocks || [] }, { noLead: true }))]);
+  if (FOLD_OPEN[key]) d.setAttribute('open', '');
+  return d;
+}
+function eduSecCtl(n) {
+  const all = (e, open) => { const art = e.currentTarget.closest('.learn-body'); if (art) art.querySelectorAll('details.edu-sec').forEach(d => { d.open = open; FOLD_OPEN['sec:' + d.getAttribute('data-sec')] = open; }); };
+  return h('div', { class: 'sec-ctl', 'data-sec-ctl': String(n) }, [h('span', { class: 'fine', text: n + ' steps. Each opens in place; a search of the page looks inside them.' }),
+    h('button', { type: 'button', class: 'btn sm quiet', 'data-sec-all': 'open', text: 'Open all', onclick: (e) => all(e, true) }), h('button', { type: 'button', class: 'btn sm quiet', 'data-sec-all': 'close', text: 'Close all', onclick: (e) => all(e, false) })]);
+}
+function eduBlocks(id, topic, opt) {
+  const out = []; let secN = 0;
   const firstW = topic.blocks.findIndex(b => b.widget);
   topic.blocks.forEach((b, bi) => {
-    if (b.p && firstW > 0 && bi < firstW && !b.h) { out.push(eduLead(id + '-' + bi, b.p)); return; }
+    if (b.p && firstW > 0 && bi < firstW && !b.h && !(opt && opt.noLead)) { out.push(eduLead(id + '-' + bi, b.p)); return; }
+    if (b.sec) { out.push(eduSec(id, b, ++secN)); return; }
+    if (b.secctl) { out.push(eduSecCtl(topic.blocks.filter(x => x.sec).length)); return; }
     if (b.terms) { eduTerms(id).forEach(x => out.push(x)); return; }
     if (b.catalog) { catalogBrowser().forEach(x => out.push(x)); return; }
     if (b.examples) { out.push(h('div', { class: 'ex-list' }, X.EXAMPLES.map(e => h('button', { type: 'button', class: 'ex', 'data-example': e.name,
@@ -117,7 +133,7 @@ function eduBlocks(id, topic) {
     if (b.table) { out.push(eduTable(b.table)); }
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });
@@ -130,24 +146,34 @@ function stepLearn() {
   const catSel = h('select', { class: 'learn-cat', id: 'learn-cat', 'aria-label': 'Learning area', onchange: (e) => {
     const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0], index: learnIndex }); } },
     LEARN_CATS.map(c => h('option', { value: c.id, selected: c.id === cat.id, text: c.title })));
-  const nav = h('nav', { class: 'learn-nav', id: 'learn-nav', 'aria-label': 'Learn topics' }, cat.groups.map(g => h('div', { class: 'ln-group' }, [
-    h('h3', { text: g.title }),
-    h('ul', {}, g.ids.filter(id => topics[id]).map(id => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title,
-      onclick: () => { learnTerm = ''; setMode('learn', { topic: id }); } })])))])));
+  /* v8.16: an area marked as a tree draws each group as a row that opens to its pages; the group's own page is its hub */
+  const curG = cat.groups.filter(g => g.ids.indexOf(learnTopic) >= 0)[0], goTopic = (id) => () => { learnTerm = ''; setMode('learn', { topic: id }); };
+  const lnBtn = (id) => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title, onclick: goTopic(id) })]);
+  const nav = h('nav', { class: 'learn-nav' + (cat.tree ? ' tree' : ''), id: 'learn-nav', 'aria-label': 'Learn topics' }, cat.groups.map(g => {
+    const ids = g.ids.filter(id => topics[id]);
+    if (!cat.tree || !g.hub) return h('div', { class: 'ln-group' }, [cat.tree ? null : h('h3', { text: g.title }), h('ul', {}, ids.map(lnBtn))]);
+    const open = !learnIndex && g === curG, kids = ids.filter(id => id !== g.hub);
+    return h('div', { class: 'ln-group tree' + (open ? ' open' : ''), 'data-ln-group': g.key }, [
+      h('button', { type: 'button', class: 'ln-btn ln-head', 'data-topic': g.hub, 'aria-current': g.hub === learnTopic ? 'true' : null, 'aria-expanded': String(open), onclick: goTopic(g.hub) }, [
+        h('span', { class: 'ln-ht' }, [h('span', { text: g.title }), h('span', { class: 'ln-sub', text: kids.map(id => topics[id].short || topics[id].title).join(' · ') })]), h('span', { class: 'ln-n', text: String(kids.length) })]),
+      h('ul', { hidden: open ? null : '' }, kids.map(lnBtn))]);
+  }));
   const toggle = h('button', { type: 'button', class: 'btn sm learn-toggle', 'aria-expanded': 'false', 'aria-controls': 'learn-nav', text: 'Topics ▾', onclick: () => { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(o)); } });
   if (learnIndex) {       /* the area as a list: every topic a row, grouped as in the rail */
     const n = cat.groups.reduce((x, g) => x + g.ids.filter(id => topics[id]).length, 0); nav.classList.add('open');
     $('main').appendChild(h('div', { class: 'learn learn-index', 'data-learn-index': cat.id }, [
       h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-home': '1', 'aria-label': 'All areas', title: 'All areas', text: '‹', onclick: () => setMode('home') }), catSel]),
-      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', text: 'Area' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: n + (n === 1 ? ' topic' : ' topics') })]), nav]));
+      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', text: 'Area' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: cat.tree ? cat.groups.filter(g => g.hub).length + ' groups · ' + cat.groups.reduce((x, g) => x + (g.hub ? g.ids.filter(id => topics[id] && id !== g.hub).length : 0), 0) + ' pages' : n + (n === 1 ? ' topic' : ' topics') })]), nav]));
     return;
   }
-  const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'aria-label': 'All topics in ' + cat.title, title: 'All topics in ' + cat.title, text: '‹', onclick: () => setMode('learn', { topic: learnTopic, index: true }) });
+  const hubBack = cat.tree && curG && curG.hub && curG.hub !== learnTopic ? curG.hub : null, toIndex = () => setMode('learn', { topic: learnTopic, index: true });   // in a tree, back goes up one level
+  const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'data-back-to': hubBack || 'index', 'aria-label': hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, title: hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, text: '‹', onclick: hubBack ? goTopic(hubBack) : toIndex });
+  const crumbs = cat.tree ? h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, [h('button', { type: 'button', class: 'lnk', 'data-crumb': 'area', text: cat.title, onclick: toIndex })].concat(hubBack ? [h('span', { 'aria-hidden': 'true', text: '›' }), h('button', { type: 'button', class: 'lnk', 'data-crumb': 'group', text: curG.title, onclick: goTopic(hubBack) })] : [])) : null;
   const lead = GL.terms['test.' + learnTopic];
   const idx = cat.groups.reduce((a, g) => a.concat(g.ids), []).filter(id => topics[id]), pos = idx.indexOf(learnTopic);
   const prev = pos > 0 ? idx[pos - 1] : null, next = pos < idx.length - 1 ? idx[pos + 1] : null;
   const article = h('article', { class: 'card learn-body', 'data-topic': learnTopic, 'data-cat': cat.id }, [
-    h('div', { class: 'step-head' }, [h('p', { class: 'kicker', text: t.kicker || '' }), h('h2', { text: t.title }), lead && lead.w ? h('p', { class: 'intro', text: lead.w }) : null]),
+    h('div', { class: 'step-head' }, [crumbs, h('p', { class: 'kicker', text: t.kicker || '' }), h('h2', { text: t.title }), lead && lead.w ? h('p', { class: 'intro', text: lead.w }) : null]),
     eduBlocks(learnTopic, t),
     S.tests[learnTopic] ? h('div', { class: 'learn-go' }, [h('button', { type: 'button', class: 'btn sm', text: 'Go to this test in the current case →', onclick: () => goto(learnTopic) })]) : null,
     h('div', { class: 'nav' }, [

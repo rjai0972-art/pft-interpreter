@@ -735,3 +735,42 @@ guideline's 55-year-old; each score's cut-offs; the acid-base rules, the delta-d
 pages), `tests/e2e18.js` (68: the banner, search, the directory filter, all 39 pages with their examples, MELD typed by hand,
 ticks and pickers, the analyser's examples, map, scale, causes, typed values and errors, the dark theme, a phone); `e2e16.js`,
 `e2e15.js` and `e2e7.js` follow fourteen home tiles and thirteen areas.
+
+v8.16, Procedures as a tree, intubation on one page, the intubation buddy.
+`src/rsi3.js` (loads after `rsi2.js`; node-testable) does three things. (1) `R.buddy(o)` with `o = { sex, cm, kg, age, spo2,
+sbp, hr, ph, hco3, scen, shock, diff, bronch, nosux, ind, nmb, ketConc }` -> `{ need }` | `{ error }` | `{ W, pbw, scen,
+shock, risk, si, alerts: [{ id, title, text }], ind: { pick, auto, why, warn, rows }, nmb: { pick, why, warn, nosux, rows },
+rev, pre, push, tube: { size, ready, range, depth, rule, far, why }, blade: { first, with, ready, dl, why }, rescue: { sga,
+band, note, mask, fona }, vent: { mode, perKg, vt, vtLo, vtHi, rr, rrLo, rrHi, mv, peep, peepTxt, fio2, ie, sat, notes,
+goals }, after: [{ id, name, dose, rate, bag, note }], afterNote, brief: [[label, text] x 7] }`; helpers `SCEN`, `scen`,
+`depth` (cm / 10 + 4, to the half), `depthRule`, `igel`, `EXAMPLES`, `sheet(o)` (the plan as plain HTML). Shock is a systolic
+under 90 or the switch; a shock index above 0.8 alone sets `risk` and warns without changing a dose. Dose rows come from
+`R.dose`, so the buddy and the old calculator cannot disagree; infusion rates use the same ranges and bag strengths as
+`drips.js`. (2) The one page: `R.UNI` replaces `learnTopics.proc_rsi`; its blocks are a lead, a link to the buddy, `rsitime`,
+`procglance:proc_rsi`, `{ secctl }`, then `{ sec, title, sub, alt, blocks }` sections (`R.SECS`, fifteen ids) built from the
+blocks of the twelve `R.topics` pages and of `K.topic('proc_rsi')`, minus their cross-links and the shared note.
+`K.alias = { oldId: [topic, term] }` maps the twelve old ids (and `rsi_plan`, `rsi_check`, `rsi_sheet`) to `proc_rsi` and a
+section; `rsi_dose` maps to `rsi_buddy`. (3) The tree: `K.HUBS`, hub topics `proc_g_<key>` (lead, `prochub:<key>`, extras for
+lines), `K.learnGroups = [{ title, ids }, { title, key, hub, ids: [hub, ...] } x 7]`, `K.tree`, `K.learnCount` (32),
+`K.short`. `learnTopics.proc_start` is retitled Before you start and swaps `procdir` for `proccats`.
+Renderer (`ui_4_learn.js`): a `{ sec }` block draws `details.edu-sec#term-sec-<id>` (numbered, open state kept in
+`FOLD_OPEN`, eager content, a resize event on open so the one-pager preview fits); `{ secctl }` draws Open all / Close all;
+`eduBlocks(id, topic, { noLead })`. An area with `tree: true` draws each group with a hub as `.ln-group.tree[data-ln-group]`:
+a `.ln-btn.ln-head` (title, `.ln-sub` contents shown only in the area list, `.ln-n` count) over a `ul` that is hidden unless
+the current page is in the group; the area list shows group rows only; `nav.crumbs [data-crumb=area|group]`;
+`[data-learn-back][data-back-to]` goes to the hub from a page and to the list from a hub. `setMode` resolves `K.alias` and
+passes the section as `term`, which the existing term code opens, scrolls to and flashes. `procap` figures get
+`id="term-ap-<proc>"` so a hub chip can land on the picker. Home search indexes each section under its alias id (title, old
+page title as `alt`, text) and reads `topic.alt`; the labs accept alias ids.
+`src/ui_4y_buddy.js`: `buddyWidget(kind)` for `rsibuddy` (`[data-bd]`, `[data-bd-in=cm|kg|age|spo2|sbp|hr|ph|hco3]`,
+`[data-bd-sex|hu|wu|scen|ind|nmb|ket=value]`, `[data-bd-tg=shock|diff|bronch|nosux]`, `[data-bd-ex=id]`, `[data-bd-clear]`,
+`[data-bd-out][data-state][data-pbw][data-tube][data-depth][data-vt][data-rr][data-peep][data-ind][data-nmb][data-shock]`,
+`[data-bd-alert=id]`, `[data-bd-line=label]`, `[data-bd-drug=id][data-lo][data-hi][data-ml][data-on]`, `[data-bd-card]`,
+`[data-bd-inf=id] [data-bd-rate]`, `[data-bd-save]`), `prochub:<key>` (`[data-ph-hub]`, `[data-ph=id]`, `[data-ph-go]`,
+`[data-ph-ap="proc:site"]`, `[data-ph-sec]`) and `proccats` (`[data-pc]`, `[data-pc-go=hub]`). State is `BS`, in memory.
+Styles: the v8.16 block (`.ln-head`, `.crumbs`, `.edu-sec`, `.sec-*`, `.ph-*`, `.bd-*`).
+Tests: `tests/buddy.test.js` (128: the buddy's rules and arithmetic, the infusion rates against `drips.js`, the sheet, the
+fifteen sections against the twelve pages they came from, aliases, hubs and groups), `tests/e2e19.js` (89: the area list,
+hubs, site chips, breadcrumbs and back, the rail, sections, open-all, aliases, search by section, the buddy typed and by
+example, units, switches, the saved sheet, dark theme, a phone); `e2e16.js` and `e2e17.js` follow the new layout (old RSI ids
+through aliases; the dose-calculator checks now drive the buddy).

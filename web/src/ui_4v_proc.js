@@ -300,7 +300,7 @@ function procWidget(kind) {
   if (k === 'proclido') return procLidoFig();
   if (!PK.P[id]) return null;
   if (k === 'procglance') return procGlanceFig(id);
-  if (k === 'procap') return procApFig(id);
+  if (k === 'procap') { const f = procApFig(id); f.id = 'term-ap-' + id; return f; }   // a hub page can land on the picker with a site chosen
   if (k === 'proccheck') return procCheckFig(id);
   if (k === 'procone') return procOneFig(id);
   return null;
