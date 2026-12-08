@@ -3149,6 +3149,71 @@ body.has-pop { overflow: hidden; }
 .learn-body .bd-fig ul.bd-notes { margin: 0; padding-left: 18px; display: grid; gap: 4px; } .learn-body .bd-fig .bd-notes li { font-size: 13.5px; line-height: 1.45; }
 .edu-sec, .pr-fig[id^="term-ap-"] { scroll-margin-top: 72px; }
 
+/* ------------------------------------------------------------------ v8.17: procedural sedation: reference doses, the dose clock, the recorder */
+.sr-fig { display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr); } .sr-fig > * { min-width: 0; }
+.sr-w { width: 120px; } .sr-dosefig .bd-row { align-items: end; } .learn-body .pr-fig p.sr-err, .sr-err { color: var(--c-sev); font-weight: 600; font-size: 13.5px; margin: 0; }
+.sr-chart-wrap { overflow-x: auto; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sr-clock { display: block; width: 100%; min-width: 560px; height: auto; } .sr-chart { display: block; width: 100%; min-width: 660px; height: auto; }
+.sr-grid { stroke: var(--line); stroke-width: 1; } .sr-grid.maj { stroke: var(--line-strong); }
+.sr-ax { fill: var(--muted); font-size: 10px; font-family: var(--font-ui); font-variant-numeric: tabular-nums; } .sr-tx { fill: var(--ink); font-family: var(--font-ui); font-variant-numeric: tabular-nums; } .sr-name { font-size: 10px; fill: var(--ink-2); } .sr-val { font-size: 9.5px; }
+.sr-clock .sr-name { font-size: 12px; fill: var(--ink); font-weight: 600; }
+.sr-c-give { fill: var(--ink-2); opacity: 0.55; } .sr-c-wait { fill: var(--accent); opacity: 0.3; } .sr-c-at { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; } .sr-c-peak { fill: var(--c-sev); opacity: 0.28; }
+.learn-body .pr-fig p.sr-legend, .sr-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0; align-items: center; }
+.sr-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .sr-legend .sw { width: 14px; height: 9px; border-radius: 2px; display: inline-block; }
+.sr-legend .sw.give { background: var(--ink-2); opacity: 0.55; } .sr-legend .sw.wait { background: var(--accent); opacity: 0.3; } .sr-legend .sw.at { width: 3px; height: 12px; background: var(--accent); } .sr-legend .sw.peak, .sr-legend .sw.flag { background: var(--c-sev); opacity: 0.3; }
+.sr-legend .m { font-weight: 700; font-size: 13px; line-height: 1; } .sr-legend .m.hr { color: var(--accent); } .sr-legend .m.sp { color: var(--chart-1); } .sr-legend .m.bp { color: var(--ink); }
+/* the chart's marks */
+.sr-bp { stroke: var(--ink); stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; } .sr-bpl { stroke: var(--ink); stroke-width: 1; opacity: 0.3; }
+.sr-hr { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; } .sr-hrl { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.sr-sp { fill: var(--surface); stroke: var(--chart-1); stroke-width: 1.8; } .sr-spl { stroke: var(--chart-1); stroke-width: 1.5; fill: none; }
+.sr-dose { fill: var(--ink); } .sr-infbar { fill: var(--ink-2); opacity: 0.5; } .sr-evl { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; } .sr-evt { font-size: 10px; font-weight: 700; } .sr-evt.adverse { fill: var(--c-sev); }
+.sr-flag { fill: var(--c-sev); opacity: 0.2; } .sr-proc { fill: var(--ink); opacity: 0.05; } .sr-hit { fill: transparent; }
+.sr-chartbox { display: grid; gap: 6px; min-width: 0; }
+/* the clock strip */
+.sr-strip { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 4; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); min-width: 0; box-shadow: var(--shadow); }
+.sr-now { font-family: var(--font-mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.sr-cell { display: grid; gap: 0; min-width: 0; padding: 2px 8px; border-radius: 8px; } .sr-cell i { font-style: normal; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; } .sr-cell b { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sr-cell em { font-style: normal; font-size: 12px; opacity: 0.85; } .sr-cell.wide { flex: 1 1 220px; }
+.sr-cell.due { background: var(--c-sev); color: #fff; } .sr-cell.wait em { color: var(--bg); opacity: 1; font-weight: 650; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* before the first dose */
+.sr-pre { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); min-width: 0; }
+.sr-pre > summary { cursor: pointer; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; } .sr-pre > summary b { font-size: 14.5px; } .sr-pre > summary .fine { font-size: 12.5px; }
+.sr-prebody { display: grid; gap: 10px; padding: 2px 14px 14px; min-width: 0; } .sr-prebody .ck-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); } .sr-prebody .ck-in { background: var(--bg); }
+.sr-sel { width: 100%; min-width: 0; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; padding: 8px 8px; } .sr-prebody .ck-f { align-content: start; }
+.sr-rec .bd-tgs .ch { font-size: 13px; } .sr-rec .ch[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+/* entry */
+.sr-in { display: grid; gap: 10px; min-width: 0; align-items: start; } @media (min-width: 980px) { .sr-in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.sr-rec .ab-g { gap: 10px; } .sr-vit .ck-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sr-vit .ck-in { padding: 0 8px; } .sr-vit .ck-u { font-size: 11px; }
+.sr-rec .seg .ch { font-size: 13px; } .sr-entry { display: grid; gap: 10px; min-width: 0; }
+.sr-act { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; min-width: 0; } .sr-rec .sr-act > .btn:first-child, .sr-rec .sr-act > .btn[data-sr-ald-add] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.sr-tabs { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; min-width: 0; }
+.sr-at { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); } .sr-at input { border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; padding: 4px 6px; }
+.sr-drugs { gap: 5px; } .sr-more { border-style: dashed; }
+.sr-amts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; } .sr-amt { font-size: 15px; font-weight: 600; padding: 9px 16px; font-variant-numeric: tabular-nums; border-color: var(--ink); }
+.sr-own { width: 118px; background: var(--bg); } .sr-xname { width: 150px; background: var(--bg); } .sr-xunit { width: 70px; background: var(--bg); } .sr-evnote { background: var(--bg); }
+.learn-body .pr-fig p.sr-after { font-size: 12.5px; color: var(--ink-2); }
+.sr-evg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; } .sr-evg .ck-lab { width: 74px; flex: none; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sr-ev.adverse { border-color: var(--c-sev); color: var(--c-sev); } .sr-ev.airway { border-color: var(--chart-1); }
+.sr-ald { display: grid; gap: 8px; min-width: 0; } .sr-ald .seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); } .sr-score { font-size: 20px; font-variant-numeric: tabular-nums; }
+/* what the record says */
+.sr-out { display: grid; gap: 12px; min-width: 0; } .sr-start { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: 14px; }
+.sr-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); } .sr-tiles .fine { font-size: 11.5px; }
+.sr-tots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px; min-width: 0; }
+.sr-tot { display: grid; gap: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; } .sr-tot b { font-size: 12.5px; color: var(--ink-2); font-weight: 600; } .sr-big { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; } .sr-tot .fine { font-size: 11.5px; }
+.sr-flags { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--c-sev-bg); border-left: 4px solid var(--c-sev); min-width: 0; } .sr-flags b { font-size: 13.5px; } .sr-flags span { font-size: 13px; font-variant-numeric: tabular-nums; }
+.learn-body .sr-fig h4.sr-h { margin: 4px 0 -4px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-family: var(--font-ui); font-weight: 600; }
+.learn-body .sr-fig ol.sr-log, .sr-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-height: 420px; overflow: auto; min-width: 0; }
+.learn-body .sr-fig .sr-row, .sr-row { display: grid; grid-template-columns: 46px 34px 74px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; max-width: none; margin: 0; }
+.sr-row:first-child { border-top: 0; } .sr-row time { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; } .sr-min { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sr-k { font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); } .sr-k.adverse { color: var(--c-sev); font-weight: 700; } .sr-k.drug, .sr-k.inf { color: var(--ink); font-weight: 700; }
+.sr-txt { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; } .sr-txt em { display: block; font-style: normal; font-size: 12px; color: var(--c-sev); font-weight: 600; } .sr-row.flagged { background: var(--c-sev-bg); }
+.sr-del { border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; border-radius: 8px; padding: 3px 8px; cursor: pointer; } .sr-del:hover { border-color: var(--line-strong); color: var(--ink); } .sr-del.sure, .sr-clear.sure { border-color: var(--c-sev); color: var(--c-sev); font-size: 12.5px; font-weight: 600; }
+.sr-note { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; min-width: 0; }
+.sr-save .sr-clear { margin-left: auto; }
+@media (max-width: 560px) { .sr-now { font-size: 19px; } .sr-strip > .sr-cell:nth-child(2) { display: none; } .sr-strip { padding: 7px 10px; gap: 4px 8px; } .sr-cell { padding: 1px 4px; } .sr-cell b { font-size: 13px; }
+  .learn-body .sr-fig .sr-row, .sr-row { grid-template-columns: 42px minmax(0, 1fr) auto; } .sr-min { display: none; } .sr-k { grid-column: 2; grid-row: 1; } .sr-txt { grid-column: 2; } .sr-del { grid-row: 1 / span 2; grid-column: 3; align-self: center; }
+  .sr-evg .ck-lab { width: 100%; } .sr-amt { padding: 9px 13px; } .sr-save .sr-clear { margin-left: 0; } }
+
 </style>
 </head>
 <body>
@@ -7576,7 +7641,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.16.0',
+  version: '8.17.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -19217,6 +19282,506 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
     K.learnCount = Object.keys(L).length; K.tree = true; K.HUBS = HUBS.map(hb => ({ key: hb[0], id: 'proc_g_' + hb[0], title: hb[1], kicker: hb[2], ids: hb[4] })); K.alias = ALIAS; K.short = short;
   }
   R.UNI = UNI; R.BUDDY = BUDDY; R.ALIAS = ALIAS;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ v8.17: procedural sedation, part 1: the record (PFT_SED)
+   The engine behind the sedation recorder, modelled on the anaesthesia record: a pre-procedure assessment, then a time-stamped log
+   of vital signs, drug doses, infusion changes, events and recovery scores, from which the totals, the chart, the warnings and the
+   finished note are all derived. No DOM; node-testable. Times are epoch milliseconds, supplied by the caller.
+   A record holds no name, date of birth or record number, and nothing here asks for one. */
+(function (root) {
+  'use strict';
+  const S = {};
+  const num = (v) => { if (typeof v === 'number') return v; const x = parseFloat(String(v === undefined || v === null ? '' : v).trim().replace(',', '.')); return isFinite(x) ? x : NaN; };
+  const blank = (v) => v === undefined || v === null || String(v).trim() === '';
+  const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100, p2 = (n) => (n < 10 ? '0' : '') + n;
+  const trim = (x) => String(r2(x));
+  S.num = num; S.blank = blank;
+
+  /* the ASA continuum of depth, as recorded at each set of vital signs */
+  S.DEPTH = [
+    { id: 'awake', n: 0, name: 'Awake', short: 'awake', def: 'Baseline: alert, or as before the first dose' },
+    { id: 'min', n: 1, name: 'Minimal', short: 'minimal', def: 'Responds normally to voice; breathing and circulation unaffected' },
+    { id: 'mod', n: 2, name: 'Moderate', short: 'moderate', def: 'Purposeful response to voice or light touch; no airway help needed; breathing adequate' },
+    { id: 'deep', n: 3, name: 'Deep', short: 'deep', def: 'Purposeful response only after repeated or painful stimulation; the airway may need help' },
+    { id: 'ga', n: 4, name: 'General anaesthesia', short: 'unrousable', def: 'Not rousable even by pain; breathing is often inadequate' }];
+  S.depth = (id) => S.DEPTH.filter(d => d.id === id)[0] || null;
+
+  /* drugs given as doses: [id, name, unit, quick amounts, class, what to do after a dose, seconds before judging it] */
+  S.DRUGS = [
+    ['midaz', 'Midazolam', 'mg', [0.5, 1, 2], 'sed', 'Give over at least 2 min, then wait at least 2 more before judging it; longer if frail or poorly perfused.', 240],
+    ['fent', 'Fentanyl', 'mcg', [12.5, 25, 50], 'analg', 'Reassess at 3–5 min. Breathing is most depressed 5–15 min after the dose.', 180, 'Breathing is most depressed at 5–15 min', 900],
+    ['prop', 'Propofol', 'mg', [10, 20, 30, 50], 'sed', 'Give slowly and assess over about 2 min before another increment.', 120],
+    ['remi', 'Remimazolam', 'mg', [1.25, 2.5, 5], 'sed', 'Wait at least 2 min after the injection ends. Peak about 3 min.', 180],
+    ['ket', 'Ketamine', 'mg', [10, 20, 50], 'sed', 'Onset about a minute. Watch for secretions and laryngospasm.', 120],
+    ['etom', 'Etomidate', 'mg', [4, 6, 10], 'sed', 'Onset under a minute; hypnosis lasts 3–5 min. Myoclonus is not light sedation.', 60],
+    ['lido', 'Lidocaine, topical', 'mg', [20, 50, 100], 'other', 'Counts toward the total local anaesthetic dose.', 0],
+    ['nalox', 'Naloxone', 'mg', [0.04, 0.1, 0.2, 0.4], 'rev', 'Repeat every 2–3 min until breathing is adequate. It can wear off before the opioid does.', 120],
+    ['flum', 'Flumazenil', 'mg', [0.2], 'rev', '0.2 mg over 15 s; again after 45 s, then every 60 s, to 1 mg in all. Resedation is possible.', 60],
+    ['phen', 'Phenylephrine', 'mcg', [50, 100, 200], 'press', '', 0],
+    ['ondan', 'Ondansetron', 'mg', [4], 'other', '', 0],
+    ['glyco', 'Glycopyrrolate', 'mg', [0.2], 'other', '', 0]
+  ].map(d => ({ id: d[0], name: d[1], unit: d[2], steps: d[3], cls: d[4], after: d[5], wait: d[6], late: d[7] || '', lateEnd: d[8] || 0 }));
+  S.drug = (id) => S.DRUGS.filter(d => d.id === id)[0] || null;
+  /* infusions: rate in the unit shown, converted to mL/h at the usual strength */
+  S.INF = [{ id: 'propinf', name: 'Propofol infusion', unit: 'mcg/kg/min', steps: [5, 10, 25, 50], perMl: 10000, perHour: 60, strength: '10 mg/mL' },
+    { id: 'dexinf', name: 'Dexmedetomidine infusion', unit: 'mcg/kg/h', steps: [0.2, 0.4, 0.6, 1], perMl: 4, perHour: 1, strength: '4 mcg/mL' }];
+  S.inf = (id) => S.INF.filter(d => d.id === id)[0] || null;
+  S.mlh = (id, rate, kg) => { const d = S.inf(id), w = num(kg), r = num(rate); return d && isFinite(w) && isFinite(r) ? r1(r * w * d.perHour / d.perMl) : NaN; };
+
+  /* events: [id, label, class]. Airway and adverse events are counted in the summary. */
+  S.EVENTS = [['timeout', 'Time-out done', 'proc'], ['start', 'Procedure start (scope in)', 'proc'], ['end', 'Procedure end (scope out)', 'proc'], ['pause', 'Procedure paused', 'proc'],
+    ['jaw', 'Jaw thrust or chin lift', 'airway'], ['adjunct', 'Oral or nasal airway', 'airway'], ['suction', 'Suction', 'airway'], ['o2up', 'Oxygen increased', 'airway'], ['bvm', 'Bag-mask ventilation', 'airway'], ['ett', 'Intubated', 'airway'],
+    ['apnoea', 'Apnoea or obstruction', 'adverse'], ['desat', 'Desaturation', 'adverse'], ['hypot', 'Hypotension treated', 'adverse'], ['brady', 'Bradycardia', 'adverse'], ['emesis', 'Vomiting or regurgitation', 'adverse'], ['spasm', 'Laryngospasm', 'adverse'], ['agit', 'Paradoxical agitation', 'adverse'],
+    ['fluid', 'Fluid bolus', 'other'], ['recov', 'Recovery criteria met', 'proc'], ['handoff', 'Handed over to the nurse', 'proc'], ['note', 'Note', 'other']
+  ].map(e => ({ id: e[0], label: e[1], cls: e[2] }));
+  S.event = (id) => S.EVENTS.filter(e => e.id === id)[0] || null;
+
+  /* Aldrete recovery score: five items, 0 to 2 each; 9 or 10 to leave monitored recovery */
+  S.ALDRETE = [['act', 'Activity', ['Moves no limb', 'Moves two limbs on command', 'Moves all four limbs on command']], ['resp', 'Breathing', ['Apnoeic', 'Shallow or laboured', 'Breathes deeply and coughs']],
+    ['circ', 'Circulation', ['Pressure 50% or more from baseline', 'Pressure 20–49% from baseline', 'Pressure within 20% of baseline']], ['cons', 'Consciousness', ['Not responding', 'Rousable on calling', 'Fully awake']],
+    ['sat', 'Oxygen', ['Under 90% even on oxygen', 'Needs oxygen to stay above 90%', 'Above 92% on room air (or at baseline)']]].map(a => ({ id: a[0], name: a[1], opts: a[2] }));
+  S.aldrete = (a) => S.ALDRETE.reduce((n, it) => n + (isFinite(num((a || {})[it.id])) ? Math.max(0, Math.min(2, num(a[it.id]))) : 0), 0);
+
+  S.PROCS = ['EGD', 'Bronchoscopy', 'Transoesophageal echo', 'Cardioversion', 'Chest drain', 'Central line', 'Colonoscopy', 'Other'];
+  S.O2 = ['Room air', 'Nasal cannula', 'Face mask', 'High-flow nasal oxygen', 'Non-invasive ventilation', 'Tracheal tube'];
+  S.MONITORS = [['ecg', 'ECG'], ['spo2', 'Pulse oximetry'], ['nibp', 'Blood pressure every 5 min'], ['co2', 'Capnography'], ['suction', 'Suction tested'], ['bvm', 'Bag-mask and airways at hand'], ['iv', 'IV runs freely'], ['rev', 'Naloxone and flumazenil at hand']];
+  S.VIT = [['hr', 'Heart rate', '/min', 20, 250], ['sbp', 'Systolic', 'mm Hg', 40, 300], ['dbp', 'Diastolic', 'mm Hg', 20, 200], ['spo2', 'SpO₂', '%', 40, 100], ['rr', 'Resp rate', '/min', 0, 60], ['co2', 'EtCO₂', 'mm Hg', 0, 120]];
+
+  S.newRecord = () => ({ v: 1, t0: null, pre: { proc: 'EGD', ind: '', kg: '', age: '', asa: '', mall: '', solids: '', clears: '', urgent: false, plan: 'mod', o2: 'Nasal cannula', flow: '', consent: false, allergy: false, mon: {} }, log: [] });
+  S.map = (s, d) => (isFinite(num(s)) && isFinite(num(d)) ? Math.round((num(s) + 2 * num(d)) / 3) : NaN);
+
+  /* check and normalise a set of vital signs: at least one number; each within a plausible range */
+  S.vitals = function (o) { const out = { k: 'vit' }; let n = 0;
+    for (const f of S.VIT) { if (blank(o[f[0]])) continue; const x = num(o[f[0]]); if (!isFinite(x) || x < f[3] || x > f[4]) return { error: f[1] + ' between ' + f[3] + ' and ' + f[4] }; out[f[0]] = x; n++; }
+    if (out.sbp !== undefined && out.dbp !== undefined && out.dbp >= out.sbp) return { error: 'Diastolic must be below systolic' };
+    if (!n && !o.depth) return { error: 'Enter at least one value' };
+    if (o.depth && S.depth(o.depth)) out.depth = o.depth; if (!blank(o.o2)) out.o2 = String(o.o2).slice(0, 40);
+    return out; };
+  /* example action thresholds from the guide: reasons to stop dosing and reassess, not validated stop rules */
+  S.flags = function (e, base) { const f = []; if (!e || e.k !== 'vit') return f;
+    if (e.spo2 !== undefined && e.spo2 < 90) f.push('SpO₂ under 90%'); if (e.rr !== undefined && e.rr < 8) f.push('Respiratory rate under 8');
+    if (e.sbp !== undefined && e.sbp < 90) f.push('Systolic under 90'); const m = S.map(e.sbp, e.dbp); if (isFinite(m) && m < 65) f.push('MAP under 65');
+    if (e.hr !== undefined && e.hr < 50) f.push('Heart rate under 50');
+    if (e.co2 !== undefined && (e.co2 > 50 || (base && base.co2 !== undefined && Math.abs(e.co2 - base.co2) >= 10))) f.push(e.co2 > 50 ? 'EtCO₂ over 50' : 'EtCO₂ 10 or more from baseline');
+    if (e.depth && S.depth(e.depth).n >= 4) f.push('Unrousable');
+    return f; };
+
+  /* the log stays in time order; add returns the entry's new index */
+  S.add = function (rec, e, t) { e = Object.assign({}, e, { t: t }); if (rec.t0 === null || t < rec.t0) rec.t0 = rec.t0 === null ? t : Math.min(rec.t0, t);
+    let i = rec.log.length; while (i > 0 && rec.log[i - 1].t > t) i--; rec.log.splice(i, 0, e); return i; };
+  S.remove = (rec, i) => { rec.log.splice(i, 1); if (!rec.log.length) rec.t0 = null; };
+  S.dose = (id, amount, name, unit) => { const d = S.drug(id), a = num(amount); if (!isFinite(a) || a <= 0 || a > 100000) return { error: 'Dose: a number above zero' };
+    return d ? { k: 'drug', id: d.id, name: d.name, unit: d.unit, dose: a } : blank(name) ? { error: 'Name the drug' } : { k: 'drug', id: 'x:' + String(name).trim().toLowerCase(), name: String(name).trim().slice(0, 40), unit: String(unit || 'mg').slice(0, 12), dose: a }; };
+  S.rate = (id, rate) => { const d = S.inf(id), a = num(rate); return !d ? { error: 'Unknown infusion' } : !isFinite(a) || a < 0 || a > 1000 ? { error: 'Rate: zero or more' } : { k: 'inf', id: d.id, name: d.name, unit: d.unit, rate: a }; };
+  S.ev = (id, note) => { const d = S.event(id); return d ? { k: 'ev', id: d.id, label: d.label, cls: d.cls, note: blank(note) ? '' : String(note).trim().slice(0, 200) } : { error: 'Unknown event' }; };
+  S.ald = (a) => ({ k: 'ald', a: Object.assign({}, a), score: S.aldrete(a) });
+
+  const SED = { sed: 1, analg: 1 };
+  /* everything the summary panel, the note and the chart need */
+  S.summary = function (rec) {
+    const L = rec.log, vit = L.filter(e => e.k === 'vit'), drugs = L.filter(e => e.k === 'drug'), evs = L.filter(e => e.k === 'ev'), o = { n: L.length, vitN: vit.length };
+    o.start = rec.t0; o.last = L.length ? L[L.length - 1].t : null;
+    const firstSed = L.filter(e => (e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]) || (e.k === 'inf' && e.rate > 0))[0];
+    const ps = evs.filter(e => e.id === 'start')[0], pe = evs.filter(e => e.id === 'end').slice(-1)[0];
+    o.sedStart = firstSed ? firstSed.t : null; o.procStart = ps ? ps.t : null; o.procEnd = pe ? pe.t : null;
+    /* sedation time runs from the first sedative to the handover (the end of continuous attendance), or to the end of the procedure if no handover is logged */
+    const ho = evs.filter(e => e.id === 'handoff').slice(-1)[0]; o.handoff = ho ? ho.t : null; o.sedEnd = o.handoff !== null ? o.handoff : o.procEnd; o.sedEndBy = o.handoff !== null ? 'handoff' : o.procEnd !== null ? 'end' : null;
+    o.sedMin = o.sedStart !== null && o.sedEnd !== null && o.sedEnd >= o.sedStart ? Math.round((o.sedEnd - o.sedStart) / 60000) : null;
+    o.procMin = o.procStart !== null && o.procEnd !== null && o.procEnd >= o.procStart ? Math.round((o.procEnd - o.procStart) / 60000) : null;
+    const kg = num(rec.pre.kg), tot = {}, order = [];
+    drugs.forEach(e => { if (!tot[e.id]) { tot[e.id] = { id: e.id, name: e.name, unit: e.unit, total: 0, n: 0, first: e.t, last: e.t, doses: [] }; order.push(e.id); } const x = tot[e.id]; x.total = r2(x.total + e.dose); x.n++; x.last = e.t; x.doses.push([e.t, e.dose]); });
+    o.totals = order.map(id => Object.assign(tot[id], { perKg: isFinite(kg) && kg > 0 ? r2(tot[id].total / kg) : null }));
+    o.rates = L.filter(e => e.k === 'inf');
+    const lo = (k) => vit.reduce((m, e) => (e[k] !== undefined && (m === null || e[k] < m) ? e[k] : m), null), hi = (k) => vit.reduce((m, e) => (e[k] !== undefined && (m === null || e[k] > m) ? e[k] : m), null);
+    o.low = { spo2: lo('spo2'), sbp: lo('sbp'), hr: lo('hr'), rr: lo('rr'), map: vit.reduce((m, e) => { const x = S.map(e.sbp, e.dbp); return isFinite(x) && (m === null || x < m) ? x : m; }, null) };
+    o.high = { co2: hi('co2'), hr: hi('hr'), sbp: hi('sbp') };
+    o.base = vit[0] || null;
+    o.deepest = vit.reduce((m, e) => (e.depth && (m === null || S.depth(e.depth).n > S.depth(m).n) ? e.depth : m), null);
+    o.airway = evs.filter(e => e.cls === 'airway'); o.adverse = evs.filter(e => e.cls === 'adverse');
+    o.reversal = drugs.filter(e => S.drug(e.id) && S.drug(e.id).cls === 'rev');
+    /* the longest stretch without recorded vital signs between the first sedative and the end of sedation time (or the last entry) */
+    o.gapMin = null; if (o.sedStart !== null) { const end = o.sedEnd !== null && o.sedEnd > o.sedStart ? o.sedEnd : o.last, pts = [o.sedStart].concat(vit.filter(e => e.t > o.sedStart && e.t < end).map(e => e.t), [end]); let g = 0; for (let i = 1; i < pts.length; i++) g = Math.max(g, pts[i] - pts[i - 1]); o.gapMin = r1(g / 60000); }
+    o.flagged = vit.map(e => ({ t: e.t, flags: S.flags(e, o.base) })).filter(x => x.flags.length);
+    const al = L.filter(e => e.k === 'ald').slice(-1)[0]; o.aldrete = al ? { t: al.t, score: al.score } : null;
+    return o;
+  };
+  /* what the clock strip shows: seconds since the last vitals and the last dose, and whether that dose can be judged yet */
+  S.since = function (rec, now) { const L = rec.log, v = L.filter(e => e.k === 'vit').slice(-1)[0], d = L.filter(e => e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]).slice(-1)[0], s = S.summary(rec);
+    /* vital signs stay due through recovery: the stimulus ending is when respiratory depression shows */
+    const active = s.sedStart !== null && !L.some(e => e.k === 'ev' && (e.id === 'recov' || e.id === 'handoff'));
+    const out = { elapsed: rec.t0 === null ? null : Math.max(0, Math.round((now - rec.t0) / 1000)), vit: v ? Math.max(0, Math.round((now - v.t) / 1000)) : null, active: active };
+    out.vitDue = active && (out.vit === null ? now - s.sedStart > 60000 : out.vit >= 300);
+    if (d) { const dd = S.drug(d.id), sec = Math.max(0, Math.round((now - d.t) / 1000)); out.drug = { id: d.id, name: d.name, dose: d.dose, unit: d.unit, sec: sec, wait: dd.wait, ready: sec >= dd.wait, after: dd.after, late: dd.late && sec >= dd.wait && sec < dd.lateEnd ? dd.late : '' }; } else out.drug = null;
+    return out; };
+
+  /* ---- text ---- */
+  S.clock = (t) => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  S.date = (t) => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+  S.mmss = (sec) => (sec === null || !isFinite(sec) ? '–' : Math.floor(sec / 60) + ':' + p2(Math.floor(sec % 60)));
+  S.vitLine = (e) => [e.hr !== undefined ? 'HR ' + e.hr : '', e.sbp !== undefined ? 'BP ' + e.sbp + (e.dbp !== undefined ? '/' + e.dbp + ' (' + S.map(e.sbp, e.dbp) + ')' : '') : '', e.spo2 !== undefined ? 'SpO2 ' + e.spo2 + '%' : '', e.rr !== undefined ? 'RR ' + e.rr : '', e.co2 !== undefined ? 'EtCO2 ' + e.co2 : '', e.depth ? S.depth(e.depth).short : '', e.o2 || ''].filter(Boolean).join('  ');
+  S.line = (e) => (e.k === 'vit' ? S.vitLine(e) : e.k === 'drug' ? e.name + ' ' + trim(e.dose) + ' ' + e.unit : e.k === 'inf' ? e.name + (e.rate > 0 ? ' ' + trim(e.rate) + ' ' + e.unit : ' stopped') : e.k === 'ald' ? 'Aldrete score ' + e.score + '/10' : e.label + (e.note ? ': ' + e.note : ''));
+  S.note = function (rec) {
+    const s = S.summary(rec), p = rec.pre, C = S.clock, out = [], L = rec.log; if (!L.length) return '';
+    out.push('PROCEDURAL SEDATION RECORD');
+    out.push('Procedure: ' + (p.proc || 'not stated') + (blank(p.ind) ? '' : '. Indication: ' + String(p.ind).trim()) + '.');
+    out.push('Date ' + S.date(s.start) + '. Record ' + C(s.start) + '–' + C(s.last) + (s.sedStart !== null ? '. First sedative ' + C(s.sedStart) : '') + (s.procStart !== null ? '. Procedure ' + C(s.procStart) + (s.procEnd !== null ? '–' + C(s.procEnd) : ' (end not recorded)') : '') + (s.sedMin !== null ? '. Sedation time ' + s.sedMin + ' min (first sedative to ' + (s.sedEndBy === 'handoff' ? 'handover at ' + C(s.sedEnd) : 'end of procedure; handover not recorded') + ')' : '') + '.');
+    const mon = S.MONITORS.filter(m => p.mon && p.mon[m[0]]).map(m => m[1]);
+    out.push('Before: ' + [blank(p.kg) ? '' : 'weight ' + p.kg + ' kg', blank(p.age) ? '' : 'age ' + p.age, blank(p.asa) ? '' : 'ASA class ' + p.asa, blank(p.mall) ? '' : 'Mallampati ' + p.mall,
+      p.urgent ? 'not fasted (urgent)' : (blank(p.solids) && blank(p.clears) ? '' : 'last solids ' + (blank(p.solids) ? '?' : p.solids) + ' h, clear liquids ' + (blank(p.clears) ? '?' : p.clears) + ' h'),
+      p.consent ? 'consent obtained' : '', p.allergy ? 'allergies and medications reviewed' : '', 'planned depth ' + (S.depth(p.plan) || S.depth('mod')).short, 'oxygen: ' + p.o2 + (blank(p.flow) ? '' : ' ' + p.flow)].filter(Boolean).join('; ') + '.');
+    if (mon.length) out.push('Monitoring and equipment: ' + mon.join(', ') + '.');
+    out.push(''); out.push('Medications:');
+    if (!s.totals.length && !s.rates.length) out.push('  none recorded');
+    s.totals.forEach(x => out.push('  ' + x.name + ' ' + trim(x.total) + ' ' + x.unit + ' total' + (x.perKg !== null ? ' (' + trim(x.perKg) + ' ' + x.unit + '/kg)' : '') + ': ' + x.doses.map(d => trim(d[1]) + ' at ' + C(d[0])).join(', ')));
+    s.rates.forEach(e => out.push('  ' + C(e.t) + ' ' + S.line(e) + (e.rate > 0 && isFinite(S.mlh(e.id, e.rate, p.kg)) ? ' (' + S.mlh(e.id, e.rate, p.kg) + ' mL/h)' : '')));
+    out.push(''); out.push('Vital signs (' + s.vitN + ' sets' + (s.gapMin !== null ? '; longest interval while sedated ' + s.gapMin + ' min' : '') + '):');
+    L.filter(e => e.k === 'vit').forEach(e => out.push('  ' + C(e.t) + '  ' + S.vitLine(e)));
+    const ext = [s.low.spo2 !== null ? 'lowest SpO2 ' + s.low.spo2 + '%' : '', s.low.sbp !== null ? 'lowest systolic ' + s.low.sbp : '', s.low.map !== null ? 'lowest MAP ' + s.low.map : '', s.high.co2 !== null ? 'highest EtCO2 ' + s.high.co2 : '', s.deepest ? 'deepest level ' + S.depth(s.deepest).short : ''].filter(Boolean);
+    if (ext.length) out.push('  ' + ext.join('; ').replace(/^./, c => c.toUpperCase()) + '.');
+    const evs = L.filter(e => e.k === 'ev' || e.k === 'ald');
+    if (evs.length) { out.push(''); out.push('Events:'); evs.forEach(e => out.push('  ' + C(e.t) + '  ' + S.line(e))); }
+    out.push('');
+    out.push('Airway interventions: ' + (s.airway.length ? s.airway.map(e => e.label.toLowerCase()).join(', ') : 'none recorded') + '.');
+    out.push('Adverse events: ' + (s.adverse.length ? s.adverse.map(e => e.label.toLowerCase()).join(', ') : 'none recorded') + '.' + (s.reversal.length ? ' Reversal given: ' + s.reversal.map(e => e.name.toLowerCase() + ' ' + trim(e.dose) + ' ' + e.unit).join(', ') + '.' : ''));
+    out.push('Recovery: ' + (s.aldrete ? 'Aldrete ' + s.aldrete.score + '/10 at ' + C(s.aldrete.t) : 'score not recorded') + '.');
+    return out.join('\n');
+  };
+  S.csv = function (rec) { const q = (x) => '"' + String(x === undefined || x === null ? '' : x).replace(/"/g, '""') + '"', rows = [['time', 'minutes', 'type', 'entry', 'hr', 'sbp', 'dbp', 'map', 'spo2', 'rr', 'etco2', 'depth', 'drug', 'dose', 'unit']];
+    rec.log.forEach(e => rows.push([S.clock(e.t), r1((e.t - rec.t0) / 60000), e.k, S.line(e), e.hr, e.sbp, e.dbp, e.k === 'vit' && isFinite(S.map(e.sbp, e.dbp)) ? S.map(e.sbp, e.dbp) : '', e.spo2, e.rr, e.co2, e.depth || '', e.k === 'drug' || e.k === 'inf' ? e.name : '', e.k === 'drug' ? e.dose : e.k === 'inf' ? e.rate : '', e.k === 'drug' || e.k === 'inf' ? e.unit : '']));
+    return rows.map(r => r.map(q).join(',')).join('\n'); };
+  /* the record as a page to print: the note, and the chart if the caller passes its SVG */
+  S.sheet = function (rec, svg) { const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), n = S.note(rec); if (!n) return '';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Procedural sedation record</title><style>body{font:13px/1.5 system-ui,sans-serif;color:#222;max-width:820px;margin:24px auto;padding:0 16px}pre{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}svg{width:100%;height:auto;border:1px solid #ccc;font:10px system-ui,sans-serif}.sr-grid{stroke:#ddd;stroke-width:1}.sr-grid.maj{stroke:#bbb}.sr-ax{fill:#555}.sr-bp{stroke:#222;stroke-width:1.6;fill:none}.sr-bpl{stroke:#222;stroke-width:1;opacity:.35}.sr-hr{fill:#BF5700}.sr-hrl{stroke:#BF5700;stroke-width:1.4;fill:none}.sr-sp{fill:#fff;stroke:#3D6C98;stroke-width:1.6}.sr-spl{stroke:#3D6C98;stroke-width:1.4;fill:none}.sr-dose{fill:#222}.sr-infbar{fill:#222;opacity:.35}.sr-evl{stroke:#777;stroke-dasharray:3 3}.sr-flag{fill:#B35F5C;opacity:.18}.sr-proc{fill:#000;opacity:.05}.sr-hit{fill:transparent}.sr-tx{fill:#222}.s{color:#555;font-size:11.5px}@media print{body{margin:0}}</style></head><body>' +
+      (svg ? svg : '') + '<pre>' + e(n) + '</pre><p class="s">Made with a study and documentation aid. Times are from the device clock. The hospital record is the legal record: check this against it before filing.</p></body></html>'; };
+
+  /* a made-up record that ends now: moderate sedation with one desaturation, treated. For the Example button and the tests. */
+  S.example = function (now) { const r = S.newRecord(), A = (e, min) => S.add(r, e, now - Math.round((27 - min) * 60000));
+    Object.assign(r.pre, { proc: 'EGD', ind: 'Melaena, haemoglobin falling', kg: '78', age: '67', asa: 'III', mall: 'II', solids: '9', clears: '4', plan: 'mod', o2: 'Nasal cannula', flow: '3 L/min', consent: true, allergy: true,
+      mon: { ecg: true, spo2: true, nibp: true, co2: true, suction: true, bvm: true, iv: true, rev: true } });
+    A(S.vitals({ hr: 92, sbp: 128, dbp: 72, spo2: 97, rr: 18, co2: 36, depth: 'awake' }), 0); A(S.ev('timeout'), 1);
+    A(S.dose('fent', 25), 2); A(S.vitals({ hr: 90, sbp: 124, dbp: 70, spo2: 97, rr: 16, co2: 37, depth: 'min' }), 5);
+    A(S.dose('midaz', 0.5), 6); A(S.vitals({ hr: 86, sbp: 116, dbp: 66, spo2: 96, rr: 14, co2: 39, depth: 'mod' }), 10); A(S.ev('start'), 10.5);
+    A(S.dose('midaz', 0.5), 12); A(S.vitals({ hr: 84, sbp: 108, dbp: 60, spo2: 93, rr: 11, co2: 44, depth: 'mod' }), 15);
+    A(S.vitals({ hr: 78, sbp: 98, dbp: 54, spo2: 88, rr: 7, co2: 51, depth: 'deep' }), 17.5); A(S.ev('desat'), 17.6); A(S.ev('jaw'), 17.8); A(S.ev('o2up', '6 L/min'), 18);
+    A(S.vitals({ hr: 82, sbp: 104, dbp: 58, spo2: 95, rr: 12, co2: 45, depth: 'mod' }), 20); A(S.ev('end'), 21);
+    A(S.vitals({ hr: 84, sbp: 112, dbp: 64, spo2: 96, rr: 14, co2: 41, depth: 'min' }), 25); A(S.ald({ act: 2, resp: 2, circ: 2, cons: 1, sat: 1 }), 26); A(S.ev('handoff'), 26.5);
+    return r; };
+
+  /* ---- weight-based reference doses, from the guide's label frameworks and trial regimens ---- */
+  S.doses = function (kgIn, old) { const kg = num(kgIn); if (!isFinite(kg) || kg < 30 || kg > 300) return { error: 'Weight between 30 and 300 kg' };
+    const mlh = (lo, hi, perMl) => r1(lo / perMl) + '–' + r1(hi / perMl) + ' mL/h';
+    return { kg: kg, rows: [
+      ['Propofol', 'Cautious bedside start', '10 mg slowly, then about 2 min', 'A conservative adaptation for a selected stable ICU adult, not a label dose'],
+      ['Propofol', 'Label: sedation initiation', Math.round(0.5 * kg) + ' mg over 3–5 min (0.5 mg/kg)', 'A reference, not a loading dose for a critically ill patient'],
+      ['Propofol', 'Label: sedation maintenance', '25–75 mcg/kg/min = ' + mlh(25 * kg * 60 / 1000, 75 * kg * 60 / 1000, 10), 'At 10 mg/mL. Increments of 10–20 mg; an infusion is preferred to repeated boluses'],
+      ['Propofol', 'Already intubated, ICU', '5–50 mcg/kg/min = ' + mlh(5 * kg * 60 / 1000, 50 * kg * 60 / 1000, 10), 'Change by 5–10 mcg/kg/min, at least 5 min apart'],
+      ['Midazolam', 'Start', '0.5 mg over at least 2 min', old ? 'Age 60 or over, or debilitated: no more than 1.5 mg at first; more than 3.5 mg in total is rarely needed' : '0.5–1 mg in a patient with better reserve; titrate no faster than 1 mg over 2 min'],
+      ['Fentanyl', 'For discomfort', '12.5–25 mcg slowly', 'Reassess at 3–5 min; not an automatic repeat'],
+      ['Remimazolam', 'Label', old ? '2.5–5 mg over 1 min (ASA III–IV)' : '5 mg over 1 min', (old ? '1.25–2.5 mg' : '2.5 mg') + ' supplements over 15 s, at least 2 min after the last injection ends'],
+      ['Dexmedetomidine', 'Label load', Math.round((old ? 0.5 : 1) * kg) + ' mcg over 10 min (' + (old ? '0.5' : '1') + ' mcg/kg)', 'Often omitted in the ICU when hypotension or bradycardia is a concern'],
+      ['Dexmedetomidine', 'Infusion', '0.2–1 mcg/kg/h = ' + mlh(0.2 * kg, 1 * kg, 4), 'At 4 mcg/mL. Per hour, where propofol is per minute'],
+      ['Ketamine', 'Adjunct before propofol', r1(0.15 * kg) + ' mg once (0.15 mg/kg)', 'One trial regimen; not a dissociative dose'],
+      ['Etomidate', 'Trial regimen', r1(0.1 * kg) + ' mg, then ' + r1(0.05 * kg) + ' mg increments', 'Off label for sedation; avoid repeated dosing in sepsis'],
+      ['Naloxone', 'Reversal', '0.1–0.2 mg every 2–3 min', '0.04 mg steps in an opioid-dependent patient who can be supported'],
+      ['Flumazenil', 'Reversal', '0.2 mg over 15 s; again after 45 s, then every 60 s', 'To 1 mg in all. Seizure risk with long-term benzodiazepines']] }; };
+
+  root.PFT_SED = S;
+  if (typeof module !== 'undefined' && module.exports) module.exports = S;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ------------------------------------------------------------------ v8.17: procedural sedation, part 2: the pages
+   Loads after sed.js and rsi3.js. No DOM; node-testable.
+   1. sed_guide: sedation for a bedside procedure on one page, in the order it is decided. Built from a fellow's evidence-based
+      guide to upper endoscopy in the medical ICU (labels, society guidelines, trials), with the meta-analyses behind each
+      recommendation added and, for every study, what it does not establish.
+   2. sed_record: the sedation recorder (widget sedrec), with what an anaesthesia record holds and why.
+   3. A "Procedural sedation" group in the Procedures tree, after Airway. */
+(function (root) {
+  'use strict';
+  const S = root.PFT_SED, K = root.PFT_PROC;
+  const sec = (id, title, sub, alt, blocks) => ({ sec: 'sd-' + id, title: title, sub: sub, alt: alt, blocks: blocks });
+  const T = (head, rows) => ({ table: { head: head, rows: rows } });
+  const CAVEAT = { note: 'Adult intravenous doses. The starting doses are deliberately small bedside adaptations for ICU patients, not standing orders or a validated regimen. Your hospital’s sedation privileges, its policy and the product label decide what you may give and who must be present.' };
+
+  const SECS = [
+    ['Decide', [
+      sec('airway', 'Airway and depth first', 'A request for sedation is a request to assess and plan, not a drug order', 'airway plan depth of sedation moderate deep general anaesthesia MAC continuum', [
+        { p: 'Before any drug is chosen, two things are settled with the proceduralist: whether this airway can be left unprotected, and how deep the patient needs to be. The stable, cooperative patient with a manageable aspiration risk can have moderate sedation. Active vomiting of blood with poor airway control, respiratory failure, shock, or a procedure that needs an unresponsive patient is an anaesthesia and airway conversation first.' },
+        T(['Situation', 'Reasonable direction'], [
+          ['Stable and cooperative; a brief diagnostic procedure; little oxygen; not vomiting', 'Moderate sedation may suit. Unsedated endoscopy with topical anaesthetic alone is also an option when the patient and the endoscopist accept it.'],
+          ['Repeated large-volume haematemesis; obtunded or encephalopathic with poor airway control; cannot clear blood or secretions', 'Protect the airway before the procedure, with an experienced team, while resuscitation continues.'],
+          ['Rising oxygen need, acute hypercapnia, recurrent obstruction, a known difficult airway, severe heart or lung disease', 'Involve anaesthesia early. Decide whether spontaneous breathing can be sustained. High-flow oxygen and non-invasive ventilation support oxygenation; neither protects against aspiration.'],
+          ['Shock or rising vasopressors; long or complex haemostasis expected; sedation failed before', 'Keep resuscitating and agree an anaesthesia-led plan, including general anaesthesia with a protected airway when needed. Shock raises the risk; it does not by itself call for deeper sedation.'],
+          ['Already intubated', 'Check the tube position and fixation, the cuff, the capnogram and the ventilator. Adjust the analgesia and sedation already running; do not add a whole new regimen on top.']]),
+        { h: 'The depth you are aiming for' },
+        T(['Level', 'Response', 'Airway', 'Breathing', 'Circulation'], [
+          ['Minimal', 'Normal response to voice', 'Unaffected', 'Unaffected', 'Unaffected'],
+          ['Moderate', 'Purposeful response to voice or light touch', 'No help needed', 'Adequate', 'Usually maintained'],
+          ['Deep', 'Purposeful response only after repeated or painful stimulation', 'May need help', 'May be inadequate', 'Usually maintained'],
+          ['General anaesthesia', 'Cannot be roused, even by pain', 'Often needs help', 'Often inadequate', 'May be impaired']]),
+        { ul: ['With a scope in the mouth, ask for a hand squeeze or a thumbs-up instead of a spoken answer.', 'Pulling away from pain is a reflex, not a purposeful response.', 'Depth is a continuum and patients slide along it. Whoever gives the drug must be able to rescue the level below the one intended: aiming for moderate means being able to manage deep.', 'Monitored anaesthesia care names a service given by an anaesthesia team. It is not a depth.'] },
+        { fold: 'A scale to chart depth with', blocks: [
+          T(['Observer’s assessment score', 'What the patient does', 'Roughly'], [
+            ['5', 'Answers readily to their name in a normal voice', 'Awake or minimal'], ['4', 'Slow answer to their name in a normal voice', 'Moderate'], ['3', 'Answers only when the name is called loudly or repeatedly', 'Moderate'],
+            ['2', 'Responds only to a mild prod or shake', 'Moderate'], ['1', 'Responds only to a painful squeeze of the trapezius', 'Deep'], ['0', 'No response to a painful squeeze', 'General anaesthesia']]),
+          { p: 'This is the modified Observer’s Assessment of Alertness and Sedation scale, the one most sedation trials report. The recorder charts the five levels of the table above, which is what a sedation note has to state.' }] }]),
+      sec('assess', 'Before the first dose', 'The questions that change the plan, the airway look, fasting, and who is in the room', 'pre-procedure assessment ASA class Mallampati fasting NPO consent time-out', [
+        { ul: ['Why, and how urgent: what the endoscopist expects to do and for how long.', 'Stomach: last food and drink, tube feeds, vomiting, ileus, gastroparesis, blood in the stomach.', 'Airway: mouth opening, Mallampati view, neck, beard, sleep apnoea, and any earlier difficult sedation or intubation.', 'Baseline: mentation, oxygen and carbon dioxide, blood pressure and pressor dose.', 'Drugs already on board: ICU infusions, premedication, opioids and benzodiazepines taken long term.', 'Allergies, kidney and liver function, limits on resuscitation, and consent.', 'Roles: who gives the drugs, who watches the patient and does nothing else, who may call a pause, who manages the airway if it fails.'] },
+        { h: 'Physical status' },
+        T(['ASA class', 'Meaning'], [['I', 'Healthy'], ['II', 'Mild systemic disease'], ['III', 'Severe systemic disease'], ['IV', 'Severe systemic disease that is a constant threat to life'], ['V', 'Not expected to survive without the procedure'], ['E', 'Added to any class for an emergency']]),
+        { p: 'Nearly every ICU patient is class III or IV. The class matters because every label and trial quoted below gives smaller doses, or no data at all, for those two classes.' },
+        { h: 'Fasting' },
+        { p: 'The benchmarks for healthy elective patients are 2 hours for clear liquids, 6 hours for a light meal or non-human milk, and 8 hours or more for fatty food or meat. They do not establish an empty stomach in an ICU patient, and an urgent procedure should not wait on a clock alone. Record the times, then fit the airway plan to the aspiration risk.' },
+        { h: 'What must be in the room' },
+        { ul: ['A clinician whose only task is the sedation, and a trained person monitoring. The operator cannot be either.', 'ECG, continuous pulse oximetry with the tone audible, capnography, and blood pressure at least every 5 minutes.', 'A working intravenous line, labelled syringes, the drug concentrations checked.', 'Suction tested; oxygen; a bag and mask with airways; equipment for intubation within reach.', 'Naloxone and flumazenil; a vasopressor and fluid.', 'A plan for how the scope and bite block come out in a hurry. Head up or on the side when the procedure allows.'] }]),
+      sec('monitor', 'Monitoring', 'Watch ventilation, depth and perfusion; a single normal set of numbers proves little', 'monitoring capnography end-tidal CO2 pulse oximetry blood pressure alarms high-flow nasal oxygen', [
+        T(['Domain', 'What to follow', 'How it changes the next dose'], [
+          ['Ventilation', 'Effort and rate, chest movement, airway noise, the capnogram’s shape and trend', 'New snoring, apnoea or a vanishing waveform: stop dosing and check the airway and the sampling line. Do not wait for the saturation to fall.'],
+          ['Oxygenation', 'Continuous oximetry with a good trace; the oxygen device, the flow and the trend', 'A falling saturation or a rising oxygen need is a pause. Supplemental oxygen can hide hypoventilation.'],
+          ['Circulation', 'ECG and heart rate continuously; pressure at least every 5 minutes, every 2–3 during titration, or an arterial line', 'New hypotension, bradycardia or arrhythmia: withhold sedative, find the cause, resuscitate. A fast heart rate alone does not prove the patient is too light.'],
+          ['Depth and comfort', 'Purposeful response on one consistent scale; discomfort; what the operator is doing', 'Deeper than intended: no more drug. Some movement is compatible with moderate sedation.'],
+          ['Drugs given', 'Drug, dose, time, rate, every pump change, line patency, running totals', 'Count everything recent, ICU infusions and premedication included. Never raise two agents at once.'],
+          ['Recovery', 'The same monitoring after the scope is out', 'When the stimulus stops, respiratory depression can appear. Monitor through the expected drug effect.']]),
+        { h: 'Agree the alarms before starting' },
+        { p: 'Reasons to stop and reassess at once: apnoea or ineffective breaths; a respiratory rate under 8; new obstruction; a saturation below the range set for this patient; mean pressure under 65, systolic under 90, or a marked fall from baseline; symptomatic bradycardia or a new arrhythmia. These are examples of action thresholds, not validated stop rules. Act earlier in a patient with little reserve.' },
+        { h: 'Oxygen and carbon dioxide' },
+        { ul: ['Give supplemental oxygen. A usual target is 94% or more; 88–92% may be right for a patient at risk of hypercapnic failure. During a rescue, give whatever oxygen is needed while ventilation is restored.', 'A normal saturation on oxygen does not show that ventilation is adequate.', 'End-tidal carbon dioxide reads below the arterial value with dead space, mouth breathing, leaks or high-flow oxygen. Read the waveform and the patient, not the number alone. Take a blood gas if it would change what you do.', 'High-flow nasal oxygen is selective support for a patient at risk of hypoxaemia, not a routine for every sedated endoscopy.'] },
+        { fold: 'The evidence for capnography', blocks: [
+          { ul: ['Thirteen randomised trials pooled (Saunders 2017): adding capnography cut mild desaturation by about a quarter (risk ratio 0.77, 0.67–0.89) and severe desaturation by about four tenths (0.59, 0.43–0.81), with less assisted ventilation.', 'Nine endoscopy trials, 3,088 patients (Kim 2018): hypoxaemia odds ratio 0.61 (0.49–0.77), severe hypoxaemia 0.53 (0.35–0.81). No difference in apnoea or assisted ventilation.', 'Emergency department sedation, three trials, 1,272 patients (Cochrane 2017): no difference in complications; more airway interventions in adults with capnography (risk ratio 1.44, 1.16–1.79).', 'What this does not show: fewer deaths, intubations or aspirations. Those are too rare for these trials. The benefit shown is earlier warning.', 'The anaesthesia monitoring standard says that during moderate or deep sedation ventilation is judged by continual observation, and that every effort should be made to monitor exhaled carbon dioxide continually. The 2018 US endoscopy guideline did not make it routine for moderate sedation. In an ICU patient the argument for using it is stronger than in either trial population.'] }] },
+        { fold: 'The evidence for high-flow nasal oxygen', blocks: [
+          { ul: ['ODEPHI 2021, 379 patients at risk of hypoxaemia having endoscopy under sedation: a saturation of 92% or less in 9.4% with high flow against 33.5% with standard oxygen, and fewer airway manoeuvres.', 'Lin 2019, 1,994 outpatients having routine gastroscopy under propofol given by an anaesthetist: hypoxia in 0% against 8.4%; severe hypoxia 0% against 0.6%.', 'Obesity trial 2025, 984 patients with a body mass index of 28 or more: hypoxia in 2.0% against 21.2%; severe hypoxia 0% against 4.1%.', 'Six trials of deep sedation pooled, 2,867 patients (2022): desaturation in 5.2% against 27.2%.', 'What this does not show: protection from aspiration, adequate ventilation (high flow keeps the saturation up while carbon dioxide rises), or safety in a patient who is bleeding or in shock. Nearly all of these patients were scheduled and stable.'] }] }])]],
+    ['The drugs', [
+      sec('agents', 'Choosing the agent', 'Hypnosis, amnesia, analgesia and airway control are four different goals', 'agent selection propofol midazolam fentanyl remimazolam dexmedetomidine ketamine etomidate dose by weight', [
+        T(['Agent', 'Gives', 'Best use', 'What limits it'], [
+          ['Propofol', 'Hypnosis and amnesia', 'Fast, titratable sedation when the blood pressure has reserve; planned deep sedation; a short procedure with a quick wake-up', 'No analgesia and no antagonist. Apnoea, obstruction and hypotension rise with dose and speed. A poor fit for unresuscitated shock or an unsupported airway.'],
+          ['Midazolam', 'Anxiolysis and amnesia', 'A selected stable patient and a moderate target, when anxiety is the barrier', 'No analgesia. A delayed peak, synergy with opioids on breathing, slow recovery in frailty and organ failure.'],
+          ['Fentanyl', 'Analgesia', 'A small adjunct for discomfort or painful therapy; may lower the hypnotic dose', 'Not a reliable sedative or amnesic alone. Respiratory depression is delayed; stacking it on a hypnotic is the classic error.'],
+          ['Remimazolam', 'Short benzodiazepine', 'Short procedures where it is stocked; an option in older patients and those with heart or lung disease, under a local protocol', 'No analgesia. Still causes hypoventilation and hypotension. Little evidence in shock. Contains dextran 40.'],
+          ['Dexmedetomidine', 'Cooperative sedation', 'An adjunct, or light sedation, when there is time and the heart rate and pressure allow', 'Slow onset; often not enough alone for a stimulating procedure. Bradycardia and hypotension. Never a rescue push.'],
+          ['Ketamine', 'Analgesia; dissociation at higher doses', 'A specialist-led adjunct to reduce other sedatives', 'Pharyngeal stimulation can provoke laryngospasm. No promise of a stable pressure or a protected airway; secretions, emergence reactions.'],
+          ['Etomidate', 'Brief hypnosis', 'A short hypnotic when preserving the pressure matters most; more often part of an induction', 'No analgesia. Myoclonus, apnoea, nausea, adrenal suppression. Off label for sedation.']]),
+        { h: 'Use the fewest agents that do the job' },
+        { ul: ['If the problem is anxiety, more opioid adds respiratory risk without solving it.', 'If the problem is pain, more propofol supplies no analgesia.', 'Gagging as the scope goes in is not automatically pain.', 'Plan one main hypnotic. Add a small adjunct only for a named unmet need.', 'ICU patients often need far less drug than the outpatients in the trials. If the airway or the pressure needs repeated rescue just to keep going, the technique is wrong, not the dose.'] },
+        { h: 'Reference doses for one patient' },
+        { widget: 'seddose', cls: 'full' }, CAVEAT,
+        { fold: 'Propofol or the traditional pair: what the trials found', blocks: [
+          { ul: ['Twenty-two randomised trials, 1,798 patients (Wang 2013): cardiopulmonary complications no different between propofol and traditional agents; recovery and discharge faster, sedation and cooperation better with propofol.', 'Twenty-seven trials, 2,518 patients (Wadhwa 2017): hypoxia odds ratio 0.82 (0.63–1.07) and hypotension 0.92 (0.64–1.32) for propofol against a benzodiazepine with an opioid. In simple procedures propofol had fewer complications (0.61, 0.38–0.99); in advanced procedures there was no difference (0.86, 0.56–1.34).', 'Cirrhosis without overt encephalopathy, 60 patients (Riphaus 2009): recovery in 7.8 minutes after propofol against 18.4 after midazolam, with better short-term psychometric tests.', 'A 2026 European guideline makes propofol first line where staffing and regulation allow, a strong recommendation on very low certainty evidence, and keeps midazolam as an option.', 'What this does not show: that propofol is as safe as midazolam in a hypotensive ICU patient. The trials enrolled scheduled patients, mostly ASA class I and II, and many excluded exactly the patients an intensivist is asked to sedate.'] }] }]),
+      sec('prop', 'Propofol', 'Fast onset is the advantage; fast repeat dosing removes the safety margin', 'propofol dose infusion mcg/kg/min bolus hypotension', [
+        { p: 'A cautious start for a selected stable ICU adult is 10 mg slowly, then about 2 minutes watching ventilation, pressure and depth before deciding on another small increment. That is a conservative bedside adaptation, not an induction dose. Frail patients need less, more slowly. Use a pump when repeated doses are expected.' },
+        T(['Use', 'Label regimen', 'How to apply it'], [
+          ['Starting sedation', 'About 0.5 mg/kg over 3–5 minutes, titrated', 'A reference, not an automatic load for a critically ill patient. Stop when the endpoint is reached.'],
+          ['Maintaining sedation', 'Often 25–75 mcg/kg/min; increments of 10–20 mg', 'Start below the range when reserve is limited and reassess after each change. The label prefers a variable infusion to repeated boluses.'],
+          ['Already intubated', '5 mcg/kg/min to start; change by 5–10 with at least 5 minutes between; usual range 5–50', 'The ICU infusion framework. Account for the infusion already running and for the other drugs.']]),
+        { ul: ['The label warns against rapid single or repeated boluses in elderly, debilitated and ASA class III–IV patients. Shock, low preload and a poor ventricle magnify the fall in pressure.', 'Another dose makes sense when the last one has had time to work, the patient is still too alert or uncomfortable for what was agreed, and the airway, the breathing and the pressure are all sound. Give one small increment, then reassess.', 'Hold for obstruction, apnoea, a worsening capnogram, a falling pressure or unintended unresponsiveness. Repeated rescue manoeuvres mean stop and rethink the airway.', 'When the stimulus ends, come back down to the ICU target.', 'Units: the pump runs in mcg/kg/min. At 70 kg, 25 mcg/kg/min is 105 mg an hour, which is 10.5 mL an hour only at 10 mg/mL. Check the concentration and the dosing weight independently.', 'The label requires someone trained in general anaesthesia, who is not the operator, with continuous monitoring and the means to resuscitate. Local privileges decide whether that can be you.'] }]),
+      sec('benzo', 'Midazolam and fentanyl', 'Titrate the anxiolytic and the analgesic separately; on breathing, their effects multiply', 'midazolam fentanyl moderate sedation dose stacking synergy apnoea', [
+        { h: 'Midazolam: small dose, slow push, a real wait' },
+        { ul: ['Start with 0.5 mg over at least 2 minutes; 0.5–1 mg in a patient with better reserve. Then wait at least 2 more minutes before judging it.', 'A further 0.5 mg is reasonable if the goal is unmet and the physiology is steady, with the same push and the same wait.', 'Label guardrails at 60 years or over, or debilitated or chronically ill: no more than 1.5 mg at first; no faster than 1 mg over 2 minutes with 2 minutes to assess; more than 3.5 mg in total is rarely needed. These are limits, not targets.', 'Kidney failure prolongs the active metabolite; cirrhosis and frailty prolong recovery. Requirements fall with opioids and other depressants.', 'New agitation is not a reason for more midazolam until hypoxaemia, hypercapnia, pain and a paradoxical reaction have been excluded.'] },
+        { h: 'Fentanyl: for discomfort that deserves an analgesic' },
+        { ul: ['Start with 12.5–25 mcg slowly, over a minute or two. Reassess comfort and breathing at 3–5 minutes.', 'A further 12.5–25 mcg is for discomfort that persists in a patient with respiratory reserve. It is not a standing order every few minutes.', 'The label puts the peak of respiratory depression at 5 to 15 minutes. A comfortable, well-saturated patient at minute 2 can be apnoeic at minute 8, more so after midazolam or propofol.', 'It gives no reliable amnesia. Fast or large doses can cause rigidity. CYP3A4 inhibitors and organ failure raise exposure. Gagging alone is not a reason for more opioid.'] },
+        { h: 'The order' },
+        { p: 'If analgesia is needed, give a small dose of fentanyl and watch it work. Then treat what anxiety remains with a small, slow dose of midazolam, and judge the pair before any supplement. If anxiety is the problem and pain is slight, the opioid need not come first. Starting both at full dose together makes it impossible to tell which one did what.' },
+        { p: 'Dose stacking looks like resistance until it becomes oversedation. At 30 to 60 seconds after midazolam the right move is to keep watching. In a low cardiac output state the drug arrives late and acts late.' },
+        { widget: 'sedclock', cls: 'full' },
+        { fold: 'Why the pair is dangerous: the volunteer study', blocks: [
+          { p: 'Bailey and colleagues gave twelve healthy volunteers midazolam 0.05 mg/kg, fentanyl 2 mcg/kg, and then both. Midazolam alone did nothing measurable to breathing. Fentanyl alone made half of them hypoxaemic and none apnoeic. Together, eleven of the twelve became hypoxaemic and six stopped breathing for 15 seconds or more.' },
+          { p: 'Those doses, about 3.5 mg and 140 mcg for a 70 kg adult given quickly, are several times the starting doses here. The study does not say small titrated doses are unsafe. It says the combination behaves like a different, stronger drug, which is why each dose is given its own wait.' }] }]),
+      sec('remi', 'Remimazolam and dexmedetomidine', 'Both are useful; neither removes the need to rescue the airway', 'remimazolam Byfavo dexmedetomidine Precedex loading dose bradycardia', [
+        { h: 'Remimazolam' },
+        T(['Label setting', 'First dose', 'Supplement'], [
+          ['Adults, procedures up to 30 minutes', '5 mg over 1 minute', '2.5 mg over 15 seconds, at least 2 minutes after the last injection ends'],
+          ['ASA class III–IV', '2.5–5 mg over 1 minute; the lower end for a fragile patient', '1.25–2.5 mg over 15 seconds, with the same wait']]),
+        { ul: ['Sedation peaks about 3 to 3.5 minutes after the first 5 mg. The 2-minute interval is the earliest a supplement may be given, not an instruction to give one.', 'Hypnosis and amnesia, no analgesia. Opioids still multiply the respiratory risk.', 'Space doses further apart in severe liver disease. Ask about dextran 40 allergy.', 'The US label does not cover continuous ICU sedation or general anaesthesia.', 'A 2026 European guideline suggests it, conditionally and on low certainty evidence, for older patients and those with heart or lung disease.'] },
+        { fold: 'Remimazolam against propofol: the numbers', blocks: [
+          { ul: ['Phase III trial, 384 scheduled upper endoscopies (Chen 2021): sedation succeeded in 97.34% with remimazolam and 100% with propofol; hypotension 13.04% against 42.86%; respiratory depression 1.09% against 6.88%.', 'Twenty-six gastroscopy trials, 3,641 patients (An 2024): respiratory depression risk ratio 0.40 (0.28–0.57), hypoxaemia 0.34 (0.23–0.49), hypotension 0.36 (0.26–0.48, low certainty), injection pain 0.06 (0.03–0.13).', 'Forty-two endoscopy trials, 10,540 patients, network analysis (2025): less hypotension and respiratory depression with remimazolam; recovery faster with propofol.', 'What this does not show: safety in haemorrhagic or septic shock. Most trials used the Chinese tosilate salt at doses that do not map onto the US label, in scheduled patients.'] }] },
+        { h: 'Dexmedetomidine' },
+        { ul: ['Label regimen for a procedure: 1 mcg/kg over 10 minutes, then 0.6 mcg/kg/h, titrated between 0.2 and 1. Over 65 years the load is 0.5 mcg/kg. Reduce in liver impairment.', 'ICU adaptation: when the load is likely to drop the heart rate or pressure, omit it and start at about 0.2 mcg/kg/h. That delays the onset, so start before the endoscopist is ready.', 'Its place is light, cooperative sedation or a chosen adjunct. The patient wakes to stimulation. It is often not enough alone for upper endoscopy and gives no reliable analgesia.', 'Watch the rate and pressure, above all with conduction disease, a poor ventricle, hypovolaemia or other drugs that slow the heart.', 'Units: dexmedetomidine runs per hour, propofol per minute. Use a pump and check the concentration.', 'In 145 patients having endoscopic ultrasound (Liu 2025), adding it to propofol reduced respiratory events but lengthened induction and caused more hypotension and bradycardia. Two half doses are not automatically safer than one drug.'] }]),
+      sec('ket', 'Ketamine, etomidate and topical lidocaine', 'Useful pharmacology does not make a universal ICU regimen', 'ketamine adjunct gag etomidate myoclonus adrenal lidocaine throat spray', [
+        { h: 'Ketamine' },
+        { ul: ['It gives analgesia and lowers the need for other hypnotics. Its sympathetic drive may hold the pressure up, but in a patient whose catecholamines are spent it can depress the circulation instead. It is not automatically the safest drug in shock.', 'Preserved reflexes are not a protected airway. The label advises against ketamine as the only agent for procedures that stimulate the pharynx or larynx. Laryngospasm, secretions, vomiting, obstruction and aspiration all remain possible.', 'As an adjunct: one trial of upper endoscopy gave 0.15 mg/kg once before propofol and saw less gagging and fewer airway manoeuvres (Tandon 2014). For 70 kg that is 10.5 mg. Propofol was topped up afterwards, not the ketamine.', 'Adjunct doses do not give dissociation or amnesia. A full dissociative dose needs a different airway plan. Ketamine and esketamine doses are not interchangeable.', 'Movement during dissociation does not prove awareness. Reassess the physiology and the procedure before giving more. Do not add a benzodiazepine to a fragile patient only to prevent an emergence reaction that may not come.'] },
+        { h: 'Etomidate' },
+        { ul: ['Little effect on the circulation compared with propofol, and no analgesia. Onset under a minute; hypnosis for 3 to 5 minutes after an induction dose.', 'Myoclonus can get in the endoscopist’s way and can be mistaken for light sedation. Apnoea, vomiting and transient adrenal suppression remain concerns.', 'The label is for induction of general anaesthesia, usually 0.3 mg/kg. Sedation is off label. Endoscopy trials have used 0.1 mg/kg then 0.05 mg/kg increments; those are study regimens.', 'In 128 patients having complex upper endoscopy (Kim 2017), etomidate caused less desaturation and more myoclonus. The cardiopulmonary composite was 34.38% against 51.56% with propofol, a difference chance could explain (P = 0.074).', 'Avoid repeated doses or an infusion, particularly in sepsis.'] },
+        { p: 'If the procedure turns out to need general anaesthesia, stop and convert on purpose: optimise the circulation, name the airway operator, and carry out the agreed induction. Do not drift there on repeated small doses of four drugs.' },
+        { h: 'Topical lidocaine' },
+        { p: 'It can help an awake or moderately sedated patient tolerate the scope going in. A 2026 European guideline advises against routine throat spray under deep sedation. Count it toward the total local anaesthetic dose, and remember a numb pharynx does not protect against aspiration.' }])]],
+    ['During', [
+      sec('redose', 'The redosing decision', 'Five checks before any further dose, and what the patient’s response means', 'redose five checks need time airway perfusion target titration loop', [
+        { ol: ['Need: is there distress, or an endpoint the procedure requires and has not reached?', 'Time: has the last dose had time to peak?', 'Airway: open, with effective breaths and a reliable capnogram?', 'Perfusion: are the pressure and rhythm acceptable?', 'Target: would another dose still sit inside the planned depth and what this team can rescue?'] },
+        T(['What you see', 'First thought', 'Next step'], [
+          ['Anxious, follows commands, uncomfortable; breathing and pressure steady', 'Has the sedative peaked? Is anxiety the unmet need?', 'One small hypnotic or anxiolytic increment, then the full wait.'],
+          ['Pain or grimacing during a therapeutic manoeuvre', 'Ask for a pause. Is the pain expected, or is this a complication?', 'If expected and the physiology is steady, a small analgesic increment. More hypnosis is not pain control.'],
+          ['Gagging or retching as the scope goes in', 'Scope position, secretions, the topical approach, airway patency, and whether the planned depth was ever enough', 'Pause, reposition or withdraw. Decide whether moderate sedation is still feasible. Repeated opioid is not the answer.'],
+          ['Restless with snoring, weak breaths or a vanishing waveform', 'Obstruction and hypoventilation cause agitation', 'No drugs. Stop the stimulus, open the airway, assist ventilation if needed. Do not wait for the saturation.'],
+          ['Tachycardia or hypertension alone', 'Pain, hypoxaemia, hypercapnia, bleeding, withdrawal, ketamine', 'Treat the cause. Vital signs alone do not justify deepening.'],
+          ['Movement although deeply unresponsive', 'Airway compromise, etomidate myoclonus, ketamine, a paradoxical benzodiazepine reaction, a procedural problem', 'Reassess before more drug. Stop and change the plan if no safe endpoint exists.'],
+          ['New severe pain, rigidity, hypotension or desaturation', 'A complication, aspiration, haemorrhage or oversedation', 'Pause, reassess with the endoscopist, stabilise, investigate. Do not sedate away the warning.']]),
+        { h: 'One deliberate loop' },
+        { p: 'Pause the stimulus if needed. Check airway, ventilation and pressure. Read the drug clock and the running totals. Decide whether the gap is hypnosis or analgesia. Give one small increment only if it is safe. Watch for the whole interval. Reassess.' },
+        { h: 'Say it aloud' },
+        { p: '“Last dose was ___ at ___. Target is ___. Airway and ventilation are ___. Pressure is ___. The unmet need is ___. I will give ___ and reassess after ___, or pause because ___.”' },
+        { ul: ['A failed technique has a stopping point: recurrent obstruction, repeated assisted ventilation, a rising pressor dose, or escalating doses without acceptable conditions. Pause and get an anaesthesia and airway reassessment. No total dose guarantees safety.', 'Pump changes need time too. Changing a rate every few seconds does not make the brain concentration settle faster.', 'In an intubated patient, look for pain, a tube or ventilator problem and the procedural stimulus before simply raising the sedation.', 'Time a dose from when it reached the patient. Dead space in the line and a late flush delay it; a fast flush turns a slow dose into a bolus.'] },
+        { go: [['sed_record', 'Open the sedation recorder', 'it keeps the drug clock and the totals for you']] }]),
+      sec('cases', 'Worked examples', 'Four illustrative adults; none is an order for a real patient', 'worked examples cases titration', [
+        { fold: 'A. Stable and cooperative; a short diagnostic endoscopy', blocks: [{ p: 'Moderate sedation is agreed, baseline breathing and pressure are acceptable, and the patient is not vomiting. If discomfort deserves analgesia, fentanyl 12.5–25 mcg slowly, then 3 to 5 minutes of watching. If anxiety still limits the procedure, midazolam 0.5 mg over at least 2 minutes, then at least 2 more. Proceed when comfort, responsiveness and physiology are all acceptable. If the endpoint is reached, nothing more is given. Keep watching through the later opioid peak.' }] },
+        { fold: 'B. Propofol, with a team credentialed for deep sedation', blocks: [{ p: 'A slow 10 mg aliquot is given. At 30 seconds the patient still reacts: keep assessing, do not repeat. At about 2 minutes, if the goal is unmet and the airway, the breaths and the pressure are sound, another small slow increment is reasonable. If the patient snores and the capnogram disappears while the saturation still reads 98%, no more propofol: pause, restore the airway and ventilation, and reconsider the plan.' }] },
+        { fold: 'C. Intubated and already on propofol', blocks: [{ p: 'Check the tube’s fixation and cuff, the capnogram, the circuit, the delivered volumes and synchrony. Review the infusion, the analgesia and recent boluses. If the patient is stable but too alert, raise propofol by 5–10 mcg/kg/min and reassess after at least 5 minutes. Treat painful stimulation separately. If the pressure falls, reduce sedation and look for bleeding, low preload and other causes. A tracheal tube does not prevent cardiovascular collapse.' }] },
+        { fold: 'D. Vomiting blood, encephalopathic, oxygen need rising', blocks: [{ p: 'This is an airway and resuscitation decision, not a sedation one. Talk through urgency and goals with the endoscopist, the supervising intensivist and anaesthesia; assemble an experienced airway team and haemodynamic support. Repeated small doses do not fix an airway that cannot clear blood. Once the airway and the circulation are dealt with, choose the regimen for the physiology and the intervention that are actually in front of you.' }] }]),
+      sec('rescue', 'Rescue and reversal', 'Stop, support, then reverse if indicated: opening the airway comes before waiting for an antagonist', 'rescue apnoea laryngospasm hypotension aspiration naloxone flumazenil reversal', [
+        T(['Problem', 'Immediate actions'], [
+          ['Apnoea, obstruction, hypoventilation', 'Stop sedatives. Ask for a pause and the scope out if needed. Call for help. Stimulate, reposition, jaw thrust, suction, an airway adjunct. Oxygen, and two-person bag-mask ventilation when breathing is inadequate. An advanced airway if it persists or recurs.'],
+          ['Laryngospasm; cannot ventilate', 'Remove the scope and the stimulus, suction, firm jaw thrust, positive-pressure oxygen. Start the airway rescue plan at once. Refractory spasm needs deeper anaesthesia or a paralytic and a tube, from the airway team.'],
+          ['Hypotension or bradycardia', 'Hold or reduce the sedative. Check the pulse and pressure. Stop procedural or vagal stimulation. Look at oxygenation, bleeding and preload. Fluid, blood and a vasopressor to fit the cause; an unstable rhythm by the resuscitation protocol.'],
+          ['Regurgitation or aspiration', 'Stop the procedure, suction, position to limit further aspiration. Restore oxygenation and ventilation and secure the airway when needed. Reassess the lungs and whether to continue.']]),
+        { h: 'Reversal is a targeted rescue, not a wake-up routine' },
+        T(['Drug', 'Regimen', 'Limits'], [
+          ['Naloxone, for opioid', '0.1–0.2 mg every 2–3 minutes to adequate breathing. In an opioid-dependent patient who can be supported, 0.04 mg steps.', 'Profound apnoea needs ventilation and prompt effective reversal, not slow tiny doses. Watch for withdrawal, pain, hypertension and a return of respiratory depression.'],
+          ['Flumazenil, for benzodiazepine', '0.2 mg over 15 seconds; again after 45 seconds if needed; then 0.2 mg every 60 seconds to 1 mg in all.', 'Seizures in dependence, after sustained ICU benzodiazepines, or in mixed overdose. Does nothing for the opioid. Resedation is possible.']]),
+        { ul: ['After reversal the case is not back to normal. Antagonists can wear off before the drug they oppose; the flumazenil label asks for monitoring up to 120 minutes, and critical illness may need longer.', 'Nothing reliably reverses propofol, ketamine or etomidate.', 'Decide whether to stop or change the procedure.'] },
+        { fold: 'How often things go wrong', blocks: [
+          { p: 'In 55 studies of 9,652 emergency department sedations in adults (Bellolio 2016), hypoxia occurred in 40.2 per 1,000 (32.5–47.9), vomiting in 16.4 and hypotension in 15.2. Aspiration, laryngospasm and intubation were each rare: one aspiration was recorded in 2,370 sedations.' },
+          { p: 'Those were mostly fit patients having short painful procedures. An ICU patient having upper endoscopy starts with less reserve, a fuller stomach and a shared airway, so these figures are a floor, not an estimate.' }] }])]],
+    ['Variations and evidence', [
+      sec('special', 'Special populations', 'A usual adult dose is often too much for the patient who needs endoscopy in the ICU', 'frailty elderly shock COPD OSA obesity pulmonary hypertension cirrhosis renal opioid tolerance', [
+        T(['Context', 'What to change'], [
+          ['Frail, older, ASA class III–IV', 'Smaller increments, often half or less of the healthy-adult reference; longer waits; judge the combined effect. A smaller dose is not a substitute for a safer airway plan.'],
+          ['Shock or active bleeding', 'Resuscitate and coordinate the airway with the procedure. No large fast loads of propofol or benzodiazepine. No sedative is reliably neutral once catecholamines are depleted.'],
+          ['COPD, chronic hypercapnia, sleep apnoea, obesity', 'Put ventilation and position first; minimise combinations that depress breathing. Capnography and this patient’s own oxygen target. High flow or non-invasive ventilation needs the right interface and an aspiration assessment. Do not scale boluses to actual weight in severe obesity.'],
+          ['Severe pulmonary hypertension, a failing right ventricle, fixed cardiac output', 'Avoid hypoxaemia, hypercapnia, acidosis and systemic hypotension. Protect right ventricular perfusion and plan with anaesthesia. Choose by heart rate, pressure and reserve, not by a favourite drug.'],
+          ['Cirrhosis, encephalopathy', 'Know the baseline mentation and airway protection. Minimise benzodiazepine accumulation. Recovery data for propofol in stable cirrhosis do not extend to overt encephalopathy or uncontrolled bleeding.'],
+          ['Kidney impairment', 'Midazolam’s active metabolite persists. Reduce and space benzodiazepines and opioids; expect slow recovery. Do not add drugs because the first effect looked modest.'],
+          ['Long-term opioid or benzodiazepine use', 'Tolerance may raise requirements while combinations still depress breathing. Ask about withdrawal, earlier failed sedation and current doses; involve the right team early. Flumazenil may be dangerous.'],
+          ['Recent sedatives and interactions', 'Count ICU infusions, premedication, sleeping tablets and earlier analgesics. CYP3A4 inhibitors with midazolam and fentanyl; drugs that slow the heart with dexmedetomidine.']]) ]),
+      sec('ugib', 'Upper GI bleeding: intubate first?', 'Selectively. The studies that found harm could not separate the tube from the patient who needed it', 'upper GI bleeding UGIB prophylactic intubation haematemesis pneumonia aspiration varices', [
+        { p: 'The European bleeding guideline, in 2021 and again in its 2026 update, recommends against intubating every patient with upper GI bleeding before endoscopy, and recommends it for selected patients: ongoing haematemesis, agitation, or encephalopathy with an airway they cannot control.' },
+        T(['Study', 'Design', 'Finding'], [
+          ['Rehman 2009', 'One medical ICU; intubated patients matched by propensity score to patients who were not', 'Cardiopulmonary complications 53% against 45% (P = 0.41); hospital mortality 14% against 20% (P = 0.37). No difference shown either way.'],
+          ['Almashhrawi 2015', 'Meta-analysis of observational studies', 'More pneumonia within 48 hours after intubation. No significant difference in aspiration (P = 0.11) or mortality (P = 0.18).'],
+          ['Hayat 2017', 'One centre; 200 critically ill intubated and non-intubated patients with brisk bleeding, matched one to one', 'Unplanned cardiopulmonary events within 48 hours in 20% of the intubated against 6% (P = 0.008), mostly pneumonia.'],
+          ['Alshamsi 2017', 'Meta-analysis of observational studies', 'Aspiration odds ratio 3.85 (1.46–10.25); pneumonia 4.17 (1.82–9.57). The authors rate the evidence low and ask for a trial.'],
+          ['Chaudhuri 2020', 'Meta-analysis in critically ill patients', 'Pneumonia odds ratio 6.58 (4.91–8.81); death 2.59 (1.01–6.64); about one extra day in hospital.'],
+          ['Updated meta-analysis 2024', 'Ten studies', 'More pneumonia within 48 hours and a longer stay; no significant difference in mortality.']]),
+        { h: 'How to read it' },
+        { ul: ['Every study is observational. Clinicians intubate the patient who is vomiting more, more encephalopathic and sicker, and matching on recorded variables cannot capture the bedside impression that drove the decision. Much of the excess pneumonia may be aspiration that had already happened, or was going to.', 'Intubation has its own costs: the induction in a hypovolaemic patient, the sedation that follows, and ventilator-associated pneumonia.', 'No randomised trial exists.', 'What the evidence supports: do not intubate by reflex because the indication is a bleed. What it does not support: withholding a tube from a patient who cannot protect the airway.', 'If you intubate a bleeding patient: resuscitate first, expect the pressure to fall at induction, keep the head up, and have two suction units running.'] },
+        { go: [['proc_rsi', 'Tracheal intubation', 'the induction in a shocked patient'], ['rsi_buddy', 'Intubation buddy', 'doses and settings for this patient']] }]),
+      sec('trials', 'The evidence in one table', 'What each guideline and trial found, and what it does not establish', 'evidence trials guideline ESGE ASA meta-analysis table', [
+        T(['Evidence', 'Finding', 'What it does not establish'], [
+          ['European sedation guideline 2026', 'Propofol first line within local staffing and regulation; midazolam remains an option. Strong recommendation, very low certainty. Remimazolam for older or cardiorespiratory-risk patients: conditional, low certainty.', 'A best drug, or a validated dose, for an unstable ICU patient.'],
+          ['European bleeding guideline 2021, updated 2026', 'Intubate selected patients with a compromised airway; not everyone.', 'That a needed airway should be deferred because cohorts associate intubation with pneumonia.'],
+          ['US anaesthesia guideline on moderate sedation 2018', 'A pre-sedation evaluation; a person dedicated to monitoring; capnography; level of consciousness, ventilation, oxygenation and haemodynamics recorded as they are observed; antagonists at hand; monitored recovery.', 'Most recommendations rest on expert consensus and observational data, not trials.'],
+          ['Wadhwa 2017, 27 trials, 2,518 patients', 'Propofol against a benzodiazepine with an opioid: hypoxia odds ratio 0.82 (0.63–1.07); hypotension 0.92 (0.64–1.32).', 'Equivalence in ASA class III–IV or in shock.'],
+          ['Bailey 1990, 12 volunteers', 'Midazolam with fentanyl: hypoxaemia in 11, apnoea in 6. Either drug alone: no apnoea.', 'That small titrated doses of the pair are unsafe.'],
+          ['Chen 2021, 384 upper endoscopies', 'Remimazolam against propofol: success 97.34% against 100%; hypotension 13.04% against 42.86%; respiratory depression 1.09% against 6.88%.', 'Safety in shock or major bleeding. The tosilate dosing is not the US label.'],
+          ['An 2024, 26 trials, 3,641 patients', 'Remimazolam against propofol: respiratory depression risk ratio 0.40; hypotension 0.36; injection pain 0.06.', 'Outcomes that matter in the ICU: intubation, aspiration, death.'],
+          ['Riphaus 2009, 60 patients with cirrhosis', 'Propofol against midazolam: recovery 7.8 against 18.4 minutes.', 'Safety of an unprotected airway in overt encephalopathy or uncontrolled bleeding.'],
+          ['Liu 2025, 145 endoscopic ultrasounds', 'Dexmedetomidine added to propofol: fewer respiratory events; slower induction; more hypotension and bradycardia.', 'That dexmedetomidine alone gives adequate conditions, or that the pair is safer overall in shock.'],
+          ['Kim 2017, 128 complex endoscopies', 'Etomidate against propofol: less desaturation, more myoclonus; composite 34.38% against 51.56% (P = 0.074).', 'An overall safety advantage, or a case for repeated etomidate in sepsis.'],
+          ['Tandon 2014', 'Ketamine 0.15 mg/kg before propofol: less gagging, fewer airway manoeuvres.', 'A regimen for shock, or for ketamine as the sole agent.'],
+          ['Saunders 2017, 13 trials', 'Capnography: severe desaturation risk ratio 0.59 (0.43–0.81).', 'Fewer intubations, aspirations or deaths.'],
+          ['ODEPHI 2021, 379 patients at risk', 'High-flow oxygen: saturation 92% or less in 9.4% against 33.5%.', 'Protection from aspiration or hypoventilation; safety in a crashing patient.'],
+          ['Bellolio 2016, 9,652 sedations', 'Hypoxia 40.2 per 1,000; hypotension 15.2; aspiration, laryngospasm and intubation rare.', 'Event rates in the ICU, which will be higher.']]),
+        { p: 'Labels and guidelines anchor the drug choice, the monitoring and the doses. The check, wait and reassess loops, the small starting doses and the ICU scenarios are clinical synthesis. Nearly every comparative trial enrolled scheduled, fairly stable patients; the numbers describe those studies, not the event rate to expect in an ICU.' }])]],
+    ['Afterwards', [
+      sec('recover', 'Recovery, handoff and the record', 'When monitoring can stop, what the nurse needs to hear, and what the note must contain', 'recovery Aldrete handoff documentation record intraservice time', [
+        { ul: ['Keep monitoring until the airway, ventilation, mentation and circulation are back at the intended baseline and the drug effect is past. Return an intubated patient to the prescribed sedation target.', 'Tell the receiving nurse the time of the last dose, what residual effect to expect, and the risk of resedation after an antagonist.', 'Persistent drowsiness is not just residual drug until carbon dioxide retention, hypoglycaemia, shock and a neurological or metabolic cause have been considered.', 'Eating and drinking wait on mentation, a protected swallow and what the endoscopist found. After topical anaesthetic, follow the local rule.'] },
+        { h: 'A recovery score' },
+        T(['Item', '2', '1', '0'], S.ALDRETE.map(a => [a.name, a.opts[2], a.opts[1], a.opts[0]])),
+        { p: 'This is the Aldrete score in its 1995 form, with oxygen saturation in place of skin colour. Nine or ten is the usual threshold for leaving monitored recovery. In the ICU read it against the patient’s own baseline: a patient who arrived on oxygen has recovered when they are back where they started.' },
+        { h: 'What the note must contain' },
+        { ul: ['Before: the indication, the assessment (airway, ASA class, fasting, allergies), the planned depth, consent and the time-out.', 'During: every drug with its dose, route and time; vital signs, saturation, ventilation and level of consciousness at regular intervals; oxygen; fluids; events and what was done about them.', 'Times: first sedative, procedure start and end, and when your continuous attendance ended.', 'After: the patient’s state at handover, a recovery score, and any reversal agent.', 'Who: the clinician responsible for the sedation and the person who monitored.'] },
+        { go: [['sed_record', 'Open the sedation recorder', 'time-stamped vitals, doses and events, and the finished note']] }])]]];
+
+  const GUIDE = { title: 'Sedation: plan, drugs and evidence', short: 'Sedation', alt: 'moderate sedation conscious sedation EGD endoscopy bronchoscopy propofol midazolam fentanyl MICU', kicker: 'Sedating an ICU patient for a bedside procedure, in the order you decide it', blocks: [
+    { p: 'The ICU patient who needs a scope is not the outpatient the sedation trials enrolled. Decide the airway and the depth before the drug, give small doses, and wait for each one. Upper endoscopy is the worked case throughout; the same reasoning serves bronchoscopy, transoesophageal echo and cardioversion.' },
+    { go: [['sed_record', 'Open the sedation recorder', 'chart vitals, doses and events as you go']] },
+    { secctl: 'sed_guide' }]
+    .concat(SECS.reduce((a, g) => a.concat([{ h: g[0] }], g[1]), []), [
+      CAVEAT,
+      { go: [['sed_record', 'Sedation recorder', 'the record for this procedure'], ['proc_rsi', 'Tracheal intubation', 'when the airway has to be secured'], ['drips_sed', 'Sedation', 'the ICU infusions'], ['proc_bronch', 'Bronchoscopy', 'the other shared airway']] },
+      { src: [
+        'Triantafyllou K, et al. ESGE-ESGENA guideline: sedation for gastrointestinal endoscopy. Endoscopy 2026;58:1142–79.',
+        'Sidhu R, et al. British Society of Gastroenterology guidelines on sedation in gastrointestinal endoscopy. Gut 2024;73:219–45.',
+        'American Society of Anesthesiologists Task Force. Practice guidelines for moderate procedural sedation and analgesia 2018. Anesthesiology 2018;128:437–79.',
+        'American Society of Anesthesiologists. Standards for basic anesthetic monitoring (last amended October 2025); Continuum of depth of sedation: definition of general anesthesia and levels of sedation/analgesia; ASA physical status classification system.',
+        'ASGE Standards of Practice Committee; Early DS, et al. Guidelines for sedation and anesthesia in GI endoscopy. Gastrointest Endosc 2018;87:327–37.',
+        'Gralnek IM, Stanley AJ, Morris AJ, et al. Endoscopic diagnosis and management of nonvariceal upper gastrointestinal hemorrhage: ESGE guideline, update 2021. Endoscopy 2021;53:300–32; and Gralnek IM, et al. Update 2026. Endoscopy 2026;58:899–924.',
+        'US prescribing information (DailyMed): propofol injectable emulsion; midazolam injection; fentanyl citrate injection; Byfavo (remimazolam); Precedex (dexmedetomidine); ketamine hydrochloride; etomidate; naloxone hydrochloride; flumazenil.',
+        'Royal College of Emergency Medicine. Pharmacological agents for procedural sedation and analgesia in the emergency department. 2020, revised 2021.',
+        'Joshi GP, et al. 2023 American Society of Anesthesiologists practice guidelines for preoperative fasting. Anesthesiology 2023;138:132–51.',
+        'Bailey PL, Pace NL, Ashburn MA, Moll JWB, East KA, Stanley TH. Frequent hypoxemia and apnea after sedation with midazolam and fentanyl. Anesthesiology 1990;73:826–30.',
+        'Wang D, Chen C, Chen J, et al. The use of propofol as a sedative agent in gastrointestinal endoscopy: a meta-analysis. PLoS One 2013;8:e53311.',
+        'Wadhwa V, Issa D, Garg S, et al. Similar risk of cardiopulmonary adverse events between propofol and traditional anesthesia for gastrointestinal endoscopy: a systematic review and meta-analysis. Clin Gastroenterol Hepatol 2017;15:194–206.',
+        'Riphaus A, et al. Propofol sedation for upper gastrointestinal endoscopy in patients with liver cirrhosis as an alternative to midazolam to avoid acute deterioration of minimal encephalopathy. Scand J Gastroenterol 2009;44:1244–51.',
+        'Chen SH, et al. Remimazolam tosilate in upper gastrointestinal endoscopy: a multicenter randomized phase III trial. J Gastroenterol Hepatol 2021;36:474–81.',
+        'An X, Shen T, Yin X, Xu J, Zhang Y, Wang T. The safety of remimazolam versus propofol in gastroscopic sedation: a meta-analysis. BMC Anesthesiol 2024;24. doi:10.1186/s12871-024-02422-y.',
+        'Efficacy and safety of remimazolam, ciprofol and propofol for gastrointestinal endoscopy: a network meta-analysis of 42 randomised trials. 2025 (PMID 40340730).',
+        'Liu Y, et al. Dexmedetomidine-propofol versus propofol alone for sedation in upper gastrointestinal endoscopic ultrasound: a randomized comparative study. Clin Ther 2025;47:554–8.',
+        'Kim MG, et al. Etomidate versus propofol sedation for complex upper endoscopic procedures: a prospective double-blinded randomized controlled trial. Gastrointest Endosc 2017;86:452–61.',
+        'Tandon M, et al. Addition of sub-anaesthetic dose of ketamine reduces gag reflex during propofol based sedation for upper gastrointestinal endoscopy: a prospective randomised double-blind study. Indian J Anaesth 2014;58:436–41.',
+        'Edelson JC, et al. Randomized controlled trial of ketamine and moderate sedation for outpatient endoscopy in adults. Mil Med 2024;189:313–20.',
+        'Saunders R, Struys MMRF, Pollock RF, Mestek M, Lightdale JR. Patient safety during procedural sedation using capnography monitoring: a systematic review and meta-analysis. BMJ Open 2017;7:e013402.',
+        'Kim SH, Park M, Lee J, Kim E, Choi YS. The addition of capnography to standard monitoring reduces hypoxemic events during gastrointestinal endoscopic sedation: a systematic review and meta-analysis. Ther Clin Risk Manag 2018;14:1605–14.',
+        'Wall BF, Magee K, Campbell SG, Zed PJ. Capnography versus standard monitoring for emergency department procedural sedation and analgesia. Cochrane Database Syst Rev 2017;3:CD010698.',
+        'Nay MA, et al. High-flow nasal oxygenation or standard oxygenation for gastrointestinal endoscopy with sedation in patients at risk of hypoxaemia (ODEPHI). Br J Anaesth 2021;127:133–42.',
+        'Lin Y, Zhang X, Li L, et al. High-flow nasal cannula oxygen therapy and hypoxia during gastroscopy with propofol sedation: a randomized multicenter clinical trial. Gastrointest Endosc 2019;90:591–601.',
+        'Effect of high flow nasal cannula oxygenation on incidence of hypoxia during sedated gastrointestinal endoscopy in patients with obesity: multicentre randomised controlled trial. BMJ 2025;388:e080795.',
+        'High-flow nasal oxygenation during gastrointestinal endoscopy: systematic review and meta-analysis. BJA Open 2022;4:100098.',
+        'Rehman A, Iscimen R, Yilmaz M, et al. Prophylactic endotracheal intubation in critically ill patients undergoing endoscopy for upper GI hemorrhage. Gastrointest Endosc 2009;69:e55–9.',
+        'Almashhrawi AA, Rahman R, Jersak ST, et al. Prophylactic tracheal intubation for upper GI bleeding: a meta-analysis. World J Metaanal 2015;3:4–10.',
+        'Hayat U, Lee PJ, Ullah H, Sarvepalli S, Lopez R, Vargo JJ. Association of prophylactic endotracheal intubation in critically ill patients with upper GI bleeding and cardiopulmonary unplanned events. Gastrointest Endosc 2017;86:500–9.',
+        'Alshamsi F, Jaeschke R, Baw B, Alhazzani W. Prophylactic endotracheal intubation in patients with upper gastrointestinal bleeding undergoing endoscopy: a systematic review and meta-analysis. Saudi J Med Med Sci 2017;5:201–9.',
+        'Chaudhuri D, Bishay K, Tandon P, et al. Prophylactic endotracheal intubation in critically ill patients with upper gastrointestinal bleed: a systematic review and meta-analysis. JGH Open 2020;4:22–8.',
+        'Should prophylactic endotracheal intubation be performed in upper gastrointestinal bleeding? An updated meta-analysis. Cureus 2024;16:e64567.',
+        'Bellolio MF, Gilani WI, Barrionuevo P, et al. Incidence of adverse events in adults undergoing procedural sedation in the emergency department: a systematic review and meta-analysis. Acad Emerg Med 2016;23:119–34.',
+        'Chernik DA, Gillings D, Laine H, et al. Validity and reliability of the Observer’s Assessment of Alertness/Sedation Scale: study with intravenous midazolam. J Clin Psychopharmacol 1990;10:244–51.',
+        'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth 1995;7:89–91.',
+        'Rajagopal S, et al. Evaluation and management of pulmonary hypertension in noncardiac surgery: a scientific statement from the American Heart Association. Circulation 2023. doi:10.1161/CIR.0000000000001136.'] },
+      { find: 'procedural sedation moderate sedation conscious sedation deep sedation EGD endoscopy propofol midazolam fentanyl remimazolam dexmedetomidine ketamine etomidate naloxone flumazenil capnography Aldrete upper GI bleeding intubation redosing' }]) };
+
+  const RECORD = { title: 'Sedation recorder', short: 'Sedation recorder', alt: 'sedation record narrator anaesthesia record chart vitals doses time stamps documentation note', kicker: 'Chart vitals, doses and events with their times, the way an anaesthetist does; read back a finished note', blocks: [
+    { p: 'One tap stamps the time. The recorder keeps the drug clock and the totals, warns when vital signs are due, draws the chart and writes the note. It stays on this device until you clear it and never asks for a name or record number.' },
+    { widget: 'sedrec', cls: 'full' },
+    { note: 'A study and documentation aid. Times come from this device’s clock. The hospital record is the legal record: check the note against the monitor and the medication record before it is filed, and do not enter anything that identifies the patient.' },
+    { h: 'What an anaesthesia record holds' },
+    T(['Part', 'What is written', 'Where it is here'], [
+      ['Pre-procedure evaluation', 'The procedure and indication, a focused history, the airway examination, ASA class, fasting, the plan and consent', 'Before the first dose'],
+      ['Checks', 'Monitors applied, equipment and drugs checked, the time-out', 'Before the first dose; the Time-out event'],
+      ['Time-based record', 'Every drug with dose and time; vital signs at least every 5 minutes; oxygen saturation, ventilation and end-tidal carbon dioxide; level of consciousness; fluids', 'Vital signs, Drug given, Infusion'],
+      ['Events', 'Start and end of the procedure; anything unusual and what was done', 'Events, each stamped'],
+      ['The chart', 'Pressure as a pair of arrowheads, heart rate as a dot, on a grid of 5-minute columns, with the drugs along the bottom', 'The chart draws itself'],
+      ['Recovery', 'The patient’s state on handover and a recovery score', 'Recovery'],
+      ['Totals and times', 'The total of each drug; sedation start and stop', 'The summary and the note']]),
+    { fold: 'How sedation time is counted', blocks: [
+      { p: 'The recorder counts from the first sedative or analgesic dose to the handover event, or to the end of the procedure if no handover is logged. That follows the usual definition of moderate sedation time for a note: it begins when the sedating agent is given and ends when the procedure is over, the patient is stable for recovery, and the clinician giving the sedation ends continuous face-to-face attendance. Assessment before the first dose and monitoring after you leave are not part of it.' }] },
+    { fold: 'Why every 5 minutes', blocks: [
+      { ul: ['The anaesthesia monitoring standard asks for arterial pressure and heart rate at least every 5 minutes, with oxygenation and ventilation assessed continually.', 'The 2018 moderate-sedation guideline asks for level of consciousness, ventilation, oxygenation and haemodynamics to be recorded as they are observed, at intervals set by the drug, the procedure and the patient.', 'During titration, record more often: every 2–3 minutes, or use the arterial line.', 'The reminder here appears 5 minutes after the last set and stays until recovery criteria are met or the patient is handed over.'] }] },
+    { fold: 'What the warnings mean', blocks: [
+      { p: 'A set of vital signs is marked when it crosses one of the example thresholds from the sedation page: saturation under 90%, respiratory rate under 8, systolic under 90 or mean under 65, heart rate under 50, end-tidal carbon dioxide over 50 or 10 away from the first reading, or an unrousable patient. The marks are prompts to stop dosing and reassess. They are not validated stop rules, and a patient can be in trouble with none of them showing.' }] },
+    { go: [['sed_guide', 'Sedation: plan, drugs and evidence', 'the reference page'], ['proc_rsi', 'Tracheal intubation', 'if the airway has to be secured']] },
+    { src: ['American Society of Anesthesiologists. Statement on documentation of anesthesia care (amended October 2023).',
+      'American Society of Anesthesiologists. Standards for basic anesthetic monitoring (last amended October 2025).',
+      'American Society of Anesthesiologists Task Force. Practice guidelines for moderate procedural sedation and analgesia 2018. Anesthesiology 2018;128:437–79.',
+      'Australian and New Zealand College of Anaesthetists. PG06(A) Guideline on the anaesthesia record. 2020.',
+      'American Medical Association. CPT: moderate (conscious) sedation, definition of intraservice time (codes 99151–99157).',
+      'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth 1995;7:89–91.'] },
+    { find: 'sedation record recorder narrator anaesthesia record time stamp vitals dose log event chart note documentation intraservice time Aldrete' }] };
+
+  const HUB = ['sed', 'Procedural sedation', 'The plan, the drugs and the evidence on one page, and a recorder for the procedure itself', 'Sedation is a procedure in its own right, with its own assessment, monitoring, complications and note. The first page is the reference; the second keeps the record while you work.', ['sed_guide', 'sed_record']];
+  const ALIAS = {}; SECS.forEach(g => g[1].forEach(s => { ALIAS['sed_' + s.sec.slice(3)] = ['sed_guide', 'sec-' + s.sec]; }));
+  const HUB_SECS = [['sec-sd-airway', 'Airway first'], ['sec-sd-agents', 'Agents'], ['sec-sd-redose', 'Redosing'], ['sec-sd-rescue', 'Rescue'], ['sec-sd-ugib', 'GI bleeding'], ['sec-sd-trials', 'Evidence']];
+
+  S.GUIDE = GUIDE; S.RECORD = RECORD; S.SECS = SECS.reduce((a, g) => a.concat(g[1].map(s => s.sec)), []); S.ALIAS = ALIAS; S.HUB = HUB;
+  if (K && K.learnTopics && K.learnGroups && !K.learnTopics.sed_guide) {
+    const L = K.learnTopics; L.sed_guide = GUIDE; L.sed_record = RECORD;
+    L.proc_g_sed = { title: HUB[1], short: HUB[1], kicker: HUB[2], hub: 'sed', blocks: [{ p: HUB[3] }, { widget: 'prochub:sed', cls: 'full' }, { go: [['proc_start', 'Before you start', 'consent, time-out, local anaesthetic, bleeding risk']] }, { find: 'Sedation plan drugs evidence · Sedation recorder' }] };
+    /* after Airway: the tube, then the drugs, then the procedures they are given for */
+    const at = K.learnGroups.findIndex(g => g.key === 'airway') + 1;
+    K.learnGroups.splice(at, 0, { title: HUB[1], key: 'sed', hub: 'proc_g_sed', ids: ['proc_g_sed'].concat(HUB[4]) });
+    K.HUBS.splice(K.HUBS.findIndex(x => x.key === 'airway') + 1, 0, { key: 'sed', id: 'proc_g_sed', title: HUB[1], kicker: HUB[2], ids: HUB[4] });
+    K.learnCount = Object.keys(L).length; Object.assign(K.alias, ALIAS);
+    const short0 = K.short; K.short = (id) => (L[id] && !K.P[id] && L[id].short ? L[id].short : short0(id));
+    K.hubSecs = Object.assign({}, K.hubSecs, { sed_guide: HUB_SECS });
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = S;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ------------------------------------------------------------------ acid-base analysis (PFT_ACID). No DOM; node-testable.
@@ -31467,7 +32032,7 @@ function acidFig() {
 /* ------------------------------------------------------------------ v8.16: the intubation buddy, and the Procedures tree
    rsibuddy        patient in, plan out: briefing, drugs, tube and blade, ventilator, the first hour; saves as a one-page sheet
    prochub:<key>   a group's page: each procedure as a card, with its sites as chips that open the page on that site
-   proccats        the seven groups as rows, on Before you start
+   proccats        the groups as rows, on Before you start
    What is typed lives in BS for the session and nowhere else. */
 const BS = { sex: 'm', cm: '', kg: '', hu: 'cm', wu: 'kg', age: '', spo2: '', sbp: '', hr: '', ph: '', hco3: '', scen: 'std', shock: false, diff: false, bronch: false, nosux: false, ind: 'auto', nmb: 'roc', ketConc: 50, ex: '' };
 const BS0 = Object.assign({}, BS);
@@ -31556,15 +32121,216 @@ function procHubFig(key) {
   const hb = (PK.HUBS || []).filter(x => x.key === key)[0]; if (!hb) return null;
   const go = (id, term) => () => { learnTerm = ''; setMode('learn', { topic: id, term: term || '' }); };
   return h('figure', { class: 'an-fig pr-fig ph-fig', 'data-ph-hub': key }, hb.ids.map(id => { const t = PK.learnTopics[id], r = PK.P[id];
-    const chips = id === 'proc_rsi' ? HUB_SECS.map(s => h('button', { type: 'button', class: 'ch', 'data-ph-sec': s[0], text: s[1], onclick: go(id, s[0]) }))
+    const secs = id === 'proc_rsi' ? HUB_SECS : (PK.hubSecs || {})[id];
+    const chips = secs ? secs.map(s => h('button', { type: 'button', class: 'ch', 'data-ph-sec': s[0], text: s[1], onclick: go(id, s[0]) }))
       : r && r.aps && r.aps.length ? r.aps.map(a => h('button', { type: 'button', class: 'ch', 'data-ph-ap': id + ':' + a.id, text: a.name, onclick: () => { PRS.ap[id] = a.id; go(id, 'ap-' + id)(); } })) : [];
     return h('article', { class: 'ph-card', 'data-ph': id }, [
       h('button', { type: 'button', class: 'ph-go', 'data-ph-go': id, onclick: go(id) }, [h('span', { class: 'ph-tx' }, [h('b', { text: t.title }), h('span', { text: t.kicker || '' })])]),
-      chips.length ? h('div', { class: 'ph-sites' }, [h('i', { text: id === 'proc_rsi' ? 'Jump to' : r.apLabel })].concat(chips)) : null]); }));
+      chips.length ? h('div', { class: 'ph-sites' }, [h('i', { text: secs ? 'Jump to' : r.apLabel })].concat(chips)) : null]); }));
 }
 function procCatsFig() {
   return h('figure', { class: 'an-fig pr-fig ph-cats', 'data-pc': String((PK.HUBS || []).length) }, [h('div', { class: 'ix-list' }, (PK.HUBS || []).map(hb =>
     h('button', { type: 'button', class: 'ix-row', 'data-pc-go': hb.id, onclick: () => { learnTerm = ''; setMode('learn', { topic: hb.id }); } }, [h('span', { class: 'ix-tx' }, [h('span', { class: 'ix-t', text: hb.title }), h('span', { class: 'ix-s', text: hb.ids.map(PK.short).join(' · ') })]), h('span', { class: 'ln-n', text: String(hb.ids.length) })])))]);
+}
+
+/* ------------------------------------------------------------------ v8.17: procedural sedation
+   seddose    a weight in, the reference doses out (mg and mL/h)
+   sedclock   when a dose can be judged: one strip per drug
+   sedrec     the sedation recorder: assessment, time-stamped vitals, doses, infusions, events and recovery; the chart; the note
+   The record lives in SD and, so that a reload or a locked phone does not lose it mid-procedure, in this browser's storage
+   (pcd.sedrec.v1) until it is cleared. It holds no name, date of birth or record number, and nothing here asks for one. */
+const SK = window.PFT_SED;
+const SR_KEY = 'pcd.sedrec.v1';
+const SD = { rec: null, kept: true, tab: 'drug', drug: 'midaz', inf: 'propinf', more: false, at: '', vit: { hr: '', sbp: '', dbp: '', spo2: '', rr: '', co2: '', depth: '' }, amt: '', xname: '', xunit: 'mg', rate: '', evnote: '',
+  ald: { act: 2, resp: 2, circ: 2, cons: 2, sat: 2 }, del: -1, clr: false, err: '', kg: '', old: false, timer: 0 };
+function sedWidget(kind) { return kind === 'seddose' ? sedDoseFig() : kind === 'sedclock' ? sedClockFig() : kind === 'sedrec' ? sedRecFig() : null; }
+function srLoad() { if (SD.rec) return SD.rec; let r = null; try { r = JSON.parse(window.localStorage.getItem(SR_KEY) || 'null'); } catch (e) { r = null; }
+  SD.rec = r && r.v === 1 && Array.isArray(r.log) && r.pre ? r : SK.newRecord(); if (!SD.rec.pre.mon) SD.rec.pre.mon = {}; return SD.rec; }
+function srSave() { try { window.localStorage.setItem(SR_KEY, JSON.stringify(SD.rec)); SD.kept = true; } catch (e) { SD.kept = false; } return SD.kept; }
+const srClock = () => (typeof window.__pftNow === 'function' ? window.__pftNow() : Date.now());
+/* the time an entry is stamped with: now, or the clock time typed into "Time" (today; yesterday if that would be in the future) */
+function srStamp() { const now = srClock(), m = /^(\d{1,2}):(\d{2})$/.exec(SD.at || ''); if (!m) return now; const d = new Date(now); d.setHours(+m[1], +m[2], 0, 0); let t = d.getTime(); if (t > now + 5 * 60000) t -= 86400000; return t; }
+const srNum = (x) => String(Math.round(x * 100) / 100);
+
+/* -------------------------------------------------------------------- reference doses by weight */
+function sedDoseFig() {
+  const out = h('div', { class: 'sr-doses', 'data-sd-out': '1', 'aria-live': 'polite' }), id = uid('sd');
+  const paint = () => { const r = SK.blank(SD.kg) ? { need: 1 } : SK.doses(SD.kg, SD.old); out.setAttribute('data-state', r.need ? 'need' : r.error ? 'error' : 'ok');
+    evFill(out, r.need ? [h('p', { class: 'fine', text: 'Enter a weight to see each dose in mg and each infusion in mL/h.' })] : r.error ? [h('p', { class: 'fine sr-err', text: r.error })] : [eduTable({ head: ['Drug', 'Use', 'Dose', 'Note'], rows: r.rows })]); };
+  const fig = h('figure', { class: 'an-fig pr-fig sr-fig sr-dosefig', 'data-sd': '1' }, [
+    h('div', { class: 'bd-row' }, [h('div', { class: 'ck-f sr-w' }, [h('label', { for: id, text: 'Weight' }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: id, value: SD.kg, placeholder: '70', 'data-sd-kg': '1', autocomplete: 'off', oninput: (e) => { SD.kg = e.target.value; paint(); } }), h('span', { class: 'ck-u', text: 'kg' })])]),
+      cmToggle('data-sd-old', 'old', 'Age 60 or over, frail, or ASA III–IV', SD.old, (on) => { SD.old = on; paint(); })]), out]);
+  paint(); return fig;
+}
+
+/* -------------------------------------------------------------------- when a dose can be judged */
+const SR_CLOCK = [['Midazolam', 2, 4, 'Push over 2 min; judge from 4 min, later if frail', null], ['Fentanyl', 1.5, 3, 'Reassess at 3–5 min', [5, 15]], ['Propofol', 0.5, 2, 'Slow increment; judge at about 2 min', null],
+  ['Remimazolam', 1, 3, 'Over 1 min; at least 2 more. Peak 3–3.5 min', null], ['Dexmedetomidine load', 10, 10, 'Over 10 min, if given at all', null]];
+function sedClockFig() {
+  const W = 720, X0 = 150, X1 = W - 34, RH = 34, T0 = 26, H = T0 + SR_CLOCK.length * RH + 6, x = (m) => X0 + m / 15 * (X1 - X0);
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'sr-clock', role: 'img', 'aria-label': 'Minutes from the start of a dose to the earliest time it can be judged, for five sedatives' });
+  for (let m = 0; m <= 15; m++) { rsEl(svg, 'line', { x1: x(m), x2: x(m), y1: T0 - 4, y2: H - 4, class: 'sr-grid' + (m % 5 === 0 ? ' maj' : '') }); if (m % 5 === 0 || m === 2) rsEl(svg, 'text', { x: x(m), y: 12, 'text-anchor': 'middle', class: 'sr-ax' }, m + (m === 15 ? ' min' : '')); }
+  SR_CLOCK.forEach((r, i) => { const y = T0 + i * RH;
+    rsEl(svg, 'text', { x: X0 - 10, y: y + 14, 'text-anchor': 'end', class: 'sr-tx sr-name' }, r[0]);
+    if (r[4]) rsEl(svg, 'rect', { x: x(r[4][0]), y: y + 2, width: x(r[4][1]) - x(r[4][0]), height: 14, rx: 3, class: 'sr-c-peak', 'data-sc-peak': r[0] });
+    rsEl(svg, 'rect', { x: x(0), y: y + 2, width: Math.max(2, x(r[1]) - x(0) - 2), height: 14, rx: 3, class: 'sr-c-give' });
+    if (r[2] > r[1]) rsEl(svg, 'rect', { x: x(r[1]), y: y + 2, width: x(r[2]) - x(r[1]) - 2, height: 14, rx: 3, class: 'sr-c-wait' });
+    rsEl(svg, 'path', { d: 'M' + x(r[2]) + ' ' + (y - 1) + 'V' + (y + 19), class: 'sr-c-at', 'data-sc-at': String(r[2]) });
+    rsEl(svg, 'text', { x: X0 + 2, y: y + 29, class: 'sr-ax' }, r[3] + (r[4] ? '. Breathing most depressed at 5–15 min' : '')); });
+  return h('figure', { class: 'an-fig pr-fig sr-fig sr-clockfig', 'data-sc': String(SR_CLOCK.length) }, [h('div', { class: 'sr-chart-wrap' }, [svg]),
+    h('p', { class: 'sr-legend' }, [h('span', {}, [h('i', { class: 'sw give' }), 'giving the dose']), h('span', {}, [h('i', { class: 'sw wait' }), 'waiting: give nothing']), h('span', {}, [h('i', { class: 'sw at' }), 'earliest time to judge it']), h('span', {}, [h('i', { class: 'sw peak' }), 'respiratory depression peaks'])]),
+    h('p', { class: 'pr-cap', text: 'The earliest time a dose can be judged is not a time to repeat it. Poor circulation, frailty and other sedatives all move the line to the right.' })]);
+}
+
+/* -------------------------------------------------------------------- the chart: an anaesthesia record's grid */
+const SR_EV = { timeout: 'T', start: 'S', end: 'E', pause: 'P', recov: 'R', handoff: 'H', fluid: 'F', note: 'N' };
+function srChart(rec) {
+  const L = rec.log; if (!L.length) return h('p', { class: 'fine sr-empty', text: 'The chart draws itself from the first entry: pressure as arrowheads, heart rate as dots, saturation above, drugs along the bottom.' });
+  const sum = SK.summary(rec), vit = L.filter(e => e.k === 'vit'), MIN = 60000, t0 = Math.floor(rec.t0 / (5 * MIN)) * 5 * MIN, last = L[L.length - 1].t;
+  const t1 = Math.max(t0 + 30 * MIN, Math.ceil((last + MIN) / (5 * MIN)) * 5 * MIN), span = (t1 - t0) / MIN, step = span <= 60 ? 5 : span <= 120 ? 10 : span <= 240 ? 15 : 30, lab = span <= 30 ? 5 : span <= 60 ? 10 : span <= 120 ? 20 : span <= 240 ? 30 : 60;
+  const infIds = sum.rates.map(e => e.id).filter((id, i, a) => a.indexOf(id) === i), lanes = sum.totals.map(d => ({ k: 'drug', id: d.id, name: d.name.replace(', topical', ''), unit: d.unit })).concat(infIds.map(id => ({ k: 'inf', id: id, name: SK.inf(id).name.replace('Dexmedetomidine', 'Dexmed.').replace(' infusion', ' inf.'), unit: SK.inf(id).unit })));
+  const W = 760, X0 = 96, X1 = W - 14, x = (t) => X0 + 10 + (t - t0) / (t1 - t0) * (X1 - X0 - 10), SPT = 26, SPH = 44, MT = SPT + SPH + 16, MH = 150, RT = MT + MH + 30, RH = 15, LT = RT + 3 * RH + 8, H = LT + lanes.length * 17 + 8;
+  const ys = (v) => SPT + SPH - (Math.max(80, Math.min(100, v)) - 80) / 20 * SPH, ym = (v) => MT + MH - (Math.max(20, Math.min(220, v)) - 20) / 200 * MH;
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'sr-chart', role: 'img', 'data-sr-chart': String(vit.length), 'aria-label': 'Sedation record chart: ' + vit.length + ' sets of vital signs and ' + sum.totals.reduce((n, d) => n + d.n, 0) + ' doses over ' + Math.round((last - rec.t0) / MIN) + ' minutes. The log below lists every entry.' });
+  const el = (tag, a, text) => rsEl(svg, tag, a, text), tip = (node, text) => { const t = sv('title', {}); t.textContent = text; node.appendChild(t); return node; };
+  if (sum.procStart !== null) el('rect', { x: x(sum.procStart), y: SPT, width: Math.max(1, x(sum.procEnd !== null ? sum.procEnd : last) - x(sum.procStart)), height: MT + MH - SPT, class: 'sr-proc' });
+  for (let t = t0; t <= t1; t += step * MIN) { const maj = ((t - t0) / MIN) % lab === 0; el('line', { x1: x(t), x2: x(t), y1: SPT, y2: MT + MH, class: 'sr-grid' + (maj ? ' maj' : '') }); if (maj) el('text', { x: x(t), y: MT + MH + 13, 'text-anchor': 'middle', class: 'sr-ax' }, SK.clock(t)); }
+  [80, 90, 100].forEach(v => { el('line', { x1: X0, x2: X1, y1: ys(v), y2: ys(v), class: 'sr-grid' + (v === 90 ? ' maj' : '') }); el('text', { x: X0 - 6, y: ys(v) + 3, 'text-anchor': 'end', class: 'sr-ax' }, String(v)); });
+  [40, 80, 120, 160, 200].forEach(v => { el('line', { x1: X0, x2: X1, y1: ym(v), y2: ym(v), class: 'sr-grid' }); el('text', { x: X0 - 6, y: ym(v) + 3, 'text-anchor': 'end', class: 'sr-ax' }, String(v)); });
+  el('text', { x: 4, y: SPT + SPH / 2 + 3, class: 'sr-tx sr-name' }, 'SpO₂ %'); el('text', { x: 4, y: MT + MH / 2 - 4, class: 'sr-tx sr-name' }, 'Pressure'); el('text', { x: 4, y: MT + MH / 2 + 9, class: 'sr-tx sr-name' }, 'Heart rate');
+  ['Resp rate', 'EtCO₂', 'Depth'].forEach((s, i) => el('text', { x: 4, y: RT + i * RH + 4, class: 'sr-tx sr-name' }, s));
+  sum.flagged.forEach(f => el('rect', { x: x(f.t) - 6, y: SPT, width: 12, height: MT + MH - SPT, rx: 3, class: 'sr-flag', 'data-sr-flag': f.flags.join('; ') }));
+  let ex = -99; L.filter(e => e.k === 'ev').forEach(e => { const X = x(e.t), TX = Math.max(X, ex + 9); ex = TX; el('line', { x1: X, x2: X, y1: 16, y2: MT + MH, class: 'sr-evl' }); tip(el('text', { x: TX, y: 11, 'text-anchor': 'middle', class: 'sr-tx sr-evt ' + e.cls, 'data-sr-evm': e.id }, SR_EV[e.id] || (e.cls === 'airway' ? 'A' : '!')), SK.clock(e.t) + ' ' + SK.line(e)); });
+  const line = (pts, cls) => { if (pts.length > 1) el('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''), class: cls }); };
+  line(vit.filter(e => e.spo2 !== undefined).map(e => [x(e.t), ys(e.spo2)]), 'sr-spl'); line(vit.filter(e => e.hr !== undefined).map(e => [x(e.t), ym(e.hr)]), 'sr-hrl');
+  let lx = [-99, -99, -99, -99];
+  const txt = (row, X, s, cls) => { if (X - lx[row] < 17) return; lx[row] = X; el('text', { x: X, y: row === 3 ? ys(100) - 5 : RT + row * RH + 4, 'text-anchor': 'middle', class: cls || 'sr-tx sr-val' }, s); };
+  vit.forEach(e => { const X = x(e.t);
+    if (e.sbp !== undefined && e.dbp !== undefined) el('line', { x1: X, x2: X, y1: ym(e.sbp), y2: ym(e.dbp), class: 'sr-bpl' });
+    if (e.sbp !== undefined) el('path', { d: 'M' + (X - 4.5) + ' ' + (ym(e.sbp) - 5.5) + 'L' + X + ' ' + ym(e.sbp) + 'L' + (X + 4.5) + ' ' + (ym(e.sbp) - 5.5), class: 'sr-bp', 'data-sr-pt': 'sbp', 'data-v': String(e.sbp) });
+    if (e.dbp !== undefined) el('path', { d: 'M' + (X - 4.5) + ' ' + (ym(e.dbp) + 5.5) + 'L' + X + ' ' + ym(e.dbp) + 'L' + (X + 4.5) + ' ' + (ym(e.dbp) + 5.5), class: 'sr-bp', 'data-sr-pt': 'dbp', 'data-v': String(e.dbp) });
+    if (e.hr !== undefined) el('circle', { cx: X, cy: ym(e.hr), r: 3.2, class: 'sr-hr', 'data-sr-pt': 'hr', 'data-v': String(e.hr) });
+    if (e.spo2 !== undefined) { el('circle', { cx: X, cy: ys(e.spo2), r: 3, class: 'sr-sp', 'data-sr-pt': 'spo2', 'data-v': String(e.spo2) }); if (e.spo2 < 80) txt(3, X, String(e.spo2)); }
+    if (e.rr !== undefined) txt(0, X, String(e.rr)); if (e.co2 !== undefined) txt(1, X, String(e.co2)); if (e.depth) txt(2, X, { awake: 'aw', min: 'min', mod: 'mod', deep: 'deep', ga: 'GA' }[e.depth]);
+    tip(el('rect', { x: X - 7, y: SPT, width: 14, height: RT + 3 * RH - SPT, class: 'sr-hit' }), SK.clock(e.t) + '  ' + SK.vitLine(e)); });
+  lanes.forEach((ln, i) => { const y = LT + i * 17; el('line', { x1: X0, x2: X1, y1: y + 12, y2: y + 12, class: 'sr-grid' }); el('text', { x: 4, y: y + 10, class: 'sr-tx sr-name' }, ln.name + (ln.k === 'drug' ? ' ' + ln.unit : ''));
+    if (ln.k === 'drug') { let px = -99; L.filter(e => e.k === 'drug' && e.id === ln.id).forEach(e => { const X = x(e.t); tip(el('path', { d: 'M' + (X - 3.5) + ' ' + (y + 12) + 'L' + X + ' ' + (y + 5) + 'L' + (X + 3.5) + ' ' + (y + 12) + 'Z', class: 'sr-dose', 'data-sr-mark': ln.id }), SK.clock(e.t) + ' ' + SK.line(e)); if (X - px >= 20) { px = X; el('text', { x: X + 5, y: y + 10, class: 'sr-tx sr-val' }, srNum(e.dose)); } }); }
+    else { const rs = sum.rates.filter(e => e.id === ln.id); rs.forEach((e, j) => { if (!(e.rate > 0)) return; const xa = x(e.t), xb = x(rs[j + 1] ? rs[j + 1].t : last); tip(el('rect', { x: xa, y: y + 5, width: Math.max(3, xb - xa), height: 7, rx: 2, class: 'sr-infbar', 'data-sr-mark': ln.id }), SK.clock(e.t) + ' ' + SK.line(e)); el('text', { x: xa + 3, y: y + 3, class: 'sr-tx sr-val' }, srNum(e.rate)); }); } });
+  return h('div', { class: 'sr-chartbox' }, [h('div', { class: 'sr-chart-wrap' }, [svg]),
+    h('p', { class: 'sr-legend' }, [h('span', {}, [h('b', { class: 'm bp', text: '∨' }), 'systolic']), h('span', {}, [h('b', { class: 'm bp', text: '∧' }), 'diastolic']), h('span', {}, [h('b', { class: 'm hr', text: '●' }), 'heart rate']), h('span', {}, [h('b', { class: 'm sp', text: '○' }), 'SpO₂']), h('span', {}, [h('b', { class: 'm bp', text: '▲' }), 'dose']),
+      h('span', {}, [h('i', { class: 'sw flag' }), 'crossed a threshold']), h('span', { text: 'S scope in · E scope out · A airway · ! adverse event' })])]);
+}
+
+/* -------------------------------------------------------------------- the recorder */
+const SR_KIND = { vit: 'Vitals', drug: 'Dose', inf: 'Infusion', ald: 'Recovery' };
+function sedRecFig() {
+  const rec = srLoad(); clearInterval(SD.timer);
+  const strip = h('div', { class: 'sr-strip', 'data-sr-strip': '1', role: 'status' }), entry = h('div', { class: 'sr-entry' }), vitBox = h('fieldset', { class: 'ab-g sr-vit', 'data-sr-g': 'vit' }), out = h('div', { class: 'sr-out', 'data-sr-out': '1', 'aria-live': 'polite' }), pre = h('details', { class: 'sr-pre', 'data-sr-g': 'pre' });
+  const fig = h('figure', { class: 'an-fig pr-fig sr-fig sr-rec', 'data-sr': '1' });
+  const commit = (e) => { if (!e || e.error) { SD.err = e ? e.error : ''; paint(); return false; } const t = srStamp(); SK.add(rec, e, t); SD.err = ''; SD.at = ''; SD.del = -1; SD.clr = false; srSave(); buildEntry(); paint(); toast(SK.clock(t) + '  ' + SK.line(e)); return true; };
+  const field = (label, unit, attr, key, val, ph, onin, cls) => { const id = uid('sr'); return h('div', { class: 'ck-f ' + (cls || '') }, [h('label', { for: id, text: label }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: id, value: val, placeholder: ph || '', [attr]: key, autocomplete: 'off', oninput: (e) => onin(e.target.value), onkeydown: (e) => { if (e.key === 'Enter' && attr === 'data-sr-in') { e.preventDefault(); addVit(); } } }), unit ? h('span', { class: 'ck-u', text: unit }) : null])]); };
+  const pick = (label, attr, key, opts, cur, onpick, cls) => { const id = uid('sr'); return h('div', { class: 'ck-f ' + (cls || '') }, [h('label', { for: id, text: label }), h('select', { id: id, class: 'sr-sel', [attr]: key, onchange: (e) => onpick(e.target.value) }, opts.map(o => h('option', { value: o[0], selected: String(o[0]) === String(cur), text: o[1] })))]); };
+
+  /* ---- before the first dose ---- */
+  const P = rec.pre, setP = (k) => (v) => { P[k] = v; srSave(); paintOut(); };
+  const buildPre = () => { evFill(pre, [h('summary', {}, [h('b', { text: 'Before the first dose' }), h('span', { class: 'fine', 'data-sr-presum': '1' })]),
+    h('div', { class: 'sr-prebody' }, [
+      h('div', { class: 'ck-grid' }, [pick('Procedure', 'data-sr-pre', 'proc', SK.PROCS.map(x => [x, x]), P.proc, setP('proc')), field('Weight', 'kg', 'data-sr-pre', 'kg', P.kg, '', setP('kg')), field('Age', 'y', 'data-sr-pre', 'age', P.age, '', setP('age')),
+        pick('ASA class', 'data-sr-pre', 'asa', [['', 'Not set'], ['I', 'I'], ['II', 'II'], ['III', 'III'], ['IV', 'IV'], ['V', 'V']], P.asa, setP('asa')), pick('Mallampati', 'data-sr-pre', 'mall', [['', 'Not seen'], ['I', 'I'], ['II', 'II'], ['III', 'III'], ['IV', 'IV']], P.mall, setP('mall')),
+        field('Last solids', 'h ago', 'data-sr-pre', 'solids', P.solids, '', setP('solids')), field('Clear liquids', 'h ago', 'data-sr-pre', 'clears', P.clears, '', setP('clears')),
+        pick('Planned depth', 'data-sr-pre', 'plan', SK.DEPTH.slice(1, 4).map(d => [d.id, d.name]), P.plan, setP('plan')), pick('Oxygen', 'data-sr-pre', 'o2', SK.O2.map(x => [x, x]), P.o2, setP('o2')), field('Flow or FiO₂', '', 'data-sr-pre', 'flow', P.flow, '2 L/min', setP('flow'))]),
+      (() => { const id = uid('sr'); return h('div', { class: 'ck-f sr-ind' }, [h('label', { for: id, text: 'Indication (no names or record numbers)' }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', id: id, value: P.ind, maxlength: '120', 'data-sr-pre': 'ind', autocomplete: 'off', oninput: (e) => setP('ind')(e.target.value) })])]); })(),
+      h('div', { class: 'bd-tgs' }, [cmToggle('data-sr-tg', 'urgent', 'Not fasted: urgent', P.urgent, setP('urgent')), cmToggle('data-sr-tg', 'consent', 'Consent obtained', P.consent, setP('consent')), cmToggle('data-sr-tg', 'allergy', 'Allergies and medications reviewed', P.allergy, setP('allergy'))]),
+      h('span', { class: 'ck-lab', text: 'Monitoring and equipment checked' }),
+      h('div', { class: 'bd-tgs', 'data-sr-mons': '1' }, SK.MONITORS.map(m => cmToggle('data-sr-mon', m[0], m[1], !!P.mon[m[0]], (on) => { P.mon[m[0]] = on; srSave(); paintOut(); })))])]); };
+
+  /* ---- vital signs ---- */
+  const addVit = () => { if (commit(SK.vitals(SD.vit))) { Object.keys(SD.vit).forEach(k => { SD.vit[k] = ''; }); buildVit(); } };
+  const buildVit = () => { const lastV = rec.log.filter(e => e.k === 'vit').slice(-1)[0] || {};
+    evFill(vitBox, [h('legend', { text: 'Vital signs' }),
+      h('div', { class: 'ck-grid' }, SK.VIT.map(f => field(f[1], f[2], 'data-sr-in', f[0], SD.vit[f[0]], lastV[f[0]] !== undefined ? String(lastV[f[0]]) : '', (v) => { SD.vit[f[0]] = v; }))),
+      h('div', { class: 'ck-f' }, [h('span', { class: 'ck-lab', text: 'Depth' }), rsSeg('Depth of sedation', 'data-sr-depth', SK.DEPTH.map(d => [d.id, d.id === 'ga' ? 'Unrousable' : d.name]), SD.vit.depth, (id) => { SD.vit.depth = id; })]),
+      h('div', { class: 'sr-act' }, [h('button', { type: 'button', class: 'btn', 'data-sr-vit-add': '1', text: 'Record vital signs', onclick: addVit }), h('span', { class: 'fine', text: 'Grey figures are the last set. Fill in what you have.' })])]); };
+
+  /* ---- doses, infusions, events, recovery ---- */
+  const tabs = [['drug', 'Drug given'], ['inf', 'Infusion'], ['ev', 'Event'], ['rec', 'Recovery']];
+  const buildEntry = () => { const kg = SK.num(P.kg), kids = [h('div', { class: 'sr-tabs' }, [rsSeg('Entry type', 'data-sr-tab', tabs, SD.tab, (id) => { SD.tab = id; buildEntry(); }),
+      h('label', { class: 'sr-at' }, [h('span', { text: 'Time' }), h('input', { type: 'time', 'data-sr-at': '1', value: SD.at, 'aria-label': 'Time of the next entry; leave empty for now', onchange: (e) => { SD.at = e.target.value; }, oninput: (e) => { SD.at = e.target.value; } }), h('span', { class: 'fine', text: 'empty = now' })])])];
+    if (SD.tab === 'drug') { const main = SK.DRUGS.slice(0, 6), rest = SK.DRUGS.slice(6), d = SK.drug(SD.drug), show = SD.more || rest.some(x => x.id === SD.drug) || SD.drug === 'other';
+      const chip = (id, name) => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(SD.drug === id), 'data-sr-drug': id, text: name, onclick: () => { SD.drug = id; SD.amt = ''; buildEntry(); } });
+      const tot = d ? SK.summary(rec).totals.filter(x => x.id === d.id)[0] : null;
+      kids.push(h('div', { class: 'seg sr-drugs', role: 'radiogroup', 'aria-label': 'Drug' }, main.map(x => chip(x.id, x.name)).concat(show ? rest.map(x => chip(x.id, x.name)).concat([chip('other', 'Other')]) : [h('button', { type: 'button', class: 'ch sr-more', 'data-sr-more': '1', text: 'More…', onclick: () => { SD.more = true; buildEntry(); } })])));
+      if (d) kids.push(h('div', { class: 'sr-amts' }, d.steps.map(a => h('button', { type: 'button', class: 'btn sr-amt', 'data-sr-amt': String(a), text: srNum(a) + ' ' + d.unit, onclick: () => commit(SK.dose(d.id, a)) })).concat([
+          h('span', { class: 'ck-in sr-own' }, [h('input', { type: 'text', inputmode: 'decimal', value: SD.amt, placeholder: 'other', 'data-sr-dose-in': '1', 'aria-label': 'Another dose of ' + d.name + ' in ' + d.unit, autocomplete: 'off', oninput: (e) => { SD.amt = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); if (commit(SK.dose(d.id, SD.amt))) { SD.amt = ''; buildEntry(); } } } }), h('span', { class: 'ck-u', text: d.unit })]),
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-dose-add': '1', text: 'Give', onclick: () => { if (commit(SK.dose(d.id, SD.amt))) { SD.amt = ''; buildEntry(); } } })])),
+        h('p', { class: 'fine sr-after', 'data-sr-after': d.id, text: (tot ? 'So far ' + srNum(tot.total) + ' ' + d.unit + ' in ' + tot.n + (tot.n === 1 ? ' dose' : ' doses') + (tot.perKg !== null ? ' (' + srNum(tot.perKg) + ' ' + d.unit + '/kg)' : '') + '. ' : '') + d.after + ' The buttons chart what was given; they are not suggested doses.' }));
+      else kids.push(h('div', { class: 'sr-amts' }, [h('span', { class: 'ck-in sr-xname' }, [h('input', { type: 'text', value: SD.xname, placeholder: 'drug', maxlength: '40', 'data-sr-xname': '1', 'aria-label': 'Drug name', autocomplete: 'off', oninput: (e) => { SD.xname = e.target.value; } })]),
+          h('span', { class: 'ck-in sr-own' }, [h('input', { type: 'text', inputmode: 'decimal', value: SD.amt, placeholder: 'dose', 'data-sr-dose-in': '1', 'aria-label': 'Dose', autocomplete: 'off', oninput: (e) => { SD.amt = e.target.value; } })]),
+          h('span', { class: 'ck-in sr-xunit' }, [h('input', { type: 'text', value: SD.xunit, maxlength: '12', 'data-sr-xunit': '1', 'aria-label': 'Unit', autocomplete: 'off', oninput: (e) => { SD.xunit = e.target.value; } })]),
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-dose-add': '1', text: 'Give', onclick: () => { if (commit(SK.dose('other', SD.amt, SD.xname, SD.xunit))) { SD.amt = ''; buildEntry(); } } })])); }
+    if (SD.tab === 'inf') { const d = SK.inf(SD.inf), run = rec.log.filter(e => e.k === 'inf' && e.id === d.id).slice(-1)[0], ml = (r) => (isFinite(SK.mlh(d.id, r, P.kg)) ? ' = ' + SK.mlh(d.id, r, P.kg) + ' mL/h' : '');
+      kids.push(rsSeg('Infusion', 'data-sr-inf', SK.INF.map(x => [x.id, x.name.replace(' infusion', '')]), SD.inf, (id) => { SD.inf = id; SD.rate = ''; buildEntry(); }),
+        h('div', { class: 'sr-amts' }, d.steps.map(a => h('button', { type: 'button', class: 'btn sr-amt', 'data-sr-rate': String(a), text: srNum(a), onclick: () => commit(SK.rate(d.id, a)) })).concat([
+          h('span', { class: 'ck-in sr-own' }, [h('input', { type: 'text', inputmode: 'decimal', value: SD.rate, placeholder: 'other', 'data-sr-rate-in': '1', 'aria-label': 'Another rate in ' + d.unit, autocomplete: 'off', oninput: (e) => { SD.rate = e.target.value; } }), h('span', { class: 'ck-u', text: d.unit })]),
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-rate-add': '1', text: 'Set', onclick: () => { if (!SK.blank(SD.rate) && commit(SK.rate(d.id, SD.rate))) { SD.rate = ''; buildEntry(); } } }),
+          h('button', { type: 'button', class: 'btn sm quiet', 'data-sr-rate': '0', text: 'Stopped', onclick: () => { commit(SK.rate(d.id, 0)); buildEntry(); } })])),
+        h('p', { class: 'fine sr-after', text: 'Rates are in ' + d.unit + ' at ' + d.strength + '. ' + (run && run.rate > 0 ? 'Running at ' + srNum(run.rate) + ' ' + d.unit + ml(run.rate) + ' since ' + SK.clock(run.t) + '.' : isFinite(kg) ? 'For ' + kg + ' kg, ' + d.steps[0] + ' ' + d.unit + ml(d.steps[0]) + '.' : 'Enter the weight above to see mL/h.') + (d.id === 'dexinf' ? ' Per hour, where propofol is per minute.' : '') })); }
+    if (SD.tab === 'ev') { const grp = (cls, label) => h('div', { class: 'sr-evg' }, [h('span', { class: 'ck-lab', text: label })].concat(SK.EVENTS.filter(e => e.cls === cls).map(e => h('button', { type: 'button', class: 'btn sm sr-ev ' + cls, 'data-sr-ev': e.id, text: e.label, onclick: () => { if (e.id === 'note' && SK.blank(SD.evnote)) { SD.err = 'Type the note first'; paint(); return; } const note = SD.evnote; SD.evnote = ''; if (!commit(SK.ev(e.id, note))) SD.evnote = note; } }))));
+      kids.push(h('span', { class: 'ck-in sr-evnote' }, [h('input', { type: 'text', value: SD.evnote, maxlength: '200', placeholder: 'Optional detail for the next event (no names)', 'data-sr-evnote': '1', 'aria-label': 'Detail for the next event', autocomplete: 'off', oninput: (e) => { SD.evnote = e.target.value; } })]),
+        grp('proc', 'Procedure'), grp('airway', 'Airway'), grp('adverse', 'Adverse'), grp('other', 'Other')); }
+    if (SD.tab === 'rec') { const score = h('b', { class: 'sr-score', 'data-sr-ald-score': '1', text: SK.aldrete(SD.ald) + ' / 10' });
+      kids.push(h('div', { class: 'sr-ald' }, SK.ALDRETE.map(it => h('div', { class: 'ck-f', 'data-sr-ald': it.id }, [h('span', { class: 'ck-lab', text: it.name }), rsSeg(it.name, 'data-v', [2, 1, 0].map(v => [v, v + ' · ' + it.opts[v]]), SD.ald[it.id], (v) => { SD.ald[it.id] = +v; score.textContent = SK.aldrete(SD.ald) + ' / 10'; })]))),
+        h('div', { class: 'sr-act' }, [h('span', { class: 'ck-lab', text: 'Aldrete score' }), score, h('button', { type: 'button', class: 'btn', 'data-sr-ald-add': '1', text: 'Record score', onclick: () => commit(SK.ald(SD.ald)) }), h('span', { class: 'fine', text: '9 or 10, or back to this patient’s baseline, before monitoring stops.' })])); }
+    evFill(entry, kids); };
+
+  /* ---- what the record says ---- */
+  const paintStrip = () => { const now = srClock(), s = SK.since(rec, now), d = new Date(now), p2 = (n) => (n < 10 ? '0' : '') + n;
+    strip.setAttribute('data-vit-due', String(!!s.vitDue)); strip.setAttribute('data-dose-ready', s.drug ? String(s.drug.ready) : '');
+    evFill(strip, [h('span', { class: 'sr-now', 'data-sr-clock': '1', text: p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) }),
+      h('span', { class: 'sr-cell' }, [h('i', { text: 'Record' }), h('b', { text: s.elapsed === null ? 'not started' : SK.mmss(s.elapsed) })]),
+      h('span', { class: 'sr-cell' + (s.vitDue ? ' due' : ''), 'data-sr-vitcell': '1' }, [h('i', { text: 'Vital signs' }), h('b', { text: s.vit === null ? (s.vitDue ? 'due now' : 'none yet') : SK.mmss(s.vit) + ' ago' + (s.vitDue ? ' · due' : '') })]),
+      h('span', { class: 'sr-cell wide' + (s.drug && !s.drug.ready ? ' wait' : ''), 'data-sr-dosecell': '1' }, [h('i', { text: 'Last dose' }), h('b', { text: s.drug ? s.drug.name + ' ' + srNum(s.drug.dose) + ' ' + s.drug.unit + ' · ' + SK.mmss(s.drug.sec) + ' ago' : 'none yet' }),
+        s.drug ? h('em', { text: s.drug.ready ? 'Past the earliest time to judge it' + (s.drug.late ? '. ' + s.drug.late : '') : 'Wait: judge it from ' + SK.mmss(s.drug.wait) }) : null])]); };
+  const paintOut = () => { const s = SK.summary(rec), now = srClock(), note = SK.note(rec), ps = pre.querySelector('[data-sr-presum]');
+    if (ps) ps.textContent = [P.proc, SK.blank(P.kg) ? '' : P.kg + ' kg', SK.blank(P.asa) ? '' : 'ASA ' + P.asa, (SK.depth(P.plan) || {}).short + ' planned', Object.keys(P.mon).filter(k => P.mon[k]).length + ' of ' + SK.MONITORS.length + ' checks'].filter(Boolean).join(' · ');
+    out.setAttribute('data-n', String(s.n)); out.setAttribute('data-vit', String(s.vitN)); out.setAttribute('data-sed-min', s.sedMin === null ? '' : String(s.sedMin)); out.setAttribute('data-low-spo2', s.low.spo2 === null ? '' : String(s.low.spo2)); out.setAttribute('data-flags', String(s.flagged.length));
+    const tile = (k, v, sub) => h('div', { class: 'pr-num' }, [h('i', { text: k }), h('b', { text: v }), sub ? h('span', { class: 'fine', text: sub }) : null]);
+    const run = s.sedStart === null ? 'not started' : s.sedMin !== null ? s.sedMin + ' min' : Math.max(0, Math.round((now - s.sedStart) / 60000)) + ' min, running';
+    const kids = [SD.err ? h('p', { class: 'sr-err', 'data-sr-err': '1', role: 'alert', text: SD.err }) : null,
+      !SD.kept ? h('p', { class: 'sr-err', text: 'This browser is not keeping the record. Copy the note before you close the page.' }) : null];
+    if (!s.n) kids.push(h('div', { class: 'sr-start' }, [h('p', { class: 'fine', text: 'Nothing recorded yet. Record a baseline set of vital signs before the first dose; every entry is stamped with the time you tap it.' }),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-sr-ex': '1', text: 'Show an example record', onclick: () => { SD.rec = SK.example(srClock()); srSave(); again(); } })]));
+    else {
+      kids.push(h('div', { class: 'pr-nums sr-tiles' }, [tile('Sedation time', run, s.sedStart === null ? 'starts at the first sedative' : 'from ' + SK.clock(s.sedStart) + (s.sedEndBy === 'handoff' ? ' to handover' : s.sedEndBy === 'end' ? ' to end of procedure' : '')),
+        tile('Vital signs', s.vitN + (s.vitN === 1 ? ' set' : ' sets'), s.gapMin !== null ? 'longest gap ' + s.gapMin + ' min' : ''), tile('Lowest SpO₂', s.low.spo2 === null ? '–' : s.low.spo2 + '%', s.high.co2 !== null ? 'highest EtCO₂ ' + s.high.co2 : ''),
+        tile('Lowest pressure', s.low.sbp === null ? '–' : 'systolic ' + s.low.sbp, s.low.map !== null ? 'mean ' + s.low.map : ''), tile('Deepest level', s.deepest ? SK.depth(s.deepest).name : '–', 'planned ' + (SK.depth(P.plan) || SK.depth('mod')).short)]));
+      if (s.totals.length || s.rates.length) kids.push(h('div', { class: 'sr-tots' }, s.totals.map(x => h('div', { class: 'sr-tot', 'data-sr-tot': x.id, 'data-total': String(x.total) }, [h('b', { text: x.name }), h('span', { class: 'sr-big', text: srNum(x.total) + ' ' + x.unit }),
+        h('span', { class: 'fine', text: (x.perKg !== null ? srNum(x.perKg) + ' ' + x.unit + '/kg · ' : '') + x.n + (x.n === 1 ? ' dose' : ' doses') + ' · last ' + SK.clock(x.last) })])).concat(
+        s.rates.filter((e, i, a) => a.map(y => y.id).lastIndexOf(e.id) === i).map(e => h('div', { class: 'sr-tot', 'data-sr-tot': e.id, 'data-total': String(e.rate) }, [h('b', { text: e.name }), h('span', { class: 'sr-big', text: e.rate > 0 ? srNum(e.rate) + ' ' + e.unit : 'stopped' }),
+          h('span', { class: 'fine', text: (e.rate > 0 && isFinite(SK.mlh(e.id, e.rate, P.kg)) ? SK.mlh(e.id, e.rate, P.kg) + ' mL/h · ' : '') + 'since ' + SK.clock(e.t) })])))));
+      if (s.flagged.length) kids.push(h('div', { class: 'sr-flags', 'data-sr-flags': String(s.flagged.length) }, [h('b', { text: 'Stop and reassess was prompted ' + (s.flagged.length === 1 ? 'once' : s.flagged.length + ' times') })].concat(s.flagged.map(f => h('span', { text: SK.clock(f.t) + '  ' + f.flags.join(', ') })))));
+      kids.push(srChart(rec));
+      const N = rec.log.length;
+      kids.push(h('h4', { class: 'sr-h', text: 'Log, newest first' }), h('ol', { class: 'sr-log', 'data-sr-log': String(N), reversed: '' }, rec.log.map((e, i) => ({ e: e, i: i })).reverse().map(r => { const e = r.e, fl = SK.flags(e, s.base), kind = e.k === 'ev' ? (e.cls === 'adverse' ? 'Adverse' : e.cls === 'airway' ? 'Airway' : 'Event') : SR_KIND[e.k];
+        return h('li', { class: 'sr-row' + (fl.length ? ' flagged' : ''), 'data-sr-row': String(r.i), 'data-k': e.k }, [h('time', { text: SK.clock(e.t) }), h('span', { class: 'sr-min', text: '+' + Math.round((e.t - rec.t0) / 60000) }), h('span', { class: 'sr-k ' + (e.k === 'ev' ? e.cls : e.k), text: kind }),
+          h('span', { class: 'sr-txt' }, [SK.line(e).replace(/SpO2/g, 'SpO₂').replace(/EtCO2/g, 'EtCO₂'), fl.length ? h('em', { text: fl.join(', ') }) : null]),
+          h('button', { type: 'button', class: 'sr-del' + (SD.del === r.i ? ' sure' : ''), 'data-sr-del': String(r.i), 'aria-label': (SD.del === r.i ? 'Confirm removing the ' : 'Remove the ') + SK.clock(e.t) + ' entry', text: SD.del === r.i ? 'Remove?' : '×', onclick: () => { if (SD.del === r.i) { SK.remove(rec, r.i); SD.del = -1; srSave(); buildVit(); buildEntry(); paint(); } else { SD.del = r.i; paintOut(); } } })]); })));
+      kids.push(h('h4', { class: 'sr-h', text: 'The note' }), h('pre', { class: 'sr-note', 'data-sr-note': '1', tabindex: '0', text: note }),
+        h('div', { class: 'sr-act sr-save' }, [h('button', { type: 'button', class: 'btn', 'data-sr-copy': '1', text: 'Copy the note', onclick: () => copyText(note, 'Note copied') }),
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-save': 'txt', text: 'Save as text', onclick: () => saveFile('sedation-record-' + SK.date(s.start) + '.txt', note, 'text/plain') }),
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-save': 'html', text: 'Save with the chart', onclick: () => { const g = out.querySelector('svg.sr-chart'); saveFile('sedation-record-' + SK.date(s.start) + '.html', SK.sheet(rec, g ? g.outerHTML : ''), 'text/html'); } }),
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-save': 'csv', text: 'Save the log as CSV', onclick: () => saveFile('sedation-record-' + SK.date(s.start) + '.csv', SK.csv(rec), 'text/csv') }),
+          h('button', { type: 'button', class: 'btn sm quiet sr-clear' + (SD.clr ? ' sure' : ''), 'data-sr-clear': '1', text: SD.clr ? 'Clear everything? Tap again' : 'Clear the record', onclick: () => { if (SD.clr) { SD.rec = SK.newRecord(); SD.clr = false; SD.del = -1; srSave(); again(); } else { SD.clr = true; paintOut(); } } })]));
+    }
+    evFill(out, kids); const cw = out.querySelector('.sr-chart-wrap'); if (cw) { cw.scrollLeft = cw.scrollWidth; requestAnimationFrame(() => { cw.scrollLeft = cw.scrollWidth; }); } };
+  const paint = () => { paintStrip(); paintOut(); };
+  const again = () => { const neu = sedRecFig(); if (fig.parentNode) fig.parentNode.replaceChild(neu, fig); };
+  buildPre(); buildVit(); buildEntry();
+  if (!rec.log.length) pre.setAttribute('open', '');
+  evFill(fig, [strip, pre, h('div', { class: 'sr-in' }, [vitBox, h('fieldset', { class: 'ab-g sr-add', 'data-sr-g': 'add' }, [h('legend', { text: 'Drugs and events' }), entry])]), out]);
+  paint();
+  SD.timer = setInterval(() => { if (!document.body.contains(fig)) { clearInterval(SD.timer); return; } paintStrip(); }, 1000);
+  return fig;
 }
 
 
@@ -31702,7 +32468,7 @@ function eduBlocks(id, topic, opt) {
     if (b.table) { out.push(eduTable(b.table)); }
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });
@@ -32064,7 +32830,7 @@ const HOME_AREAS = [
   { id: 'monitor', icon: 'monitor', sub: 'The arterial line and its fluid column, CVP and its waves, cardiac output without a Swan (FloTrac and the HemoSphere, the ClearSight cuff, PiCCO), capnography, oximetry, NIRS, ICP, oesophageal and bladder pressures — set-up, pitfalls, troubleshooting; waveform patterns checked against real recordings; putting lines in with ultrasound', links: [['ln_art_patterns', 'Waveform patterns'], ['ln_fix', 'Fix the line'], ['ln_cvc', 'Line insertion'], ['mon_co', 'Output without a Swan'], ['mon_capno', 'Capnography'], ['mon_art', 'Arterial line'], ['mon_screen', 'Screen scenarios']] },
   { id: 'ecg', title: 'Conduction & ECG', icon: 'ecg', sub: 'How conduction writes the twelve leads — the classic lesions played, and a bench where every element of the system and every wall is a dial, each lead is shown as the sum of its parts, and the reading is made from the traces', links: [['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement']] },
   { id: 'cancer', title: 'Nodules & screening', icon: 'nodule', sub: 'Nodules, incidental findings and screening: Fleischner, Lung-RADS, the risk models, the VA programme', links: [['nodules', 'Nodules'], ['screening', 'Screening'], ['incidentals', 'Incidentals']] },
-  { id: 'proc', icon: 'needle', sub: 'Twenty-three bedside procedures in seven groups, from lines and access to the pleura. Each has when to do it and when not to, the sites side by side with a landmark drawing, the steps, a checklist and a one-page sheet. Intubation is one page, with a buddy that works out the doses, tube, blade and ventilator for one patient', links: [['proc_g_lines', 'Lines & access'], ['proc_rsi', 'Intubation'], ['rsi_buddy', 'Intubation buddy'], ['proc_g_pleura', 'Pleura']] },
+  { id: 'proc', icon: 'needle', sub: 'Twenty-three bedside procedures in eight groups, from lines and access to the pleura. Each has when to do it and when not to, the sites side by side with a landmark drawing, the steps, a checklist and a one-page sheet. Intubation is one page, with a buddy that works out the plan for one patient. Procedural sedation has its evidence on one page and a recorder that charts vitals and doses and writes the note', links: [['proc_g_lines', 'Lines & access'], ['proc_rsi', 'Intubation'], ['rsi_buddy', 'Intubation buddy'], ['sed_record', 'Sedation recorder']] },
   { id: 'pft', icon: 'loop', sub: 'How a study is read: z-scores, patterns, DLCO, volumes, challenge tests, the phrasing — with the examples', links: [['basics', 'Reading a PFT'], ['spiro', 'Spirometry'], ['vol', 'Lung volumes'], ['dlco', 'DLCO']] }
 ];
 function homeIcon(kind) {
@@ -32151,7 +32917,7 @@ function stepHome() {
     homeTile({ id: 'boards', setting: 'record', tag: HOME_SETTING.record, kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
   ]);
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Labs and scenarios' }), h('div', { class: 'home-chips' }, [
-    ['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['rsi_buddy', 'Intubation buddy'], ['proc_start', 'Procedure checklists'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
+    ['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen-dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Which output monitor?'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['rsi_buddy', 'Intubation buddy'], ['sed_record', 'Sedation recorder'], ['proc_start', 'Procedure checklists'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung on one axis']
   ].filter(x => LEARN_CATS.some(c => c.topics[x[0]]) || ((window.PFT_PROC || {}).alias || {})[x[0]]).map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x[0], text: x[1], onclick: goLearn(x[0]) })))]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, h('h3', { class: 'home-h', text: 'Areas' }), grid, h('h3', { class: 'home-h', text: 'The record' }), record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));

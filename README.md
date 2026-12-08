@@ -81,7 +81,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.16)
+## How the reading is built (version 8.17)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -651,6 +651,35 @@ front-of-neck kit; first ventilator settings from predicted body weight (tidal v
 PEEP, FiO2, I:E, with the goals and what to watch for in that situation); and fentanyl, propofol and ketamine for
 the first hour as pump rates. Warnings appear for hypoxaemia, a shock index above 0.8, a pH under 7.2, a BMI of
 35 or more, and a hypertensive brain injury. The plan saves as a one-page sheet with no patient identifiers, and
-nothing typed is stored. `extras/` holds a reworked Anki deck
+nothing typed is stored.
+
+Version 8.17 adds **Procedural sedation** to Procedures, as a ninth row between Airway and Pleura, with two pages.
+*Sedation: plan, drugs and evidence* is built from a fellow's evidence-based guide to upper endoscopy in the medical
+ICU and runs in fifteen numbered steps in the order the decisions are made: airway and depth first, the assessment
+before the first dose, monitoring, choosing the agent, propofol, midazolam and fentanyl, remimazolam and
+dexmedetomidine, ketamine and etomidate, the redosing decision (five checks and one deliberate loop), four worked
+examples, rescue and reversal, special populations, whether to intubate before endoscopy for upper GI bleeding, the
+evidence in one table, and recovery and handoff. A weight gives every reference dose in mg and every infusion in mL/h,
+and a strip chart shows how long each drug must be given before it can be judged. Behind each recommendation sit the
+trials and meta-analyses with their numbers (propofol against a benzodiazepine with an opioid, the volunteer study of
+midazolam with fentanyl, remimazolam, capnography, high-flow oxygen, prophylactic intubation in bleeding, adverse-event
+rates), and for every one a line on what it does not establish. The starting doses are small bedside adaptations for
+ICU patients, not an order set.
+The **Sedation recorder** keeps the record the way an anaesthetist does. A pre-procedure block takes the procedure,
+weight, ASA class, Mallampati view, fasting, planned depth, oxygen, consent and the equipment checks. After that one
+tap stamps the time: a set of vital signs with the depth of sedation, a dose (the usual amounts are buttons), an
+infusion rate (shown in mL/h), an event (time-out, scope in and out, airway manoeuvres, adverse events, handover) or a
+recovery score. A strip at the top shows the clock, how long ago the last vital signs were taken (it turns red at five
+minutes, through recovery) and how long ago the last sedative was given, with the earliest time that dose can be
+judged. The record draws itself as an anaesthesia chart (pressure as arrowheads, heart rate as dots, saturation above,
+respiratory rate, end-tidal carbon dioxide and depth as rows, drugs along the bottom, a band on any set that crossed
+a threshold) and writes the note: times, sedation time from the first sedative to handover, every drug with its total,
+mg/kg and dose times, the vital signs and their extremes, airway interventions, adverse events, reversal and recovery.
+The note copies, or saves as text, as one page with the chart, or as a CSV of the log. An entry can be back-timed or
+removed. The record is kept in the browser's storage on that device, so a reload or a locked phone does not lose it
+mid-procedure, until it is cleared; it has no field for a name, a date of birth or a record number, and the page says
+plainly that the hospital record is the legal one.
+
+`extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
 dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).

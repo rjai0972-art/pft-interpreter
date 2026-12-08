@@ -21,7 +21,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ home → the area as groups
   await D.click('[data-home-tile="proc"] h3'); await page.waitForSelector('[data-learn-index="proc"]');
-  ok(await D.txt('.ix-count') === '7 groups · 24 pages' && await D.attr('.ix-count', 'data-ix-count') === '32', 'the area opens as seven groups holding 24 pages');
+  ok(await D.txt('.ix-count') === '8 groups · 26 pages' && await D.attr('.ix-count', 'data-ix-count') === '35', 'the area opens as seven groups holding 24 pages');
   const rows = await page.$$eval('#learn-nav .ln-btn', a => a.filter(e => e.offsetParent !== null).map(e => e.getAttribute('data-topic')));
   ok(rows.join() === ['proc_start'].concat(K.hubs.map(h => h.id)).join(), 'the list shows Before you start, then one row for each group: ' + rows.join());
   ok(/Central line · Dialysis catheter · Arterial line/.test(await D.txt('[data-ln-group="lines"] .ln-sub')) && await D.txt('[data-ln-group="lines"] .ln-n') === '5' && await D.txt('[data-ln-group="airway"] .ln-n') === '4' && await page.$eval('[data-ln-group="lines"] .ln-sub', e => getComputedStyle(e).display !== 'none'), 'each group row says what is inside it and how many');
@@ -34,7 +34,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await D.count('.learn-body .edu-tbl') === 2 && /Which line for the job/i.test(await D.txt('.learn-body')) && await D.count('.learn-body .edu-tbl >> nth=1 >> tbody tr') === 3, 'with which line for the job, and the three central veins side by side');
   ok(await D.count('.crumbs [data-crumb]') === 1 && await D.txt('.crumbs [data-crumb="area"]') === 'Procedures' && await D.attr('[data-learn-back]', 'data-back-to') === 'index', 'on a hub the breadcrumb and the back arrow lead to the area');
   const rail = () => page.$$eval('#learn-nav .ln-group.tree', a => a.map(g => g.getAttribute('data-ln-group') + ':' + (g.querySelector('ul').hidden ? 0 : g.querySelectorAll('ul .ln-btn').length)).join());
-  ok(await rail() === 'lines:5,airway:0,pleura:0,bronch:0,abdo:0,heart:0,bedside:0' && await D.attr('[data-ln-group="lines"] .ln-head', 'aria-current') === 'true' && await D.attr('[data-ln-group="lines"] .ln-head', 'aria-expanded') === 'true' && await D.attr('[data-ln-group="airway"] .ln-head', 'aria-expanded') === 'false', 'the rail opens only the group you are in');
+  ok(await rail() === 'lines:5,airway:0,sed:0,pleura:0,bronch:0,abdo:0,heart:0,bedside:0' && await D.attr('[data-ln-group="lines"] .ln-head', 'aria-current') === 'true' && await D.attr('[data-ln-group="lines"] .ln-head', 'aria-expanded') === 'true' && await D.attr('[data-ln-group="airway"] .ln-head', 'aria-expanded') === 'false', 'the rail opens only the group you are in');
   ok(await page.$eval('[data-ln-group="lines"] .ln-sub', e => getComputedStyle(e).display === 'none'), 'and keeps its rows short');
   // a site chip opens the page on that site
   await D.click('[data-ph-ap="proc_cvc:fem"]'); await page.waitForSelector('.learn-body[data-topic="proc_cvc"]'); await page.waitForTimeout(150);
@@ -58,7 +58,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await D.go('proc_start'); const seq = ['proc_start']; for (let i = 0; i < 8; i++) { await page.click('.learn-body .nav .btn.primary'); await page.waitForTimeout(80); seq.push(await D.attr('.learn-body', 'data-topic')); }
   ok(seq.join() === 'proc_start,proc_g_lines,proc_cvc,proc_hd,proc_art,proc_pac,proc_io,proc_g_airway,proc_rsi', 'Next walks start, hub, its pages, the next hub');
   await D.go('proc_start');
-  ok((await D.txt('.learn-body h2')) === 'Before you start' && await D.count('[data-pc] [data-pc-go]') === 7 && await D.count('[data-pr-check="proc_start"]') === 1 && await D.count('[data-pr-lido-fig]') === 1 && await D.count('.crumbs [data-crumb]') === 1, 'Before you start: the groups, the shared checklist and the local anaesthetic calculator');
+  ok((await D.txt('.learn-body h2')) === 'Before you start' && await D.count('[data-pc] [data-pc-go]') === 8 && await D.count('[data-pr-check="proc_start"]') === 1 && await D.count('[data-pr-lido-fig]') === 1 && await D.count('.crumbs [data-crumb]') === 1, 'Before you start: the groups, the shared checklist and the local anaesthetic calculator');
   ok(await page.$eval('#learn-nav', n => n.querySelectorAll('.ln-group.tree.open').length) === 0 && await D.attr('#learn-nav .ln-btn[data-topic="proc_start"]', 'aria-current') === 'true', 'with no group open in the rail');
   // other areas are untouched
   await D.go('calc_meld'); ok(await D.count('#learn-nav.tree') === 0 && await D.count('.crumbs') === 0 && await D.count('#learn-nav .ln-group h3') === 8 && await D.attr('[data-learn-back]', 'data-back-to') === 'index', 'areas that are not trees keep their headed lists and have no breadcrumb');
@@ -180,7 +180,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', deviceScaleFactor: 2 }), ph = await pctx.newPage(); ph.on('pageerror', e => errs.push('phone: ' + e.message)); const M = mk(ph);
   await ph.goto(FILE); await ph.waitForSelector('[data-home]');
   await M.click('[data-home-tile="proc"] h3'); await ph.waitForSelector('[data-learn-index="proc"]');
-  ok(await M.over() <= 0 && (await ph.$$eval('#learn-nav .ln-btn', a => a.filter(e => e.offsetParent !== null).length)) === 8 && await ph.$eval('[data-ln-group="pleura"] .ln-sub', e => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis'), 'phone: the area is eight rows; a long list of contents is cut with an ellipsis, not wrapped');
+  ok(await M.over() <= 0 && (await ph.$$eval('#learn-nav .ln-btn', a => a.filter(e => e.offsetParent !== null).length)) === 9 && await ph.$eval('[data-ln-group="pleura"] .ln-sub', e => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis'), 'phone: the area is eight rows; a long list of contents is cut with an ellipsis, not wrapped');
   await M.click('[data-ln-group="lines"] .ln-head'); await ph.waitForSelector('.learn-body[data-topic="proc_g_lines"]');
   ok(await M.over() <= 0 && await ph.$eval('.ph-fig', e => getComputedStyle(e).gridTemplateColumns.split(' ').length) === 1 && await M.count('[data-ph-ap]') === 17, 'phone: the hub is one column of cards with their chips');
   await M.click('[data-ph-ap="proc_cvc:sc"]'); await ph.waitForSelector('.learn-body[data-topic="proc_cvc"]'); ok(await M.attr('[data-pr-ap-btn="sc"]', 'aria-checked') === 'true' && await M.over() <= 0, 'phone: a site chip opens the page on that site');

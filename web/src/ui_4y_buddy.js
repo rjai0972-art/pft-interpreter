@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ v8.16: the intubation buddy, and the Procedures tree
    rsibuddy        patient in, plan out: briefing, drugs, tube and blade, ventilator, the first hour; saves as a one-page sheet
    prochub:<key>   a group's page: each procedure as a card, with its sites as chips that open the page on that site
-   proccats        the seven groups as rows, on Before you start
+   proccats        the groups as rows, on Before you start
    What is typed lives in BS for the session and nowhere else. */
 const BS = { sex: 'm', cm: '', kg: '', hu: 'cm', wu: 'kg', age: '', spo2: '', sbp: '', hr: '', ph: '', hco3: '', scen: 'std', shock: false, diff: false, bronch: false, nosux: false, ind: 'auto', nmb: 'roc', ketConc: 50, ex: '' };
 const BS0 = Object.assign({}, BS);
@@ -90,11 +90,12 @@ function procHubFig(key) {
   const hb = (PK.HUBS || []).filter(x => x.key === key)[0]; if (!hb) return null;
   const go = (id, term) => () => { learnTerm = ''; setMode('learn', { topic: id, term: term || '' }); };
   return h('figure', { class: 'an-fig pr-fig ph-fig', 'data-ph-hub': key }, hb.ids.map(id => { const t = PK.learnTopics[id], r = PK.P[id];
-    const chips = id === 'proc_rsi' ? HUB_SECS.map(s => h('button', { type: 'button', class: 'ch', 'data-ph-sec': s[0], text: s[1], onclick: go(id, s[0]) }))
+    const secs = id === 'proc_rsi' ? HUB_SECS : (PK.hubSecs || {})[id];
+    const chips = secs ? secs.map(s => h('button', { type: 'button', class: 'ch', 'data-ph-sec': s[0], text: s[1], onclick: go(id, s[0]) }))
       : r && r.aps && r.aps.length ? r.aps.map(a => h('button', { type: 'button', class: 'ch', 'data-ph-ap': id + ':' + a.id, text: a.name, onclick: () => { PRS.ap[id] = a.id; go(id, 'ap-' + id)(); } })) : [];
     return h('article', { class: 'ph-card', 'data-ph': id }, [
       h('button', { type: 'button', class: 'ph-go', 'data-ph-go': id, onclick: go(id) }, [h('span', { class: 'ph-tx' }, [h('b', { text: t.title }), h('span', { text: t.kicker || '' })])]),
-      chips.length ? h('div', { class: 'ph-sites' }, [h('i', { text: id === 'proc_rsi' ? 'Jump to' : r.apLabel })].concat(chips)) : null]); }));
+      chips.length ? h('div', { class: 'ph-sites' }, [h('i', { text: secs ? 'Jump to' : r.apLabel })].concat(chips)) : null]); }));
 }
 function procCatsFig() {
   return h('figure', { class: 'an-fig pr-fig ph-cats', 'data-pc': String((PK.HUBS || []).length) }, [h('div', { class: 'ix-list' }, (PK.HUBS || []).map(hb =>

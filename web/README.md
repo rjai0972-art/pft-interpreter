@@ -774,3 +774,47 @@ fifteen sections against the twelve pages they came from, aliases, hubs and grou
 hubs, site chips, breadcrumbs and back, the rail, sections, open-all, aliases, search by section, the buddy typed and by
 example, units, switches, the saved sheet, dark theme, a phone); `e2e16.js` and `e2e17.js` follow the new layout (old RSI ids
 through aliases; the dose-calculator checks now drive the buddy).
+
+v8.17, procedural sedation: the reference page and the sedation recorder.
+`src/sed.js` (`PFT_SED`; no DOM, node-testable) is the record. `newRecord()` -> `{ v: 1, t0, pre: { proc, ind, kg, age, asa,
+mall, solids, clears, urgent, plan, o2, flow, consent, allergy, mon: {} }, log: [] }`. Entries are made by `vitals(o)`
+(`{ k: 'vit', hr, sbp, dbp, spo2, rr, co2, depth }`, each number range-checked, blanks left out), `dose(id, amount, name,
+unit)` (`{ k: 'drug', id, name, unit, dose }`; an unlisted drug gets id `x:<name>`), `rate(id, rate)` (`{ k: 'inf' }`, zero
+means stopped), `ev(id, note)` (`{ k: 'ev', id, label, cls: proc|airway|adverse|other, note }`) and `ald(a)` (`{ k: 'ald', a,
+score }`); each returns `{ error }` instead when the input is wrong. `add(rec, entry, t)` files by time (so a back-timed
+entry lands where it belongs) and `remove(rec, i)` deletes. `summary(rec)` derives everything shown: `sedStart` (first
+sedative, analgesic or running infusion), `procStart`, `procEnd`, `sedEnd` and `sedEndBy` (handover if logged, else the end
+of the procedure), `sedMin`, `totals` (per drug: total, n, perKg, first, last, doses), `rates`, `low`, `high`, `deepest`,
+`gapMin` (longest stretch without vital signs while sedated), `flagged`, `airway`, `adverse`, `reversal`, `aldrete`.
+`flags(entry, base)` applies the example thresholds (SpO2 < 90, RR < 8, systolic < 90, MAP < 65, HR < 50, EtCO2 > 50 or 10
+from the first reading, unrousable). `since(rec, now)` feeds the clock strip: `elapsed`, `vit`, `vitDue` (5 min after the
+last set while sedated, until recovery criteria or handover), `drug: { sec, wait, ready, after }`. `note(rec)`, `csv(rec)`
+and `sheet(rec, svg)` are the three outputs; `doses(kg, old)` is the reference table; `mlh(id, rate, kg)` converts an
+infusion; `example(now)` builds the demonstration record. Tables: `DRUGS` (12, each with quick amounts, class and the
+seconds before a dose can be judged), `INF` (2), `EVENTS` (21), `DEPTH` (5), `ALDRETE` (5), `MONITORS` (8), `VIT` (6).
+`src/sed2.js` holds the pages: `S.GUIDE` (`sed_guide`, fifteen `{ sec }` blocks with ids `sd-<name>` under five headings,
+widgets `seddose` and `sedclock`), `S.RECORD` (`sed_record`, widget `sedrec`), the hub `proc_g_sed`, and the wiring into
+`PFT_PROC`: a group and a hub spliced in after Airway, `learnCount` 35, fifteen aliases `sed_<name>` -> `['sed_guide',
+'sec-sd-<name>']`, `K.short` extended, `K.hubSecs = { sed_guide: [[term, label] x 6] }` (jump chips on a hub card; the
+intubation card keeps its own list).
+`src/ui_4z_sed.js`: `sedWidget(kind)`. `seddose` (`[data-sd]`, `[data-sd-kg]`, `[data-sd-old]`, `[data-sd-out][data-state]`);
+`sedclock` (`[data-sc]`, `[data-sc-at=min]`, `[data-sc-peak]`); `sedrec` (`[data-sr]`; `[data-sr-strip][data-vit-due]
+[data-dose-ready]`, `[data-sr-clock]`, `[data-sr-vitcell]`, `[data-sr-dosecell]`; `[data-sr-g=pre|vit|add]`,
+`[data-sr-pre=field]`, `[data-sr-tg]`, `[data-sr-mon]`, `[data-sr-presum]`; `[data-sr-in=hr|sbp|dbp|spo2|rr|co2]`,
+`[data-sr-depth=id]`, `[data-sr-vit-add]`; `[data-sr-tab=drug|inf|ev|rec]`, `[data-sr-at]` (a time for the next entry),
+`[data-sr-drug=id]`, `[data-sr-more]`, `[data-sr-amt=value]`, `[data-sr-dose-in]`, `[data-sr-dose-add]`, `[data-sr-xname]`,
+`[data-sr-xunit]`, `[data-sr-after]`; `[data-sr-inf=id]`, `[data-sr-rate=value]`, `[data-sr-rate-in]`, `[data-sr-rate-add]`;
+`[data-sr-evnote]`, `[data-sr-ev=id]`; `[data-sr-ald=item] [data-v]`, `[data-sr-ald-score]`, `[data-sr-ald-add]`;
+`[data-sr-out][data-n][data-vit][data-sed-min][data-low-spo2][data-flags]`, `[data-sr-err]`, `[data-sr-tot=id][data-total]`,
+`[data-sr-flags]`; `svg.sr-chart[data-sr-chart]` with `[data-sr-pt=hr|sbp|dbp|spo2][data-v]`, `[data-sr-mark=id]`,
+`[data-sr-evm=id]`, `[data-sr-flag]`; `[data-sr-log] [data-sr-row][data-k]`, `[data-sr-del]` (two taps);
+`[data-sr-note]`, `[data-sr-copy]`, `[data-sr-save=txt|html|csv]`, `[data-sr-clear]` (two taps), `[data-sr-ex]`).
+State is `SD`; the record is also written to `localStorage['pcd.sedrec.v1']` on every change and read back on load. The
+strip repaints each second from a timer that stops when the figure leaves the page. `window.__pftNow`, when a test defines
+it, replaces the clock.
+Styles: the v8.17 block (`.sr-*`). Home: the Procedures tile links the recorder and the tools list has a chip for it.
+Tests: `tests/sed.test.js` (131: entry checks, ordering, totals and times worked by hand, the thresholds, the clock strip,
+the note, CSV and sheet, mL/h, the reference doses, the example, the pages, sections, aliases, sources and figures),
+`tests/e2e20.js` (93: home, list, hub and jumps, the reference page, search, the dose table and dose clock, a whole
+procedure recorded against a clock the test owns, the chart, the note, the three saves, storage across a reload, clearing,
+the example, dark theme, a phone); `e2e16.js`, `e2e17.js` and `e2e19.js` follow nine rows and 35 topics.
