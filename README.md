@@ -1,7 +1,9 @@
 # PulmCrit Daddy: desktop app for Windows and Mac
 
-The same interpreter you have been using in the browser (ERS/ATS 2022, z-score / LLN, Learn pages, 6MWD trend, case bank),
-in its own window. It runs fully offline and never contacts the internet. Your case bank stays on the computer it was saved on.
+An approach to pulmonary and critical care medicine, in two sides, in its own window. **Pulmonary** runs from respiratory
+physiology through the PFT interpreter (ERS/ATS 2022, z-score / LLN, 6MWD trend, case bank), anatomy and CT, nodules, bronchoscopy
+and the pleura. **Critical care** runs airway, breathing, circulation, drugs, support, lines and procedures, numbers. It runs fully
+offline and never contacts the internet. Your case bank stays on the computer it was saved on.
 
 Added by the desktop version: **File > Print** and **File > Save as PDF** print the report alone on white paper
 (Learn pages print without the navigation), and **Help > Where is my data kept?** shows the storage folder.
@@ -81,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.17)
+## How the reading is built (version 8.18)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -679,6 +681,33 @@ The note copies, or saves as text, as one page with the chart, or as a CSV of th
 removed. The record is kept in the browser's storage on that device, so a reload or a locked phone does not lose it
 mid-procedure, until it is cleared; it has no field for a name, a date of birth or a record number, and the page says
 plainly that the hospital record is the legal one.
+
+Version 8.18 reorganises the whole guide as **an approach to pulmonary and critical care, in two sides**, and adds a way
+back. The home page welcomes whoever arrives (fellows, and anyone visiting: residents, students, nurses, respiratory
+therapists, pharmacists, colleagues from other services), says what the guide is, and shows two doors. **Pulmonary** is
+seven numbered steps in the order of a work-up: physiology, function (the PFT interpreter and how a study is read),
+anatomy and CT, the nodule, bronchoscopy (the practice, then the procedures step by step), the pleura, and numbers.
+**Critical care** is seven in the order of a resuscitation: airway (intubation, the buddy, procedural sedation),
+breathing (ventilation, heart–lung interaction), circulation (haemodynamics, monitoring, echo, the ECG), drugs (the
+infusions), support (ECMO), lines and procedures, and numbers. Each step on a door lists its areas, one tap away, with
+how much is behind each. Each side also has its own page, where every step carries its areas and tools as tiles with a
+line on what is inside and four doors, joined by a numbered path down the margin, with that side's labs at the foot and
+a way to the other side. The header (and the tab bar on a phone) is now Home, Pulmonary, Critical care: the PFT
+interpreter is no longer a header section but the first tool on the pulmonary side, with a bar of its own that switches
+between interpreting and the case bank. Every Learn page says where it sits (Critical care › Mechanical ventilation)
+and ends with a foot showing its step on the side and the stops before and after it, so a side can be walked from its
+first page to its last; the area picker is grouped by side; the list of an area goes back up to its side. Procedures
+split by group (bronchoscopy and the pleura are pulmonary, the rest critical care); the calculators and the procedure
+basics serve both sides and follow whichever the reader came from.
+Back: every place visited (home, a side, a list, a page, the interpreter, the bank) is kept in order for the visit.
+A Back button in the header, and a Back tab on a phone, name where they lead; the browser's own Back and Forward, an
+edge swipe on a phone and a two-finger swipe on a trackpad walk the same list, because each place is also a browser
+history entry; and on a touch screen a swipe to the right anywhere on a page goes back, with a chevron that follows the
+finger and turns orange when letting go will do it. The swipe is not taken from inside anything that scrolls or drags
+sideways (a table, a chart, a 3D model, a field) or from the very edge of the screen, which belongs to the browser.
+Coming back restores the scroll position. In the desktop app, which has no browser around it, Alt+Left and Alt+Right
+(Cmd+[ and Cmd+] on a Mac), the mouse's back and forward buttons and a two-finger trackpad swipe do the same.
+Nothing about the visit is stored: a reload starts again at home.
 
 `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no

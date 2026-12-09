@@ -24,7 +24,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ where it lives
   await home();
-  ok(await count('[data-home-link="hemo_calc"]') === 1 && (await txt('[data-home-link="hemo_calc"]')) === 'Hemos calculator' && await count('[data-home-link="hemo_lab"]') === 1 && await count('[data-home-link="hemo_cases"]') === 1, 'the haemodynamics tile on the home page links to the hemos calculator, beside the lab and the scenarios');
+  await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]'); 
+  ok(await count('[data-home-link="hemo_calc"]') === 1 && (await txt('[data-home-link="hemo_calc"]')) === 'Hemos calculator' && await count('[data-home-link="hemo_lab"]') === 1 && await count('[data-home-link="hemo_cases"]') === 1, 'the haemodynamics tile on the critical care side links to the hemos calculator, beside the lab and the scenarios');
+  await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home]'); 
   ok(await count('[data-home-lab="hemo_calc"]') === 1, 'and lists it among the labs');
   await page.click('[data-home-lab="hemo_calc"]'); await page.waitForSelector('[data-hemocalc]');
   ok(await page.getAttribute('.learn-body', 'data-topic') === 'hemo_calc' && await page.locator('#learn-cat').inputValue() === 'hemo', 'the chip opens it in the haemodynamics area');

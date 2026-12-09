@@ -22,14 +22,17 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const INFO = await page.evaluate(() => ({ order: window.PFT_CALC.ORDER, topics: Object.keys(window.PFT_CALC.topics), titles: window.PFT_CALC.ORDER.map(id => window.PFT_CALC.DEF[id].title), ex: window.PFT_ACID.EXAMPLES.map(x => x.id) }));
   ok(INFO.order.length === 39 && INFO.topics.length === 41 && INFO.ex.length === 9, 'the page carries 39 calculators, 41 pages and 9 worked gases');
 
-  // ================================================================ the home page
-  ok(await D.count('[data-home-grid] > [data-home-tile]') === 14 && await D.count('[data-home-grid] > [data-home-tile].tool') === 2 && await D.attr('[data-home-grid] > [data-home-tile]:nth-child(2)', 'data-home-tile') === 'calc', 'the calculators are the second tile, after the interpreter');
-  const geo = await page.evaluate(() => { const g = document.querySelector('[data-home-grid]').getBoundingClientRect(), q = (id) => { const e = document.querySelector('[data-home-tile="' + id + '"]'), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { w: r.width, top: r.top, bottom: r.bottom, bg: cs.backgroundColor, fg: getComputedStyle(e.querySelector('h3')).color }; }; return { g: g.width, a: q('interpret'), b: q('calc'), first: document.querySelector('[data-home-tile].learn').getBoundingClientRect().top }; });
-  ok(Math.abs(geo.b.w - geo.g) < 1 && geo.b.top >= geo.a.bottom && geo.first >= geo.b.bottom, 'it is a full-width banner between the interpreter and the areas');
+  // ================================================================ the last step of each side: Numbers
+  const side = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
+  const links = (sid) => page.$$eval('[data-door="' + sid + '"] [data-door-step="numbers"] [data-door-link]', x => x.map(e => e.getAttribute('data-door-link')).join());
+  ok(await links('pulm') === 'calc_acid,calc' && await links('cc') === 'calc_acid,calc' && await D.txt('[data-door="cc"] [data-door-link="calc"] .dl-n') === '39', 'home: both sides end on Numbers, with the analyser and the 39 scores');
+  await side(page, 'pulm');
+  const geo = await page.evaluate(() => { const q = (id) => { const e = document.querySelector('[data-home-tile="' + id + '"]'), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { w: r.width, g: e.parentNode.getBoundingClientRect().width, bg: cs.backgroundColor, fg: getComputedStyle(e.querySelector('h3')).color }; }; return { a: q('interpret'), b: q('calc'), last: [...document.querySelectorAll('[data-side-step]')].pop().getAttribute('data-side-step') }; });
+  ok(Math.abs(geo.b.w - geo.b.g) < 1 && geo.last === 'numbers' && await D.count('[data-side-step="numbers"] [data-home-tile]') === 1, 'on a side page it is a full-width banner on the last step');
   ok(geo.b.bg !== geo.a.bg && geo.b.bg !== geo.b.fg && geo.b.bg === 'rgb(51, 63, 72)', 'in charcoal, not the interpreter’s orange (' + geo.b.bg + ')');
   ok((await D.txt('[data-home-tile="calc"] h3')) === 'Scores & calculators' && /39 scores/.test(await D.txt('[data-home-tile="calc"] .ht-sub')) && await D.count('[data-home-tile="calc"] .ht-link') === 4, 'titled, described, with four shortcuts');
-  await D.click('[data-home-tile="calc"] [data-home-link="calc_meld"]'); ok(await D.count('.learn-body[data-topic="calc_meld"]') === 1, 'a shortcut opens its calculator');
-  await D.home(); await D.click('[data-home-tile="calc"] h3'); ok(await D.count('.learn-body[data-topic="calc_start"]') === 1, 'the banner opens the directory');
+  await side(page, 'cc'); await D.click('[data-home-tile="calc"] [data-home-link="calc_meld"]'); ok(await D.count('.learn-body[data-topic="calc_meld"]') === 1, 'a shortcut opens its calculator');
+  await side(page, 'cc'); await D.click('[data-home-tile="calc"] h3'); ok(await D.count('.learn-body[data-topic="calc_start"]') === 1, 'the banner opens the directory');
   ok(await page.$eval('#learn-cat', e => e.value) === 'calc' && (await page.$$eval('#learn-nav .ln-group', a => a.map(g => g.querySelectorAll('.ln-btn').length).join())) === '1,1,4,6,8,10,4,7', 'Learn lists the area in eight groups');
   await D.home();
   const hit = async (q, t) => { await D.type('#home-search', q); return await D.count('[data-home-hit="' + t + '"]'); };
@@ -127,7 +130,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ dark theme, desktop
   const dctx = await browser.newContext({ viewport: { width: 1380, height: 1000 }, colorScheme: 'dark' }), dk = await dctx.newPage(); dk.on('pageerror', e => errs.push('dark: ' + e.message)); const K = mk(dk);
-  await dk.goto(FILE); await dk.waitForSelector('[data-home]');
+  await dk.goto(FILE); await dk.waitForSelector('[data-home]'); await side(dk, 'cc');
   const dgeo = await dk.evaluate(() => { const e = document.querySelector('[data-home-tile="calc"]'), lum = (c) => { const m = c.match(/\d+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; }; return { bg: lum(getComputedStyle(e).backgroundColor), fg: lum(getComputedStyle(e.querySelector('h3')).color), page: lum(getComputedStyle(document.body).backgroundColor) }; });
   ok(dgeo.bg > 0.8 && dgeo.fg < 0.25 && dgeo.page < 0.2, 'dark theme: the banner inverts to a light tile with dark text');
   await K.go('calc_acid'); await K.click('[data-ab-ex="copd"]');
@@ -136,9 +139,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ phone, dark
   const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', deviceScaleFactor: 2 }), ph = await pctx.newPage(); ph.on('pageerror', e => errs.push('phone: ' + e.message)); const M = mk(ph);
-  await ph.goto(FILE); await ph.waitForSelector('[data-home]');
+  await ph.goto(FILE); await ph.waitForSelector('[data-home]'); await side(ph, 'pulm');
   const prow = await ph.$$eval('[data-home-grid] > [data-home-tile]', a => { const m = {}; a.forEach(e => { const y = Math.round(e.getBoundingClientRect().top); m[y] = (m[y] || 0) + 1; }); return Object.keys(m).sort((x, y) => x - y).map(k => m[k]); });
-  ok(prow.join() === '1,1,2,2,2,2,2,2' && await M.over() <= 0, 'phone: two banners, then the areas two to a row (' + prow.join() + ')');
+  ok(prow.join() === '1,1,1,1,1,2,1,1' && await M.over() <= 0, 'phone, the pulmonary side: banners across, tiles two to a row where a step has two (' + prow.join() + ')');
   let pbad = []; for (const t of INFO.topics) { await M.go(t); if (await M.over() > 0) pbad.push(t); else if (await ph.locator('[data-ck-ex]').count()) { await M.click('[data-ck-ex]'); if (await M.over() > 0) pbad.push(t + ' (filled)'); } }
   ok(pbad.length === 0, 'phone: none of the 41 pages scrolls sideways, empty or filled: ' + pbad.join());
   await M.go('calc_acid'); let abad = []; for (const id of INFO.ex) { await M.click('[data-ab-ex="' + id + '"]'); if (await M.over() > 0) abad.push(id); }

@@ -16,7 +16,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   const txt = async (sel) => (await page.locator(sel).first().textContent()) || '';
 
   // ---- areas
-  await page.locator('.vw[data-view="learn"]').click(); await page.waitForSelector('.learn-body');
+  await page.evaluate(() => window.__pft.setMode('learn', { topic: 'basics' })); await page.waitForSelector('.learn-body');   // v8.18: Learn is no longer a header section; areas are reached from the two sides
   ok(await page.locator('#learn-cat option').count() === 13, 'Learn offers thirteen areas');
   ok(await page.locator('.learn-body').getAttribute('data-cat') === 'pft', 'PFT interpretation is the default area');
   const nPft = await page.locator('.ln-btn').count();
@@ -764,8 +764,10 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   await page.$eval('[data-ec-dose="ino"]', (e) => { e.value = '20'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(500);
   ok(coRv < 3.5 && parseFloat(await txt('[data-ec-cell="Cardiac output"] b')) > coRv + 0.8 && /PVR ×0\.[4-7]/.test(await txt('[data-ec-dripread]')), 'VV RV failure: inhaled NO lowers the PVR and the output recovers');
   // ---- v8.4: the home as the fellow's guide
-  await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home-grid]');
-  ok(await page.locator('[data-home-grid] > [data-home-tile]').count() === 14 && await page.locator('[data-home-record] > [data-home-tile]').count() === 3 && await page.locator('[data-home-tile][data-home-setting="icu"]').count() === 7 && await page.locator('[data-home-prog="nbe"]').count() === 1 && await page.locator('[data-home-tile="boards"]').count() === 1 && await page.locator('[data-home-tile="log"]').count() === 1 && await page.locator('[data-home-lab="conduction"]').count() === 1 && /fellow’s guide/.test(await txt('.home-tag')), 'the home page is the guide: thirteen tiles in one grid, the record (the boards, the logbook), the bench');
+  await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home-sides]');
+  ok(await page.locator('[data-home-sides] > [data-door]').count() === 2 && await page.locator('[data-home-record] > [data-home-tile]').count() === 3 && await page.locator('[data-home-prog="nbe"]').count() === 1 && await page.locator('[data-home-tile="boards"]').count() === 1 && await page.locator('[data-home-tile="log"]').count() === 1 && await page.locator('[data-home-lab="conduction"]').count() === 1 && /approach to pulmonary and critical care/.test(await txt('.home-tag')) && /kept by a fellow for fellows/.test(await txt('[data-home-lead]')), 'the home page is the guide: two sides, the record (the boards, the logbook), the bench');
+  await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]');
+  ok(await page.locator('[data-home-grid] > [data-home-tile]').count() === 15 && await page.locator('[data-home-tile][data-home-setting="circulation"]').count() === 4 && await page.locator('[data-home-tile][data-home-setting="breathing"]').count() === 2, 'the critical care side: fifteen tiles, each marked with its step');
 
   // ---- v8.2: the echo logbook
   await page.evaluate(() => { try { localStorage.removeItem('pcd.echolog.v1'); } catch (e) {} window.__pft.setMode('learn', { topic: 'echo_log' }); }); await page.waitForSelector('[data-el-form]');
@@ -829,7 +831,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   await page.locator('[data-ms-test="bolus"]').click(); await page.waitForSelector('[data-ms-result="bolus"]');
   ok(/descending limb/.test(await txt('[data-ms-result]')) && /−|-\d/.test(await txt('[data-ms-result]')), 'a bolus to the failing RV lowers the stroke volume');
   await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home]');
-  ok(await page.locator('[data-home-tile="monitor"]').count() === 1 && await page.locator('[data-home-lab="mon_screen"]').count() === 1, 'the home page has the monitoring tile and its lab chip');
+  ok(await page.locator('[data-door="cc"] [data-door-link="monitor"]').count() === 1 && await page.locator('[data-home-lab="mon_screen"]').count() === 1, 'the home page has monitoring on the critical care side, and its lab chip');
 
   // ---- conduction and the ECG
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecglab' })); await page.waitForSelector('.ecg-lab[data-ecg="normal"]');

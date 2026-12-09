@@ -24,7 +24,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const keys0 = await page.evaluate(() => { try { return Object.keys(localStorage); } catch (e) { return []; } });
 
   // ================================================================ where it lives
-  ok(await count('[data-home-link="hemo_float"]') === 1 && (await txt('[data-home-link="hemo_float"]')) === 'Float the Swan in 3D' && await count('[data-home-lab="hemo_float"]') === 1, 'the haemodynamics tile and the labs list both lead to the float');
+  const labN = await count('[data-home-lab="hemo_float"]'); await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]'); 
+  ok(await count('[data-home-tile="hemo"] [data-home-link="hemo_float"]') === 1 && (await txt('[data-home-link="hemo_float"]')) === 'Float the Swan in 3D' && labN === 1, 'the haemodynamics tile on the critical care side and the labs list at home both lead to the float');
+  await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home]'); 
   await page.click('[data-home-lab="hemo_float"]'); await page.waitForSelector('[data-sw]'); await page.waitForTimeout(500);
   ok(await page.getAttribute('.learn-body', 'data-topic') === 'hemo_float' && await page.locator('#learn-cat').inputValue() === 'hemo' && await count('.ln-btn[data-topic]') === 13 && await page.$$eval('.ln-btn[data-topic]', a => a.map(x => x.getAttribute('data-topic')).indexOf('hemo_float') === a.map(x => x.getAttribute('data-topic')).indexOf('hemo_swan') + 1), 'it opens in the haemodynamics area, thirteen pages now, straight after the catheter page');
   ok(/Floating the Swan in three dimensions/.test(await txt('.learn-body')) && await count('.learn-body > details.edu-fold') === 3 && await count('.learn-body > details.edu-fold[open]') === 0 && await count('[data-go-topic="hemo_swan"]') === 1 && await count('[data-go-topic="ln_pa_patterns"]') === 1 && await count('[data-go-topic="hemo_lab"]') === 1, 'a short lead, the model, three folds, three ways on');

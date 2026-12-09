@@ -818,3 +818,39 @@ the note, CSV and sheet, mL/h, the reference doses, the example, the pages, sect
 `tests/e2e20.js` (93: home, list, hub and jumps, the reference page, search, the dose table and dose clock, a whole
 procedure recorded against a clock the test owns, the chart, the note, the three saves, storage across a reload, clearing,
 the example, dark theme, a phone); `e2e16.js`, `e2e17.js` and `e2e19.js` follow nine rows and 35 topics.
+
+v8.18, two sides and a way back.
+Modes are now `home | side | case | learn | bank`; `sideId` says which side page is shown, `lastSide` which side the reader
+was last demonstrably on. `SIDES` (`src/ui_8_home.js`) is the whole structure: `{ pulm, cc }`, each `{ id, title, word, icon,
+kicker, lead, steps: [{ key, title, line, tiles }] }`. A tile is a Learn area id (`vent`), `a:<area>:<group title>` for one
+group of an area shown as a stop of its own (`a:airway:Physiology`; titles, icons, blurbs and links in `SIDE_PARTS`),
+`interpret`, `calc`, or `g:<key>` for a group of procedures. `sideOfTopic(id)` -> `'pulm' | 'cc' | null` (null: Procedures'
+start page and the calculators, which serve both); `sideNow()` adds the interpreter and bank (pulmonary) and falls back to
+`lastSide`; `catsOfSide(sid)`; `sideStops(sid)` flattens a side to its stops (`{ stop, title, topic, n, go, step, stepN }`);
+`sideFlow()` gives `{ side, at, prev, next, pos, of }` for the page being read. `stepHome()` draws the welcome
+(`[data-home-hello]`, `.home-word`, `.home-tag`, `[data-home-lead]`, `[data-home-more]` on phones), the search, Continue, the
+doors (`[data-home-sides] [data-door=pulm|cc]`, `[data-door-open]`, `[data-door-step=key]`, `[data-door-link=<tile or topic>]`
+with `.dl-n`, `[data-door-go]`), `[data-home-how]`, the record (`[data-home-progress]`, `[data-home-record]`) and the labs by
+side (`[data-home-labs=pulm|cc|both] [data-home-lab]`). `stepSide()` draws a side's page: `.home.side[data-side]`,
+`[data-side-jump=key]`, `[data-side-step=key]` each with a `[data-home-grid=key]` of `[data-home-tile]` (the old tile
+component: `.ht-n`, `[data-home-link]`, `data-home-setting` = the step key), `[data-side-more]`, `[data-side-lab]`,
+`[data-side-home]`, `[data-side-other]`. The home page itself no longer has area tiles.
+Header and tab bar (`src/template.html`): `.vw[data-view=home|pulm|cc]`, `#back[data-nav-back]`, `.tb[data-tab=home|pulm|cc|back]`;
+`html[data-side]` and `aria-current` follow `sideNow()`. `#new-case` shows only in the interpreter and the bank, which open
+with `toolBar()` (`[data-toolbar]`: crumbs with `[data-crumb-side=pulm]`, `.vw[data-view=case|bank]`, `#bank-n`).
+Learn (`src/ui_4_learn.js`): crumbs on every page (`[data-crumb-side]`, then `[data-crumb=area]`, then `[data-crumb=group]` in a
+tree); `#learn-cat` in three `optgroup`s; an area's list has `[data-ix-up=pulm|cc|home]` and `[data-ix-kicker]`; the foot of a
+page and of a list is `nav.flow[data-flow=side]` with `[data-flow-go=prev|next|side|other]` and `[data-flow-at=step]`.
+History (`src/ui_1_core.js`): `NAV = { stack, idx, n, moves, sid, hist }`. `navSync()` runs at the end of every `render()`: a
+new key (`home`, `side:cc`, `case`, `bank`, `learn:<topic>[:index]`) becomes an entry and a `history.pushState({ pcd, s })`.
+`popstate` finds the entry and `navApply(i)` shows it and restores its scroll. `navGo(±1)` goes through `history.go` when the
+browser is keeping step and walks the list itself if nothing has moved 400 ms later. `wireNav()` wires `[data-nav-back]`, the
+swipe (touchstart/move/end with `swipeBlocked(target)`, an 84 px threshold, a 900 ms limit on the event clock, `#swipe-back`
+with classes `on` and `go`), and, when the user agent says Electron, Alt+Arrow / Cmd+[ ], mouse buttons 3 and 4 and a
+horizontal wheel swipe. `window.__pft.nav` exposes `back()`, `forward()`, `list`, `ys`, `at`, `history`; `window.__pft.side`.
+Styles: the v8.18 block (`.home-hello`, `.home-lead`, `.door*`, `.ds-*`, `.home-how`, `.home-labrow`, `.side-*`, `.ss-*`,
+`.flow*`, `.toolbar`, `.swipe-back`, `.nav-back`).
+Tests: `tests/e2e21.js` (106: the welcome, the doors and where each link leads, both side pages, crumbs and the flow bar walked
+end to end on both sides, pages that serve both sides, the area picker, the interpreter's bar, the list of places with Back,
+the browser's Back and Forward and scroll restored, the desktop keys, mouse buttons and trackpad, dark theme, and on a phone the
+tab bar and the swipe with everything that must not trigger it). Older suites now reach tiles through a side's page.

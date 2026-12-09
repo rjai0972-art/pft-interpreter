@@ -22,25 +22,29 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.goto(FILE); await page.waitForSelector('[data-home]');
 
   // ================================================================ the home page, wide
-  ok(/^PulmCrit Daddy$/.test(await D.txt('.home-word')) && /fellow/.test(await D.txt('.home-tag')) && await D.count('#home-search') === 1 && await D.mode() === 'home', 'the home page opens on the wordmark, a line under it and the search field');
-  ok(await D.count('[data-home-grid] > [data-home-tile]') === 14 && await D.count('[data-home-grid] > [data-home-tile].learn') === 12 && await D.count('[data-home-record] > [data-home-tile]') === 3 && await D.count('.home-h') === 2, 'the interpreter, twelve area cards and three record cards under small headings');
-  ok(await page.$$eval('[data-home-grid] > [data-home-tile] .ht-n', a => a.filter(e => /^\d+ topics?$/.test(e.textContent)).length) === 12 && /^25 topics$/.test(await D.txt('[data-home-tile="monitor"] .ht-n')), 'each area card says how many topics it holds; monitoring now has 25');
+  const side = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
+  const home = async (pg) => { await pg.evaluate(() => window.__pft.setMode('home')); await pg.waitForSelector('[data-home]'); };
+  ok(/^PulmCrit Daddy$/.test(await D.txt('.home-word')) && /approach to pulmonary and critical care/.test(await D.txt('.home-tag')) && await D.count('#home-search') === 1 && await D.mode() === 'home', 'the home page opens on the wordmark, a line under it and the search field');
+  ok(await D.count('[data-home-sides] > [data-door]') === 2 && await D.count('[data-home-record] > [data-home-tile]') === 3 && await D.count('.home-h') === 1, 'two doors, and three record cards under a small heading (v8.18)');
+  await side(page, 'cc');
+  ok(await page.$$eval('[data-home-grid] > [data-home-tile] .ht-n', a => a.filter(e => /^\d+ (topics?|pages?)$/.test(e.textContent)).length) === 14 && /^25 topics$/.test(await D.txt('[data-home-tile="monitor"] .ht-n')), 'on a side, each card says how much it holds; monitoring has 25 topics');
+  const tints = await page.$$eval('[data-home-grid="circulation"] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
+  ok(new Set(tints).size === 2 && tints[0] !== tints[1] && tints[0] === tints[3], 'the cards alternate between two tints');
+  await home(page);
   ok(!(await D.shown('.tabbar')) && await D.shown('header.top .views') && !(await D.shown('.brand')) && await D.shown('#find'), 'wide: the header keeps its sections, the tab bar is absent, and the brand gives way to the wordmark on the home page');
   ok(await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(30, 38, 44)' && await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#E67A2E', 'the dark theme is charcoal with the lighter orange (v8.13)');
-  const tints = await page.$$eval('[data-home-grid] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
-  ok(new Set(tints).size === 2 && tints[0] !== tints[1] && tints[0] === tints[5], 'the cards alternate between two tints');
   ok(await D.count('[data-home-resume]') === 0, 'no Continue bar before anything has been opened');
 
   // ---- search
-  await page.fill('#home-search', 'f'); ok(await page.locator('[data-home-results]').isHidden() && await D.shown('[data-home-grid]'), 'one letter does not search');
+  await page.fill('#home-search', 'f'); ok(await page.locator('[data-home-results]').isHidden() && await D.shown('[data-home-sides]'), 'one letter does not search');
   await page.fill('#home-search', 'flotrac'); await page.waitForTimeout(80);
   let hits = await page.$$eval('[data-home-hit]', a => a.map(e => e.getAttribute('data-home-hit')));
-  ok(hits.indexOf('mon_flotrac') === 0 && hits.indexOf('mon_pulse') === 1 && hits.indexOf('mon_co') > 1 && !(await D.shown('[data-home-grid]')), 'FloTrac: the pages with it in the title first, then those that mention it; the cards step aside');
+  ok(hits.indexOf('mon_flotrac') === 0 && hits.indexOf('mon_pulse') === 1 && hits.indexOf('mon_co') > 1 && !(await D.shown('[data-home-sides]')), 'FloTrac: the pages with it in the title first, then those that mention it; the cards step aside');
   ok(/Bedside monitoring/.test(await D.txt('[data-home-hit="mon_flotrac"] .ix-s')) && /in the text/.test(await D.txt('[data-home-hit="mon_co"] .ix-s')), 'each result says which area it is in, and when the match is in the text');
   await page.fill('#home-search', 'lung water picco'); await page.waitForTimeout(80);
   ok((await page.$$eval('[data-home-hit]', a => a.map(e => e.getAttribute('data-home-hit')))).indexOf('mon_tptd') >= 0, 'several words must all be found');
   await page.fill('#home-search', 'zzzqqq'); await page.waitForTimeout(80); ok(await D.count('[data-home-hit]') === 0 && /Nothing matches/.test(await D.txt('[data-home-results]')), 'nothing found says so');
-  await page.fill('#home-search', ''); await page.waitForTimeout(80); ok(await page.locator('[data-home-results]').isHidden() && await D.shown('[data-home-grid]'), 'clearing the field brings the cards back');
+  await page.fill('#home-search', ''); await page.waitForTimeout(80); ok(await page.locator('[data-home-results]').isHidden() && await D.shown('[data-home-sides]'), 'clearing the field brings the doors back');
   await page.fill('#home-search', 'wedge'); await page.waitForTimeout(80); const first = await D.attr('[data-home-hit]', 'data-home-hit');
   await page.click('[data-home-hit]'); await page.waitForSelector('.learn-body'); ok(await D.attr('.learn-body', 'data-topic') === first && await D.mode() === 'learn' && await D.shown('.brand'), 'a result opens its page');
   await page.click('#find'); await page.waitForTimeout(150); ok(await D.mode() === 'home' && await page.evaluate(() => document.activeElement && document.activeElement.id) === 'home-search', 'the search button in the header goes to the field from anywhere');
@@ -51,6 +55,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ---- an area as a list
   await page.click('.vw[data-view="home"]'); await page.waitForSelector('[data-home]');
+  await page.click('.vw[data-view="cc"]'); await page.waitForSelector('.side[data-side="cc"]');
   await page.click('[data-home-tile="hemo"]'); await page.waitForSelector('[data-learn-index]');
   ok(await D.attr('[data-learn-index]', 'data-learn-index') === 'hemo' && /Haemodynamics/.test(await D.txt('.ix-title')) && await D.txt('.ix-count') === '13 topics' && await D.count('.learn-body') === 0, 'a card opens the area as a list: its name and its count');
   ok(await D.count('.learn-index .ln-btn[data-topic]') === 13 && await D.count('.learn-index .ln-group') === 4 && await D.shown('.learn-index .learn-nav') && await page.locator('#learn-cat').inputValue() === 'hemo', 'every topic is a row, in its groups');
@@ -60,14 +65,17 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.click('.learn-index .ln-btn[data-topic="hemo_swan"]'); await page.waitForSelector('.learn-body[data-topic="hemo_swan"]');
   ok(await D.count('[data-learn-index]') === 0 && await D.count('[data-learn-back="hemo"]') === 1 && await D.count('[data-go-topic="mon_co"]') === 1, 'a row opens the page, which has a way back and now points to the monitors without a Swan');
   await page.click('[data-learn-back]'); await page.waitForSelector('[data-learn-index="hemo"]'); ok(await D.count('.learn-body') === 0, 'the chevron on a page returns to the list');
-  await page.click('[data-ix-home]'); await page.waitForSelector('[data-home]'); ok(await D.mode() === 'home', 'and the chevron on the list returns home');
-  for (const id of ['pft', 'cancer', 'airway', 'vent', 'ecmo', 'hl', 'drips', 'monitor', 'ecg', 'echo']) {
+  await page.click('[data-ix-up]'); await page.waitForSelector('.side[data-side="cc"]'); ok(await D.mode() === 'side', 'and the chevron on the list returns to its side (v8.18)');
+  for (const id of ['pft', 'cancer', 'vent', 'ecmo', 'hl', 'drips', 'monitor', 'ecg', 'echo']) {
+    const sid = id === 'pft' || id === 'cancer' ? 'pulm' : 'cc'; await side(page, sid);
     await page.click('[data-home-tile="' + id + '"]'); await page.waitForSelector('[data-learn-index="' + id + '"]');
     const n = await D.count('.learn-index .ln-btn[data-topic]'); ok(n > 0 && await D.txt('.ix-count') === n + (n === 1 ? ' topic' : ' topics'), id + ': the list and its count agree');
-    await page.click('[data-ix-home]'); await page.waitForSelector('[data-home]');
+    await page.click('[data-ix-up]'); await page.waitForSelector('.side[data-side="' + sid + '"]');
   }
-  await page.click('[data-home-tile="interpret"]'); await page.waitForTimeout(200); ok(await D.mode() === 'case', 'the interpreter card still opens the interpreter');
-  await page.click('.vw[data-view="home"]'); await page.waitForSelector('[data-home]');
+  await page.evaluate(() => window.__pft.setMode('learn', { topic: 'start', index: true })); await page.waitForSelector('[data-learn-index="airway"]');
+  { const n = await D.count('.learn-index .ln-btn[data-topic]'); ok(n === 23 && await D.txt('.ix-count') === '23 topics' && await D.attr('[data-ix-up]', 'data-ix-up') === 'pulm', 'airway: the list and its count agree, and it is on the pulmonary side'); }
+  await side(page, 'pulm'); await page.click('[data-home-tile="interpret"]'); await page.waitForTimeout(200); ok(await D.mode() === 'case', 'the interpreter card still opens the interpreter');
+  await side(page, 'cc');
   await page.click('[data-home-tile="hemo"] [data-home-link="hemo_calc"]'); await page.waitForSelector('.learn-body[data-topic="hemo_calc"]'); ok(true, 'a quick link on a card still goes straight to its page');
 
   // ================================================================ a phone
@@ -75,17 +83,19 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const ph = await pctx.newPage(); const perrs = []; ph.on('pageerror', e => perrs.push(e.message)); const P = mk(ph);
   await ph.goto(FILE); await ph.waitForSelector('[data-home]');
   ok(await P.shown('.tabbar') && await P.count('.tb') === 4 && !(await P.shown('header.top .views')) && !(await P.shown('.brand')) && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'home', 'phone: a tab bar of four replaces the header sections');
+  ok(await ph.$eval('[data-door="pulm"] .door-head', e => e.getBoundingClientRect().bottom < 844) && await ph.$eval('#home-lead', e => e.getBoundingClientRect().height < 90) && await P.shown('[data-home-more]'), 'the welcome is three lines until asked for, so the first door starts on the first screen (v8.18)');
+  await ph.click('[data-home-more]'); ok(await ph.$eval('#home-lead', e => e.getBoundingClientRect().height > 150) && await P.txt('[data-home-more]') === 'Show less' && await P.over() === 0, 'and opens in full');
+  await ph.click('.tb[data-tab="cc"]'); await ph.waitForSelector('.side[data-side="cc"]');
   const boxes = await ph.$$eval('[data-home-grid] > [data-home-tile].learn', a => a.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
-  ok(boxes[0].y === boxes[1].y && boxes[1].x > boxes[0].x + boxes[0].w && boxes[2].y > boxes[0].y && boxes.every(b => b.h <= 125 && b.w < 195), 'the cards sit two to a row and are short');
-  ok(boxes.filter(b => b.y + b.h <= 844).length >= 6, 'six or more areas fit on the first screen');
+  ok(boxes[0].y === boxes[1].y && boxes[1].x > boxes[0].x + boxes[0].w && boxes[2].y > boxes[0].y && boxes.every(b => b.h <= 125 && b.w < 195), 'on a side the cards sit two to a row and are short');
   ok(!(await P.shown('[data-home-tile="hemo"] .ht-sub')) && !(await P.shown('[data-home-tile="hemo"] .ht-links')) && !(await P.shown('[data-home-tile="hemo"] .ht-icon')) && /^13 topics$/.test(await P.txt('[data-home-tile="hemo"] .ht-n')), 'a card is its name and its count; the description and quick links are for wide screens');
   ok(await P.over() === 0, 'the home page does not scroll sideways');
   const tb = await ph.$eval('.tabbar', e => { const r = e.getBoundingClientRect(); return { b: window.innerHeight - r.bottom, pos: getComputedStyle(e).position }; }); ok(tb.pos === 'fixed' && tb.b >= 0 && tb.b < 40, 'the tab bar floats at the foot of the screen');
-  await ph.click('.tb[data-tab="learn"]'); await ph.waitForSelector('.learn-body'); ok(await P.mode() === 'learn' && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'learn' && await P.shown('.brand'), 'Learn');
-  await ph.click('.tb[data-tab="case"]'); await ph.waitForTimeout(200); ok(await P.mode() === 'case' && await P.shown('#new-case') && await P.over() === 0, 'Interpret, with New case in the header and nothing off the side');
-  await ph.click('.tb[data-tab="bank"]'); await ph.waitForTimeout(200); ok(await P.mode() === 'bank' && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'bank', 'Saved is the case bank');
+  await P.go('mon_art'); ok(await P.mode() === 'learn' && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'cc' && await P.shown('.brand'), 'a page lights the tab of its side');
+  await ph.click('.tb[data-tab="pulm"]'); await ph.waitForSelector('.side[data-side="pulm"]'); await ph.click('[data-home-tile="interpret"]'); await ph.waitForTimeout(200); ok(await P.mode() === 'case' && await P.shown('#new-case') && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'pulm' && await P.over() === 0, 'the interpreter, with New case in the header and nothing off the side');
+  await ph.click('[data-toolbar] .vw[data-view="bank"]'); await ph.waitForTimeout(200); ok(await P.mode() === 'bank' && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'pulm', 'its bar leads to the case bank');
   await ph.click('.tb[data-tab="home"]'); await ph.waitForSelector('[data-home]'); ok(!(await P.shown('#new-case')), 'Home');
-  await ph.click('[data-home-tile="monitor"]'); await ph.waitForSelector('[data-learn-index="monitor"]');
+  await ph.click('.tb[data-tab="cc"]'); await ph.waitForSelector('.side[data-side="cc"]'); await ph.click('[data-home-tile="monitor"]'); await ph.waitForSelector('[data-learn-index="monitor"]');
   ok(await P.count('.learn-index .ln-btn[data-topic]') === 25 && await P.over() === 0 && await ph.$$eval('.learn-index .ln-group h3', a => a.map(e => e.textContent).indexOf('Cardiac output without a Swan')) === 4, 'the monitoring list: 25 rows, the new group after the lines');
   const rows = await ph.$$eval('.learn-index .ln-btn', a => a.slice(0, 4).map(e => e.getBoundingClientRect().height)); ok(rows.every(h => h >= 40 && h <= 70), 'rows are a comfortable size to tap');
   await ph.click('.learn-index .ln-btn[data-topic="mon_co"]'); await ph.waitForSelector('[data-cm-pick]'); ok(await P.over() === 0 && await P.shown('[data-learn-back]'), 'a row opens its page');
@@ -175,7 +185,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the rest of the app is where it was
   await page.click('.vw[data-view="home"]'); await page.waitForSelector('[data-home]');
-  ok(await D.count('[data-home-lab="mon_co"]') === 1 && await D.count('[data-home-lab="mon_tptd"]') === 1 && /Output without a Swan/.test(await D.txt('[data-home-tile="monitor"]')), 'the home page points at the new pages');
+  ok(await D.count('[data-home-lab="mon_co"]') === 1 && await D.count('[data-home-lab="mon_tptd"]') === 1, 'the home page points at the new pages');
+  await side(page, 'cc'); ok(/Output without a Swan/.test(await D.txt('[data-home-tile="monitor"]')), 'and so does the monitoring card on the critical care side');
   await D.go('mon_screen', '[data-monscreen]'); ok(await D.count('.ln-btn[data-topic="mon_screen"][aria-current]') === 1, 'the older scenario lab still opens');
   const keys = await page.evaluate(() => { try { return Object.keys(localStorage).sort().join(); } catch (e) { return 'x'; } });
   ok(keys.split(',').every(k => /^pft\./.test(k)) && !/cmon|svv/.test(keys), 'nothing typed into the tools was stored (' + keys + ')');

@@ -213,6 +213,7 @@ function stepBank() {
         h('li', { text: 'The bank does not rewrite the clinical rules on its own. There is no ground truth other than your review, and rules that changed silently could drift without anyone noticing. Export the review log and change thresholds or wording deliberately.' })]),
       h('p', { class: 'fine', text: storeOK ? 'Cases are stored in this browser only. Clearing site data or using a private window removes them: export a backup now and then.' : 'Browser storage is blocked here, so saved cases last only until this page closes. Use the export to keep them.' })])])
   ]);
+  main.appendChild(toolBar());
   main.appendChild(intro);
 
   if (st.rev) {

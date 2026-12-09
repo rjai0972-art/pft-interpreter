@@ -11,16 +11,16 @@
       <svg viewBox="0 0 40 32" aria-hidden="true" focusable="false"><path d="M4 14C6 5 9 3 12 3L36 14C33 28 8 29 4 14Z" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       <div>
         <h1>PulmCrit Daddy</h1>
-        <p>Pulmonary &amp; critical care · interpret, learn, simulate</p>
+        <p>An approach to pulmonary &amp; critical care</p>
       </div>
     </div>
     <div class="top-actions">
       <span id="hu-chip"></span>
-      <nav class="views" aria-label="Sections">
+      <button type="button" class="btn sm quiet nav-back" id="back" data-nav-back disabled aria-label="Back" title="Back"><span aria-hidden="true">‹</span> Back</button>
+      <nav class="views" aria-label="The two sides">
         <button type="button" class="vw" data-view="home" aria-current="page">Home</button>
-        <button type="button" class="vw" data-view="case">Interpret</button>
-        <button type="button" class="vw" data-view="learn">Learn</button>
-        <button type="button" class="vw" data-view="bank">Case bank<span class="bn" id="bank-n" hidden></span></button>
+        <button type="button" class="vw" data-view="pulm">Pulmonary</button>
+        <button type="button" class="vw" data-view="cc">Critical care</button>
       </nav>
       <button type="button" class="icon-btn" id="find" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
       <button type="button" class="btn sm quiet" id="theme" aria-pressed="false" title="Switch between the light and dark interface">Dark theme</button>
@@ -31,11 +31,11 @@
     <main class="main" id="main" tabindex="-1"></main>
     <aside class="pv" id="pv" aria-label="Report" hidden></aside>
   </div>
-  <nav class="tabbar" id="tabbar" aria-label="Sections">
+  <nav class="tabbar" id="tabbar" aria-label="The two sides">
     <button type="button" class="tb" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button type="button" class="tb" data-tab="case"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V5M4 20h16M7 17c1-9 5-11 8-8 2 2 3 5 3 8"/></svg><span>Interpret</span></button>
-    <button type="button" class="tb" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6c3-1 5-1 8 1 3-2 5-2 8-1v12c-3-1-5-1-8 1-3-2-5-2-8-1zM12 7v12"/></svg><span>Learn</span></button>
-    <button type="button" class="tb" data-tab="bank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>Saved</span></button>
+    <button type="button" class="tb" data-tab="pulm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v8M12 11l-2.5 2M12 11l2.5 2M9.5 8.5C6.5 9 4.5 13 4.5 17.5 4.5 19 5.3 20 6.5 20h2c1.3 0 2-.8 2-2V9.5c0-.6-.4-1-1-1zM14.5 8.5c3 .5 5 4.5 5 9 0 1.5-.8 2.5-2 2.5h-2c-1.3 0-2-.8-2-2V9.5c0-.6.4-1 1-1z"/></svg><span>Pulmonary</span></button>
+    <button type="button" class="tb" data-tab="cc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M6 12h3l1.5-3.5 2.5 6 1.5-2.5H18M9 21h6"/></svg><span>Critical care</span></button>
+    <button type="button" class="tb" data-tab="back" data-nav-back disabled aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Back</span></button>
   </nav>
 </div>
 <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>

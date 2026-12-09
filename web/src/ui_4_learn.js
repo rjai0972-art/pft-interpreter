@@ -145,7 +145,14 @@ function stepLearn() {
   const t = topics[learnTopic];
   const catSel = h('select', { class: 'learn-cat', id: 'learn-cat', 'aria-label': 'Learning area', onchange: (e) => {
     const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0], index: learnIndex }); } },
-    LEARN_CATS.map(c => h('option', { value: c.id, selected: c.id === cat.id, text: c.title })));
+    [['pulm', 'Pulmonary'], ['cc', 'Critical care'], ['', 'Both sides']].map(sg => { const cs = catsOfSide(sg[0]);
+      return cs.length ? h('optgroup', { label: sg[1], 'data-side': sg[0] || 'both' }, cs.map(c => h('option', { value: c.id, selected: c.id === cat.id, text: c.title }))) : null; }));
+  /* v8.18: where the page sits on its side, and the stops before and after it */
+  const side = sideOfTopic(learnTopic), flow = sideFlow(), goSide = (sid) => () => setMode('side', { side: sid });
+  const flowBar = flow ? h('nav', { class: 'flow', 'data-flow': flow.side.id, 'aria-label': 'The ' + flow.side.title.toLowerCase() + ' side, in order' }, [
+    flow.prev ? h('button', { type: 'button', class: 'flow-go prev', 'data-flow-go': 'prev', onclick: flow.prev.go }, [h('span', { 'aria-hidden': 'true', text: '‹' }), h('span', {}, [h('i', { text: 'Before' }), h('b', { text: flow.prev.title })])]) : h('button', { type: 'button', class: 'flow-go prev', 'data-flow-go': 'side', onclick: goSide(flow.side.id) }, [h('span', { 'aria-hidden': 'true', text: '‹' }), h('span', {}, [h('i', { text: 'Start of' }), h('b', { text: flow.side.word })])]),
+    h('button', { type: 'button', class: 'flow-at', 'data-flow-at': flow.at.step.key, title: 'Open ' + flow.side.word, onclick: goSide(flow.side.id) }, [h('i', { text: flow.side.title + ' · step ' + flow.at.stepN + ' of ' + flow.side.steps.length }), h('b', { text: flow.at.step.title })]),
+    flow.next ? h('button', { type: 'button', class: 'flow-go next', 'data-flow-go': 'next', onclick: flow.next.go }, [h('span', {}, [h('i', { text: flow.next.stepN === flow.at.stepN ? 'Next' : 'Next: ' + flow.next.step.title }), h('b', { text: flow.next.title })]), h('span', { 'aria-hidden': 'true', text: '›' })]) : h('button', { type: 'button', class: 'flow-go next', 'data-flow-go': 'other', onclick: goSide(flow.side.id === 'pulm' ? 'cc' : 'pulm') }, [h('span', {}, [h('i', { text: 'End of this side' }), h('b', { text: SIDES[flow.side.id === 'pulm' ? 'cc' : 'pulm'].title })]), h('span', { 'aria-hidden': 'true', text: '›' })])]) : null;
   /* v8.16: an area marked as a tree draws each group as a row that opens to its pages; the group's own page is its hub */
   const curG = cat.groups.filter(g => g.ids.indexOf(learnTopic) >= 0)[0], goTopic = (id) => () => { learnTerm = ''; setMode('learn', { topic: id }); };
   const lnBtn = (id) => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title, onclick: goTopic(id) })]);
@@ -162,13 +169,15 @@ function stepLearn() {
   if (learnIndex) {       /* the area as a list: every topic a row, grouped as in the rail */
     const n = cat.groups.reduce((x, g) => x + g.ids.filter(id => topics[id]).length, 0); nav.classList.add('open');
     $('main').appendChild(h('div', { class: 'learn learn-index', 'data-learn-index': cat.id }, [
-      h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-home': '1', 'aria-label': 'All areas', title: 'All areas', text: '‹', onclick: () => setMode('home') }), catSel]),
-      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', text: 'Area' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: cat.tree ? cat.groups.filter(g => g.hub).length + ' groups · ' + cat.groups.reduce((x, g) => x + (g.hub ? g.ids.filter(id => topics[id] && id !== g.hub).length : 0), 0) + ' pages' : n + (n === 1 ? ' topic' : ' topics') })]), nav]));
+      h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-up': side || 'home', 'aria-label': side ? SIDES[side].title + ': all steps' : 'Home', title: side ? SIDES[side].title + ': all steps' : 'Home', text: '‹', onclick: side ? goSide(side) : () => setMode('home') }), catSel]),
+      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', 'data-ix-kicker': side || 'both', text: flow ? flow.side.title + ' · ' + flow.at.step.title : side ? SIDES[side].title : 'Both sides' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: cat.tree ? cat.groups.filter(g => g.hub).length + ' groups · ' + cat.groups.reduce((x, g) => x + (g.hub ? g.ids.filter(id => topics[id] && id !== g.hub).length : 0), 0) + ' pages' : n + (n === 1 ? ' topic' : ' topics') })]), nav, flowBar]));
     return;
   }
   const hubBack = cat.tree && curG && curG.hub && curG.hub !== learnTopic ? curG.hub : null, toIndex = () => setMode('learn', { topic: learnTopic, index: true });   // in a tree, back goes up one level
   const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'data-back-to': hubBack || 'index', 'aria-label': hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, title: hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, text: '‹', onclick: hubBack ? goTopic(hubBack) : toIndex });
-  const crumbs = cat.tree ? h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, [h('button', { type: 'button', class: 'lnk', 'data-crumb': 'area', text: cat.title, onclick: toIndex })].concat(hubBack ? [h('span', { 'aria-hidden': 'true', text: '›' }), h('button', { type: 'button', class: 'lnk', 'data-crumb': 'group', text: curG.title, onclick: goTopic(hubBack) })] : [])) : null;
+  const sep = () => h('span', { 'aria-hidden': 'true', text: '›' });
+  const crumbs = h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, (side ? [h('button', { type: 'button', class: 'lnk', 'data-crumb-side': side, text: SIDES[side].title, onclick: goSide(side) }), sep()] : []).concat(
+    [h('button', { type: 'button', class: 'lnk', 'data-crumb': 'area', text: cat.title, onclick: toIndex })], hubBack ? [sep(), h('button', { type: 'button', class: 'lnk', 'data-crumb': 'group', text: curG.title, onclick: goTopic(hubBack) })] : []));
   const lead = GL.terms['test.' + learnTopic];
   const idx = cat.groups.reduce((a, g) => a.concat(g.ids), []).filter(id => topics[id]), pos = idx.indexOf(learnTopic);
   const prev = pos > 0 ? idx[pos - 1] : null, next = pos < idx.length - 1 ? idx[pos + 1] : null;
@@ -178,7 +187,8 @@ function stepLearn() {
     S.tests[learnTopic] ? h('div', { class: 'learn-go' }, [h('button', { type: 'button', class: 'btn sm', text: 'Go to this test in the current case →', onclick: () => goto(learnTopic) })]) : null,
     h('div', { class: 'nav' }, [
       prev ? h('button', { type: 'button', class: 'btn', text: '← ' + topics[prev].title, onclick: () => setMode('learn', { topic: prev }) }) : h('span'),
-      next ? h('button', { type: 'button', class: 'btn primary', text: topics[next].title + ' →', onclick: () => setMode('learn', { topic: next }) }) : null])
+      next ? h('button', { type: 'button', class: 'btn primary', text: topics[next].title + ' →', onclick: () => setMode('learn', { topic: next }) }) : null]),
+    flowBar
   ]);
   annotateTerms(article, cat.id); compactCaptions(article);
   $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catSel, toggle]), nav]), article]));

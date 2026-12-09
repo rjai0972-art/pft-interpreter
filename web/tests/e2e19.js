@@ -20,7 +20,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const K = await page.evaluate(() => ({ hubs: window.PFT_PROC.HUBS.map(h => ({ key: h.key, id: h.id, title: h.title, ids: h.ids })), secs: window.PFT_RSI.SECS, alias: window.PFT_PROC.alias, ex: window.PFT_RSI.EXAMPLES.map(x => x.id), aps: Object.keys(window.PFT_PROC.P).reduce((o, id) => { o[id] = (window.PFT_PROC.P[id].aps || []).map(a => a.id); return o; }, {}) }));
 
   // ================================================================ home → the area as groups
-  await D.click('[data-home-tile="proc"] h3'); await page.waitForSelector('[data-learn-index="proc"]');
+  await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await D.click('[data-side-more="proc"]'); await page.waitForSelector('[data-learn-index="proc"]');
   ok(await D.txt('.ix-count') === '8 groups · 26 pages' && await D.attr('.ix-count', 'data-ix-count') === '35', 'the area opens as seven groups holding 24 pages');
   const rows = await page.$$eval('#learn-nav .ln-btn', a => a.filter(e => e.offsetParent !== null).map(e => e.getAttribute('data-topic')));
   ok(rows.join() === ['proc_start'].concat(K.hubs.map(h => h.id)).join(), 'the list shows Before you start, then one row for each group: ' + rows.join());
@@ -61,7 +61,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok((await D.txt('.learn-body h2')) === 'Before you start' && await D.count('[data-pc] [data-pc-go]') === 8 && await D.count('[data-pr-check="proc_start"]') === 1 && await D.count('[data-pr-lido-fig]') === 1 && await D.count('.crumbs [data-crumb]') === 1, 'Before you start: the groups, the shared checklist and the local anaesthetic calculator');
   ok(await page.$eval('#learn-nav', n => n.querySelectorAll('.ln-group.tree.open').length) === 0 && await D.attr('#learn-nav .ln-btn[data-topic="proc_start"]', 'aria-current') === 'true', 'with no group open in the rail');
   // other areas are untouched
-  await D.go('calc_meld'); ok(await D.count('#learn-nav.tree') === 0 && await D.count('.crumbs') === 0 && await D.count('#learn-nav .ln-group h3') === 8 && await D.attr('[data-learn-back]', 'data-back-to') === 'index', 'areas that are not trees keep their headed lists and have no breadcrumb');
+  await D.go('calc_meld'); ok(await D.count('#learn-nav.tree') === 0 && (await page.$$eval('.learn-body .crumbs [data-crumb]', a => a.map(e => e.getAttribute('data-crumb')).join())) === 'area' && await D.count('#learn-nav .ln-group h3') === 8 && await D.attr('[data-learn-back]', 'data-back-to') === 'index', 'areas that are not trees keep their headed lists, with the area as their only breadcrumb');
 
   // ================================================================ intubation on one page
   await D.go('proc_rsi');
@@ -179,7 +179,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ phone, dark
   const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', deviceScaleFactor: 2 }), ph = await pctx.newPage(); ph.on('pageerror', e => errs.push('phone: ' + e.message)); const M = mk(ph);
   await ph.goto(FILE); await ph.waitForSelector('[data-home]');
-  await M.click('[data-home-tile="proc"] h3'); await ph.waitForSelector('[data-learn-index="proc"]');
+  await ph.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await M.click('[data-side-more="proc"]'); await ph.waitForSelector('[data-learn-index="proc"]');
   ok(await M.over() <= 0 && (await ph.$$eval('#learn-nav .ln-btn', a => a.filter(e => e.offsetParent !== null).length)) === 9 && await ph.$eval('[data-ln-group="pleura"] .ln-sub', e => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis'), 'phone: the area is eight rows; a long list of contents is cut with an ellipsis, not wrapped');
   await M.click('[data-ln-group="lines"] .ln-head'); await ph.waitForSelector('.learn-body[data-topic="proc_g_lines"]');
   ok(await M.over() <= 0 && await ph.$eval('.ph-fig', e => getComputedStyle(e).gridTemplateColumns.split(' ').length) === 1 && await M.count('[data-ph-ap]') === 17, 'phone: the hub is one column of cards with their chips');

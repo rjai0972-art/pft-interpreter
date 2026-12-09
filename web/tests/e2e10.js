@@ -27,24 +27,26 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const away = async () => { await page.mouse.move(2, 2); await page.keyboard.press('Escape'); await page.waitForTimeout(350); };
   const setEc = async (key, v) => { await page.locator('[data-ec-deck] [data-ec="' + key + '"]').evaluate((e, val) => { e.value = String(val); e.dispatchEvent(new Event('input', { bubbles: true })); }, v); await page.waitForTimeout(120); };
 
-  // ================================================================ the home page: one even grid
+  // ================================================================ the home page and a side's page: even tiles (v8.18: the tiles sit on each side's page, two to a row)
+  const side = async (sid) => { await page.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await page.waitForSelector('.side[data-side="' + sid + '"]'); await page.waitForTimeout(120); };
   await home();
-  const tiles = await boxes('[data-home-grid] > [data-home-tile].learn');   // v8.13: the interpreter is a banner above the twelve areas
-  const tr = rows(tiles);
-  ok(tiles.length === 12 && tr.length === 3 && tr.every(r => r.length === 4), 'twelve tiles in three rows of four (' + tr.map(r => r.length).join('/') + ')');
-  ok(even(tiles, 1) && tr.every(r => r.every(b => b.h === r[0].h)), 'every tile the same width, every row one height');
-  ok(tiles.every(b => b.h < 260), 'the tiles are compact (tallest ' + Math.max.apply(null, tiles.map(b => b.h)) + ' px)');
   const rec = await boxes('[data-home-record] > [data-home-tile]');
   ok(rec.length === 3 && rows(rec).length === 1 && even(rec, 1), 'the record row: three even tiles');
+  ok(await page.evaluate(() => document.documentElement.scrollHeight) < 1750, 'the whole home page is under a screen and three quarters (' + await page.evaluate(() => document.documentElement.scrollHeight) + ' px)');
+  await side('cc');
+  const tiles = await boxes('[data-home-grid] > [data-home-tile].learn');
+  const tr = rows(tiles);
+  ok(tiles.length === 14 && tr.length === 8 && tr.every(r => r.length <= 2), 'fourteen tiles, never more than two to a row (' + tr.map(r => r.length).join('/') + ')');
+  ok(even(tiles, 1) && tr.every(r => r.every(b => b.h === r[0].h)), 'every tile the same width, every row one height');
+  ok(tiles.every(b => b.h < 260), 'the tiles are compact (tallest ' + Math.max.apply(null, tiles.map(b => b.h)) + ' px)');
   ok(await page.$$eval('[data-home-tile]', t => t.every(x => x.querySelectorAll('.ht-link').length <= 4 && !!x.querySelector('.ht-sub'))), 'each tile: a two-line summary and at most four links');
-  ok(await page.evaluate(() => document.documentElement.scrollHeight) < 1500, 'the whole home page is under a screen and a half');
   await page.hover('[data-home-tile="ecmo"] .ht-sub'); await waitPop();
   ok(await popOpen() && (await popText()).length > 40 && await page.evaluate(() => document.getElementById('pop').classList.contains('tip')), 'hovering a tile’s summary shows the whole of it');
   await away(); ok(!(await popOpen()), 'and it goes when the pointer leaves');
-  await page.focus('[data-home-prog="nbe"]'); await waitPop();
+  await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home]'); await page.focus('[data-home-prog="nbe"]'); await waitPop();
   ok(/26 January 2027/.test(await popText()), 'the exam chip explains itself on focus');
   await away();
-  await page.locator('[data-home-tile="ecmo"] [data-home-link]').first().click(); await page.waitForSelector('.learn-body, article');
+  await side('cc'); await page.locator('[data-home-tile="ecmo"] [data-home-link]').first().click(); await page.waitForSelector('.learn-body, article');
   ok(await page.evaluate(() => /ecmo/.test(location.hash) || !!document.querySelector('[data-ecmolab], .step-head')), 'a tile’s link opens its topic');
 
   // ================================================================ definitions on hover
@@ -200,9 +202,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ phone width: nothing scrolls sideways
   await page.setViewportSize({ width: 400, height: 800 });
-  await home();
+  await home(); const homeFits = await noSideScroll(); await side('cc');
   const pt = await boxes('[data-home-grid] > [data-home-tile].learn');
-  ok(await noSideScroll() && pt.every(b => Math.abs(b.w - pt[0].w) <= 1 && (b.x === pt[0].x || b.x === pt[1].x)) && pt[0].y === pt[1].y && pt[1].x > pt[0].x + pt[0].w, 'phone: the home grid is two even columns');
+  ok(homeFits && await noSideScroll() && pt.every(b => Math.abs(b.w - pt[0].w) <= 1 && (b.x === pt[0].x || b.x === pt[1].x)) && pt[0].y === pt[1].y && pt[1].x > pt[0].x + pt[0].w, 'phone: the home page fits, and a side’s tiles are two even columns');
   for (const [topic, sel, name] of [['ecmo_lab', '[data-ecmolab]', 'the ECMO lab'], ['echo_views', '[data-echoatlas]', 'the echo atlas'], ['echo_lab', '[data-echolab]', 'the echo lab'], ['hemo_lab', '[data-hemolab]', 'the haemodynamics lab'], ['ecmo_intro', '.gt', 'a reading page']]) {
     await go(topic, sel); await page.waitForTimeout(400);
     ok(await noSideScroll(), 'phone: ' + name + ' does not scroll sideways');
@@ -217,7 +219,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.setViewportSize({ width: 1380, height: 1000 });
   await home();
   const lum = async (sel, prop) => page.$eval(sel, (e, p) => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(getComputedStyle(e)[p]); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) : -1; }, prop);
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.waitForTimeout(200);
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.waitForTimeout(200); await side('pulm');
   const bgL = await lum('[data-home-tile].learn', 'backgroundColor'), fgL = await lum('[data-home-tile].learn .ht-sub', 'color');   // v8.13: the first tile is the orange banner
   ok(bgL >= 0 && bgL < 70 && fgL > 120, 'dark: tiles are dark with light text (' + Math.round(bgL) + ' / ' + Math.round(fgL) + ')');
   const banL = await lum('[data-home-tile="interpret"]', 'backgroundColor'), banF = await lum('[data-home-tile="interpret"] .ht-sub', 'color');

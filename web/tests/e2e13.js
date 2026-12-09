@@ -22,7 +22,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const keysBefore = await (async () => { await home(); return page.evaluate(() => { try { return Object.keys(localStorage).sort().join('|'); } catch (e) { return ''; } }); })();
 
   // ================================================================ where the pages live
-  ok(await count('[data-home-link="echo_valves"]') === 1 && await count('[data-home-link="echo_diastology"]') === 1 && await count('[data-home-link="echo_views"]') === 1 && await count('[data-home-link="echo_lab"]') === 1, 'the echo tile on the home page links the views, the lab, the valves and diastology');
+  await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]'); 
+  ok(await count('[data-home-link="echo_valves"]') === 1 && await count('[data-home-link="echo_diastology"]') === 1 && await count('[data-home-link="echo_views"]') === 1 && await count('[data-home-link="echo_lab"]') === 1, 'the echo tile on the critical care side links the views, the lab, the valves and diastology');
+  await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home]'); 
   ok(await count('[data-home-lab="echo_values"]') === 1 && await count('[data-home-lab="echo_diastology"]') === 1 && await count('[data-home-lab="echo_valves"]') === 1 && await count('[data-home-lab="echo_veins"]') === 1, 'and the four tools are listed among the labs');
   await page.click('[data-home-lab="echo_valves"]'); await page.waitForSelector('[data-ev-valves]');
   ok(await topic() === 'echo_valves' && await page.locator('#learn-cat').inputValue() === 'echo', 'a chip opens its page in the echo area');

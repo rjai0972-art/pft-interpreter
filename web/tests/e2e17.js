@@ -22,14 +22,16 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ where it lives
   const AL = await page.evaluate(() => window.PFT_PROC.alias);
-  ok(/^35 topics$/.test(await D.txt('[data-home-tile="proc"] .ht-n')) && await D.count('[data-home-tile="proc"] [data-home-link="proc_rsi"]') === 1 && await D.count('[data-home-tile="proc"] [data-home-link="rsi_buddy"]') === 1 && await D.count('[data-home-lab="rsi_buddy"]') === 1 && await D.count('[data-home-lab="rsi_preox"]') === 1, 'home: Procedures has 32 pages, doors to intubation and the buddy, and two of its tools among the labs');
+  ok(await D.txt('[data-door="cc"] [data-door-step="airway"] [data-door-link="proc_g_airway"] .dl-n') === '4' && await D.count('[data-home-lab="rsi_buddy"]') === 1 && await D.count('[data-home-lab="rsi_preox"]') === 1, 'home: Airway is the first step of the critical care side, four pages, and two of its tools are among the labs');
   await D.type('#home-search', 'succinylcholine'); const h1 = await D.count('[data-home-hit="rsi_nmb"]');
   await D.type('#home-search', 'MACOCHA'); const h2 = await D.count('[data-home-hit="rsi_assess"]');
   await D.type('#home-search', 'hyperangulated'); const h3 = await D.count('[data-home-hit="rsi_tube"]');
   await D.type('#home-search', 'breath stacking'); const h4 = await D.count('[data-home-hit="rsi_special"]');
   ok(h1 === 1 && h2 === 1 && h3 === 1 && h4 === 1, 'search finds the pages by a drug, a score, a blade, and a line inside the situation chooser');
   await D.type('#home-search', '');
-  await page.click('[data-home-tile="proc"] [data-home-link="proc_rsi"]'); await page.waitForSelector('.learn-body[data-topic="proc_rsi"]');
+  await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]');
+  ok(/^4 pages$/.test(await D.txt('[data-home-tile="proc_g_airway"] .ht-n')) && await D.count('[data-home-tile="proc_g_airway"] [data-home-link="proc_rsi"]') === 1 && await D.count('[data-home-tile="proc_g_airway"] [data-home-link="rsi_buddy"]') === 1, 'the side page: an Airway tile with doors to intubation and the buddy');
+  await page.click('[data-home-tile="proc_g_airway"] [data-home-link="proc_rsi"]'); await page.waitForSelector('.learn-body[data-topic="proc_rsi"]');
   ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await D.count('#learn-nav .ln-group') === 9 && await D.count('#learn-nav .ln-btn[data-topic^="rsi_"]') === 1 && (await page.$$eval('#learn-nav .ln-group', a => a.map(g => g.querySelectorAll('.ln-btn').length).join())) === '1,6,5,3,6,4,3,4,3', 'the door opens the intubation page; the rail has eight groups and one RSI entry, the buddy');
   ok(IDS.length === 12 && IDS.every(id => AL[id]) && (await page.$$eval('.learn-body details.edu-sec', a => a.map(d => d.getAttribute('data-sec')).join())) === 'means,assess,preox,haemo,plan,induct,nmb,dose,tube,confirm,fail,special,trials,check,sheet', 'the twelve old pages are aliases, and the page has fifteen sections in the order of the sequence');
 

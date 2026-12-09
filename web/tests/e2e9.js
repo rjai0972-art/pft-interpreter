@@ -152,8 +152,10 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ---- the index, the home and the old lab
   await page.goto(FILE); await page.waitForSelector('[data-home]');
-  ok(await page.$$eval('[data-home-tile="hl"]', s => s.length) === 1, 'the home tile');
-  ok(await page.$$eval('[data-home] button', els => els.some(e => /Campbell/.test(e.textContent))), 'the home links to the Campbell diagram');
+  ok(await page.$$eval('[data-door="cc"] [data-door-step="breathing"] [data-door-link="hl"]', s => s.length) === 1, 'home: the area is on the Breathing step of the critical care side');
+  await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]');
+  ok(await page.$$eval('[data-home-tile="hl"]', s => s.length) === 1, 'the tile on the side’s page');
+  ok(await page.$$eval('[data-home-tile="hl"] button', els => els.some(e => /Campbell/.test(e.textContent))), 'which links to the Campbell diagram');
   await page.click('[data-home-tile="hl"]'); await page.waitForTimeout(400);
   ok(await page.$$eval('.learn-nav', s => s.length) === 1 && await page.$eval('#learn-cat', e => e.value) === 'hl', 'the tile opens the area');
   await boot('heartlung', '[data-hl-reads]');

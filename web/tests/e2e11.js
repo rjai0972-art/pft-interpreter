@@ -182,7 +182,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await page.$$eval('[data-hemolab] path', ps => ps.length > 3 && ps.every(p => !/NaN/.test(p.getAttribute('d') || ''))), 'the Swan–Ganz lab draws its traces without a hole');
 
   // ================================================================ home, phone, dark
-  await home();
+  await home(); await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]');
   ok(/Fix the line/.test(await txt('[data-home-tile="monitor"]')) && /Line insertion/.test(await txt('[data-home-tile="monitor"]')), 'the monitoring tile points at the new topics');
   await page.locator('[data-home-tile="monitor"] [data-home-link]', { hasText: 'Fix the line' }).click(); await page.waitForSelector('[data-ln-fix]');
   ok(true, 'and its link opens the lab');

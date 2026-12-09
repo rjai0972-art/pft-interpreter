@@ -151,9 +151,10 @@ function showAbout() {
     type: 'info',
     title: 'About PulmCrit Daddy',
     message: 'PulmCrit Daddy ' + app.getVersion(),
-    detail: 'Pulmonary and critical care, in one place: PFT interpretation (ERS/ATS 2022 z-score / LLN, Annals ATS 2025 phrasing, ' +
-      'GLI reference equations), a Learn section with anatomy, physiology, bronchoscopy, mechanical ventilation, ECMO, haemodynamics, ' +
-      'the ECG and lung nodules, and interactive labs and scenarios.\n\nRuns fully offline. Formerly PFT Interpreter.',
+    detail: 'An approach to pulmonary and critical care medicine, in two sides. Pulmonary: respiratory physiology, PFT interpretation ' +
+      '(ERS/ATS 2022 z-score / LLN, Annals ATS 2025 phrasing, GLI reference equations), anatomy and CT, nodules and screening, ' +
+      'bronchoscopy and the pleura. Critical care: the airway, mechanical ventilation, haemodynamics, monitoring, echo, the ECG, ' +
+      'infusions, ECMO and bedside procedures. Interactive labs, scenarios and calculators throughout.\n\nRuns fully offline. Formerly PFT Interpreter.',
     buttons: ['OK']
   }).catch(function () { /* ignore */ });
 }

@@ -30,7 +30,7 @@ function unitPrefs() { const u = prefGet('pft.units.v1'); const out = {}; if (u 
 let S = freshState();
 let R = P.interpret(S);
 let step = 'ctx';            // the section the page was last asked to show (for scrolling and the running report)
-let mode = 'home';           // 'home' | 'case' | 'learn' | 'bank'
+let mode = 'home';           // 'home' | 'side' (a side's own page; sideId says which) | 'case' | 'learn' | 'bank'
 let learnTopic = 'basics', learnTerm = '', learnIndex = false;   // learnIndex: show the area's list of topics, not a topic
 let widgets = [];            // paint callbacks for the currently rendered step
 let toastTimer = null, newTimer = null, newArmed = false;
@@ -157,13 +157,15 @@ function sync() {
   renderSteps(); renderHeaderChip(); renderViews();
 }
 function renderViews() {
-  document.querySelectorAll('.vw').forEach(b => { if (b.getAttribute('data-view') === mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  document.querySelectorAll('.tb').forEach(b => { if (b.getAttribute('data-tab') === mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  document.documentElement.setAttribute('data-mode', mode);
+  const sn = sideNow(), on = (v) => v === mode || (!!sn && v === sn);   // the header marks the side a page is on; the tool bar marks the page
+  document.querySelectorAll('.vw').forEach(b => { if (on(b.getAttribute('data-view'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.tb').forEach(b => { if (on(b.getAttribute('data-tab'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.documentElement.setAttribute('data-mode', mode); document.documentElement.setAttribute('data-side', sn || '');
   const n = $('bank-n'); if (n) { const c = bankCount(); n.textContent = c ? String(c) : ''; n.hidden = !c; }
 }
 function setMode(m, opts) {
   mode = m; opts = opts || {};
+  if (m === 'side' && SIDES[opts.side]) sideId = opts.side;
   if (m === 'learn' && opts.topic) { const al = ((window.PFT_PROC || {}).alias || {})[opts.topic]; if (al) opts = Object.assign({}, opts, { topic: al[0], term: opts.term || al[1] }); }   // a page that became a section of another
   if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; learnIndex = !!opts.index; if (!learnIndex) rememberVisit(learnTopic); }
   render(); window.scrollTo(0, 0);
@@ -1206,24 +1208,136 @@ function wireTheme() {
   });
 }
 
+
+/* ------------------------------------------------------------------ where the reader has been (v8.18)
+   Every place shown (home, a side, the interpreter, the case bank, a Learn page, an area's list) is an entry in NAV. Going
+   somewhere new adds an entry and, where the browser allows it, a history entry with it, so the browser's own Back, an edge
+   or trackpad swipe, the Back button here and a swipe to the right on the page all walk the same list. Coming back restores
+   the scroll position. Nothing is stored: a reload starts a new list at home. */
+const NAV = { stack: [], idx: -1, n: 0, moves: 0, sid: Math.random().toString(36).slice(2), hist: true, applying: false, y0: 0, popAt: 0 };
+function navHere() {
+  const e = { mode: mode, y: 0 }; if (mode === 'learn') { e.topic = learnTopic; e.index = learnIndex; } if (mode === 'side') e.side = sideId;
+  e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
+}
+function navTitle(e) {
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank';
+  const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
+}
+function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
+/* called at the end of every render: a new place becomes a new entry */
+function navSync() {
+  const here = navHere(), cur = NAV.stack[NAV.idx];
+  if (NAV.applying || (cur && cur.key === here.key)) { navPaint(); return; }
+  if (cur) cur.y = NAV.y0;
+  here.n = ++NAV.n; NAV.moves++; NAV.stack.length = NAV.idx + 1; NAV.stack.push(here); NAV.idx = NAV.stack.length - 1;
+  if (NAV.hist) { try { const st = { pcd: here.n, s: NAV.sid }; if (NAV.idx === 0) window.history.replaceState(st, ''); else window.history.pushState(st, ''); } catch (err) { NAV.hist = false; } }
+  navPaint();
+}
+function navApply(i) {
+  const e = NAV.stack[i]; if (!e) return; NAV.idx = i; NAV.moves++; NAV.applying = true;
+  try { if (e.mode === 'learn') setMode('learn', { topic: e.topic, index: e.index }); else if (e.mode === 'side') setMode('side', { side: e.side }); else setMode(e.mode); } finally { NAV.applying = false; }
+  const y = e.y || 0; if (y) { window.scrollTo(0, y); requestAnimationFrame(() => { if (NAV.stack[NAV.idx] === e) window.scrollTo(0, y); }); }
+  navPaint();
+}
+/* back (-1) or forward (+1). Through the browser's history when it is keeping step, so the two never disagree; directly otherwise. */
+function navGo(d) {
+  if (!navCan(d)) return false;
+  const was = NAV.idx, moves = NAV.moves, cur = NAV.stack[was]; if (cur) cur.y = window.scrollY;
+  if (NAV.hist) {
+    try { window.history.go(d); } catch (err) { NAV.hist = false; }
+    if (NAV.hist) { setTimeout(() => { if (NAV.moves === moves) { NAV.hist = false; navApply(was + d); } }, 400); return true; }   // nothing has moved, so the browser did not answer: walk the list ourselves from now on
+  }
+  navApply(was + d); return true;
+}
+function navPaint() {
+  const prev = NAV.stack[NAV.idx - 1], label = prev ? 'Back to ' + navTitle(prev) : 'Back';
+  document.querySelectorAll('[data-nav-back]').forEach(b => { b.disabled = !prev; b.setAttribute('aria-label', label); b.title = label; });
+  document.documentElement.setAttribute('data-can-back', String(!!prev));
+}
+/* a swipe to the right goes back. Not from inside anything that scrolls or drags sideways, and not from the very edge of the
+   screen, which belongs to the browser's own gesture. */
+function swipeBlocked(el) {
+  for (let n = el; n && n !== document.body && n.nodeType === 1; n = n.parentNode) {
+    const tag = n.tagName ? n.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'canvas' || tag === 'svg' || tag === 'video' || n.isContentEditable || (n.hasAttribute && n.hasAttribute('data-noswipe'))) return true;
+    if (n.scrollWidth > n.clientWidth + 4) { const ox = window.getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+  }
+  return false;
+}
+function wireNav() {
+  try { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch (err) { /* not everywhere */ }
+  window.addEventListener('popstate', (ev) => {
+    const st = ev.state; if (!st || st.s !== NAV.sid) return;
+    const i = NAV.stack.findIndex(e => e.n === st.pcd); if (i < 0 || i === NAV.idx) return;
+    const cur = NAV.stack[NAV.idx]; if (cur) cur.y = window.scrollY;
+    NAV.popAt = Date.now(); navApply(i);
+  });
+  document.querySelectorAll('[data-nav-back]').forEach(b => b.addEventListener('click', () => navGo(-1)));
+  /* the gesture */
+  const hint = h('div', { class: 'swipe-back', id: 'swipe-back', 'aria-hidden': 'true' }, [h('span', { text: '‹' })]); document.body.appendChild(hint);
+  let sw = null; const NEED = 84, end = () => { sw = null; hint.classList.remove('on', 'go'); hint.style.transform = ''; };
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || !navCan(-1)) { sw = null; return; }
+    const t = e.touches[0]; if (t.clientX < 18 || swipeBlocked(e.target)) { sw = null; return; }
+    sw = { x: t.clientX, y: t.clientY, t: e.timeStamp, at: Date.now(), ok: null };   // the event's own clock times the gesture, so a busy page does not make a quick swipe look slow
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!sw) return; if (e.touches.length !== 1) { end(); return; }
+    const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+    if (sw.ok === null && (Math.abs(dx) > 14 || Math.abs(dy) > 14)) sw.ok = dx > 0 && Math.abs(dx) > 1.8 * Math.abs(dy);   // decided once: a mostly horizontal move to the right
+    if (sw.ok === false) { end(); return; }
+    if (sw.ok) { hint.classList.add('on'); hint.classList.toggle('go', dx >= NEED); hint.style.transform = 'translate(' + Math.min(64, Math.max(0, dx * 0.6)) + 'px, -50%)'; }
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, ok = sw.ok && dx >= NEED && Math.abs(dy) < 90 && e.timeStamp - sw.t < 900, since = sw.at; end();
+    if (ok && NAV.popAt < since) navGo(-1);   // unless the browser's own gesture has already gone back
+  }, { passive: true });
+  document.addEventListener('touchcancel', end, { passive: true });
+  /* the desktop app has no browser around it: give it the usual keys and the mouse's back button */
+  if (/Electron/i.test(window.navigator.userAgent || '')) {
+    document.addEventListener('keydown', (e) => { const back = (e.altKey && e.key === 'ArrowLeft') || (e.metaKey && e.key === '['), fwd = (e.altKey && e.key === 'ArrowRight') || (e.metaKey && e.key === ']');
+      if ((back || fwd) && !/^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '')) { e.preventDefault(); navGo(back ? -1 : 1); } });
+    window.addEventListener('mouseup', (e) => { if (e.button === 3 || e.button === 4) { e.preventDefault(); navGo(e.button === 3 ? -1 : 1); } });
+    /* and the two-finger swipe of a trackpad, which a browser would have turned into Back by itself */
+    let wx = 0, wt = 0, lock = 0;
+    window.addEventListener('wheel', (e) => { const now = Date.now(); if (now < lock) return; if (now - wt > 240) wx = 0; wt = now;
+      if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX) || swipeBlocked(e.target)) { wx = 0; return; }
+      wx += e.deltaX; if (Math.abs(wx) >= 180) { const d = wx < 0 ? -1 : 1; wx = 0; lock = now + 900; navGo(d); } }, { passive: true });
+  }
+}
+/* the interpreter and its case bank are one tool on the pulmonary side: a bar says where they sit and switches between them */
+function toolBar() {
+  const n = bankCount();
+  return h('div', { class: 'toolbar', 'data-toolbar': mode }, [
+    h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, [h('button', { type: 'button', class: 'lnk', 'data-crumb-side': 'pulm', text: 'Pulmonary', onclick: () => setMode('side', { side: 'pulm' }) }), h('span', { 'aria-hidden': 'true', text: '›' }), h('span', { class: 'tb-step', text: 'Function' }), h('span', { 'aria-hidden': 'true', text: '›' }), h('b', { text: 'PFT interpreter' })]),
+    h('div', { class: 'views sub', role: 'group', 'aria-label': 'PFT interpreter' }, [
+      h('button', { type: 'button', class: 'vw', 'data-view': 'case', text: 'Interpret', onclick: () => setMode('case') }),
+      h('button', { type: 'button', class: 'vw', 'data-view': 'bank', onclick: () => setMode('bank') }, ['Case bank', h('span', { class: 'bn', id: 'bank-n', hidden: n ? null : '', text: n ? String(n) : '' })])])]);
+}
+
 /* ---------------------------------------------------------------- dispatcher */
 function render() {
   if (!stepList().some(x => x.id === step)) step = 'ctx';
   closePop();
   widgets = [];
+  NAV.y0 = window.scrollY;   // where the page being replaced was scrolled to
   const main = $('main'); main.textContent = '';
-  if (mode === 'home') stepHome();
+  if (mode === 'home') { lastSide = null; stepHome(); }
+  else if (mode === 'side') stepSide();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
+    main.appendChild(toolBar());
     main.appendChild(topCard());
     P.TESTS.forEach(t => { if (S.tests[t.key] && !t.hidden) main.appendChild(testSection(t.key)); });
     if (!P.TESTS.some(t => S.tests[t.key] && !t.hidden)) main.appendChild(h('p', { class: 'fine empty-page', text: 'Tap the tests that were performed, or pick a quick set.' }));
   }
+  const sn = sideNow(); if (sn) lastSide = sn;
   renderPreview();
   sync();
   measureSteps();
   fitPreview();
+  navSync();
 }
 
 /* ------------------------------------------------------------------ new case */
@@ -1249,12 +1363,10 @@ function wireHeader() {
   });
   const brand = document.querySelector('.brand');
   if (brand) { brand.setAttribute('role', 'link'); brand.setAttribute('tabindex', '0'); brand.title = 'Home'; brand.addEventListener('click', () => setMode('home')); brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('home'); } }); }
-  document.querySelectorAll('.vw').forEach(v => v.addEventListener('click', () => {
-    const m = v.getAttribute('data-view');
-    if (m === 'case') { mode = 'case'; render(); window.scrollTo(0, 0); const mm = $('main'); if (mm) mm.focus({ preventScroll: true }); }
-    else setMode(m, m === 'learn' ? { topic: learnTopic } : {});
-  }));
-  document.querySelectorAll('.tb').forEach(t => t.addEventListener('click', () => { const v = document.querySelector('.vw[data-view="' + t.getAttribute('data-tab') + '"]'); if (v) v.click(); }));
+  const openView = (v) => { if (SIDES[v]) setMode('side', { side: v }); else setMode(v); };
+  document.querySelectorAll('header.top .vw').forEach(v => v.addEventListener('click', () => openView(v.getAttribute('data-view'))));
+  document.querySelectorAll('.tb[data-tab]').forEach(t => { if (!t.hasAttribute('data-nav-back')) t.addEventListener('click', () => openView(t.getAttribute('data-tab'))); });
+  wireNav();
   const find = $('find'); if (find) find.addEventListener('click', () => { if (mode !== 'home') setMode('home'); const q = $('home-search'); if (q) { q.focus(); q.select(); } });
   wireTheme();
 }
