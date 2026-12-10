@@ -3297,6 +3297,41 @@ body.has-pop { overflow: hidden; }
 .swipe-back.on { opacity: 0.9; } .swipe-back.go { opacity: 1; background: var(--brand); color: var(--brand-ink); }
 @media print { .swipe-back, .flow, .toolbar { display: none !important; } }
 
+/* ------------------------------------------------------------------ v8.19: the sedation recorder asks for reassessment */
+.sr-due { display: grid; gap: 8px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); scroll-margin-top: 96px; }
+.sr-due[data-alert="due"] { border-color: var(--c-mod); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-mod) 35%, transparent); }
+.sr-due[data-alert="over"] { border-color: var(--c-sev); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-sev) 40%, transparent); }
+.sr-alert { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--c-mod-bg); border-left: 5px solid var(--c-mod); min-width: 0; color: var(--ink); }
+.sr-alert.over { background: var(--c-sev-bg); border-left-color: var(--c-sev); animation: sr-pulse 1.6s ease-in-out infinite; }
+@keyframes sr-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-sev) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .sr-alert.over { animation: none; } }
+.sr-al-h { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; min-width: 0; } .sr-al-h b { font-size: 16.5px; letter-spacing: -0.005em; } .sr-al-h .fine { font-size: 12px; }
+.learn-body .sr-fig ul.sr-al-list, .learn-body .sr-fig ul.sr-next, .sr-al-list, .sr-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; min-width: 0; }
+.learn-body .sr-fig .sr-al-list li, .sr-al-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; font-size: 14px; line-height: 1.35; margin: 0; padding: 0; }
+.sr-al-l { min-width: 0; overflow-wrap: anywhere; } .sr-al-list time { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.sr-al-list li[data-state="over"] time { color: var(--c-sev); } .sr-al-list em { grid-column: 1 / -1; font-style: normal; font-size: 12.5px; color: var(--ink-2); }
+.sr-al-act { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; } .sr-al-act .ck-lab { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sr-qd { gap: 5px; } .sr-rec .sr-qd .ch { font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-color: var(--ink); background: var(--surface); color: var(--ink); }
+.learn-body .sr-fig .sr-next li, .sr-next li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; align-items: baseline; font-size: 13.5px; margin: 0; padding: 0; }
+.sr-nx-n { font-weight: 600; min-width: 0; overflow-wrap: anywhere; } .sr-nx-w { color: var(--ink-2); font-size: 12.5px; min-width: 0; } .sr-next li > b { font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr-bar { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; } .sr-bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+.learn-body .sr-fig .sr-next li.sr-nx-more, .sr-next li.sr-nx-more { display: block; color: var(--muted); font-size: 12px; }
+.learn-body .pr-fig p.sr-watch, .learn-body .pr-fig p.sr-stale, .sr-watch, .sr-stale { margin: 0; font-size: 13px; line-height: 1.4; padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--line-strong); color: var(--ink); }
+.sr-due-foot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; min-width: 0; } .sr-due-foot .fine { font-size: 12.5px; min-width: 0; flex: 1 1 200px; }
+.sr-rec .sr-snd { font-size: 12.5px; flex: none; } .sr-rec .sr-snd[aria-pressed="false"] { border-style: dashed; color: var(--muted); }
+.learn-body .pr-fig p.sr-hold, .sr-hold { margin: 0; padding: 7px 10px; border-radius: 8px; border-left: 4px solid var(--accent); background: var(--bg); font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.learn-body .pr-fig p.sr-hold[data-sr-hold="due"], .sr-hold[data-sr-hold="due"] { border-left-color: var(--c-sev); background: var(--c-sev-bg); } .sr-hold[data-sr-hold="late"] { font-weight: 500; } .learn-body .pr-fig p.sr-hold[data-sr-hold=""], .sr-hold[data-sr-hold=""] { font-weight: 400; color: var(--ink-2); border-left-color: var(--line-strong); }
+.sr-vit .ck-in.need { border-color: var(--c-mod); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-mod) 32%, transparent); }
+.sr-strip[data-alert] { cursor: default; } .sr-strip[data-alert="due"], .sr-strip[data-alert="over"] { cursor: pointer; }
+.sr-txt .sr-ck { display: block; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; } .sr-txt .sr-ck.warn { color: var(--c-mod); font-weight: 600; } .sr-txt .sr-ck.bad { color: var(--c-sev); font-weight: 600; }
+.sed-alert { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; width: max-content; max-width: min(640px, calc(100vw - 24px)); padding: 10px 14px; border-radius: 14px; background: var(--c-mod-bg); color: var(--ink); border: 2px solid var(--c-mod); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.sed-alert[data-sed-alert="over"] { background: var(--c-sev-bg); border-color: var(--c-sev); } .sed-alert .sa-t { min-width: 0; overflow-wrap: anywhere; } .sed-alert .btn { background: var(--ink); border-color: var(--ink); color: var(--bg); flex: none; }
+@media (max-width: 759px) { .sed-alert { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 560px) { .sr-due { padding: 8px 10px; } .sr-rec .sr-qd .ch { padding: 9px 10px; } .sr-al-act .ck-lab { width: 100%; }
+  /* on a phone the strip keeps its two rows when a prompt is live: the last-dose row gives way to it, so nothing below jumps */
+  .sr-strip[data-alert="due"] .sr-cell.wide, .sr-strip[data-alert="over"] .sr-cell.wide { display: none; } }
+@media print { .sr-due, .sr-hold, .sed-alert { display: none !important; } }
+
 </style>
 </head>
 <body>
@@ -7724,7 +7759,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.18.0',
+  version: '8.19.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -19368,6 +19403,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ------------------------------------------------------------------ v8.17: procedural sedation, part 1: the record (PFT_SED)
+   v8.19 adds reassessment: each dose starts a clock to its expected peak, and S.checks says what is due, overdue, done or missed.
    The engine behind the sedation recorder, modelled on the anaesthesia record: a pre-procedure assessment, then a time-stamped log
    of vital signs, drug doses, infusion changes, events and recovery scores, from which the totals, the chart, the warnings and the
    finished note are all derived. No DOM; node-testable. Times are epoch milliseconds, supplied by the caller.
@@ -19442,13 +19478,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
     if (o.depth && S.depth(o.depth)) out.depth = o.depth; if (!blank(o.o2)) out.o2 = String(o.o2).slice(0, 40);
     return out; };
   /* example action thresholds from the guide: reasons to stop dosing and reassess, not validated stop rules */
-  S.flags = function (e, base) { const f = []; if (!e || e.k !== 'vit') return f;
-    if (e.spo2 !== undefined && e.spo2 < 90) f.push('SpO₂ under 90%'); if (e.rr !== undefined && e.rr < 8) f.push('Respiratory rate under 8');
-    if (e.sbp !== undefined && e.sbp < 90) f.push('Systolic under 90'); const m = S.map(e.sbp, e.dbp); if (isFinite(m) && m < 65) f.push('MAP under 65');
-    if (e.hr !== undefined && e.hr < 50) f.push('Heart rate under 50');
-    if (e.co2 !== undefined && (e.co2 > 50 || (base && base.co2 !== undefined && Math.abs(e.co2 - base.co2) >= 10))) f.push(e.co2 > 50 ? 'EtCO₂ over 50' : 'EtCO₂ 10 or more from baseline');
-    if (e.depth && S.depth(e.depth).n >= 4) f.push('Unrousable');
+  /* each crossing as [the value to look at again, what the log says] */
+  S.flagList = function (e, base) { const f = []; if (!e || e.k !== 'vit') return f;
+    if (e.spo2 !== undefined && e.spo2 < 90) f.push(['spo2', 'SpO₂ under 90%']); if (e.rr !== undefined && e.rr < 8) f.push(['rr', 'Respiratory rate under 8']);
+    if (e.sbp !== undefined && e.sbp < 90) f.push(['sbp', 'Systolic under 90']); const m = S.map(e.sbp, e.dbp); if (isFinite(m) && m < 65) f.push(['sbp', 'MAP under 65']);
+    if (e.hr !== undefined && e.hr < 50) f.push(['hr', 'Heart rate under 50']);
+    if (e.co2 !== undefined && (e.co2 > 50 || (base && base.co2 !== undefined && Math.abs(e.co2 - base.co2) >= 10))) f.push(['co2', e.co2 > 50 ? 'EtCO₂ over 50' : 'EtCO₂ 10 or more from baseline']);
+    if (e.depth && S.depth(e.depth).n >= 4) f.push(['depth', 'Unrousable']);
     return f; };
+  S.flags = (e, base) => S.flagList(e, base).map(x => x[1]);
 
   /* the log stays in time order; add returns the entry's new index */
   S.add = function (rec, e, t) { e = Object.assign({}, e, { t: t }); if (rec.t0 === null || t < rec.t0) rec.t0 = rec.t0 === null ? t : Math.min(rec.t0, t);
@@ -19463,7 +19501,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   const SED = { sed: 1, analg: 1 };
   /* everything the summary panel, the note and the chart need */
   S.summary = function (rec) {
-    const L = rec.log, vit = L.filter(e => e.k === 'vit'), drugs = L.filter(e => e.k === 'drug'), evs = L.filter(e => e.k === 'ev'), o = { n: L.length, vitN: vit.length };
+    const L = rec.log, vit = L.filter(e => e.k === 'vit'), drugs = L.filter(e => e.k === 'drug'), evs = L.filter(e => e.k === 'ev'), sets = vit.filter(e => S.hasNum(e)), o = { n: L.length, vitN: vit.length, setN: sets.length, lookN: vit.length - sets.length };
     o.start = rec.t0; o.last = L.length ? L[L.length - 1].t : null;
     const firstSed = L.filter(e => (e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]) || (e.k === 'inf' && e.rate > 0))[0];
     const ps = evs.filter(e => e.id === 'start')[0], pe = evs.filter(e => e.id === 'end').slice(-1)[0];
@@ -19484,19 +19522,109 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
     o.airway = evs.filter(e => e.cls === 'airway'); o.adverse = evs.filter(e => e.cls === 'adverse');
     o.reversal = drugs.filter(e => S.drug(e.id) && S.drug(e.id).cls === 'rev');
     /* the longest stretch without recorded vital signs between the first sedative and the end of sedation time (or the last entry) */
-    o.gapMin = null; if (o.sedStart !== null) { const end = o.sedEnd !== null && o.sedEnd > o.sedStart ? o.sedEnd : o.last, pts = [o.sedStart].concat(vit.filter(e => e.t > o.sedStart && e.t < end).map(e => e.t), [end]); let g = 0; for (let i = 1; i < pts.length; i++) g = Math.max(g, pts[i] - pts[i - 1]); o.gapMin = r1(g / 60000); }
+    o.gapMin = null; if (o.sedStart !== null) { const end = o.sedEnd !== null && o.sedEnd > o.sedStart ? o.sedEnd : o.last, pts = [o.sedStart].concat(sets.filter(e => e.t > o.sedStart && e.t < end).map(e => e.t), [end]); let g = 0; for (let i = 1; i < pts.length; i++) g = Math.max(g, pts[i] - pts[i - 1]); o.gapMin = r1(g / 60000); }
     o.flagged = vit.map(e => ({ t: e.t, flags: S.flags(e, o.base) })).filter(x => x.flags.length);
     const al = L.filter(e => e.k === 'ald').slice(-1)[0]; o.aldrete = al ? { t: al.t, score: al.score } : null;
     return o;
   };
-  /* what the clock strip shows: seconds since the last vitals and the last dose, and whether that dose can be judged yet */
-  S.since = function (rec, now) { const L = rec.log, v = L.filter(e => e.k === 'vit').slice(-1)[0], d = L.filter(e => e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]).slice(-1)[0], s = S.summary(rec);
+  /* ---- v8.19: reassessment ----
+     Each dose starts its own clock to the time its effect is expected to show, and the recorder asks for a look at that time; where a
+     second effect peaks later (breathing after fentanyl, the full reversal after flumazenil) it asks again. A look is a set of vital
+     signs, or the depth alone (the fentanyl breathing check wants a breathing value), recorded from shortly before the time asked.
+     Times are seconds after the dose was logged.
+     [due, key, short name, what is happening, what to look at, which recorded values count as the look, earliest second a look counts] */
+  const F_SED = ['depth', 'rr', 'co2', 'spo2'], F_RESP = ['rr', 'co2', 'spo2'], F_SBP = F_SED.concat(['sbp']), F_BP = ['sbp', 'hr'], F_DEX = ['hr', 'sbp', 'depth'], F_NUM = ['hr', 'sbp', 'spo2', 'rr', 'co2'];
+  const CK = (rows) => rows.map(r => ({ at: r[0], key: r[1], short: r[2], title: r[3], look: r[4], fields: r[5], from: r[6] === undefined ? Math.max(0, r[0] - 30) : r[6] }));
+  S.CHECKS = {
+    midaz: CK([[240, 'peak', 'peak check', 'can be judged now (sedation is reached at 3–5 min)', 'Depth, airway, breathing. Later if frail or the circulation is slow.', F_SED]]),
+    fent: CK([[180, 'peak', 'peak check', 'analgesia at its peak (3–5 min)', 'Comfort and breathing.', F_SED],
+      [480, 'resp', 'breathing check', 'breathing is most depressed now (5–15 min after the dose)', 'Respiratory rate, capnogram or saturation: a number, not the depth alone.', F_RESP, 300]]),
+    prop: CK([[120, 'peak', 'peak check', 'at its expected peak (about 2 min)', 'Airway, breathing, pressure, depth.', F_SBP]]),
+    remi: CK([[180, 'peak', 'peak check', 'at its expected peak (3–3.5 min)', 'Depth, airway, breathing.', F_SED]]),
+    ket: CK([[120, 'peak', 'peak check', 'can be judged now (it works within a minute)', 'Depth, airway, secretions, breathing.', F_SED]]),
+    etom: CK([[60, 'peak', 'peak check', 'can be judged now (onset within a minute; hypnosis lasts 3–5 min)', 'Depth, airway, breathing. Myoclonus is not light sedation.', F_SED]]),
+    nalox: CK([[120, 'resp', 'response check', 'should be working (onset within 2 min)', 'Breathing and rousability. Repeat every 2–3 min if not adequate.', F_SED]]),
+    flum: CK([[60, 'resp', 'response check', 'should be starting to work (onset 1–2 min)', 'Rousable? If not, the next 0.2 mg, to 1 mg in all.', F_SED],
+      [360, 'peak', 'peak check', 'at its peak (6–10 min)', 'Depth and breathing. Resedation is possible as it wears off.', F_SED, 300]]),
+    phen: CK([[120, 'bp', 'pressure check', 'pressure response due', 'Pressure and heart rate.', F_BP, 60]])
+  };
+  /* infusions: asked after a start or an increase */
+  S.INFCHECKS = {
+    propinf: CK([[300, 'peak', 'rate check', 'new rate at its effect (allow 3–5 min)', 'Depth, breathing, pressure before another change.', F_SBP, 180]]),
+    dexinf: CK([[600, 'onset', 'onset check', 'starting to work (onset 5–10 min)', 'Heart rate, pressure, depth.', F_DEX, 300],
+      [1200, 'peak', 'peak check', 'near its peak (15–30 min)', 'Heart rate, pressure, depth.', F_DEX, 900]])
+  };
+  const CK_END = CK([[0, 'end', 'scope-out check', 'the stimulus is gone', 'Depth and breathing: the same drug sedates more deeply once the stimulus stops.', F_SED, 0]])[0];
+  const CK_FLAG = CK([[120, 'flag', 'recheck', '', 'Record it again once you have acted.', [], 30]])[0];
+  /* seconds: a look more than LATE after it was asked for is late; prompts pause after STALE without an entry;
+     resedation is watched for WATCH after the last reversal dose; a set of vital signs is asked for every ROUTINE */
+  S.LATE = 120; S.STALE = 1800; S.WATCH = 7200; S.ROUTINE = 300;
+  S.hasNum = (e) => !!e && e.k === 'vit' && F_NUM.some(f => e[f] !== undefined);
+  const hasAny = (e, fields) => fields.some(f => e[f] !== undefined && e[f] !== '');
+
+  /* what the clock strip shows: seconds since the last set of vital signs and the last dose, and whether that dose can be judged yet.
+     A depth tapped on its own is a look, not a set: the 5-minute clock runs on entries that hold a number. */
+  S.since = function (rec, now) { const L = rec.log, v = L.filter(S.hasNum).slice(-1)[0], d = L.filter(e => e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]).slice(-1)[0], s = S.summary(rec);
     /* vital signs stay due through recovery: the stimulus ending is when respiratory depression shows */
     const active = s.sedStart !== null && !L.some(e => e.k === 'ev' && (e.id === 'recov' || e.id === 'handoff'));
     const out = { elapsed: rec.t0 === null ? null : Math.max(0, Math.round((now - rec.t0) / 1000)), vit: v ? Math.max(0, Math.round((now - v.t) / 1000)) : null, active: active };
-    out.vitDue = active && (out.vit === null ? now - s.sedStart > 60000 : out.vit >= 300);
+    /* due 5 min after the last set, but never sooner than a minute after the first sedative */
+    out.vitAt = !active ? null : v ? Math.max(v.t + S.ROUTINE * 1000, s.sedStart + 60000) : s.sedStart + 60000;
+    out.vitDue = active && now >= out.vitAt;
     if (d) { const dd = S.drug(d.id), sec = Math.max(0, Math.round((now - d.t) / 1000)); out.drug = { id: d.id, name: d.name, dose: d.dose, unit: d.unit, sec: sec, wait: dd.wait, ready: sec >= dd.wait, after: dd.after, late: dd.late && sec >= dd.wait && sec < dd.lateEnd ? dd.late : '' }; } else out.drug = null;
     return out; };
+
+  /* every reassessment the record calls for, and what became of it:
+     wait (not yet time) · due · over (more than 2 min past) · done · late · missed (the next dose or the handover came first) ·
+     redosed (the same drug was given again before the check fell due) · closed (handed over before it fell due) */
+  S.checks = function (rec, now) {
+    const L = rec.log, out = { list: [], open: [], due: [], next: null, alert: '', routine: null, watch: null, stale: false, idle: null, byVit: {}, bySrc: {}, stats: { n: 0, done: 0, late: 0, missed: 0, open: 0, redosed: 0, closed: 0 } };
+    if (!L.length) return out;
+    const sum = S.summary(rec), close = L.filter(e => e.k === 'ev' && (e.id === 'recov' || e.id === 'handoff'))[0] || null, items = [];
+    const mk = (kind, i, e, name, c, cls, n) => ({ id: kind + ':' + e.t + ':' + (e.id || '') + ':' + c.key + c.at, kind: kind, i: i, t: e.t, name: name, cls: cls || '', first: !n, key: c.key, short: c.short, title: c.title, look: c.look, fields: c.fields, at: c.at, due: e.t + c.at * 1000, from: e.t + c.from * 1000, state: '', doneAt: null, by: -1, lag: null, endAt: null });
+    L.forEach((e, i) => {
+      if (e.k === 'drug' && S.CHECKS[e.id]) S.CHECKS[e.id].forEach((c, n) => items.push(mk('drug', i, e, e.name + ' ' + trim(e.dose) + ' ' + e.unit, c, S.drug(e.id).cls, n)));
+      else if (e.k === 'inf' && S.INFCHECKS[e.id] && e.rate > 0) { let prev = null; for (let j = i - 1; j >= 0 && !prev; j--) if (L[j].k === 'inf' && L[j].id === e.id) prev = L[j];
+        if (!prev || e.rate > prev.rate) S.INFCHECKS[e.id].forEach((c, n) => items.push(mk('inf', i, e, e.name + ' ' + trim(e.rate) + ' ' + e.unit, c, 'sed', n))); }
+      else if (e.k === 'ev' && e.id === 'end' && sum.sedStart !== null && sum.sedStart <= e.t) items.push(mk('ev', i, e, 'Scope out', CK_END));
+      else if (e.k === 'vit' && sum.sedStart !== null && e.t >= sum.sedStart) { const fl = S.flagList(e, sum.base);
+        if (fl.length) items.push(mk('flag', i, e, 'Threshold crossed', Object.assign({}, CK_FLAG, { title: fl.map(x => x[1]).join(', '), fields: fl.map(x => x[0]).filter((f, k, a) => a.indexOf(f) === k) }))); }
+    });
+    /* two doses back-timed to the same minute would share an id: number the later ones */
+    const dup = {}; items.forEach(c => { dup[c.id] = (dup[c.id] || 0) + 1; if (dup[c.id] > 1) c.id += '#' + dup[c.id]; });
+    items.forEach(c => { let v = null, vi = -1, e2 = null; const same = c.kind === 'drug' || c.kind === 'inf';
+      for (let j = c.i + 1; j < L.length && !(v && (e2 || !same)); j++) { const e = L[j];
+        if (!v && e.k === 'vit' && e.t >= c.from && hasAny(e, c.fields)) { v = e; vi = j; }
+        if (!e2 && same && e.k === c.kind && e.id === L[c.i].id) e2 = e; }
+      const tv = v ? v.t : Infinity, t2 = e2 ? e2.t : Infinity, tc = close && close.t >= c.t ? close.t : Infinity;
+      if (v && tv <= t2 && tv <= tc) { c.doneAt = tv; c.by = vi; c.lag = Math.round((tv - c.due) / 1000); c.state = tv - c.due > S.LATE * 1000 ? 'late' : 'done'; (out.byVit[vi] = out.byVit[vi] || []).push(c); }
+      else if (e2 && t2 <= tc) { c.state = c.cls === 'rev' || t2 < c.due ? 'redosed' : 'missed'; c.endAt = t2; }
+      else if (tc < Infinity) { c.state = c.due <= tc ? 'missed' : 'closed'; c.endAt = tc; }
+      else c.state = now < c.due ? 'wait' : now - c.due < S.LATE * 1000 ? 'due' : 'over';
+      (out.bySrc[c.i] = out.bySrc[c.i] || []).push(c); });
+    items.sort((a, b) => a.due - b.due || a.i - b.i);
+    const st = out.stats; items.forEach(c => { if (st[c.state] !== undefined) st[c.state]++; else st.open++; }); st.n = st.done + st.late + st.missed; out.list = items;
+    /* the standing request: a set of vital signs every 5 min from the first sedative to recovery or handover */
+    if (sum.sedStart !== null && !close) { const lv = L.filter(S.hasNum).slice(-1)[0] || null, due = lv ? Math.max(lv.t + S.ROUTINE * 1000, sum.sedStart + 60000) : sum.sedStart + 60000;
+      out.routine = { id: 'routine:' + due, kind: 'routine', i: -1, t: lv ? lv.t : sum.sedStart, name: 'Vital signs', cls: '', key: 'routine', short: 'next set', title: lv ? '5 min since the last set' : 'none recorded since the first sedative',
+        look: 'Pressure, heart rate, saturation, breathing, depth.', fields: F_NUM, at: S.ROUTINE, due: due, from: due, state: now < due ? 'wait' : now - due < S.LATE * 1000 ? 'due' : 'over', doneAt: null, by: -1, lag: null, endAt: null }; }
+    out.open = items.filter(c => c.state === 'wait' || c.state === 'due' || c.state === 'over').concat(out.routine ? [out.routine] : []).sort((a, b) => a.due - b.due);
+    out.idle = Math.max(0, Math.round((now - L[L.length - 1].t) / 1000)); out.stale = out.open.length > 0 && out.idle > S.STALE;
+    out.due = out.open.filter(c => c.state !== 'wait'); out.next = out.open.filter(c => c.state === 'wait')[0] || null;
+    out.alert = out.stale ? '' : out.due.some(c => c.state === 'over') ? 'over' : out.due.length ? 'due' : '';
+    const rv = sum.reversal.slice(-1)[0]; if (rv) out.watch = { t: rv.t, until: rv.t + S.WATCH * 1000, on: now < rv.t + S.WATCH * 1000, names: sum.reversal.map(e => e.name.toLowerCase()).filter((n, k, a) => a.indexOf(n) === k) };
+    return out;
+  };
+  S.checkWhat = (c) => (c.kind === 'flag' ? 'threshold crossing at ' + S.clock(c.t) : c.kind === 'ev' ? 'scope out at ' + S.clock(c.t) : c.name.toLowerCase() + ' given ' + S.clock(c.t));
+  /* one sentence for the note, as things stood at the last entry */
+  S.checkNote = function (rec) { if (!rec.log.length) return ''; const k = S.checks(rec, rec.log[rec.log.length - 1].t), C = S.clock;
+    const late = k.list.filter(c => c.state === 'late'), miss = k.list.filter(c => c.state === 'missed' || c.state === 'over'), done = k.stats.done, n = done + late.length + miss.length; if (!n) return '';
+    return 'Reassessment: ' + n + ' timed ' + (n === 1 ? 'check' : 'checks') + ' (dose peaks, rate changes, threshold crossings, scope out); ' + done + ' recorded within 2 min' +
+      (late.length ? '; ' + late.length + ' later (' + late.map(c => S.checkWhat(c) + ', recorded ' + C(c.doneAt)).join('; ') + ')' : '') +
+      (miss.length ? '; ' + miss.length + ' not recorded (' + miss.map(c => S.checkWhat(c) + ', ' + c.short + ' due ' + C(c.due)).join('; ') + ')' : '') + '.'; };
+  /* the reference table on the recorder's page is built from the same numbers the prompts use */
+  S.checkRows = function () { const row = (name, cs) => [name, cs.map(c => S.mmss(c.at)).join(' and '), cs.map(c => c.title.replace(/^./, x => x.toUpperCase()) + '. ' + c.look).join(' ')];
+    return S.DRUGS.filter(d => S.CHECKS[d.id]).map(d => row(d.name, S.CHECKS[d.id])).concat(S.INF.filter(d => S.INFCHECKS[d.id]).map(d => row(d.name + ', started or raised', S.INFCHECKS[d.id]))); };
 
   /* ---- text ---- */
   S.clock = (t) => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
@@ -19518,20 +19646,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
     if (!s.totals.length && !s.rates.length) out.push('  none recorded');
     s.totals.forEach(x => out.push('  ' + x.name + ' ' + trim(x.total) + ' ' + x.unit + ' total' + (x.perKg !== null ? ' (' + trim(x.perKg) + ' ' + x.unit + '/kg)' : '') + ': ' + x.doses.map(d => trim(d[1]) + ' at ' + C(d[0])).join(', ')));
     s.rates.forEach(e => out.push('  ' + C(e.t) + ' ' + S.line(e) + (e.rate > 0 && isFinite(S.mlh(e.id, e.rate, p.kg)) ? ' (' + S.mlh(e.id, e.rate, p.kg) + ' mL/h)' : '')));
-    out.push(''); out.push('Vital signs (' + s.vitN + ' sets' + (s.gapMin !== null ? '; longest interval while sedated ' + s.gapMin + ' min' : '') + '):');
+    out.push(''); out.push('Vital signs (' + s.setN + (s.setN === 1 ? ' set' : ' sets') + (s.lookN ? ' and ' + s.lookN + (s.lookN === 1 ? ' depth check' : ' depth checks') : '') + (s.gapMin !== null ? '; longest interval while sedated ' + s.gapMin + ' min' : '') + '):');
     L.filter(e => e.k === 'vit').forEach(e => out.push('  ' + C(e.t) + '  ' + S.vitLine(e)));
     const ext = [s.low.spo2 !== null ? 'lowest SpO2 ' + s.low.spo2 + '%' : '', s.low.sbp !== null ? 'lowest systolic ' + s.low.sbp : '', s.low.map !== null ? 'lowest MAP ' + s.low.map : '', s.high.co2 !== null ? 'highest EtCO2 ' + s.high.co2 : '', s.deepest ? 'deepest level ' + S.depth(s.deepest).short : ''].filter(Boolean);
     if (ext.length) out.push('  ' + ext.join('; ').replace(/^./, c => c.toUpperCase()) + '.');
     const evs = L.filter(e => e.k === 'ev' || e.k === 'ald');
     if (evs.length) { out.push(''); out.push('Events:'); evs.forEach(e => out.push('  ' + C(e.t) + '  ' + S.line(e))); }
     out.push('');
+    const ckn = S.checkNote(rec), ckw = S.checks(rec, s.last).watch; if (ckn) out.push(ckn);
     out.push('Airway interventions: ' + (s.airway.length ? s.airway.map(e => e.label.toLowerCase()).join(', ') : 'none recorded') + '.');
     out.push('Adverse events: ' + (s.adverse.length ? s.adverse.map(e => e.label.toLowerCase()).join(', ') : 'none recorded') + '.' + (s.reversal.length ? ' Reversal given: ' + s.reversal.map(e => e.name.toLowerCase() + ' ' + trim(e.dose) + ' ' + e.unit).join(', ') + '.' : ''));
+    if (ckw) out.push('Reversal watch: observe for resedation until ' + C(ckw.until) + ', 2 h after the last reversal dose at ' + C(ckw.t) + '.');
     out.push('Recovery: ' + (s.aldrete ? 'Aldrete ' + s.aldrete.score + '/10 at ' + C(s.aldrete.t) : 'score not recorded') + '.');
     return out.join('\n');
   };
-  S.csv = function (rec) { const q = (x) => '"' + String(x === undefined || x === null ? '' : x).replace(/"/g, '""') + '"', rows = [['time', 'minutes', 'type', 'entry', 'hr', 'sbp', 'dbp', 'map', 'spo2', 'rr', 'etco2', 'depth', 'drug', 'dose', 'unit']];
-    rec.log.forEach(e => rows.push([S.clock(e.t), r1((e.t - rec.t0) / 60000), e.k, S.line(e), e.hr, e.sbp, e.dbp, e.k === 'vit' && isFinite(S.map(e.sbp, e.dbp)) ? S.map(e.sbp, e.dbp) : '', e.spo2, e.rr, e.co2, e.depth || '', e.k === 'drug' || e.k === 'inf' ? e.name : '', e.k === 'drug' ? e.dose : e.k === 'inf' ? e.rate : '', e.k === 'drug' || e.k === 'inf' ? e.unit : '']));
+  S.csv = function (rec) { const q = (x) => '"' + String(x === undefined || x === null ? '' : x).replace(/"/g, '""') + '"', rows = [['time', 'minutes', 'type', 'entry', 'hr', 'sbp', 'dbp', 'map', 'spo2', 'rr', 'etco2', 'depth', 'drug', 'dose', 'unit', 'reassessment']], by = rec.log.length ? S.checks(rec, rec.log[rec.log.length - 1].t).byVit : {};
+    rec.log.forEach((e, i) => rows.push([S.clock(e.t), r1((e.t - rec.t0) / 60000), e.k, S.line(e), e.hr, e.sbp, e.dbp, e.k === 'vit' && isFinite(S.map(e.sbp, e.dbp)) ? S.map(e.sbp, e.dbp) : '', e.spo2, e.rr, e.co2, e.depth || '', e.k === 'drug' || e.k === 'inf' ? e.name : '', e.k === 'drug' ? e.dose : e.k === 'inf' ? e.rate : '', e.k === 'drug' || e.k === 'inf' ? e.unit : '',
+      (by[i] || []).map(c => (c.kind === 'flag' ? 'threshold recheck' : c.kind === 'ev' ? 'scope out' : c.name) + ' +' + S.mmss(Math.max(0, Math.round((c.doneAt - c.t) / 1000)))).join('; ')]));
     return rows.map(r => r.map(q).join(',')).join('\n'); };
   /* the record as a page to print: the note, and the chart if the caller passes its SVG */
   S.sheet = function (rec, svg) { const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), n = S.note(rec); if (!n) return '';
@@ -19820,10 +19951,34 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
         'Rajagopal S, et al. Evaluation and management of pulmonary hypertension in noncardiac surgery: a scientific statement from the American Heart Association. Circulation 2023. doi:10.1161/CIR.0000000000001136.'] },
       { find: 'procedural sedation moderate sedation conscious sedation deep sedation EGD endoscopy propofol midazolam fentanyl remimazolam dexmedetomidine ketamine etomidate naloxone flumazenil capnography Aldrete upper GI bleeding intubation redosing' }]) };
 
-  const RECORD = { title: 'Sedation recorder', short: 'Sedation recorder', alt: 'sedation record narrator anaesthesia record chart vitals doses time stamps documentation note', kicker: 'Chart vitals, doses and events with their times, the way an anaesthetist does; read back a finished note', blocks: [
-    { p: 'One tap stamps the time. The recorder keeps the drug clock and the totals, warns when vital signs are due, draws the chart and writes the note. It stays on this device until you clear it and never asks for a name or record number.' },
+  const RECORD = { title: 'Sedation recorder', short: 'Sedation recorder', alt: 'sedation record narrator buddy anaesthesia record chart vitals doses time stamps documentation note reassess reassessment prompts alerts peak timer', kicker: 'Chart vitals, doses and events with their times, the way an anaesthetist does; read back a finished note', blocks: [
+    { p: 'One tap stamps the time. The recorder keeps the drug clock and the totals, asks for a reassessment when each dose is due to peak, warns when vital signs are due, draws the chart and writes the note. It stays on this device until you clear it and never asks for a name or record number.' },
     { widget: 'sedrec', cls: 'full' },
     { note: 'A study and documentation aid. Times come from this device’s clock. The hospital record is the legal record: check the note against the monitor and the medication record before it is filed, and do not enter anything that identifies the patient.' },
+    { h: 'When it asks you to reassess' },
+    { p: 'Every dose starts its own timer to the moment its effect is expected to show. When the time comes the panel under the clock turns amber, the device sounds and buzzes, and the prompt names the dose and what to look at. Two minutes later, if no look has been recorded, it turns red and sounds again every 30 seconds. Tap the depth you see, or enter a set of vital signs: the prompt clears and the look is written into the record with its time.' },
+    T(['Drug', 'Asks after', 'Why then, and what to look at'], S.checkRows()),
+    { ul: ['Scope out asks for depth and breathing at once: with the stimulus gone, the same drug sedates more deeply.',
+      'A set of vital signs that crosses a threshold asks for those values again within 2 minutes, and goes on asking until a set comes back inside.',
+      'A set of vital signs is asked for every 5 minutes from the first sedative until recovery criteria are met or the patient is handed over. The depth tapped on its own answers a dose prompt, not this one.',
+      'A look counts from 30 seconds before the time asked. After fentanyl, a respiratory rate, capnogram or saturation recorded from 5 minutes on answers the breathing check, which sounds at 8 minutes if there has been none. The depth alone does not answer that one.',
+      'Repeating a drug before its check falls due passes the check to the new dose. Repeating it after the time has passed, with no look recorded, leaves that check as not recorded.',
+      'After naloxone or flumazenil the panel shows a resedation watch for 2 hours from the last dose, and the note carries the time it ends.',
+      'The note gains one sentence: how many timed checks there were, how many were recorded within 2 minutes, and which were late or have no entry.',
+      'On any other page of the guide a bar at the foot of the screen says a reassessment is due and leads back here. After 30 minutes without an entry the prompts pause.'] },
+    { note: 'The prompts are reminders built from label onset and peak times. Frailty, a slow circulation, organ failure and other sedatives all move a peak later, and no timer replaces watching the patient. Sound needs the device unmuted, the page open and the screen awake: a locked phone does not ring.' },
+    { fold: 'Where the times come from', blocks: [
+      { ul: ['Midazolam: the label asks for each dose over at least 2 minutes and then 2 or more minutes to evaluate it. Sedation after an intravenous dose is reached in 3 to 5 minutes, later in older and debilitated patients.',
+        'Fentanyl: the label puts the peak of respiratory depression 5 to 15 minutes after a single intravenous dose, later than the analgesia.',
+        'Propofol: hypnosis begins about 40 seconds after the start of an injection. The label allows 3 to 5 minutes between adjustments to judge the effect, and at least 5 minutes in the ICU infusion regimen.',
+        'Remimazolam: peak sedation 3 to 3.5 minutes after the first 5 mg.',
+        'Ketamine works within about 30 seconds of an intravenous dose. Etomidate usually works within a minute and gives 3 to 5 minutes of hypnosis after an induction dose.',
+        'Naloxone: onset generally within 2 minutes of an intravenous dose. The label asks for continued surveillance because some opioids outlast it.',
+        'Flumazenil: reversal is usually evident 1 to 2 minutes after the injection, 80% of the response is reached by 3 minutes, and the peak comes at 6 to 10 minutes. The label asks for monitoring for resedation for an appropriate period, up to 120 minutes.',
+        'Phenylephrine: label boluses are repeated every 1 to 2 minutes, by the pressor response.',
+        'Dexmedetomidine: onset 5 to 10 minutes and peak 15 to 30 minutes after an intravenous load.',
+        'Reversal watch: the 2002 ASA guideline asked that up to 2 hours pass after the last dose of a reversal agent before discharge. The 2018 guideline asks for observation long enough that sedation and cardiorespiratory depression do not return once the antagonist has worn off. Check the figure against local policy.',
+        'Every 5 minutes: the 2018 guideline asks for the response to verbal commands and the blood pressure to be checked periodically, for example at 5-minute intervals.'] }] },
     { h: 'What an anaesthesia record holds' },
     T(['Part', 'What is written', 'Where it is here'], [
       ['Pre-procedure evaluation', 'The procedure and indication, a focused history, the airway examination, ASA class, fasting, the plan and consent', 'Before the first dose'],
@@ -19836,7 +19991,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
     { fold: 'How sedation time is counted', blocks: [
       { p: 'The recorder counts from the first sedative or analgesic dose to the handover event, or to the end of the procedure if no handover is logged. That follows the usual definition of moderate sedation time for a note: it begins when the sedating agent is given and ends when the procedure is over, the patient is stable for recovery, and the clinician giving the sedation ends continuous face-to-face attendance. Assessment before the first dose and monitoring after you leave are not part of it.' }] },
     { fold: 'Why every 5 minutes', blocks: [
-      { ul: ['The anaesthesia monitoring standard asks for arterial pressure and heart rate at least every 5 minutes, with oxygenation and ventilation assessed continually.', 'The 2018 moderate-sedation guideline asks for level of consciousness, ventilation, oxygenation and haemodynamics to be recorded as they are observed, at intervals set by the drug, the procedure and the patient.', 'During titration, record more often: every 2–3 minutes, or use the arterial line.', 'The reminder here appears 5 minutes after the last set and stays until recovery criteria are met or the patient is handed over.'] }] },
+      { ul: ['The anaesthesia monitoring standard asks for arterial pressure and heart rate at least every 5 minutes, with oxygenation and ventilation assessed continually.', 'The 2018 moderate-sedation guideline asks for level of consciousness, ventilation, oxygenation and haemodynamics to be recorded as they are observed, at intervals set by the drug, the procedure and the patient.', 'During titration, record more often: every 2–3 minutes, or use the arterial line.', 'The reminder here appears 5 minutes after the last set that holds a number, and no sooner than a minute after the first sedative. It stays until recovery criteria are met or the patient is handed over.'] }] },
     { fold: 'What the warnings mean', blocks: [
       { p: 'A set of vital signs is marked when it crosses one of the example thresholds from the sedation page: saturation under 90%, respiratory rate under 8, systolic under 90 or mean under 65, heart rate under 50, end-tidal carbon dioxide over 50 or 10 away from the first reading, or an unrousable patient. The marks are prompts to stop dosing and reassess. They are not validated stop rules, and a patient can be in trouble with none of them showing.' }] },
     { go: [['sed_guide', 'Sedation: plan, drugs and evidence', 'the reference page'], ['proc_rsi', 'Tracheal intubation', 'if the airway has to be secured']] },
@@ -19845,8 +20000,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
       'American Society of Anesthesiologists Task Force. Practice guidelines for moderate procedural sedation and analgesia 2018. Anesthesiology 2018;128:437–79.',
       'Australian and New Zealand College of Anaesthetists. PG06(A) Guideline on the anaesthesia record. 2020.',
       'American Medical Association. CPT: moderate (conscious) sedation, definition of intraservice time (codes 99151–99157).',
-      'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth 1995;7:89–91.'] },
-    { find: 'sedation record recorder narrator anaesthesia record time stamp vitals dose log event chart note documentation intraservice time Aldrete' }] };
+      'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth 1995;7:89–91.',
+      'US prescribing information on DailyMed (National Library of Medicine), for onset and peak times: midazolam, fentanyl citrate, propofol, remimazolam, ketamine, etomidate, dexmedetomidine, phenylephrine, naloxone and flumazenil injections.',
+      'American Society of Anesthesiologists Task Force. Practice guidelines for sedation and analgesia by non-anesthesiologists. Anesthesiology 2002;96:1004–17.',
+      'OpenAnesthesia. Dexmedetomidine: properties (onset and peak after an intravenous load; read December 2026).'] },
+    { find: 'reassess reassessment prompt alert peak timer reminder resedation sedation record recorder narrator anaesthesia record time stamp vitals dose log event chart note documentation intraservice time Aldrete' }] };
 
   const HUB = ['sed', 'Procedural sedation', 'The plan, the drugs and the evidence on one page, and a recorder for the procedure itself', 'Sedation is a procedure in its own right, with its own assessment, monitoring, complications and note. The first page is the reference; the second keeps the record while you work.', ['sed_guide', 'sed_record']];
   const ALIAS = {}; SECS.forEach(g => g[1].forEach(s => { ALIAS['sed_' + s.sec.slice(3)] = ['sed_guide', 'sec-' + s.sec]; }));
@@ -32333,11 +32491,15 @@ function procCatsFig() {
    sedclock   when a dose can be judged: one strip per drug
    sedrec     the sedation recorder: assessment, time-stamped vitals, doses, infusions, events and recovery; the chart; the note
    The record lives in SD and, so that a reload or a locked phone does not lose it mid-procedure, in this browser's storage
-   (pcd.sedrec.v1) until it is cleared. It holds no name, date of birth or record number, and nothing here asks for one. */
+   (pcd.sedrec.v1) until it is cleared. It holds no name, date of birth or record number, and nothing here asks for one.
+   v8.19: the recorder asks for a reassessment when each dose is expected to peak (PFT_SED.checks): a panel under the clock, a sound
+   and a buzz when a look falls due and again when it is overdue, a one-tap depth to answer it, and a bar on every other page of
+   the guide while a record is running. */
 const SK = window.PFT_SED;
 const SR_KEY = 'pcd.sedrec.v1';
 const SD = { rec: null, kept: true, tab: 'drug', drug: 'midaz', inf: 'propinf', more: false, at: '', vit: { hr: '', sbp: '', dbp: '', spo2: '', rr: '', co2: '', depth: '' }, amt: '', xname: '', xunit: 'mg', rate: '', evnote: '',
-  ald: { act: 2, resp: 2, circ: 2, cons: 2, sat: 2 }, del: -1, clr: false, err: '', kg: '', old: false, timer: 0 };
+  ald: { act: 2, resp: 2, circ: 2, cons: 2, sat: 2 }, del: -1, clr: false, err: '', kg: '', old: false, timer: 0,
+  snd: null, ac: null, rang: {}, rings: [], beepAt: 0, gw: 0, wake: null, nowake: false };
 function sedWidget(kind) { return kind === 'seddose' ? sedDoseFig() : kind === 'sedclock' ? sedClockFig() : kind === 'sedrec' ? sedRecFig() : null; }
 function srLoad() { if (SD.rec) return SD.rec; let r = null; try { r = JSON.parse(window.localStorage.getItem(SR_KEY) || 'null'); } catch (e) { r = null; }
   SD.rec = r && r.v === 1 && Array.isArray(r.log) && r.pre ? r : SK.newRecord(); if (!SD.rec.pre.mon) SD.rec.pre.mon = {}; return SD.rec; }
@@ -32346,6 +32508,47 @@ const srClock = () => (typeof window.__pftNow === 'function' ? window.__pftNow()
 /* the time an entry is stamped with: now, or the clock time typed into "Time" (today; yesterday if that would be in the future) */
 function srStamp() { const now = srClock(), m = /^(\d{1,2}):(\d{2})$/.exec(SD.at || ''); if (!m) return now; const d = new Date(now); d.setHours(+m[1], +m[2], 0, 0); let t = d.getTime(); if (t > now + 5 * 60000) t -= 86400000; return t; }
 const srNum = (x) => String(Math.round(x * 100) / 100);
+
+/* -------------------------------------------------------------------- v8.19: prompts
+   A sound and a buzz when a reassessment falls due, again when it is 2 min overdue, and every 30 s after that until it is answered. */
+const SR_SND = 'pcd.sedsound.v1';
+function srSoundOn() { if (SD.snd === null) { let v = null; try { v = window.localStorage.getItem(SR_SND); } catch (e) { v = null; } SD.snd = v !== '0'; } return SD.snd; }
+function srSoundSet(on) { SD.snd = !!on; try { window.localStorage.setItem(SR_SND, on ? '1' : '0'); } catch (e) { /* kept for this visit only */ } if (on) { srPrime(); srBeep('due'); } }
+/* a browser lets a page make sound only after a tap, so every tap in the recorder readies it */
+function srPrime() { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!SD.ac) SD.ac = new AC(); if (SD.ac.state === 'suspended' && SD.ac.resume) SD.ac.resume(); } catch (e) { SD.ac = null; } }
+function srBeep(level) { if (!srSoundOn()) return false;
+  try { if (navigator.vibrate) navigator.vibrate(level === 'over' ? [220, 90, 220, 90, 220] : [220, 90, 220]); } catch (e) { /* no buzz on this device */ }
+  try { const ac = SD.ac; if (!ac || ac.state !== 'running') return false; const t0 = ac.currentTime + 0.02;
+    (level === 'over' ? [880, 660, 880, 660] : [660, 880]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.24; o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.22); });
+    return true; } catch (e) { return false; } }
+/* what is due, ringing once for each change. Called every second by the recorder, or by the watcher while another page is open. */
+function srAlert(rec, now) { const k = SK.checks(rec, now), live = k.stale ? [] : k.due, seen = {}; let ring = '';
+  live.forEach(c => { seen[c.id] = c.state; const was = SD.rang[c.id]; if (c.state === 'over' && was !== 'over') ring = 'over'; else if (c.state === 'due' && !was && ring !== 'over') ring = 'due'; });
+  SD.rang = seen;
+  if (!ring && k.alert === 'over' && now - SD.beepAt >= 30000) ring = 'over';
+  if (ring) { SD.beepAt = now; SD.rings.push(ring); if (SD.rings.length > 200) SD.rings.shift(); srBeep(ring); }
+  return k; }
+/* keep the screen awake while a record is running and the recorder is in view; the browser may refuse, and that is fine */
+function srWake(on) { if (SD.nowake) return;
+  try { if (on) { if (!SD.wake && navigator.wakeLock && document.visibilityState === 'visible') { SD.wake = 1;
+        navigator.wakeLock.request('screen').then((w) => { SD.wake = w; w.addEventListener('release', () => { if (SD.wake === w) SD.wake = null; }); }, () => { SD.wake = null; SD.nowake = true; }); } }
+    else if (SD.wake && SD.wake.release) { const w = SD.wake; SD.wake = null; w.release().catch(() => { /* already gone */ }); } } catch (e) { SD.wake = null; SD.nowake = true; } }
+const srCheckName = (c) => (c.kind === 'routine' ? 'Vital signs' : c.kind === 'flag' ? 'Recheck' : c.name);
+/* when another page of the guide is open the record still asks: a bar at the foot of the screen that leads back to the recorder */
+function sedWatchTick() { const rec = SD.rec, bar = document.getElementById('sed-alert'), stop = () => { if (bar) bar.hidden = true; clearInterval(SD.gw); SD.gw = 0; };
+  if (!rec || !rec.log.length) { stop(); return; }
+  if (document.querySelector('[data-sr]')) { if (bar) bar.hidden = true; return; }
+  const k = srAlert(rec, srClock()); if (!k.open.length || k.stale) { stop(); return; }
+  if (!k.alert) { if (bar) bar.hidden = true; return; }
+  let b = bar; if (!b) { b = h('div', { id: 'sed-alert', class: 'sed-alert', role: 'alert' }, [h('span', { class: 'sa-t', 'data-sa-text': '1' }),
+    h('button', { type: 'button', class: 'btn sm', 'data-sa-open': '1', text: 'Open the recorder', onclick: () => { srPrime(); b.hidden = true; setMode('learn', { topic: 'sed_record' }); } })]); document.body.appendChild(b); }
+  b.hidden = false; b.setAttribute('data-sed-alert', k.alert);
+  b.querySelector('[data-sa-text]').textContent = (k.alert === 'over' ? 'Sedation record: reassessment overdue. ' : 'Sedation record: reassess now. ') + k.due.map(c => srCheckName(c)).filter((n, i, a) => a.indexOf(n) === i).join(', ');
+}
+function sedWatchStart() { if (!SD.gw) SD.gw = setInterval(sedWatchTick, 1000); }
+/* at start-up: a record left running by a reload or a locked phone goes on asking */
+function sedWatchInit() { try { if (srLoad().log.length) sedWatchStart(); } catch (e) { /* nothing stored */ } }
 
 /* -------------------------------------------------------------------- reference doses by weight */
 function sedDoseFig() {
@@ -32421,8 +32624,13 @@ const SR_KIND = { vit: 'Vitals', drug: 'Dose', inf: 'Infusion', ald: 'Recovery' 
 function sedRecFig() {
   const rec = srLoad(); clearInterval(SD.timer);
   const strip = h('div', { class: 'sr-strip', 'data-sr-strip': '1', role: 'status' }), entry = h('div', { class: 'sr-entry' }), vitBox = h('fieldset', { class: 'ab-g sr-vit', 'data-sr-g': 'vit' }), out = h('div', { class: 'sr-out', 'data-sr-out': '1', 'aria-live': 'polite' }), pre = h('details', { class: 'sr-pre', 'data-sr-g': 'pre' });
+  const dueBox = h('div', { class: 'sr-due', 'data-sr-due': '1', role: 'region', 'aria-label': 'Reassessment prompts' }), hold = h('p', { class: 'fine sr-hold', 'data-sr-hold': '', role: 'status', hidden: '' });
   const fig = h('figure', { class: 'an-fig pr-fig sr-fig sr-rec', 'data-sr': '1' });
-  const commit = (e) => { if (!e || e.error) { SD.err = e ? e.error : ''; paint(); return false; } const t = srStamp(); SK.add(rec, e, t); SD.err = ''; SD.at = ''; SD.del = -1; SD.clr = false; srSave(); buildEntry(); paint(); toast(SK.clock(t) + '  ' + SK.line(e)); return true; };
+  let shiftAt = 0;
+  const commit = (e, live) => { srPrime(); if (!e || e.error) { SD.err = e ? e.error : ''; paint(); return false; }
+    if ((e.k === 'drug' || e.k === 'inf') && Date.now() - shiftAt < 300) { toast('The screen moved as you tapped. Nothing was recorded: tap again.'); return false; }
+    /* an answer tapped on a prompt is stamped now, whatever time is waiting in the Time box for the next entry */
+    const t = live ? srClock() : srStamp(); SK.add(rec, e, t); sedWatchStart(); SD.err = ''; if (!live) SD.at = ''; SD.del = -1; SD.clr = false; srSave(); buildEntry(); paint(); toast(SK.clock(t) + '  ' + SK.line(e)); return true; };
   const field = (label, unit, attr, key, val, ph, onin, cls) => { const id = uid('sr'); return h('div', { class: 'ck-f ' + (cls || '') }, [h('label', { for: id, text: label }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: id, value: val, placeholder: ph || '', [attr]: key, autocomplete: 'off', oninput: (e) => onin(e.target.value), onkeydown: (e) => { if (e.key === 'Enter' && attr === 'data-sr-in') { e.preventDefault(); addVit(); } } }), unit ? h('span', { class: 'ck-u', text: unit }) : null])]); };
   const pick = (label, attr, key, opts, cur, onpick, cls) => { const id = uid('sr'); return h('div', { class: 'ck-f ' + (cls || '') }, [h('label', { for: id, text: label }), h('select', { id: id, class: 'sr-sel', [attr]: key, onchange: (e) => onpick(e.target.value) }, opts.map(o => h('option', { value: o[0], selected: String(o[0]) === String(cur), text: o[1] })))]); };
 
@@ -32478,27 +32686,66 @@ function sedRecFig() {
         h('div', { class: 'sr-act' }, [h('span', { class: 'ck-lab', text: 'Aldrete score' }), score, h('button', { type: 'button', class: 'btn', 'data-sr-ald-add': '1', text: 'Record score', onclick: () => commit(SK.ald(SD.ald)) }), h('span', { class: 'fine', text: '9 or 10, or back to this patient’s baseline, before monitoring stops.' })])); }
     evFill(entry, kids); };
 
+  /* ---- reassessment: what is due, what is coming, and a one-tap answer ---- */
+  let dueSig = null;
+  const quick = (id) => { commit(SK.vitals({ depth: id }), true); };
+  const toVit = (fields) => { const f = SK.VIT.map(v => v[0]).filter(x => fields.indexOf(x) >= 0)[0], el = vitBox.querySelector(f ? '[data-sr-in="' + f + '"]' : '[data-sr-depth]');
+    if (!el) return; try { el.scrollIntoView({ block: 'center' }); } catch (e) { el.scrollIntoView(); } try { el.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } };
+  const paintDue = (k, now, timed) => {
+    const live = k.stale ? [] : k.due, waits = k.stale ? [] : k.open.filter(c => c.state === 'wait'), shown = waits.slice(0, 3), st = k.stats, needs = {}, by = {};
+    live.forEach(c => c.fields.forEach(f => { needs[f] = 1; })); k.open.forEach(c => { by[c.id] = c; });
+    const sig = [k.alert, k.stale ? 1 : 0, srSoundOn() ? 1 : 0, live.map(c => c.id + c.state).join(), shown.map(c => c.id).join(), waits.length, k.watch ? k.watch.until + (k.watch.on ? 'on' : 'off') : '', st.n, st.done, st.late, st.missed, rec.log.length ? 1 : 0].join('|');
+    dueBox.setAttribute('data-alert', k.alert); dueBox.setAttribute('data-due', String(live.length)); dueBox.setAttribute('data-wait', String(waits.length)); dueBox.setAttribute('data-stale', String(!!k.stale)); fig.setAttribute('data-alert', k.alert);
+    if (sig !== dueSig) { const first = dueSig === null, h0 = dueBox.offsetHeight; dueSig = sig; const kids = [];
+      if (live.length) kids.push(h('div', { class: 'sr-alert ' + k.alert, 'data-sr-alert': k.alert, role: 'alert' }, [
+        h('div', { class: 'sr-al-h' }, [h('b', { text: k.alert === 'over' ? 'Reassessment overdue' : 'Reassess now' }), h('span', { class: 'fine', text: live.length === 1 ? 'one prompt' : live.length + ' prompts' })]),
+        h('ul', { class: 'sr-al-list' }, live.map(c => h('li', { 'data-sr-item': c.id, 'data-state': c.state, 'data-kind': c.kind }, [h('span', { class: 'sr-al-l' }, [h('b', { text: srCheckName(c) }), ' ' + c.title]), h('time', { 'data-sr-cd': c.id }), h('em', { text: c.look })]))),
+        h('div', { class: 'sr-al-act' }, (needs.depth ? [h('span', { class: 'ck-lab', text: 'Depth now' }), h('div', { class: 'seg sr-qd', role: 'group', 'aria-label': 'Record the depth now' }, SK.DEPTH.map(d => h('button', { type: 'button', class: 'ch', 'data-sr-qd': d.id, text: d.id === 'ga' ? 'Unrousable' : d.name, onclick: () => quick(d.id) })))] : []).concat([
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-full': '1', text: needs.depth ? 'Enter a full set' : 'Enter vital signs', onclick: () => { srPrime(); toVit(Object.keys(needs)); } })]))]));
+      if (shown.length) kids.push(h('ul', { class: 'sr-next', 'data-sr-next': String(waits.length) }, shown.map(c => h('li', { 'data-sr-item': c.id, 'data-state': 'wait', 'data-kind': c.kind }, [h('span', { class: 'sr-nx-n', text: srCheckName(c) }), h('span', { class: 'sr-nx-w', text: c.short }), h('b', { 'data-sr-cd': c.id }), h('i', { class: 'sr-bar' }, [h('i', { 'data-sr-bar': c.id })])]))
+        .concat(waits.length > shown.length ? [h('li', { class: 'sr-nx-more', text: '+ ' + (waits.length - shown.length) + ' more' })] : [])));
+      if (k.watch && k.watch.on) kids.push(h('p', { class: 'sr-watch', 'data-sr-watch': '1', text: 'Reversal watch: ' + k.watch.names.join(' and ') + ', last dose ' + SK.clock(k.watch.t) + '. Observe for resedation until ' + SK.clock(k.watch.until) + ', and say so at handover.' }));
+      if (k.stale) kids.push(h('p', { class: 'sr-stale', 'data-sr-stale': '1', text: 'No entry for ' + Math.round(k.idle / 60) + ' min, so the prompts have paused. Record a set of vital signs to resume them, or log the handover.' }));
+      kids.push(h('div', { class: 'sr-due-foot' }, [h('span', { class: 'fine', 'data-sr-tally': '1', text: st.n ? st.done + ' of ' + st.n + (st.n === 1 ? ' check' : ' checks') + ' on time' + (st.late ? ', ' + st.late + ' late' : '') + (st.missed ? ', ' + st.missed + ' not recorded' : '') + '.' : 'Each dose sets a timer to its expected peak. A sound marks the time; one tap on the depth answers it.' }),
+        h('button', { type: 'button', class: 'ch sr-snd', 'data-sr-snd': '1', 'aria-pressed': String(srSoundOn()), text: srSoundOn() ? 'Sound on' : 'Sound off', onclick: () => { srSoundSet(!srSoundOn()); tick(); } })]));
+      evFill(dueBox, kids); if (timed && !first && Math.abs(dueBox.offsetHeight - h0) > 4) shiftAt = Date.now(); }
+    dueBox.querySelectorAll('[data-sr-cd]').forEach(el => { const c = by[el.getAttribute('data-sr-cd')]; if (!c) return; const sec = Math.round((c.due - now) / 1000);
+      el.textContent = c.state === 'wait' ? 'in ' + SK.mmss(Math.max(0, sec)) : c.state === 'over' ? 'overdue ' + SK.mmss(-sec) : sec >= 0 ? 'now' : 'due ' + SK.mmss(-sec) + ' ago'; });
+    dueBox.querySelectorAll('[data-sr-bar]').forEach(el => { const c = by[el.getAttribute('data-sr-bar')]; if (c) el.style.width = Math.max(0, Math.min(100, (now - c.t) / Math.max(1, c.due - c.t) * 100)).toFixed(1) + '%'; });
+    vitBox.querySelectorAll('[data-sr-in]').forEach(inp => { const w = inp.closest('.ck-in'); if (w) w.classList.toggle('need', !!needs[inp.getAttribute('data-sr-in')]); });
+    /* above the dose buttons: whether the last sedative can be judged yet */
+    const sed = (k.stale ? [] : k.open).filter(c => (c.kind === 'drug' || c.kind === 'inf') && (c.cls === 'sed' || c.cls === 'analg')), dn = sed.filter(c => c.state !== 'wait')[0], wt = sed.filter(c => c.state === 'wait' && c.first)[0], lt = sed.filter(c => c.state === 'wait' && !c.first)[0];
+    const msg = dn ? 'Reassess before another dose: ' + dn.name + ' is due a look.' : wt ? 'Too early to judge ' + wt.name + ': ' + SK.mmss(Math.max(0, Math.round((wt.due - now) / 1000))) + ' to go.' : lt ? lt.name + ': ' + lt.title.replace(' now', '') + '. Given ' + SK.mmss(Math.round((now - lt.t) / 1000)) + ' ago.' : '';
+    const line = msg || (rec.log.length ? 'No dose is waiting on a check.' : '');
+    hold.hidden = !line; hold.setAttribute('data-sr-hold', dn ? 'due' : wt ? 'wait' : lt ? 'late' : ''); if (hold.textContent !== line) hold.textContent = line; };
+  const tick = (timed) => { const now = srClock(), k = srAlert(rec, now); paintStrip(now, k); paintDue(k, now, timed === true); srWake(!!k.open.length && !k.stale); return k; };
+  strip.addEventListener('click', () => { if (fig.getAttribute('data-alert')) { try { dueBox.scrollIntoView({ block: 'center' }); } catch (e) { dueBox.scrollIntoView(); } } });
+
   /* ---- what the record says ---- */
-  const paintStrip = () => { const now = srClock(), s = SK.since(rec, now), d = new Date(now), p2 = (n) => (n < 10 ? '0' : '') + n;
-    strip.setAttribute('data-vit-due', String(!!s.vitDue)); strip.setAttribute('data-dose-ready', s.drug ? String(s.drug.ready) : '');
+  const paintStrip = (now, k) => { const s = SK.since(rec, now), d = new Date(now), p2 = (n) => (n < 10 ? '0' : '') + n, nx = (k.stale ? [] : k.open).filter(c => c.kind !== 'routine')[0] || null;
+    strip.setAttribute('data-vit-due', String(!!s.vitDue)); strip.setAttribute('data-dose-ready', s.drug ? String(s.drug.ready) : ''); strip.setAttribute('data-alert', k.alert);
     evFill(strip, [h('span', { class: 'sr-now', 'data-sr-clock': '1', text: p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) }),
       h('span', { class: 'sr-cell' }, [h('i', { text: 'Record' }), h('b', { text: s.elapsed === null ? 'not started' : SK.mmss(s.elapsed) })]),
       h('span', { class: 'sr-cell' + (s.vitDue ? ' due' : ''), 'data-sr-vitcell': '1' }, [h('i', { text: 'Vital signs' }), h('b', { text: s.vit === null ? (s.vitDue ? 'due now' : 'none yet') : SK.mmss(s.vit) + ' ago' + (s.vitDue ? ' · due' : '') })]),
+      nx ? h('span', { class: 'sr-cell' + (nx.state !== 'wait' ? ' due' : ''), 'data-sr-nextcell': nx.state }, [h('i', { text: nx.state !== 'wait' ? 'Reassess' : 'Next check' }),
+        h('b', { text: (nx.kind === 'flag' ? 'Recheck' : nx.kind === 'ev' ? 'Scope out' : nx.name.split(' ')[0]) + ' · ' + (nx.state === 'over' ? 'overdue' : nx.state === 'due' ? 'now' : SK.mmss(Math.round((nx.due - now) / 1000))) })]) : null,
       h('span', { class: 'sr-cell wide' + (s.drug && !s.drug.ready ? ' wait' : ''), 'data-sr-dosecell': '1' }, [h('i', { text: 'Last dose' }), h('b', { text: s.drug ? s.drug.name + ' ' + srNum(s.drug.dose) + ' ' + s.drug.unit + ' · ' + SK.mmss(s.drug.sec) + ' ago' : 'none yet' }),
         s.drug ? h('em', { text: s.drug.ready ? 'Past the earliest time to judge it' + (s.drug.late ? '. ' + s.drug.late : '') : 'Wait: judge it from ' + SK.mmss(s.drug.wait) }) : null])]); };
-  const paintOut = () => { const s = SK.summary(rec), now = srClock(), note = SK.note(rec), ps = pre.querySelector('[data-sr-presum]');
+  const paintOut = () => { const s = SK.summary(rec), now = srClock(), note = SK.note(rec), ps = pre.querySelector('[data-sr-presum]'), ck = SK.checks(rec, now), cs = ck.stats;
     if (ps) ps.textContent = [P.proc, SK.blank(P.kg) ? '' : P.kg + ' kg', SK.blank(P.asa) ? '' : 'ASA ' + P.asa, (SK.depth(P.plan) || {}).short + ' planned', Object.keys(P.mon).filter(k => P.mon[k]).length + ' of ' + SK.MONITORS.length + ' checks'].filter(Boolean).join(' · ');
     out.setAttribute('data-n', String(s.n)); out.setAttribute('data-vit', String(s.vitN)); out.setAttribute('data-sed-min', s.sedMin === null ? '' : String(s.sedMin)); out.setAttribute('data-low-spo2', s.low.spo2 === null ? '' : String(s.low.spo2)); out.setAttribute('data-flags', String(s.flagged.length));
+    out.setAttribute('data-checks', String(cs.n)); out.setAttribute('data-checks-done', String(cs.done)); out.setAttribute('data-checks-late', String(cs.late)); out.setAttribute('data-checks-missed', String(cs.missed));
     const tile = (k, v, sub) => h('div', { class: 'pr-num' }, [h('i', { text: k }), h('b', { text: v }), sub ? h('span', { class: 'fine', text: sub }) : null]);
     const run = s.sedStart === null ? 'not started' : s.sedMin !== null ? s.sedMin + ' min' : Math.max(0, Math.round((now - s.sedStart) / 60000)) + ' min, running';
     const kids = [SD.err ? h('p', { class: 'sr-err', 'data-sr-err': '1', role: 'alert', text: SD.err }) : null,
       !SD.kept ? h('p', { class: 'sr-err', text: 'This browser is not keeping the record. Copy the note before you close the page.' }) : null];
     if (!s.n) kids.push(h('div', { class: 'sr-start' }, [h('p', { class: 'fine', text: 'Nothing recorded yet. Record a baseline set of vital signs before the first dose; every entry is stamped with the time you tap it.' }),
-      h('button', { type: 'button', class: 'btn sm quiet', 'data-sr-ex': '1', text: 'Show an example record', onclick: () => { SD.rec = SK.example(srClock()); srSave(); again(); } })]));
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-sr-ex': '1', text: 'Show an example record', onclick: () => { SD.rec = SK.example(srClock()); SD.rang = {}; srSave(); again(); } })]));
     else {
       kids.push(h('div', { class: 'pr-nums sr-tiles' }, [tile('Sedation time', run, s.sedStart === null ? 'starts at the first sedative' : 'from ' + SK.clock(s.sedStart) + (s.sedEndBy === 'handoff' ? ' to handover' : s.sedEndBy === 'end' ? ' to end of procedure' : '')),
-        tile('Vital signs', s.vitN + (s.vitN === 1 ? ' set' : ' sets'), s.gapMin !== null ? 'longest gap ' + s.gapMin + ' min' : ''), tile('Lowest SpO₂', s.low.spo2 === null ? '–' : s.low.spo2 + '%', s.high.co2 !== null ? 'highest EtCO₂ ' + s.high.co2 : ''),
-        tile('Lowest pressure', s.low.sbp === null ? '–' : 'systolic ' + s.low.sbp, s.low.map !== null ? 'mean ' + s.low.map : ''), tile('Deepest level', s.deepest ? SK.depth(s.deepest).name : '–', 'planned ' + (SK.depth(P.plan) || SK.depth('mod')).short)]));
+        tile('Vital signs', s.setN + (s.setN === 1 ? ' set' : ' sets'), [s.gapMin !== null ? 'longest gap ' + s.gapMin + ' min' : '', s.lookN ? s.lookN + (s.lookN === 1 ? ' depth check' : ' depth checks') : ''].filter(Boolean).join(' · ')), tile('Lowest SpO₂', s.low.spo2 === null ? '–' : s.low.spo2 + '%', s.high.co2 !== null ? 'highest EtCO₂ ' + s.high.co2 : ''),
+        tile('Lowest pressure', s.low.sbp === null ? '–' : 'systolic ' + s.low.sbp, s.low.map !== null ? 'mean ' + s.low.map : ''), tile('Deepest level', s.deepest ? SK.depth(s.deepest).name : '–', 'planned ' + (SK.depth(P.plan) || SK.depth('mod')).short),
+        tile('Timed checks', cs.n ? cs.done + ' of ' + cs.n + ' on time' : cs.open ? cs.open + ' pending' : '–', [cs.late ? cs.late + ' late' : '', cs.missed ? cs.missed + ' not recorded' : '', cs.n && cs.open ? cs.open + ' pending' : ''].filter(Boolean).join(' · ') || 'a look at each expected peak')]));
       if (s.totals.length || s.rates.length) kids.push(h('div', { class: 'sr-tots' }, s.totals.map(x => h('div', { class: 'sr-tot', 'data-sr-tot': x.id, 'data-total': String(x.total) }, [h('b', { text: x.name }), h('span', { class: 'sr-big', text: srNum(x.total) + ' ' + x.unit }),
         h('span', { class: 'fine', text: (x.perKg !== null ? srNum(x.perKg) + ' ' + x.unit + '/kg · ' : '') + x.n + (x.n === 1 ? ' dose' : ' doses') + ' · last ' + SK.clock(x.last) })])).concat(
         s.rates.filter((e, i, a) => a.map(y => y.id).lastIndexOf(e.id) === i).map(e => h('div', { class: 'sr-tot', 'data-sr-tot': e.id, 'data-total': String(e.rate) }, [h('b', { text: e.name }), h('span', { class: 'sr-big', text: e.rate > 0 ? srNum(e.rate) + ' ' + e.unit : 'stopped' }),
@@ -32507,8 +32754,10 @@ function sedRecFig() {
       kids.push(srChart(rec));
       const N = rec.log.length;
       kids.push(h('h4', { class: 'sr-h', text: 'Log, newest first' }), h('ol', { class: 'sr-log', 'data-sr-log': String(N), reversed: '' }, rec.log.map((e, i) => ({ e: e, i: i })).reverse().map(r => { const e = r.e, fl = SK.flags(e, s.base), kind = e.k === 'ev' ? (e.cls === 'adverse' ? 'Adverse' : e.cls === 'airway' ? 'Airway' : 'Event') : SR_KIND[e.k];
-        return h('li', { class: 'sr-row' + (fl.length ? ' flagged' : ''), 'data-sr-row': String(r.i), 'data-k': e.k }, [h('time', { text: SK.clock(e.t) }), h('span', { class: 'sr-min', text: '+' + Math.round((e.t - rec.t0) / 60000) }), h('span', { class: 'sr-k ' + (e.k === 'ev' ? e.cls : e.k), text: kind }),
-          h('span', { class: 'sr-txt' }, [SK.line(e).replace(/SpO2/g, 'SpO₂').replace(/EtCO2/g, 'EtCO₂'), fl.length ? h('em', { text: fl.join(', ') }) : null]),
+        const up = (x) => x.replace(/^./, c => c.toUpperCase()), tags = (ck.bySrc[r.i] || []).map(c => (c.state === 'done' ? ['ok', up(c.short) + ' ' + SK.clock(c.doneAt) + ' ✓'] : c.state === 'late' ? ['warn', up(c.short) + ' due ' + SK.clock(c.due) + ', recorded ' + SK.clock(c.doneAt)]
+          : c.state === 'missed' ? ['bad', up(c.short) + ' due ' + SK.clock(c.due) + ': none recorded'] : c.state === 'redosed' ? ['', up(c.short) + ' passed to the next ' + (c.kind === 'inf' ? 'rate' : 'dose')] : c.state === 'closed' ? ['', up(c.short) + ' not due before handover'] : ['', up(c.short) + ' at ' + SK.clock(c.due)]));
+        return h('li', { class: 'sr-row' + (fl.length ? ' flagged' : ''), 'data-sr-row': String(r.i), 'data-k': e.k, 'data-checks': tags.map(t => t[0] || 'open').join(' ') }, [h('time', { text: SK.clock(e.t) }), h('span', { class: 'sr-min', text: '+' + Math.round((e.t - rec.t0) / 60000) }), h('span', { class: 'sr-k ' + (e.k === 'ev' ? e.cls : e.k), text: kind }),
+          h('span', { class: 'sr-txt' }, [SK.line(e).replace(/SpO2/g, 'SpO₂').replace(/EtCO2/g, 'EtCO₂'), fl.length ? h('em', { text: fl.join(', ') }) : null].concat(tags.map(t => h('small', { class: 'sr-ck ' + t[0], text: t[1] })))),
           h('button', { type: 'button', class: 'sr-del' + (SD.del === r.i ? ' sure' : ''), 'data-sr-del': String(r.i), 'aria-label': (SD.del === r.i ? 'Confirm removing the ' : 'Remove the ') + SK.clock(e.t) + ' entry', text: SD.del === r.i ? 'Remove?' : '×', onclick: () => { if (SD.del === r.i) { SK.remove(rec, r.i); SD.del = -1; srSave(); buildVit(); buildEntry(); paint(); } else { SD.del = r.i; paintOut(); } } })]); })));
       kids.push(h('h4', { class: 'sr-h', text: 'The note' }), h('pre', { class: 'sr-note', 'data-sr-note': '1', tabindex: '0', text: note }),
         h('div', { class: 'sr-act sr-save' }, [h('button', { type: 'button', class: 'btn', 'data-sr-copy': '1', text: 'Copy the note', onclick: () => copyText(note, 'Note copied') }),
@@ -32518,13 +32767,14 @@ function sedRecFig() {
           h('button', { type: 'button', class: 'btn sm quiet sr-clear' + (SD.clr ? ' sure' : ''), 'data-sr-clear': '1', text: SD.clr ? 'Clear everything? Tap again' : 'Clear the record', onclick: () => { if (SD.clr) { SD.rec = SK.newRecord(); SD.clr = false; SD.del = -1; srSave(); again(); } else { SD.clr = true; paintOut(); } } })]));
     }
     evFill(out, kids); const cw = out.querySelector('.sr-chart-wrap'); if (cw) { cw.scrollLeft = cw.scrollWidth; requestAnimationFrame(() => { cw.scrollLeft = cw.scrollWidth; }); } };
-  const paint = () => { paintStrip(); paintOut(); };
+  const paint = () => { tick(); paintOut(); };
   const again = () => { const neu = sedRecFig(); if (fig.parentNode) fig.parentNode.replaceChild(neu, fig); };
   buildPre(); buildVit(); buildEntry();
   if (!rec.log.length) pre.setAttribute('open', '');
-  evFill(fig, [strip, pre, h('div', { class: 'sr-in' }, [vitBox, h('fieldset', { class: 'ab-g sr-add', 'data-sr-g': 'add' }, [h('legend', { text: 'Drugs and events' }), entry])]), out]);
+  evFill(fig, [strip, dueBox, pre, h('div', { class: 'sr-in' }, [vitBox, h('fieldset', { class: 'ab-g sr-add', 'data-sr-g': 'add' }, [h('legend', { text: 'Drugs and events' }), hold, entry])]), out]);
   paint();
-  SD.timer = setInterval(() => { if (!document.body.contains(fig)) { clearInterval(SD.timer); return; } paintStrip(); }, 1000);
+  SD.timer = setInterval(() => { if (!document.body.contains(fig)) { clearInterval(SD.timer); srWake(false); return; } tick(true); }, 1000);
+  if (rec.log.length) sedWatchStart();
   return fig;
 }
 
@@ -33275,7 +33525,8 @@ wirePop();
 wireHeader();
 wirePreview();
 render();
-window.__pft = { nav: { back: () => navGo(-1), forward: () => navGo(1), get list() { return NAV.stack.map(e => e.key); }, get ys() { return NAV.stack.map(e => Math.round(e.y || 0)); }, get at() { return NAV.idx; }, get history() { return NAV.hist; } }, get side() { return sideNow(); }, get state() { return S; }, get result() { return R; }, goto: goto, setMode: setMode, openLearn: openLearn, bank: bankLoad, signature: signature, load: loadState, t3CtZ: () => T3.ctZ, anatHl: () => anatHl, ctShapes: () => CT.shapes, get EHR() { return EHR; } };
+sedWatchInit();
+window.__pft = { get sed() { return SD; }, nav: { back: () => navGo(-1), forward: () => navGo(1), get list() { return NAV.stack.map(e => e.key); }, get ys() { return NAV.stack.map(e => Math.round(e.y || 0)); }, get at() { return NAV.idx; }, get history() { return NAV.hist; } }, get side() { return sideNow(); }, get state() { return S; }, get result() { return R; }, goto: goto, setMode: setMode, openLearn: openLearn, bank: bankLoad, signature: signature, load: loadState, t3CtZ: () => T3.ctZ, anatHl: () => anatHl, ctShapes: () => CT.shapes, get EHR() { return EHR; } };
 })();
 
 </script>

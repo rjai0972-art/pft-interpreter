@@ -17,7 +17,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
     type: async (sel, v) => { await pg.fill(sel, v); await pg.waitForTimeout(40); }, click: async (sel) => { await pg.click(sel); await pg.waitForTimeout(70); },
     /* a clock the test owns: 14:00 today, moved on by hand */
     clock: () => pg.evaluate(() => { const d = new Date(); d.setHours(14, 0, 0, 0); window.__t0 = d.getTime(); window.__off = 0; window.__pftNow = () => window.__t0 + window.__off; }),
-    tick: async (min) => { await pg.evaluate((m) => { window.__off += Math.round(m * 60000); }, min); await pg.waitForTimeout(1150); } });
+    tick: async (min) => { await pg.evaluate((m) => { window.__off += Math.round(m * 60000); }, min); await pg.waitForTimeout(1400); } });   // a second for the recorder's clock, and 300 ms in which it refuses a dose tapped as its prompts panel moves
   const D = mk(page);
   await page.goto(FILE); await page.waitForSelector('[data-home]'); await page.evaluate(() => { try { localStorage.removeItem('pcd.sedrec.v1'); } catch (e) { } });
   const S = await page.evaluate(() => ({ secs: window.PFT_SED.SECS, drugs: window.PFT_SED.DRUGS.map(d => d.id), events: window.PFT_SED.EVENTS.length, mons: window.PFT_SED.MONITORS.length }));
@@ -164,7 +164,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await O('data-n') === '18' && await O('data-vit') === '7' && await O('data-sed-min') === '25' && await O('data-flags') === '1' && await O('data-low-spo2') === '88' && /EGD · 78 kg · ASA III · moderate planned · 8 of 8 checks/.test(await D.txt('[data-sr-presum]')), 'the example fills a whole record: 18 entries, 25 minutes, one flagged set');
   ok(await page.$eval('svg.sr-chart', s => s.querySelectorAll('[data-sr-pt="spo2"]').length === 7 && s.querySelectorAll('.sr-proc').length === 1 && s.querySelectorAll('[data-sr-evm]').length === 7) && await D.over() <= 0, 'its chart has seven sets, the procedure shaded, seven event flags');
   ok(await page.$eval('.sr-in', e => getComputedStyle(e).gridTemplateColumns.split(' ').length) === 2 && await page.$eval('.sr-strip', e => getComputedStyle(e).position) === 'sticky', 'on a wide screen vitals and drugs sit side by side under a strip that stays in view');
-  ok(await D.count('.learn-body .edu-tbl') >= 1 && await D.count('.learn-body details.edu-fold') === 3 && /legal record/.test(await D.txt('.learn-body')) && await D.count('.learn-body .srcs li') === 6, 'under the tool: what an anaesthesia record holds, three explanations, the caution, sources');
+  ok(await D.count('.learn-body .edu-tbl') >= 1 && await D.count('.learn-body details.edu-fold') === 4 && /legal record/.test(await D.txt('.learn-body')) && await D.count('.learn-body .srcs li') === 9, 'under the tool: when it asks for a reassessment, what an anaesthesia record holds, four explanations, the caution, sources');
 
   // ================================================================ dark theme
   const dctx = await browser.newContext({ viewport: { width: 1380, height: 1000 }, colorScheme: 'dark' }), dk = await dctx.newPage(); dk.on('pageerror', e => errs.push('dark: ' + e.message)); const Kd = mk(dk);

@@ -1,4 +1,5 @@
 /* ------------------------------------------------------------------ v8.17: procedural sedation, part 1: the record (PFT_SED)
+   v8.19 adds reassessment: each dose starts a clock to its expected peak, and S.checks says what is due, overdue, done or missed.
    The engine behind the sedation recorder, modelled on the anaesthesia record: a pre-procedure assessment, then a time-stamped log
    of vital signs, drug doses, infusion changes, events and recovery scores, from which the totals, the chart, the warnings and the
    finished note are all derived. No DOM; node-testable. Times are epoch milliseconds, supplied by the caller.
@@ -73,13 +74,15 @@
     if (o.depth && S.depth(o.depth)) out.depth = o.depth; if (!blank(o.o2)) out.o2 = String(o.o2).slice(0, 40);
     return out; };
   /* example action thresholds from the guide: reasons to stop dosing and reassess, not validated stop rules */
-  S.flags = function (e, base) { const f = []; if (!e || e.k !== 'vit') return f;
-    if (e.spo2 !== undefined && e.spo2 < 90) f.push('SpO₂ under 90%'); if (e.rr !== undefined && e.rr < 8) f.push('Respiratory rate under 8');
-    if (e.sbp !== undefined && e.sbp < 90) f.push('Systolic under 90'); const m = S.map(e.sbp, e.dbp); if (isFinite(m) && m < 65) f.push('MAP under 65');
-    if (e.hr !== undefined && e.hr < 50) f.push('Heart rate under 50');
-    if (e.co2 !== undefined && (e.co2 > 50 || (base && base.co2 !== undefined && Math.abs(e.co2 - base.co2) >= 10))) f.push(e.co2 > 50 ? 'EtCO₂ over 50' : 'EtCO₂ 10 or more from baseline');
-    if (e.depth && S.depth(e.depth).n >= 4) f.push('Unrousable');
+  /* each crossing as [the value to look at again, what the log says] */
+  S.flagList = function (e, base) { const f = []; if (!e || e.k !== 'vit') return f;
+    if (e.spo2 !== undefined && e.spo2 < 90) f.push(['spo2', 'SpO₂ under 90%']); if (e.rr !== undefined && e.rr < 8) f.push(['rr', 'Respiratory rate under 8']);
+    if (e.sbp !== undefined && e.sbp < 90) f.push(['sbp', 'Systolic under 90']); const m = S.map(e.sbp, e.dbp); if (isFinite(m) && m < 65) f.push(['sbp', 'MAP under 65']);
+    if (e.hr !== undefined && e.hr < 50) f.push(['hr', 'Heart rate under 50']);
+    if (e.co2 !== undefined && (e.co2 > 50 || (base && base.co2 !== undefined && Math.abs(e.co2 - base.co2) >= 10))) f.push(['co2', e.co2 > 50 ? 'EtCO₂ over 50' : 'EtCO₂ 10 or more from baseline']);
+    if (e.depth && S.depth(e.depth).n >= 4) f.push(['depth', 'Unrousable']);
     return f; };
+  S.flags = (e, base) => S.flagList(e, base).map(x => x[1]);
 
   /* the log stays in time order; add returns the entry's new index */
   S.add = function (rec, e, t) { e = Object.assign({}, e, { t: t }); if (rec.t0 === null || t < rec.t0) rec.t0 = rec.t0 === null ? t : Math.min(rec.t0, t);
@@ -94,7 +97,7 @@
   const SED = { sed: 1, analg: 1 };
   /* everything the summary panel, the note and the chart need */
   S.summary = function (rec) {
-    const L = rec.log, vit = L.filter(e => e.k === 'vit'), drugs = L.filter(e => e.k === 'drug'), evs = L.filter(e => e.k === 'ev'), o = { n: L.length, vitN: vit.length };
+    const L = rec.log, vit = L.filter(e => e.k === 'vit'), drugs = L.filter(e => e.k === 'drug'), evs = L.filter(e => e.k === 'ev'), sets = vit.filter(e => S.hasNum(e)), o = { n: L.length, vitN: vit.length, setN: sets.length, lookN: vit.length - sets.length };
     o.start = rec.t0; o.last = L.length ? L[L.length - 1].t : null;
     const firstSed = L.filter(e => (e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]) || (e.k === 'inf' && e.rate > 0))[0];
     const ps = evs.filter(e => e.id === 'start')[0], pe = evs.filter(e => e.id === 'end').slice(-1)[0];
@@ -115,19 +118,109 @@
     o.airway = evs.filter(e => e.cls === 'airway'); o.adverse = evs.filter(e => e.cls === 'adverse');
     o.reversal = drugs.filter(e => S.drug(e.id) && S.drug(e.id).cls === 'rev');
     /* the longest stretch without recorded vital signs between the first sedative and the end of sedation time (or the last entry) */
-    o.gapMin = null; if (o.sedStart !== null) { const end = o.sedEnd !== null && o.sedEnd > o.sedStart ? o.sedEnd : o.last, pts = [o.sedStart].concat(vit.filter(e => e.t > o.sedStart && e.t < end).map(e => e.t), [end]); let g = 0; for (let i = 1; i < pts.length; i++) g = Math.max(g, pts[i] - pts[i - 1]); o.gapMin = r1(g / 60000); }
+    o.gapMin = null; if (o.sedStart !== null) { const end = o.sedEnd !== null && o.sedEnd > o.sedStart ? o.sedEnd : o.last, pts = [o.sedStart].concat(sets.filter(e => e.t > o.sedStart && e.t < end).map(e => e.t), [end]); let g = 0; for (let i = 1; i < pts.length; i++) g = Math.max(g, pts[i] - pts[i - 1]); o.gapMin = r1(g / 60000); }
     o.flagged = vit.map(e => ({ t: e.t, flags: S.flags(e, o.base) })).filter(x => x.flags.length);
     const al = L.filter(e => e.k === 'ald').slice(-1)[0]; o.aldrete = al ? { t: al.t, score: al.score } : null;
     return o;
   };
-  /* what the clock strip shows: seconds since the last vitals and the last dose, and whether that dose can be judged yet */
-  S.since = function (rec, now) { const L = rec.log, v = L.filter(e => e.k === 'vit').slice(-1)[0], d = L.filter(e => e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]).slice(-1)[0], s = S.summary(rec);
+  /* ---- v8.19: reassessment ----
+     Each dose starts its own clock to the time its effect is expected to show, and the recorder asks for a look at that time; where a
+     second effect peaks later (breathing after fentanyl, the full reversal after flumazenil) it asks again. A look is a set of vital
+     signs, or the depth alone (the fentanyl breathing check wants a breathing value), recorded from shortly before the time asked.
+     Times are seconds after the dose was logged.
+     [due, key, short name, what is happening, what to look at, which recorded values count as the look, earliest second a look counts] */
+  const F_SED = ['depth', 'rr', 'co2', 'spo2'], F_RESP = ['rr', 'co2', 'spo2'], F_SBP = F_SED.concat(['sbp']), F_BP = ['sbp', 'hr'], F_DEX = ['hr', 'sbp', 'depth'], F_NUM = ['hr', 'sbp', 'spo2', 'rr', 'co2'];
+  const CK = (rows) => rows.map(r => ({ at: r[0], key: r[1], short: r[2], title: r[3], look: r[4], fields: r[5], from: r[6] === undefined ? Math.max(0, r[0] - 30) : r[6] }));
+  S.CHECKS = {
+    midaz: CK([[240, 'peak', 'peak check', 'can be judged now (sedation is reached at 3–5 min)', 'Depth, airway, breathing. Later if frail or the circulation is slow.', F_SED]]),
+    fent: CK([[180, 'peak', 'peak check', 'analgesia at its peak (3–5 min)', 'Comfort and breathing.', F_SED],
+      [480, 'resp', 'breathing check', 'breathing is most depressed now (5–15 min after the dose)', 'Respiratory rate, capnogram or saturation: a number, not the depth alone.', F_RESP, 300]]),
+    prop: CK([[120, 'peak', 'peak check', 'at its expected peak (about 2 min)', 'Airway, breathing, pressure, depth.', F_SBP]]),
+    remi: CK([[180, 'peak', 'peak check', 'at its expected peak (3–3.5 min)', 'Depth, airway, breathing.', F_SED]]),
+    ket: CK([[120, 'peak', 'peak check', 'can be judged now (it works within a minute)', 'Depth, airway, secretions, breathing.', F_SED]]),
+    etom: CK([[60, 'peak', 'peak check', 'can be judged now (onset within a minute; hypnosis lasts 3–5 min)', 'Depth, airway, breathing. Myoclonus is not light sedation.', F_SED]]),
+    nalox: CK([[120, 'resp', 'response check', 'should be working (onset within 2 min)', 'Breathing and rousability. Repeat every 2–3 min if not adequate.', F_SED]]),
+    flum: CK([[60, 'resp', 'response check', 'should be starting to work (onset 1–2 min)', 'Rousable? If not, the next 0.2 mg, to 1 mg in all.', F_SED],
+      [360, 'peak', 'peak check', 'at its peak (6–10 min)', 'Depth and breathing. Resedation is possible as it wears off.', F_SED, 300]]),
+    phen: CK([[120, 'bp', 'pressure check', 'pressure response due', 'Pressure and heart rate.', F_BP, 60]])
+  };
+  /* infusions: asked after a start or an increase */
+  S.INFCHECKS = {
+    propinf: CK([[300, 'peak', 'rate check', 'new rate at its effect (allow 3–5 min)', 'Depth, breathing, pressure before another change.', F_SBP, 180]]),
+    dexinf: CK([[600, 'onset', 'onset check', 'starting to work (onset 5–10 min)', 'Heart rate, pressure, depth.', F_DEX, 300],
+      [1200, 'peak', 'peak check', 'near its peak (15–30 min)', 'Heart rate, pressure, depth.', F_DEX, 900]])
+  };
+  const CK_END = CK([[0, 'end', 'scope-out check', 'the stimulus is gone', 'Depth and breathing: the same drug sedates more deeply once the stimulus stops.', F_SED, 0]])[0];
+  const CK_FLAG = CK([[120, 'flag', 'recheck', '', 'Record it again once you have acted.', [], 30]])[0];
+  /* seconds: a look more than LATE after it was asked for is late; prompts pause after STALE without an entry;
+     resedation is watched for WATCH after the last reversal dose; a set of vital signs is asked for every ROUTINE */
+  S.LATE = 120; S.STALE = 1800; S.WATCH = 7200; S.ROUTINE = 300;
+  S.hasNum = (e) => !!e && e.k === 'vit' && F_NUM.some(f => e[f] !== undefined);
+  const hasAny = (e, fields) => fields.some(f => e[f] !== undefined && e[f] !== '');
+
+  /* what the clock strip shows: seconds since the last set of vital signs and the last dose, and whether that dose can be judged yet.
+     A depth tapped on its own is a look, not a set: the 5-minute clock runs on entries that hold a number. */
+  S.since = function (rec, now) { const L = rec.log, v = L.filter(S.hasNum).slice(-1)[0], d = L.filter(e => e.k === 'drug' && S.drug(e.id) && SED[S.drug(e.id).cls]).slice(-1)[0], s = S.summary(rec);
     /* vital signs stay due through recovery: the stimulus ending is when respiratory depression shows */
     const active = s.sedStart !== null && !L.some(e => e.k === 'ev' && (e.id === 'recov' || e.id === 'handoff'));
     const out = { elapsed: rec.t0 === null ? null : Math.max(0, Math.round((now - rec.t0) / 1000)), vit: v ? Math.max(0, Math.round((now - v.t) / 1000)) : null, active: active };
-    out.vitDue = active && (out.vit === null ? now - s.sedStart > 60000 : out.vit >= 300);
+    /* due 5 min after the last set, but never sooner than a minute after the first sedative */
+    out.vitAt = !active ? null : v ? Math.max(v.t + S.ROUTINE * 1000, s.sedStart + 60000) : s.sedStart + 60000;
+    out.vitDue = active && now >= out.vitAt;
     if (d) { const dd = S.drug(d.id), sec = Math.max(0, Math.round((now - d.t) / 1000)); out.drug = { id: d.id, name: d.name, dose: d.dose, unit: d.unit, sec: sec, wait: dd.wait, ready: sec >= dd.wait, after: dd.after, late: dd.late && sec >= dd.wait && sec < dd.lateEnd ? dd.late : '' }; } else out.drug = null;
     return out; };
+
+  /* every reassessment the record calls for, and what became of it:
+     wait (not yet time) · due · over (more than 2 min past) · done · late · missed (the next dose or the handover came first) ·
+     redosed (the same drug was given again before the check fell due) · closed (handed over before it fell due) */
+  S.checks = function (rec, now) {
+    const L = rec.log, out = { list: [], open: [], due: [], next: null, alert: '', routine: null, watch: null, stale: false, idle: null, byVit: {}, bySrc: {}, stats: { n: 0, done: 0, late: 0, missed: 0, open: 0, redosed: 0, closed: 0 } };
+    if (!L.length) return out;
+    const sum = S.summary(rec), close = L.filter(e => e.k === 'ev' && (e.id === 'recov' || e.id === 'handoff'))[0] || null, items = [];
+    const mk = (kind, i, e, name, c, cls, n) => ({ id: kind + ':' + e.t + ':' + (e.id || '') + ':' + c.key + c.at, kind: kind, i: i, t: e.t, name: name, cls: cls || '', first: !n, key: c.key, short: c.short, title: c.title, look: c.look, fields: c.fields, at: c.at, due: e.t + c.at * 1000, from: e.t + c.from * 1000, state: '', doneAt: null, by: -1, lag: null, endAt: null });
+    L.forEach((e, i) => {
+      if (e.k === 'drug' && S.CHECKS[e.id]) S.CHECKS[e.id].forEach((c, n) => items.push(mk('drug', i, e, e.name + ' ' + trim(e.dose) + ' ' + e.unit, c, S.drug(e.id).cls, n)));
+      else if (e.k === 'inf' && S.INFCHECKS[e.id] && e.rate > 0) { let prev = null; for (let j = i - 1; j >= 0 && !prev; j--) if (L[j].k === 'inf' && L[j].id === e.id) prev = L[j];
+        if (!prev || e.rate > prev.rate) S.INFCHECKS[e.id].forEach((c, n) => items.push(mk('inf', i, e, e.name + ' ' + trim(e.rate) + ' ' + e.unit, c, 'sed', n))); }
+      else if (e.k === 'ev' && e.id === 'end' && sum.sedStart !== null && sum.sedStart <= e.t) items.push(mk('ev', i, e, 'Scope out', CK_END));
+      else if (e.k === 'vit' && sum.sedStart !== null && e.t >= sum.sedStart) { const fl = S.flagList(e, sum.base);
+        if (fl.length) items.push(mk('flag', i, e, 'Threshold crossed', Object.assign({}, CK_FLAG, { title: fl.map(x => x[1]).join(', '), fields: fl.map(x => x[0]).filter((f, k, a) => a.indexOf(f) === k) }))); }
+    });
+    /* two doses back-timed to the same minute would share an id: number the later ones */
+    const dup = {}; items.forEach(c => { dup[c.id] = (dup[c.id] || 0) + 1; if (dup[c.id] > 1) c.id += '#' + dup[c.id]; });
+    items.forEach(c => { let v = null, vi = -1, e2 = null; const same = c.kind === 'drug' || c.kind === 'inf';
+      for (let j = c.i + 1; j < L.length && !(v && (e2 || !same)); j++) { const e = L[j];
+        if (!v && e.k === 'vit' && e.t >= c.from && hasAny(e, c.fields)) { v = e; vi = j; }
+        if (!e2 && same && e.k === c.kind && e.id === L[c.i].id) e2 = e; }
+      const tv = v ? v.t : Infinity, t2 = e2 ? e2.t : Infinity, tc = close && close.t >= c.t ? close.t : Infinity;
+      if (v && tv <= t2 && tv <= tc) { c.doneAt = tv; c.by = vi; c.lag = Math.round((tv - c.due) / 1000); c.state = tv - c.due > S.LATE * 1000 ? 'late' : 'done'; (out.byVit[vi] = out.byVit[vi] || []).push(c); }
+      else if (e2 && t2 <= tc) { c.state = c.cls === 'rev' || t2 < c.due ? 'redosed' : 'missed'; c.endAt = t2; }
+      else if (tc < Infinity) { c.state = c.due <= tc ? 'missed' : 'closed'; c.endAt = tc; }
+      else c.state = now < c.due ? 'wait' : now - c.due < S.LATE * 1000 ? 'due' : 'over';
+      (out.bySrc[c.i] = out.bySrc[c.i] || []).push(c); });
+    items.sort((a, b) => a.due - b.due || a.i - b.i);
+    const st = out.stats; items.forEach(c => { if (st[c.state] !== undefined) st[c.state]++; else st.open++; }); st.n = st.done + st.late + st.missed; out.list = items;
+    /* the standing request: a set of vital signs every 5 min from the first sedative to recovery or handover */
+    if (sum.sedStart !== null && !close) { const lv = L.filter(S.hasNum).slice(-1)[0] || null, due = lv ? Math.max(lv.t + S.ROUTINE * 1000, sum.sedStart + 60000) : sum.sedStart + 60000;
+      out.routine = { id: 'routine:' + due, kind: 'routine', i: -1, t: lv ? lv.t : sum.sedStart, name: 'Vital signs', cls: '', key: 'routine', short: 'next set', title: lv ? '5 min since the last set' : 'none recorded since the first sedative',
+        look: 'Pressure, heart rate, saturation, breathing, depth.', fields: F_NUM, at: S.ROUTINE, due: due, from: due, state: now < due ? 'wait' : now - due < S.LATE * 1000 ? 'due' : 'over', doneAt: null, by: -1, lag: null, endAt: null }; }
+    out.open = items.filter(c => c.state === 'wait' || c.state === 'due' || c.state === 'over').concat(out.routine ? [out.routine] : []).sort((a, b) => a.due - b.due);
+    out.idle = Math.max(0, Math.round((now - L[L.length - 1].t) / 1000)); out.stale = out.open.length > 0 && out.idle > S.STALE;
+    out.due = out.open.filter(c => c.state !== 'wait'); out.next = out.open.filter(c => c.state === 'wait')[0] || null;
+    out.alert = out.stale ? '' : out.due.some(c => c.state === 'over') ? 'over' : out.due.length ? 'due' : '';
+    const rv = sum.reversal.slice(-1)[0]; if (rv) out.watch = { t: rv.t, until: rv.t + S.WATCH * 1000, on: now < rv.t + S.WATCH * 1000, names: sum.reversal.map(e => e.name.toLowerCase()).filter((n, k, a) => a.indexOf(n) === k) };
+    return out;
+  };
+  S.checkWhat = (c) => (c.kind === 'flag' ? 'threshold crossing at ' + S.clock(c.t) : c.kind === 'ev' ? 'scope out at ' + S.clock(c.t) : c.name.toLowerCase() + ' given ' + S.clock(c.t));
+  /* one sentence for the note, as things stood at the last entry */
+  S.checkNote = function (rec) { if (!rec.log.length) return ''; const k = S.checks(rec, rec.log[rec.log.length - 1].t), C = S.clock;
+    const late = k.list.filter(c => c.state === 'late'), miss = k.list.filter(c => c.state === 'missed' || c.state === 'over'), done = k.stats.done, n = done + late.length + miss.length; if (!n) return '';
+    return 'Reassessment: ' + n + ' timed ' + (n === 1 ? 'check' : 'checks') + ' (dose peaks, rate changes, threshold crossings, scope out); ' + done + ' recorded within 2 min' +
+      (late.length ? '; ' + late.length + ' later (' + late.map(c => S.checkWhat(c) + ', recorded ' + C(c.doneAt)).join('; ') + ')' : '') +
+      (miss.length ? '; ' + miss.length + ' not recorded (' + miss.map(c => S.checkWhat(c) + ', ' + c.short + ' due ' + C(c.due)).join('; ') + ')' : '') + '.'; };
+  /* the reference table on the recorder's page is built from the same numbers the prompts use */
+  S.checkRows = function () { const row = (name, cs) => [name, cs.map(c => S.mmss(c.at)).join(' and '), cs.map(c => c.title.replace(/^./, x => x.toUpperCase()) + '. ' + c.look).join(' ')];
+    return S.DRUGS.filter(d => S.CHECKS[d.id]).map(d => row(d.name, S.CHECKS[d.id])).concat(S.INF.filter(d => S.INFCHECKS[d.id]).map(d => row(d.name + ', started or raised', S.INFCHECKS[d.id]))); };
 
   /* ---- text ---- */
   S.clock = (t) => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
@@ -149,20 +242,23 @@
     if (!s.totals.length && !s.rates.length) out.push('  none recorded');
     s.totals.forEach(x => out.push('  ' + x.name + ' ' + trim(x.total) + ' ' + x.unit + ' total' + (x.perKg !== null ? ' (' + trim(x.perKg) + ' ' + x.unit + '/kg)' : '') + ': ' + x.doses.map(d => trim(d[1]) + ' at ' + C(d[0])).join(', ')));
     s.rates.forEach(e => out.push('  ' + C(e.t) + ' ' + S.line(e) + (e.rate > 0 && isFinite(S.mlh(e.id, e.rate, p.kg)) ? ' (' + S.mlh(e.id, e.rate, p.kg) + ' mL/h)' : '')));
-    out.push(''); out.push('Vital signs (' + s.vitN + ' sets' + (s.gapMin !== null ? '; longest interval while sedated ' + s.gapMin + ' min' : '') + '):');
+    out.push(''); out.push('Vital signs (' + s.setN + (s.setN === 1 ? ' set' : ' sets') + (s.lookN ? ' and ' + s.lookN + (s.lookN === 1 ? ' depth check' : ' depth checks') : '') + (s.gapMin !== null ? '; longest interval while sedated ' + s.gapMin + ' min' : '') + '):');
     L.filter(e => e.k === 'vit').forEach(e => out.push('  ' + C(e.t) + '  ' + S.vitLine(e)));
     const ext = [s.low.spo2 !== null ? 'lowest SpO2 ' + s.low.spo2 + '%' : '', s.low.sbp !== null ? 'lowest systolic ' + s.low.sbp : '', s.low.map !== null ? 'lowest MAP ' + s.low.map : '', s.high.co2 !== null ? 'highest EtCO2 ' + s.high.co2 : '', s.deepest ? 'deepest level ' + S.depth(s.deepest).short : ''].filter(Boolean);
     if (ext.length) out.push('  ' + ext.join('; ').replace(/^./, c => c.toUpperCase()) + '.');
     const evs = L.filter(e => e.k === 'ev' || e.k === 'ald');
     if (evs.length) { out.push(''); out.push('Events:'); evs.forEach(e => out.push('  ' + C(e.t) + '  ' + S.line(e))); }
     out.push('');
+    const ckn = S.checkNote(rec), ckw = S.checks(rec, s.last).watch; if (ckn) out.push(ckn);
     out.push('Airway interventions: ' + (s.airway.length ? s.airway.map(e => e.label.toLowerCase()).join(', ') : 'none recorded') + '.');
     out.push('Adverse events: ' + (s.adverse.length ? s.adverse.map(e => e.label.toLowerCase()).join(', ') : 'none recorded') + '.' + (s.reversal.length ? ' Reversal given: ' + s.reversal.map(e => e.name.toLowerCase() + ' ' + trim(e.dose) + ' ' + e.unit).join(', ') + '.' : ''));
+    if (ckw) out.push('Reversal watch: observe for resedation until ' + C(ckw.until) + ', 2 h after the last reversal dose at ' + C(ckw.t) + '.');
     out.push('Recovery: ' + (s.aldrete ? 'Aldrete ' + s.aldrete.score + '/10 at ' + C(s.aldrete.t) : 'score not recorded') + '.');
     return out.join('\n');
   };
-  S.csv = function (rec) { const q = (x) => '"' + String(x === undefined || x === null ? '' : x).replace(/"/g, '""') + '"', rows = [['time', 'minutes', 'type', 'entry', 'hr', 'sbp', 'dbp', 'map', 'spo2', 'rr', 'etco2', 'depth', 'drug', 'dose', 'unit']];
-    rec.log.forEach(e => rows.push([S.clock(e.t), r1((e.t - rec.t0) / 60000), e.k, S.line(e), e.hr, e.sbp, e.dbp, e.k === 'vit' && isFinite(S.map(e.sbp, e.dbp)) ? S.map(e.sbp, e.dbp) : '', e.spo2, e.rr, e.co2, e.depth || '', e.k === 'drug' || e.k === 'inf' ? e.name : '', e.k === 'drug' ? e.dose : e.k === 'inf' ? e.rate : '', e.k === 'drug' || e.k === 'inf' ? e.unit : '']));
+  S.csv = function (rec) { const q = (x) => '"' + String(x === undefined || x === null ? '' : x).replace(/"/g, '""') + '"', rows = [['time', 'minutes', 'type', 'entry', 'hr', 'sbp', 'dbp', 'map', 'spo2', 'rr', 'etco2', 'depth', 'drug', 'dose', 'unit', 'reassessment']], by = rec.log.length ? S.checks(rec, rec.log[rec.log.length - 1].t).byVit : {};
+    rec.log.forEach((e, i) => rows.push([S.clock(e.t), r1((e.t - rec.t0) / 60000), e.k, S.line(e), e.hr, e.sbp, e.dbp, e.k === 'vit' && isFinite(S.map(e.sbp, e.dbp)) ? S.map(e.sbp, e.dbp) : '', e.spo2, e.rr, e.co2, e.depth || '', e.k === 'drug' || e.k === 'inf' ? e.name : '', e.k === 'drug' ? e.dose : e.k === 'inf' ? e.rate : '', e.k === 'drug' || e.k === 'inf' ? e.unit : '',
+      (by[i] || []).map(c => (c.kind === 'flag' ? 'threshold recheck' : c.kind === 'ev' ? 'scope out' : c.name) + ' +' + S.mmss(Math.max(0, Math.round((c.doneAt - c.t) / 1000)))).join('; ')]));
     return rows.map(r => r.map(q).join(',')).join('\n'); };
   /* the record as a page to print: the note, and the chart if the caller passes its SVG */
   S.sheet = function (rec, svg) { const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), n = S.note(rec); if (!n) return '';

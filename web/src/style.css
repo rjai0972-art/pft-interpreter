@@ -3287,3 +3287,38 @@ body.has-pop { overflow: hidden; }
 .swipe-back span { font-size: 30px; line-height: 1; margin-top: -5px; }
 .swipe-back.on { opacity: 0.9; } .swipe-back.go { opacity: 1; background: var(--brand); color: var(--brand-ink); }
 @media print { .swipe-back, .flow, .toolbar { display: none !important; } }
+
+/* ------------------------------------------------------------------ v8.19: the sedation recorder asks for reassessment */
+.sr-due { display: grid; gap: 8px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); scroll-margin-top: 96px; }
+.sr-due[data-alert="due"] { border-color: var(--c-mod); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-mod) 35%, transparent); }
+.sr-due[data-alert="over"] { border-color: var(--c-sev); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-sev) 40%, transparent); }
+.sr-alert { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--c-mod-bg); border-left: 5px solid var(--c-mod); min-width: 0; color: var(--ink); }
+.sr-alert.over { background: var(--c-sev-bg); border-left-color: var(--c-sev); animation: sr-pulse 1.6s ease-in-out infinite; }
+@keyframes sr-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-sev) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .sr-alert.over { animation: none; } }
+.sr-al-h { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; min-width: 0; } .sr-al-h b { font-size: 16.5px; letter-spacing: -0.005em; } .sr-al-h .fine { font-size: 12px; }
+.learn-body .sr-fig ul.sr-al-list, .learn-body .sr-fig ul.sr-next, .sr-al-list, .sr-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; min-width: 0; }
+.learn-body .sr-fig .sr-al-list li, .sr-al-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; font-size: 14px; line-height: 1.35; margin: 0; padding: 0; }
+.sr-al-l { min-width: 0; overflow-wrap: anywhere; } .sr-al-list time { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.sr-al-list li[data-state="over"] time { color: var(--c-sev); } .sr-al-list em { grid-column: 1 / -1; font-style: normal; font-size: 12.5px; color: var(--ink-2); }
+.sr-al-act { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; } .sr-al-act .ck-lab { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sr-qd { gap: 5px; } .sr-rec .sr-qd .ch { font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-color: var(--ink); background: var(--surface); color: var(--ink); }
+.learn-body .sr-fig .sr-next li, .sr-next li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; align-items: baseline; font-size: 13.5px; margin: 0; padding: 0; }
+.sr-nx-n { font-weight: 600; min-width: 0; overflow-wrap: anywhere; } .sr-nx-w { color: var(--ink-2); font-size: 12.5px; min-width: 0; } .sr-next li > b { font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr-bar { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; } .sr-bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+.learn-body .sr-fig .sr-next li.sr-nx-more, .sr-next li.sr-nx-more { display: block; color: var(--muted); font-size: 12px; }
+.learn-body .pr-fig p.sr-watch, .learn-body .pr-fig p.sr-stale, .sr-watch, .sr-stale { margin: 0; font-size: 13px; line-height: 1.4; padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--line-strong); color: var(--ink); }
+.sr-due-foot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; min-width: 0; } .sr-due-foot .fine { font-size: 12.5px; min-width: 0; flex: 1 1 200px; }
+.sr-rec .sr-snd { font-size: 12.5px; flex: none; } .sr-rec .sr-snd[aria-pressed="false"] { border-style: dashed; color: var(--muted); }
+.learn-body .pr-fig p.sr-hold, .sr-hold { margin: 0; padding: 7px 10px; border-radius: 8px; border-left: 4px solid var(--accent); background: var(--bg); font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.learn-body .pr-fig p.sr-hold[data-sr-hold="due"], .sr-hold[data-sr-hold="due"] { border-left-color: var(--c-sev); background: var(--c-sev-bg); } .sr-hold[data-sr-hold="late"] { font-weight: 500; } .learn-body .pr-fig p.sr-hold[data-sr-hold=""], .sr-hold[data-sr-hold=""] { font-weight: 400; color: var(--ink-2); border-left-color: var(--line-strong); }
+.sr-vit .ck-in.need { border-color: var(--c-mod); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-mod) 32%, transparent); }
+.sr-strip[data-alert] { cursor: default; } .sr-strip[data-alert="due"], .sr-strip[data-alert="over"] { cursor: pointer; }
+.sr-txt .sr-ck { display: block; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; } .sr-txt .sr-ck.warn { color: var(--c-mod); font-weight: 600; } .sr-txt .sr-ck.bad { color: var(--c-sev); font-weight: 600; }
+.sed-alert { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; width: max-content; max-width: min(640px, calc(100vw - 24px)); padding: 10px 14px; border-radius: 14px; background: var(--c-mod-bg); color: var(--ink); border: 2px solid var(--c-mod); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.sed-alert[data-sed-alert="over"] { background: var(--c-sev-bg); border-color: var(--c-sev); } .sed-alert .sa-t { min-width: 0; overflow-wrap: anywhere; } .sed-alert .btn { background: var(--ink); border-color: var(--ink); color: var(--bg); flex: none; }
+@media (max-width: 759px) { .sed-alert { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 560px) { .sr-due { padding: 8px 10px; } .sr-rec .sr-qd .ch { padding: 9px 10px; } .sr-al-act .ck-lab { width: 100%; }
+  /* on a phone the strip keeps its two rows when a prompt is live: the last-dose row gives way to it, so nothing below jumps */
+  .sr-strip[data-alert="due"] .sr-cell.wide, .sr-strip[data-alert="over"] .sr-cell.wide { display: none; } }
+@media print { .sr-due, .sr-hold, .sed-alert { display: none !important; } }

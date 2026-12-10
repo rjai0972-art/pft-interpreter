@@ -854,3 +854,33 @@ Tests: `tests/e2e21.js` (106: the welcome, the doors and where each link leads, 
 end to end on both sides, pages that serve both sides, the area picker, the interpreter's bar, the list of places with Back,
 the browser's Back and Forward and scroll restored, the desktop keys, mouse buttons and trackpad, dark theme, and on a phone the
 tab bar and the swipe with everything that must not trigger it). Older suites now reach tiles through a side's page.
+
+v8.19, the sedation recorder asks for reassessment.
+`PFT_SED.CHECKS` and `INFCHECKS` (`src/sed.js`) hold, per drug and infusion, the checks a dose starts: `{ at, key, short, title,
+look, fields, from }` in seconds after the dose (`from` is the earliest second a recorded look counts; default `at - 30`).
+`PFT_SED.checks(rec, now)` derives everything from the log, with no stored state: `list` (every check with `state` of `wait |
+due | over | done | late | missed | redosed | closed`, `due`, `doneAt`, `lag`, `first`), `open`, `due`, `next`, `alert`
+(`'' | due | over`), `routine` (the 5-minute set, run on entries that hold a number: `hasNum`), `watch` (2 h after the last
+reversal dose), `stale` (no entry for `STALE` = 1800 s: prompts pause), `byVit`, `bySrc` and `stats`. A look is the first later
+`vit` entry at or after `from` that holds one of the check's `fields`; a later dose of the same drug closes an unanswered check
+as `redosed` (before it fell due, or any reversal agent) or `missed`; a recovery or handover event closes the rest. Scope out
+(`end`) and a flagged set of vital signs (`flagList`) start checks too. `checkNote` is the note's sentence, `checkRows` the
+page's table, and the CSV has a `reassessment` column. `summary` now counts `setN` and `lookN` apart and measures the longest
+gap between sets that hold a number.
+In `src/ui_4z_sed.js`: `srAlert(rec, now)` calls `checks` and rings once per change (`SD.rang`, `SD.rings`), again every 30 s
+while anything is overdue; `srBeep` (Web Audio, primed by any tap, plus `navigator.vibrate`), `srSoundOn/Set`
+(`pcd.sedsound.v1`), `srWake` (screen wake lock while a record runs and the recorder is in view). The recorder gains
+`[data-sr-due]` (alert card `[data-sr-alert]` with `[data-sr-item]`, quick depth `[data-sr-qd]`, `[data-sr-full]`; the coming
+checks `[data-sr-next]` with live `[data-sr-cd]` countdowns and `[data-sr-bar]`; `[data-sr-watch]`, `[data-sr-stale]`,
+`[data-sr-tally]`, `[data-sr-snd]`), `[data-sr-hold]` above the dose buttons, `[data-sr-nextcell]` in the strip, `.need` on the
+fields a live prompt wants, check outcomes on log rows (`small.sr-ck`), a Timed checks tile and `data-checks*` on
+`[data-sr-out]`. The panel is rebuilt only when its signature changes, so a button is never replaced under a finger; a dose
+tapped within 300 ms of the panel changing height on a timer tick is refused with a toast. `sedWatchInit/Start/Tick` run the
+same alerts while another page is open and show `#sed-alert`. `window.__pft.sed` exposes the widget's state for tests.
+Styles: the v8.19 block (`.sr-due`, `.sr-alert`, `.sr-al-*`, `.sr-qd`, `.sr-next`, `.sr-bar`, `.sr-watch`, `.sr-stale`,
+`.sr-hold`, `.sr-ck`, `.sed-alert`).
+Tests: `tests/sed.test.js` (180: the table, one dose followed through, fentanyl's two checks, repeated doses, infusions, scope out,
+threshold rechecks, handover, the 5-minute set, a record left idle, the note, the CSV and the page) and `tests/e2e22.js` (61: the panel
+waiting, due and overdue; the sound and the buzz counted through a stand-in; the tapped depth and the full set as answers; sound off
+and on; a repeated dose; a threshold recheck; scope out; a reversal watch; handover; the bar on other pages and at start-up; the
+pause after 30 idle minutes; a dose tapped as the panel moves; print; dark theme; a phone).

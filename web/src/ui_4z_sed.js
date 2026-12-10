@@ -3,11 +3,15 @@
    sedclock   when a dose can be judged: one strip per drug
    sedrec     the sedation recorder: assessment, time-stamped vitals, doses, infusions, events and recovery; the chart; the note
    The record lives in SD and, so that a reload or a locked phone does not lose it mid-procedure, in this browser's storage
-   (pcd.sedrec.v1) until it is cleared. It holds no name, date of birth or record number, and nothing here asks for one. */
+   (pcd.sedrec.v1) until it is cleared. It holds no name, date of birth or record number, and nothing here asks for one.
+   v8.19: the recorder asks for a reassessment when each dose is expected to peak (PFT_SED.checks): a panel under the clock, a sound
+   and a buzz when a look falls due and again when it is overdue, a one-tap depth to answer it, and a bar on every other page of
+   the guide while a record is running. */
 const SK = window.PFT_SED;
 const SR_KEY = 'pcd.sedrec.v1';
 const SD = { rec: null, kept: true, tab: 'drug', drug: 'midaz', inf: 'propinf', more: false, at: '', vit: { hr: '', sbp: '', dbp: '', spo2: '', rr: '', co2: '', depth: '' }, amt: '', xname: '', xunit: 'mg', rate: '', evnote: '',
-  ald: { act: 2, resp: 2, circ: 2, cons: 2, sat: 2 }, del: -1, clr: false, err: '', kg: '', old: false, timer: 0 };
+  ald: { act: 2, resp: 2, circ: 2, cons: 2, sat: 2 }, del: -1, clr: false, err: '', kg: '', old: false, timer: 0,
+  snd: null, ac: null, rang: {}, rings: [], beepAt: 0, gw: 0, wake: null, nowake: false };
 function sedWidget(kind) { return kind === 'seddose' ? sedDoseFig() : kind === 'sedclock' ? sedClockFig() : kind === 'sedrec' ? sedRecFig() : null; }
 function srLoad() { if (SD.rec) return SD.rec; let r = null; try { r = JSON.parse(window.localStorage.getItem(SR_KEY) || 'null'); } catch (e) { r = null; }
   SD.rec = r && r.v === 1 && Array.isArray(r.log) && r.pre ? r : SK.newRecord(); if (!SD.rec.pre.mon) SD.rec.pre.mon = {}; return SD.rec; }
@@ -16,6 +20,47 @@ const srClock = () => (typeof window.__pftNow === 'function' ? window.__pftNow()
 /* the time an entry is stamped with: now, or the clock time typed into "Time" (today; yesterday if that would be in the future) */
 function srStamp() { const now = srClock(), m = /^(\d{1,2}):(\d{2})$/.exec(SD.at || ''); if (!m) return now; const d = new Date(now); d.setHours(+m[1], +m[2], 0, 0); let t = d.getTime(); if (t > now + 5 * 60000) t -= 86400000; return t; }
 const srNum = (x) => String(Math.round(x * 100) / 100);
+
+/* -------------------------------------------------------------------- v8.19: prompts
+   A sound and a buzz when a reassessment falls due, again when it is 2 min overdue, and every 30 s after that until it is answered. */
+const SR_SND = 'pcd.sedsound.v1';
+function srSoundOn() { if (SD.snd === null) { let v = null; try { v = window.localStorage.getItem(SR_SND); } catch (e) { v = null; } SD.snd = v !== '0'; } return SD.snd; }
+function srSoundSet(on) { SD.snd = !!on; try { window.localStorage.setItem(SR_SND, on ? '1' : '0'); } catch (e) { /* kept for this visit only */ } if (on) { srPrime(); srBeep('due'); } }
+/* a browser lets a page make sound only after a tap, so every tap in the recorder readies it */
+function srPrime() { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!SD.ac) SD.ac = new AC(); if (SD.ac.state === 'suspended' && SD.ac.resume) SD.ac.resume(); } catch (e) { SD.ac = null; } }
+function srBeep(level) { if (!srSoundOn()) return false;
+  try { if (navigator.vibrate) navigator.vibrate(level === 'over' ? [220, 90, 220, 90, 220] : [220, 90, 220]); } catch (e) { /* no buzz on this device */ }
+  try { const ac = SD.ac; if (!ac || ac.state !== 'running') return false; const t0 = ac.currentTime + 0.02;
+    (level === 'over' ? [880, 660, 880, 660] : [660, 880]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.24; o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.22); });
+    return true; } catch (e) { return false; } }
+/* what is due, ringing once for each change. Called every second by the recorder, or by the watcher while another page is open. */
+function srAlert(rec, now) { const k = SK.checks(rec, now), live = k.stale ? [] : k.due, seen = {}; let ring = '';
+  live.forEach(c => { seen[c.id] = c.state; const was = SD.rang[c.id]; if (c.state === 'over' && was !== 'over') ring = 'over'; else if (c.state === 'due' && !was && ring !== 'over') ring = 'due'; });
+  SD.rang = seen;
+  if (!ring && k.alert === 'over' && now - SD.beepAt >= 30000) ring = 'over';
+  if (ring) { SD.beepAt = now; SD.rings.push(ring); if (SD.rings.length > 200) SD.rings.shift(); srBeep(ring); }
+  return k; }
+/* keep the screen awake while a record is running and the recorder is in view; the browser may refuse, and that is fine */
+function srWake(on) { if (SD.nowake) return;
+  try { if (on) { if (!SD.wake && navigator.wakeLock && document.visibilityState === 'visible') { SD.wake = 1;
+        navigator.wakeLock.request('screen').then((w) => { SD.wake = w; w.addEventListener('release', () => { if (SD.wake === w) SD.wake = null; }); }, () => { SD.wake = null; SD.nowake = true; }); } }
+    else if (SD.wake && SD.wake.release) { const w = SD.wake; SD.wake = null; w.release().catch(() => { /* already gone */ }); } } catch (e) { SD.wake = null; SD.nowake = true; } }
+const srCheckName = (c) => (c.kind === 'routine' ? 'Vital signs' : c.kind === 'flag' ? 'Recheck' : c.name);
+/* when another page of the guide is open the record still asks: a bar at the foot of the screen that leads back to the recorder */
+function sedWatchTick() { const rec = SD.rec, bar = document.getElementById('sed-alert'), stop = () => { if (bar) bar.hidden = true; clearInterval(SD.gw); SD.gw = 0; };
+  if (!rec || !rec.log.length) { stop(); return; }
+  if (document.querySelector('[data-sr]')) { if (bar) bar.hidden = true; return; }
+  const k = srAlert(rec, srClock()); if (!k.open.length || k.stale) { stop(); return; }
+  if (!k.alert) { if (bar) bar.hidden = true; return; }
+  let b = bar; if (!b) { b = h('div', { id: 'sed-alert', class: 'sed-alert', role: 'alert' }, [h('span', { class: 'sa-t', 'data-sa-text': '1' }),
+    h('button', { type: 'button', class: 'btn sm', 'data-sa-open': '1', text: 'Open the recorder', onclick: () => { srPrime(); b.hidden = true; setMode('learn', { topic: 'sed_record' }); } })]); document.body.appendChild(b); }
+  b.hidden = false; b.setAttribute('data-sed-alert', k.alert);
+  b.querySelector('[data-sa-text]').textContent = (k.alert === 'over' ? 'Sedation record: reassessment overdue. ' : 'Sedation record: reassess now. ') + k.due.map(c => srCheckName(c)).filter((n, i, a) => a.indexOf(n) === i).join(', ');
+}
+function sedWatchStart() { if (!SD.gw) SD.gw = setInterval(sedWatchTick, 1000); }
+/* at start-up: a record left running by a reload or a locked phone goes on asking */
+function sedWatchInit() { try { if (srLoad().log.length) sedWatchStart(); } catch (e) { /* nothing stored */ } }
 
 /* -------------------------------------------------------------------- reference doses by weight */
 function sedDoseFig() {
@@ -91,8 +136,13 @@ const SR_KIND = { vit: 'Vitals', drug: 'Dose', inf: 'Infusion', ald: 'Recovery' 
 function sedRecFig() {
   const rec = srLoad(); clearInterval(SD.timer);
   const strip = h('div', { class: 'sr-strip', 'data-sr-strip': '1', role: 'status' }), entry = h('div', { class: 'sr-entry' }), vitBox = h('fieldset', { class: 'ab-g sr-vit', 'data-sr-g': 'vit' }), out = h('div', { class: 'sr-out', 'data-sr-out': '1', 'aria-live': 'polite' }), pre = h('details', { class: 'sr-pre', 'data-sr-g': 'pre' });
+  const dueBox = h('div', { class: 'sr-due', 'data-sr-due': '1', role: 'region', 'aria-label': 'Reassessment prompts' }), hold = h('p', { class: 'fine sr-hold', 'data-sr-hold': '', role: 'status', hidden: '' });
   const fig = h('figure', { class: 'an-fig pr-fig sr-fig sr-rec', 'data-sr': '1' });
-  const commit = (e) => { if (!e || e.error) { SD.err = e ? e.error : ''; paint(); return false; } const t = srStamp(); SK.add(rec, e, t); SD.err = ''; SD.at = ''; SD.del = -1; SD.clr = false; srSave(); buildEntry(); paint(); toast(SK.clock(t) + '  ' + SK.line(e)); return true; };
+  let shiftAt = 0;
+  const commit = (e, live) => { srPrime(); if (!e || e.error) { SD.err = e ? e.error : ''; paint(); return false; }
+    if ((e.k === 'drug' || e.k === 'inf') && Date.now() - shiftAt < 300) { toast('The screen moved as you tapped. Nothing was recorded: tap again.'); return false; }
+    /* an answer tapped on a prompt is stamped now, whatever time is waiting in the Time box for the next entry */
+    const t = live ? srClock() : srStamp(); SK.add(rec, e, t); sedWatchStart(); SD.err = ''; if (!live) SD.at = ''; SD.del = -1; SD.clr = false; srSave(); buildEntry(); paint(); toast(SK.clock(t) + '  ' + SK.line(e)); return true; };
   const field = (label, unit, attr, key, val, ph, onin, cls) => { const id = uid('sr'); return h('div', { class: 'ck-f ' + (cls || '') }, [h('label', { for: id, text: label }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: id, value: val, placeholder: ph || '', [attr]: key, autocomplete: 'off', oninput: (e) => onin(e.target.value), onkeydown: (e) => { if (e.key === 'Enter' && attr === 'data-sr-in') { e.preventDefault(); addVit(); } } }), unit ? h('span', { class: 'ck-u', text: unit }) : null])]); };
   const pick = (label, attr, key, opts, cur, onpick, cls) => { const id = uid('sr'); return h('div', { class: 'ck-f ' + (cls || '') }, [h('label', { for: id, text: label }), h('select', { id: id, class: 'sr-sel', [attr]: key, onchange: (e) => onpick(e.target.value) }, opts.map(o => h('option', { value: o[0], selected: String(o[0]) === String(cur), text: o[1] })))]); };
 
@@ -148,27 +198,66 @@ function sedRecFig() {
         h('div', { class: 'sr-act' }, [h('span', { class: 'ck-lab', text: 'Aldrete score' }), score, h('button', { type: 'button', class: 'btn', 'data-sr-ald-add': '1', text: 'Record score', onclick: () => commit(SK.ald(SD.ald)) }), h('span', { class: 'fine', text: '9 or 10, or back to this patient’s baseline, before monitoring stops.' })])); }
     evFill(entry, kids); };
 
+  /* ---- reassessment: what is due, what is coming, and a one-tap answer ---- */
+  let dueSig = null;
+  const quick = (id) => { commit(SK.vitals({ depth: id }), true); };
+  const toVit = (fields) => { const f = SK.VIT.map(v => v[0]).filter(x => fields.indexOf(x) >= 0)[0], el = vitBox.querySelector(f ? '[data-sr-in="' + f + '"]' : '[data-sr-depth]');
+    if (!el) return; try { el.scrollIntoView({ block: 'center' }); } catch (e) { el.scrollIntoView(); } try { el.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } };
+  const paintDue = (k, now, timed) => {
+    const live = k.stale ? [] : k.due, waits = k.stale ? [] : k.open.filter(c => c.state === 'wait'), shown = waits.slice(0, 3), st = k.stats, needs = {}, by = {};
+    live.forEach(c => c.fields.forEach(f => { needs[f] = 1; })); k.open.forEach(c => { by[c.id] = c; });
+    const sig = [k.alert, k.stale ? 1 : 0, srSoundOn() ? 1 : 0, live.map(c => c.id + c.state).join(), shown.map(c => c.id).join(), waits.length, k.watch ? k.watch.until + (k.watch.on ? 'on' : 'off') : '', st.n, st.done, st.late, st.missed, rec.log.length ? 1 : 0].join('|');
+    dueBox.setAttribute('data-alert', k.alert); dueBox.setAttribute('data-due', String(live.length)); dueBox.setAttribute('data-wait', String(waits.length)); dueBox.setAttribute('data-stale', String(!!k.stale)); fig.setAttribute('data-alert', k.alert);
+    if (sig !== dueSig) { const first = dueSig === null, h0 = dueBox.offsetHeight; dueSig = sig; const kids = [];
+      if (live.length) kids.push(h('div', { class: 'sr-alert ' + k.alert, 'data-sr-alert': k.alert, role: 'alert' }, [
+        h('div', { class: 'sr-al-h' }, [h('b', { text: k.alert === 'over' ? 'Reassessment overdue' : 'Reassess now' }), h('span', { class: 'fine', text: live.length === 1 ? 'one prompt' : live.length + ' prompts' })]),
+        h('ul', { class: 'sr-al-list' }, live.map(c => h('li', { 'data-sr-item': c.id, 'data-state': c.state, 'data-kind': c.kind }, [h('span', { class: 'sr-al-l' }, [h('b', { text: srCheckName(c) }), ' ' + c.title]), h('time', { 'data-sr-cd': c.id }), h('em', { text: c.look })]))),
+        h('div', { class: 'sr-al-act' }, (needs.depth ? [h('span', { class: 'ck-lab', text: 'Depth now' }), h('div', { class: 'seg sr-qd', role: 'group', 'aria-label': 'Record the depth now' }, SK.DEPTH.map(d => h('button', { type: 'button', class: 'ch', 'data-sr-qd': d.id, text: d.id === 'ga' ? 'Unrousable' : d.name, onclick: () => quick(d.id) })))] : []).concat([
+          h('button', { type: 'button', class: 'btn sm', 'data-sr-full': '1', text: needs.depth ? 'Enter a full set' : 'Enter vital signs', onclick: () => { srPrime(); toVit(Object.keys(needs)); } })]))]));
+      if (shown.length) kids.push(h('ul', { class: 'sr-next', 'data-sr-next': String(waits.length) }, shown.map(c => h('li', { 'data-sr-item': c.id, 'data-state': 'wait', 'data-kind': c.kind }, [h('span', { class: 'sr-nx-n', text: srCheckName(c) }), h('span', { class: 'sr-nx-w', text: c.short }), h('b', { 'data-sr-cd': c.id }), h('i', { class: 'sr-bar' }, [h('i', { 'data-sr-bar': c.id })])]))
+        .concat(waits.length > shown.length ? [h('li', { class: 'sr-nx-more', text: '+ ' + (waits.length - shown.length) + ' more' })] : [])));
+      if (k.watch && k.watch.on) kids.push(h('p', { class: 'sr-watch', 'data-sr-watch': '1', text: 'Reversal watch: ' + k.watch.names.join(' and ') + ', last dose ' + SK.clock(k.watch.t) + '. Observe for resedation until ' + SK.clock(k.watch.until) + ', and say so at handover.' }));
+      if (k.stale) kids.push(h('p', { class: 'sr-stale', 'data-sr-stale': '1', text: 'No entry for ' + Math.round(k.idle / 60) + ' min, so the prompts have paused. Record a set of vital signs to resume them, or log the handover.' }));
+      kids.push(h('div', { class: 'sr-due-foot' }, [h('span', { class: 'fine', 'data-sr-tally': '1', text: st.n ? st.done + ' of ' + st.n + (st.n === 1 ? ' check' : ' checks') + ' on time' + (st.late ? ', ' + st.late + ' late' : '') + (st.missed ? ', ' + st.missed + ' not recorded' : '') + '.' : 'Each dose sets a timer to its expected peak. A sound marks the time; one tap on the depth answers it.' }),
+        h('button', { type: 'button', class: 'ch sr-snd', 'data-sr-snd': '1', 'aria-pressed': String(srSoundOn()), text: srSoundOn() ? 'Sound on' : 'Sound off', onclick: () => { srSoundSet(!srSoundOn()); tick(); } })]));
+      evFill(dueBox, kids); if (timed && !first && Math.abs(dueBox.offsetHeight - h0) > 4) shiftAt = Date.now(); }
+    dueBox.querySelectorAll('[data-sr-cd]').forEach(el => { const c = by[el.getAttribute('data-sr-cd')]; if (!c) return; const sec = Math.round((c.due - now) / 1000);
+      el.textContent = c.state === 'wait' ? 'in ' + SK.mmss(Math.max(0, sec)) : c.state === 'over' ? 'overdue ' + SK.mmss(-sec) : sec >= 0 ? 'now' : 'due ' + SK.mmss(-sec) + ' ago'; });
+    dueBox.querySelectorAll('[data-sr-bar]').forEach(el => { const c = by[el.getAttribute('data-sr-bar')]; if (c) el.style.width = Math.max(0, Math.min(100, (now - c.t) / Math.max(1, c.due - c.t) * 100)).toFixed(1) + '%'; });
+    vitBox.querySelectorAll('[data-sr-in]').forEach(inp => { const w = inp.closest('.ck-in'); if (w) w.classList.toggle('need', !!needs[inp.getAttribute('data-sr-in')]); });
+    /* above the dose buttons: whether the last sedative can be judged yet */
+    const sed = (k.stale ? [] : k.open).filter(c => (c.kind === 'drug' || c.kind === 'inf') && (c.cls === 'sed' || c.cls === 'analg')), dn = sed.filter(c => c.state !== 'wait')[0], wt = sed.filter(c => c.state === 'wait' && c.first)[0], lt = sed.filter(c => c.state === 'wait' && !c.first)[0];
+    const msg = dn ? 'Reassess before another dose: ' + dn.name + ' is due a look.' : wt ? 'Too early to judge ' + wt.name + ': ' + SK.mmss(Math.max(0, Math.round((wt.due - now) / 1000))) + ' to go.' : lt ? lt.name + ': ' + lt.title.replace(' now', '') + '. Given ' + SK.mmss(Math.round((now - lt.t) / 1000)) + ' ago.' : '';
+    const line = msg || (rec.log.length ? 'No dose is waiting on a check.' : '');
+    hold.hidden = !line; hold.setAttribute('data-sr-hold', dn ? 'due' : wt ? 'wait' : lt ? 'late' : ''); if (hold.textContent !== line) hold.textContent = line; };
+  const tick = (timed) => { const now = srClock(), k = srAlert(rec, now); paintStrip(now, k); paintDue(k, now, timed === true); srWake(!!k.open.length && !k.stale); return k; };
+  strip.addEventListener('click', () => { if (fig.getAttribute('data-alert')) { try { dueBox.scrollIntoView({ block: 'center' }); } catch (e) { dueBox.scrollIntoView(); } } });
+
   /* ---- what the record says ---- */
-  const paintStrip = () => { const now = srClock(), s = SK.since(rec, now), d = new Date(now), p2 = (n) => (n < 10 ? '0' : '') + n;
-    strip.setAttribute('data-vit-due', String(!!s.vitDue)); strip.setAttribute('data-dose-ready', s.drug ? String(s.drug.ready) : '');
+  const paintStrip = (now, k) => { const s = SK.since(rec, now), d = new Date(now), p2 = (n) => (n < 10 ? '0' : '') + n, nx = (k.stale ? [] : k.open).filter(c => c.kind !== 'routine')[0] || null;
+    strip.setAttribute('data-vit-due', String(!!s.vitDue)); strip.setAttribute('data-dose-ready', s.drug ? String(s.drug.ready) : ''); strip.setAttribute('data-alert', k.alert);
     evFill(strip, [h('span', { class: 'sr-now', 'data-sr-clock': '1', text: p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) }),
       h('span', { class: 'sr-cell' }, [h('i', { text: 'Record' }), h('b', { text: s.elapsed === null ? 'not started' : SK.mmss(s.elapsed) })]),
       h('span', { class: 'sr-cell' + (s.vitDue ? ' due' : ''), 'data-sr-vitcell': '1' }, [h('i', { text: 'Vital signs' }), h('b', { text: s.vit === null ? (s.vitDue ? 'due now' : 'none yet') : SK.mmss(s.vit) + ' ago' + (s.vitDue ? ' · due' : '') })]),
+      nx ? h('span', { class: 'sr-cell' + (nx.state !== 'wait' ? ' due' : ''), 'data-sr-nextcell': nx.state }, [h('i', { text: nx.state !== 'wait' ? 'Reassess' : 'Next check' }),
+        h('b', { text: (nx.kind === 'flag' ? 'Recheck' : nx.kind === 'ev' ? 'Scope out' : nx.name.split(' ')[0]) + ' · ' + (nx.state === 'over' ? 'overdue' : nx.state === 'due' ? 'now' : SK.mmss(Math.round((nx.due - now) / 1000))) })]) : null,
       h('span', { class: 'sr-cell wide' + (s.drug && !s.drug.ready ? ' wait' : ''), 'data-sr-dosecell': '1' }, [h('i', { text: 'Last dose' }), h('b', { text: s.drug ? s.drug.name + ' ' + srNum(s.drug.dose) + ' ' + s.drug.unit + ' · ' + SK.mmss(s.drug.sec) + ' ago' : 'none yet' }),
         s.drug ? h('em', { text: s.drug.ready ? 'Past the earliest time to judge it' + (s.drug.late ? '. ' + s.drug.late : '') : 'Wait: judge it from ' + SK.mmss(s.drug.wait) }) : null])]); };
-  const paintOut = () => { const s = SK.summary(rec), now = srClock(), note = SK.note(rec), ps = pre.querySelector('[data-sr-presum]');
+  const paintOut = () => { const s = SK.summary(rec), now = srClock(), note = SK.note(rec), ps = pre.querySelector('[data-sr-presum]'), ck = SK.checks(rec, now), cs = ck.stats;
     if (ps) ps.textContent = [P.proc, SK.blank(P.kg) ? '' : P.kg + ' kg', SK.blank(P.asa) ? '' : 'ASA ' + P.asa, (SK.depth(P.plan) || {}).short + ' planned', Object.keys(P.mon).filter(k => P.mon[k]).length + ' of ' + SK.MONITORS.length + ' checks'].filter(Boolean).join(' · ');
     out.setAttribute('data-n', String(s.n)); out.setAttribute('data-vit', String(s.vitN)); out.setAttribute('data-sed-min', s.sedMin === null ? '' : String(s.sedMin)); out.setAttribute('data-low-spo2', s.low.spo2 === null ? '' : String(s.low.spo2)); out.setAttribute('data-flags', String(s.flagged.length));
+    out.setAttribute('data-checks', String(cs.n)); out.setAttribute('data-checks-done', String(cs.done)); out.setAttribute('data-checks-late', String(cs.late)); out.setAttribute('data-checks-missed', String(cs.missed));
     const tile = (k, v, sub) => h('div', { class: 'pr-num' }, [h('i', { text: k }), h('b', { text: v }), sub ? h('span', { class: 'fine', text: sub }) : null]);
     const run = s.sedStart === null ? 'not started' : s.sedMin !== null ? s.sedMin + ' min' : Math.max(0, Math.round((now - s.sedStart) / 60000)) + ' min, running';
     const kids = [SD.err ? h('p', { class: 'sr-err', 'data-sr-err': '1', role: 'alert', text: SD.err }) : null,
       !SD.kept ? h('p', { class: 'sr-err', text: 'This browser is not keeping the record. Copy the note before you close the page.' }) : null];
     if (!s.n) kids.push(h('div', { class: 'sr-start' }, [h('p', { class: 'fine', text: 'Nothing recorded yet. Record a baseline set of vital signs before the first dose; every entry is stamped with the time you tap it.' }),
-      h('button', { type: 'button', class: 'btn sm quiet', 'data-sr-ex': '1', text: 'Show an example record', onclick: () => { SD.rec = SK.example(srClock()); srSave(); again(); } })]));
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-sr-ex': '1', text: 'Show an example record', onclick: () => { SD.rec = SK.example(srClock()); SD.rang = {}; srSave(); again(); } })]));
     else {
       kids.push(h('div', { class: 'pr-nums sr-tiles' }, [tile('Sedation time', run, s.sedStart === null ? 'starts at the first sedative' : 'from ' + SK.clock(s.sedStart) + (s.sedEndBy === 'handoff' ? ' to handover' : s.sedEndBy === 'end' ? ' to end of procedure' : '')),
-        tile('Vital signs', s.vitN + (s.vitN === 1 ? ' set' : ' sets'), s.gapMin !== null ? 'longest gap ' + s.gapMin + ' min' : ''), tile('Lowest SpO₂', s.low.spo2 === null ? '–' : s.low.spo2 + '%', s.high.co2 !== null ? 'highest EtCO₂ ' + s.high.co2 : ''),
-        tile('Lowest pressure', s.low.sbp === null ? '–' : 'systolic ' + s.low.sbp, s.low.map !== null ? 'mean ' + s.low.map : ''), tile('Deepest level', s.deepest ? SK.depth(s.deepest).name : '–', 'planned ' + (SK.depth(P.plan) || SK.depth('mod')).short)]));
+        tile('Vital signs', s.setN + (s.setN === 1 ? ' set' : ' sets'), [s.gapMin !== null ? 'longest gap ' + s.gapMin + ' min' : '', s.lookN ? s.lookN + (s.lookN === 1 ? ' depth check' : ' depth checks') : ''].filter(Boolean).join(' · ')), tile('Lowest SpO₂', s.low.spo2 === null ? '–' : s.low.spo2 + '%', s.high.co2 !== null ? 'highest EtCO₂ ' + s.high.co2 : ''),
+        tile('Lowest pressure', s.low.sbp === null ? '–' : 'systolic ' + s.low.sbp, s.low.map !== null ? 'mean ' + s.low.map : ''), tile('Deepest level', s.deepest ? SK.depth(s.deepest).name : '–', 'planned ' + (SK.depth(P.plan) || SK.depth('mod')).short),
+        tile('Timed checks', cs.n ? cs.done + ' of ' + cs.n + ' on time' : cs.open ? cs.open + ' pending' : '–', [cs.late ? cs.late + ' late' : '', cs.missed ? cs.missed + ' not recorded' : '', cs.n && cs.open ? cs.open + ' pending' : ''].filter(Boolean).join(' · ') || 'a look at each expected peak')]));
       if (s.totals.length || s.rates.length) kids.push(h('div', { class: 'sr-tots' }, s.totals.map(x => h('div', { class: 'sr-tot', 'data-sr-tot': x.id, 'data-total': String(x.total) }, [h('b', { text: x.name }), h('span', { class: 'sr-big', text: srNum(x.total) + ' ' + x.unit }),
         h('span', { class: 'fine', text: (x.perKg !== null ? srNum(x.perKg) + ' ' + x.unit + '/kg · ' : '') + x.n + (x.n === 1 ? ' dose' : ' doses') + ' · last ' + SK.clock(x.last) })])).concat(
         s.rates.filter((e, i, a) => a.map(y => y.id).lastIndexOf(e.id) === i).map(e => h('div', { class: 'sr-tot', 'data-sr-tot': e.id, 'data-total': String(e.rate) }, [h('b', { text: e.name }), h('span', { class: 'sr-big', text: e.rate > 0 ? srNum(e.rate) + ' ' + e.unit : 'stopped' }),
@@ -177,8 +266,10 @@ function sedRecFig() {
       kids.push(srChart(rec));
       const N = rec.log.length;
       kids.push(h('h4', { class: 'sr-h', text: 'Log, newest first' }), h('ol', { class: 'sr-log', 'data-sr-log': String(N), reversed: '' }, rec.log.map((e, i) => ({ e: e, i: i })).reverse().map(r => { const e = r.e, fl = SK.flags(e, s.base), kind = e.k === 'ev' ? (e.cls === 'adverse' ? 'Adverse' : e.cls === 'airway' ? 'Airway' : 'Event') : SR_KIND[e.k];
-        return h('li', { class: 'sr-row' + (fl.length ? ' flagged' : ''), 'data-sr-row': String(r.i), 'data-k': e.k }, [h('time', { text: SK.clock(e.t) }), h('span', { class: 'sr-min', text: '+' + Math.round((e.t - rec.t0) / 60000) }), h('span', { class: 'sr-k ' + (e.k === 'ev' ? e.cls : e.k), text: kind }),
-          h('span', { class: 'sr-txt' }, [SK.line(e).replace(/SpO2/g, 'SpO₂').replace(/EtCO2/g, 'EtCO₂'), fl.length ? h('em', { text: fl.join(', ') }) : null]),
+        const up = (x) => x.replace(/^./, c => c.toUpperCase()), tags = (ck.bySrc[r.i] || []).map(c => (c.state === 'done' ? ['ok', up(c.short) + ' ' + SK.clock(c.doneAt) + ' ✓'] : c.state === 'late' ? ['warn', up(c.short) + ' due ' + SK.clock(c.due) + ', recorded ' + SK.clock(c.doneAt)]
+          : c.state === 'missed' ? ['bad', up(c.short) + ' due ' + SK.clock(c.due) + ': none recorded'] : c.state === 'redosed' ? ['', up(c.short) + ' passed to the next ' + (c.kind === 'inf' ? 'rate' : 'dose')] : c.state === 'closed' ? ['', up(c.short) + ' not due before handover'] : ['', up(c.short) + ' at ' + SK.clock(c.due)]));
+        return h('li', { class: 'sr-row' + (fl.length ? ' flagged' : ''), 'data-sr-row': String(r.i), 'data-k': e.k, 'data-checks': tags.map(t => t[0] || 'open').join(' ') }, [h('time', { text: SK.clock(e.t) }), h('span', { class: 'sr-min', text: '+' + Math.round((e.t - rec.t0) / 60000) }), h('span', { class: 'sr-k ' + (e.k === 'ev' ? e.cls : e.k), text: kind }),
+          h('span', { class: 'sr-txt' }, [SK.line(e).replace(/SpO2/g, 'SpO₂').replace(/EtCO2/g, 'EtCO₂'), fl.length ? h('em', { text: fl.join(', ') }) : null].concat(tags.map(t => h('small', { class: 'sr-ck ' + t[0], text: t[1] })))),
           h('button', { type: 'button', class: 'sr-del' + (SD.del === r.i ? ' sure' : ''), 'data-sr-del': String(r.i), 'aria-label': (SD.del === r.i ? 'Confirm removing the ' : 'Remove the ') + SK.clock(e.t) + ' entry', text: SD.del === r.i ? 'Remove?' : '×', onclick: () => { if (SD.del === r.i) { SK.remove(rec, r.i); SD.del = -1; srSave(); buildVit(); buildEntry(); paint(); } else { SD.del = r.i; paintOut(); } } })]); })));
       kids.push(h('h4', { class: 'sr-h', text: 'The note' }), h('pre', { class: 'sr-note', 'data-sr-note': '1', tabindex: '0', text: note }),
         h('div', { class: 'sr-act sr-save' }, [h('button', { type: 'button', class: 'btn', 'data-sr-copy': '1', text: 'Copy the note', onclick: () => copyText(note, 'Note copied') }),
@@ -188,12 +279,13 @@ function sedRecFig() {
           h('button', { type: 'button', class: 'btn sm quiet sr-clear' + (SD.clr ? ' sure' : ''), 'data-sr-clear': '1', text: SD.clr ? 'Clear everything? Tap again' : 'Clear the record', onclick: () => { if (SD.clr) { SD.rec = SK.newRecord(); SD.clr = false; SD.del = -1; srSave(); again(); } else { SD.clr = true; paintOut(); } } })]));
     }
     evFill(out, kids); const cw = out.querySelector('.sr-chart-wrap'); if (cw) { cw.scrollLeft = cw.scrollWidth; requestAnimationFrame(() => { cw.scrollLeft = cw.scrollWidth; }); } };
-  const paint = () => { paintStrip(); paintOut(); };
+  const paint = () => { tick(); paintOut(); };
   const again = () => { const neu = sedRecFig(); if (fig.parentNode) fig.parentNode.replaceChild(neu, fig); };
   buildPre(); buildVit(); buildEntry();
   if (!rec.log.length) pre.setAttribute('open', '');
-  evFill(fig, [strip, pre, h('div', { class: 'sr-in' }, [vitBox, h('fieldset', { class: 'ab-g sr-add', 'data-sr-g': 'add' }, [h('legend', { text: 'Drugs and events' }), entry])]), out]);
+  evFill(fig, [strip, dueBox, pre, h('div', { class: 'sr-in' }, [vitBox, h('fieldset', { class: 'ab-g sr-add', 'data-sr-g': 'add' }, [h('legend', { text: 'Drugs and events' }), hold, entry])]), out]);
   paint();
-  SD.timer = setInterval(() => { if (!document.body.contains(fig)) { clearInterval(SD.timer); return; } paintStrip(); }, 1000);
+  SD.timer = setInterval(() => { if (!document.body.contains(fig)) { clearInterval(SD.timer); srWake(false); return; } tick(true); }, 1000);
+  if (rec.log.length) sedWatchStart();
   return fig;
 }

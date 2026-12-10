@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.18)
+## How the reading is built (version 8.19)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -708,6 +708,20 @@ sideways (a table, a chart, a 3D model, a field) or from the very edge of the sc
 Coming back restores the scroll position. In the desktop app, which has no browser around it, Alt+Left and Alt+Right
 (Cmd+[ and Cmd+] on a Mac), the mouse's back and forward buttons and a two-finger trackpad swipe do the same.
 Nothing about the visit is stored: a reload starts again at home.
+
+Version 8.19 makes the sedation recorder **ask for a reassessment when each dose is expected to peak**. Every dose starts
+its own timer: midazolam at 4 minutes; fentanyl at 3 minutes for the analgesia and again at 8 for the breathing, inside the
+5 to 15 minute window where the label puts the peak of respiratory depression; propofol at 2; remimazolam at 3; ketamine
+at 2; etomidate at 1; naloxone at 2; flumazenil at 1 and at its 6 to 10 minute peak; phenylephrine at 2; a propofol
+infusion 5 minutes after a start or an increase; dexmedetomidine at 10 and 20. Scope out asks for depth and breathing at
+once, and a set of vital signs that crosses a threshold asks for those values again within 2 minutes. When a look falls due
+a panel under the clock turns amber and names the dose and what to look at, the device sounds and buzzes, and the same
+happens in red, every 30 seconds, once it is 2 minutes overdue. One tap on the depth, or a set of vital signs, answers it
+and is written into the record. The 5-minute set of vital signs is asked for the same way. A line above the dose buttons
+says whether the last sedative can be judged yet. After a reversal agent the panel keeps a 2-hour resedation watch. On any
+other page of the guide a bar at the foot of the screen says a reassessment is due and leads back to the recorder. The
+note gains one sentence on how many timed checks were recorded on time, late or not at all, and the page lists where each
+time comes from. The prompts pause after 30 minutes without an entry, and a locked phone does not ring.
 
 `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no

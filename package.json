@@ -1,7 +1,7 @@
 {
   "name": "pft-interpreter",
   "productName": "PulmCrit Daddy",
-  "version": "8.18.0",
+  "version": "8.19.0",
   "description": "PulmCrit Daddy: an approach to pulmonary and critical care medicine, in two sides. Pulmonary: respiratory physiology, PFT interpretation (ERS/ATS 2022, z-score / LLN) with a local case bank, anatomy and CT, nodules, bronchoscopy and the pleura. Critical care: the airway, ventilation, haemodynamics, monitoring, echo, the ECG, infusions, ECMO and bedside procedures. Interactive labs, scenarios and calculators throughout. Formerly PFT Interpreter.",
   "author": "PulmCrit Daddy",
   "license": "UNLICENSED",

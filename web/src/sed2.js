@@ -245,10 +245,34 @@
         'Rajagopal S, et al. Evaluation and management of pulmonary hypertension in noncardiac surgery: a scientific statement from the American Heart Association. Circulation 2023. doi:10.1161/CIR.0000000000001136.'] },
       { find: 'procedural sedation moderate sedation conscious sedation deep sedation EGD endoscopy propofol midazolam fentanyl remimazolam dexmedetomidine ketamine etomidate naloxone flumazenil capnography Aldrete upper GI bleeding intubation redosing' }]) };
 
-  const RECORD = { title: 'Sedation recorder', short: 'Sedation recorder', alt: 'sedation record narrator anaesthesia record chart vitals doses time stamps documentation note', kicker: 'Chart vitals, doses and events with their times, the way an anaesthetist does; read back a finished note', blocks: [
-    { p: 'One tap stamps the time. The recorder keeps the drug clock and the totals, warns when vital signs are due, draws the chart and writes the note. It stays on this device until you clear it and never asks for a name or record number.' },
+  const RECORD = { title: 'Sedation recorder', short: 'Sedation recorder', alt: 'sedation record narrator buddy anaesthesia record chart vitals doses time stamps documentation note reassess reassessment prompts alerts peak timer', kicker: 'Chart vitals, doses and events with their times, the way an anaesthetist does; read back a finished note', blocks: [
+    { p: 'One tap stamps the time. The recorder keeps the drug clock and the totals, asks for a reassessment when each dose is due to peak, warns when vital signs are due, draws the chart and writes the note. It stays on this device until you clear it and never asks for a name or record number.' },
     { widget: 'sedrec', cls: 'full' },
     { note: 'A study and documentation aid. Times come from this device’s clock. The hospital record is the legal record: check the note against the monitor and the medication record before it is filed, and do not enter anything that identifies the patient.' },
+    { h: 'When it asks you to reassess' },
+    { p: 'Every dose starts its own timer to the moment its effect is expected to show. When the time comes the panel under the clock turns amber, the device sounds and buzzes, and the prompt names the dose and what to look at. Two minutes later, if no look has been recorded, it turns red and sounds again every 30 seconds. Tap the depth you see, or enter a set of vital signs: the prompt clears and the look is written into the record with its time.' },
+    T(['Drug', 'Asks after', 'Why then, and what to look at'], S.checkRows()),
+    { ul: ['Scope out asks for depth and breathing at once: with the stimulus gone, the same drug sedates more deeply.',
+      'A set of vital signs that crosses a threshold asks for those values again within 2 minutes, and goes on asking until a set comes back inside.',
+      'A set of vital signs is asked for every 5 minutes from the first sedative until recovery criteria are met or the patient is handed over. The depth tapped on its own answers a dose prompt, not this one.',
+      'A look counts from 30 seconds before the time asked. After fentanyl, a respiratory rate, capnogram or saturation recorded from 5 minutes on answers the breathing check, which sounds at 8 minutes if there has been none. The depth alone does not answer that one.',
+      'Repeating a drug before its check falls due passes the check to the new dose. Repeating it after the time has passed, with no look recorded, leaves that check as not recorded.',
+      'After naloxone or flumazenil the panel shows a resedation watch for 2 hours from the last dose, and the note carries the time it ends.',
+      'The note gains one sentence: how many timed checks there were, how many were recorded within 2 minutes, and which were late or have no entry.',
+      'On any other page of the guide a bar at the foot of the screen says a reassessment is due and leads back here. After 30 minutes without an entry the prompts pause.'] },
+    { note: 'The prompts are reminders built from label onset and peak times. Frailty, a slow circulation, organ failure and other sedatives all move a peak later, and no timer replaces watching the patient. Sound needs the device unmuted, the page open and the screen awake: a locked phone does not ring.' },
+    { fold: 'Where the times come from', blocks: [
+      { ul: ['Midazolam: the label asks for each dose over at least 2 minutes and then 2 or more minutes to evaluate it. Sedation after an intravenous dose is reached in 3 to 5 minutes, later in older and debilitated patients.',
+        'Fentanyl: the label puts the peak of respiratory depression 5 to 15 minutes after a single intravenous dose, later than the analgesia.',
+        'Propofol: hypnosis begins about 40 seconds after the start of an injection. The label allows 3 to 5 minutes between adjustments to judge the effect, and at least 5 minutes in the ICU infusion regimen.',
+        'Remimazolam: peak sedation 3 to 3.5 minutes after the first 5 mg.',
+        'Ketamine works within about 30 seconds of an intravenous dose. Etomidate usually works within a minute and gives 3 to 5 minutes of hypnosis after an induction dose.',
+        'Naloxone: onset generally within 2 minutes of an intravenous dose. The label asks for continued surveillance because some opioids outlast it.',
+        'Flumazenil: reversal is usually evident 1 to 2 minutes after the injection, 80% of the response is reached by 3 minutes, and the peak comes at 6 to 10 minutes. The label asks for monitoring for resedation for an appropriate period, up to 120 minutes.',
+        'Phenylephrine: label boluses are repeated every 1 to 2 minutes, by the pressor response.',
+        'Dexmedetomidine: onset 5 to 10 minutes and peak 15 to 30 minutes after an intravenous load.',
+        'Reversal watch: the 2002 ASA guideline asked that up to 2 hours pass after the last dose of a reversal agent before discharge. The 2018 guideline asks for observation long enough that sedation and cardiorespiratory depression do not return once the antagonist has worn off. Check the figure against local policy.',
+        'Every 5 minutes: the 2018 guideline asks for the response to verbal commands and the blood pressure to be checked periodically, for example at 5-minute intervals.'] }] },
     { h: 'What an anaesthesia record holds' },
     T(['Part', 'What is written', 'Where it is here'], [
       ['Pre-procedure evaluation', 'The procedure and indication, a focused history, the airway examination, ASA class, fasting, the plan and consent', 'Before the first dose'],
@@ -261,7 +285,7 @@
     { fold: 'How sedation time is counted', blocks: [
       { p: 'The recorder counts from the first sedative or analgesic dose to the handover event, or to the end of the procedure if no handover is logged. That follows the usual definition of moderate sedation time for a note: it begins when the sedating agent is given and ends when the procedure is over, the patient is stable for recovery, and the clinician giving the sedation ends continuous face-to-face attendance. Assessment before the first dose and monitoring after you leave are not part of it.' }] },
     { fold: 'Why every 5 minutes', blocks: [
-      { ul: ['The anaesthesia monitoring standard asks for arterial pressure and heart rate at least every 5 minutes, with oxygenation and ventilation assessed continually.', 'The 2018 moderate-sedation guideline asks for level of consciousness, ventilation, oxygenation and haemodynamics to be recorded as they are observed, at intervals set by the drug, the procedure and the patient.', 'During titration, record more often: every 2–3 minutes, or use the arterial line.', 'The reminder here appears 5 minutes after the last set and stays until recovery criteria are met or the patient is handed over.'] }] },
+      { ul: ['The anaesthesia monitoring standard asks for arterial pressure and heart rate at least every 5 minutes, with oxygenation and ventilation assessed continually.', 'The 2018 moderate-sedation guideline asks for level of consciousness, ventilation, oxygenation and haemodynamics to be recorded as they are observed, at intervals set by the drug, the procedure and the patient.', 'During titration, record more often: every 2–3 minutes, or use the arterial line.', 'The reminder here appears 5 minutes after the last set that holds a number, and no sooner than a minute after the first sedative. It stays until recovery criteria are met or the patient is handed over.'] }] },
     { fold: 'What the warnings mean', blocks: [
       { p: 'A set of vital signs is marked when it crosses one of the example thresholds from the sedation page: saturation under 90%, respiratory rate under 8, systolic under 90 or mean under 65, heart rate under 50, end-tidal carbon dioxide over 50 or 10 away from the first reading, or an unrousable patient. The marks are prompts to stop dosing and reassess. They are not validated stop rules, and a patient can be in trouble with none of them showing.' }] },
     { go: [['sed_guide', 'Sedation: plan, drugs and evidence', 'the reference page'], ['proc_rsi', 'Tracheal intubation', 'if the airway has to be secured']] },
@@ -270,8 +294,11 @@
       'American Society of Anesthesiologists Task Force. Practice guidelines for moderate procedural sedation and analgesia 2018. Anesthesiology 2018;128:437–79.',
       'Australian and New Zealand College of Anaesthetists. PG06(A) Guideline on the anaesthesia record. 2020.',
       'American Medical Association. CPT: moderate (conscious) sedation, definition of intraservice time (codes 99151–99157).',
-      'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth 1995;7:89–91.'] },
-    { find: 'sedation record recorder narrator anaesthesia record time stamp vitals dose log event chart note documentation intraservice time Aldrete' }] };
+      'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth 1995;7:89–91.',
+      'US prescribing information on DailyMed (National Library of Medicine), for onset and peak times: midazolam, fentanyl citrate, propofol, remimazolam, ketamine, etomidate, dexmedetomidine, phenylephrine, naloxone and flumazenil injections.',
+      'American Society of Anesthesiologists Task Force. Practice guidelines for sedation and analgesia by non-anesthesiologists. Anesthesiology 2002;96:1004–17.',
+      'OpenAnesthesia. Dexmedetomidine: properties (onset and peak after an intravenous load; read December 2026).'] },
+    { find: 'reassess reassessment prompt alert peak timer reminder resedation sedation record recorder narrator anaesthesia record time stamp vitals dose log event chart note documentation intraservice time Aldrete' }] };
 
   const HUB = ['sed', 'Procedural sedation', 'The plan, the drugs and the evidence on one page, and a recorder for the procedure itself', 'Sedation is a procedure in its own right, with its own assessment, monitoring, complications and note. The first page is the reference; the second keeps the record while you work.', ['sed_guide', 'sed_record']];
   const ALIAS = {}; SECS.forEach(g => g[1].forEach(s => { ALIAS['sed_' + s.sec.slice(3)] = ['sed_guide', 'sec-' + s.sec]; }));
