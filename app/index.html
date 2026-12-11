@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>PulmCrit Daddy</title>
 <link rel="icon" type="image/png" href="icon.png">
+<meta name="claude:search" content="PulmCrit Daddy is a study guide to pulmonary and critical care medicine in two sides, Pulmonary and Critical care. A reader follows numbered steps, works interactive labs (the ventilator, ECMO, haemodynamics, echo, the bronchial tree in three dimensions), reads pulmonary function tests, and uses calculators and bedside procedure checklists. Paper-coloured pages with slate ink and an orange accent, light or dark. A medical reference, like a pocket handbook with simulators.">
 <style>
 /* Layout: the entry form on the left, the running report on the right. Two quiet themes (paper, slate): one accent,
    hairline borders, colour only where it carries meaning (the severity of a selected category). */
@@ -3331,6 +3332,22 @@ body.has-pop { overflow: hidden; }
   /* on a phone the strip keeps its two rows when a prompt is live: the last-dose row gives way to it, so nothing below jumps */
   .sr-strip[data-alert="due"] .sr-cell.wide, .sr-strip[data-alert="over"] .sr-cell.wide { display: none; } }
 @media print { .sr-due, .sr-hold, .sed-alert { display: none !important; } }
+
+/* ------------------------------------------------------------------ v8.20: an edition (part of the guide at its own link) */
+html[data-edition] #new-case, html[data-edition] #hu-chip { display: none !important; }
+.learn-cat-name { display: block; flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--ink); padding: 6px 2px; overflow-wrap: anywhere; }
+/* the edition's parts: one tile to a row until three fit side by side, and every page of a part listed on its tile at any width */
+.home .ed-grid { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 900px) { .home .ed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home .ed-grid .ht { grid-template-rows: auto auto 1fr; align-content: start; min-height: 0; }
+.home .ed-grid .ht-sub { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.home .ed-grid .ht-icon { display: inline-block; } .home .ed-grid .ht-tag { display: inline; }
+.home .ed-grid .ht:nth-child(odd) { background: var(--tint-a); } .home .ed-grid .ht:nth-child(even) { background: var(--tint-b); }
+.home .ed-grid .ht-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: end; }
+.home .ed-grid .ht-link { font-size: 13px; padding: 7px 9px; }
+.ed-home .home-how { margin-top: var(--s2, 8px); }
+/* the phone's tab bar: Home, the edition's three parts and Back on one row */
+@media (max-width: 759px) { html[data-edition] .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); } html[data-edition] .tb { font-size: 10.5px; padding-left: 0; padding-right: 0; } }
 
 </style>
 </head>
@@ -7759,7 +7776,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.19.0',
+  version: '8.20.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -21721,16 +21738,19 @@ function sync() {
   renderSteps(); renderHeaderChip(); renderViews();
 }
 function renderViews() {
-  const sn = sideNow(), on = (v) => v === mode || (!!sn && v === sn);   // the header marks the side a page is on; the tool bar marks the page
+  const sn = sideNow(), es = ED && mode === 'learn' && !learnIndex ? edStepOf(learnTopic) : null, on = (v) => v === mode || (!!sn && v === sn) || (!!es && v === 'ed:' + es.key);   // the header marks the side (in an edition, the part) a page is on; the tool bar marks the page
   document.querySelectorAll('.vw').forEach(b => { if (on(b.getAttribute('data-view'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.tb').forEach(b => { if (on(b.getAttribute('data-tab'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.documentElement.setAttribute('data-mode', mode); document.documentElement.setAttribute('data-side', sn || '');
   const n = $('bank-n'); if (n) { const c = bankCount(); n.textContent = c ? String(c) : ''; n.hidden = !c; }
 }
 function setMode(m, opts) {
-  mode = m; opts = opts || {};
-  if (m === 'side' && SIDES[opts.side]) sideId = opts.side;
+  opts = opts || {};
   if (m === 'learn' && opts.topic) { const al = ((window.PFT_PROC || {}).alias || {})[opts.topic]; if (al) opts = Object.assign({}, opts, { topic: al[0], term: opts.term || al[1] }); }   // a page that became a section of another
+  /* v8.20: an edition holds part of the guide. Its front page stands in for the sides and the interpreter, and a page it does not hold is refused where it is asked for. */
+  if (ED) { if (m !== 'learn') m = 'home'; else if (opts.topic && !ED.topics[opts.topic]) { toast('That page is not in this ' + ED.name.toLowerCase() + '.'); return; } }
+  mode = m;
+  if (m === 'side' && SIDES[opts.side]) sideId = opts.side;
   if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; learnIndex = !!opts.index; if (!learnIndex) rememberVisit(learnTopic); }
   render(); window.scrollTo(0, 0);
   const mm = $('main'); if (mm) mm.focus({ preventScroll: true });
@@ -22886,6 +22906,7 @@ function render() {
   widgets = [];
   NAV.y0 = window.scrollY;   // where the page being replaced was scrolled to
   const main = $('main'); main.textContent = '';
+  if (ED && mode !== 'learn') mode = 'home';   // an edition has a front page and its pages, nothing else
   if (mode === 'home') { lastSide = null; stepHome(); }
   else if (mode === 'side') stepSide();
   else if (mode === 'learn') stepLearn();
@@ -22927,7 +22948,7 @@ function wireHeader() {
   });
   const brand = document.querySelector('.brand');
   if (brand) { brand.setAttribute('role', 'link'); brand.setAttribute('tabindex', '0'); brand.title = 'Home'; brand.addEventListener('click', () => setMode('home')); brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('home'); } }); }
-  const openView = (v) => { if (SIDES[v]) setMode('side', { side: v }); else setMode(v); };
+  const openView = (v) => { if (v.indexOf('ed:') === 0) edOpen(v.slice(3)); else if (SIDES[v]) setMode('side', { side: v }); else setMode(v); };
   document.querySelectorAll('header.top .vw').forEach(v => v.addEventListener('click', () => openView(v.getAttribute('data-view'))));
   document.querySelectorAll('.tb[data-tab]').forEach(t => { if (!t.hasAttribute('data-nav-back')) t.addEventListener('click', () => openView(t.getAttribute('data-tab'))); });
   wireNav();
@@ -23026,7 +23047,7 @@ function popBuild(key) {
   if (t.r) { dl.appendChild(h('dt', { text: 'How to read it' })); dl.appendChild(h('dd', { text: t.r })); }
   if (t.l) { dl.appendChild(h('dt', { text: 'Watch for' })); dl.appendChild(h('dd', { text: t.l })); }
   if (dl.childNodes.length) box.appendChild(dl);
-  if (t.t && !(key.indexOf('t.') === 0 && mode === 'learn' && learnTopic === t.t)) box.appendChild(h('button', { type: 'button', class: 'pop-more', 'data-learn': t.t, text: 'Learn more →', onclick: () => openLearn(t.t, key.indexOf('code.') === 0 || key.indexOf('t.') === 0 ? '' : key) }));
+  if (t.t && edHas(t.t) && !(key.indexOf('t.') === 0 && mode === 'learn' && learnTopic === t.t)) box.appendChild(h('button', { type: 'button', class: 'pop-more', 'data-learn': t.t, text: 'Learn more →', onclick: () => openLearn(t.t, key.indexOf('code.') === 0 || key.indexOf('t.') === 0 ? '' : key) }));
   box.setAttribute('aria-label', t.n + ': ' + t.f);
 }
 function popPlace() {
@@ -32927,12 +32948,15 @@ function stepLearn() {
     const c = LEARN_CATS.filter(x => x.id === e.target.value)[0]; learnTerm = ''; setMode('learn', { topic: c.groups[0].ids[0], index: learnIndex }); } },
     [['pulm', 'Pulmonary'], ['cc', 'Critical care'], ['', 'Both sides']].map(sg => { const cs = catsOfSide(sg[0]);
       return cs.length ? h('optgroup', { label: sg[1], 'data-side': sg[0] || 'both' }, cs.map(c => h('option', { value: c.id, selected: c.id === cat.id, text: c.title }))) : null; }));
+  /* v8.20: with one area (an edition) there is nothing to pick: its name stands where the picker was */
+  const catCtl = LEARN_CATS.length > 1 ? catSel : h('b', { class: 'learn-cat-name', id: 'learn-cat', 'data-learn-cat': cat.id, text: cat.title });
   /* v8.18: where the page sits on its side, and the stops before and after it */
   const side = sideOfTopic(learnTopic), flow = sideFlow(), goSide = (sid) => () => setMode('side', { side: sid });
   const flowBar = flow ? h('nav', { class: 'flow', 'data-flow': flow.side.id, 'aria-label': 'The ' + flow.side.title.toLowerCase() + ' side, in order' }, [
-    flow.prev ? h('button', { type: 'button', class: 'flow-go prev', 'data-flow-go': 'prev', onclick: flow.prev.go }, [h('span', { 'aria-hidden': 'true', text: '‹' }), h('span', {}, [h('i', { text: 'Before' }), h('b', { text: flow.prev.title })])]) : h('button', { type: 'button', class: 'flow-go prev', 'data-flow-go': 'side', onclick: goSide(flow.side.id) }, [h('span', { 'aria-hidden': 'true', text: '‹' }), h('span', {}, [h('i', { text: 'Start of' }), h('b', { text: flow.side.word })])]),
-    h('button', { type: 'button', class: 'flow-at', 'data-flow-at': flow.at.step.key, title: 'Open ' + flow.side.word, onclick: goSide(flow.side.id) }, [h('i', { text: flow.side.title + ' · step ' + flow.at.stepN + ' of ' + flow.side.steps.length }), h('b', { text: flow.at.step.title })]),
-    flow.next ? h('button', { type: 'button', class: 'flow-go next', 'data-flow-go': 'next', onclick: flow.next.go }, [h('span', {}, [h('i', { text: flow.next.stepN === flow.at.stepN ? 'Next' : 'Next: ' + flow.next.step.title }), h('b', { text: flow.next.title })]), h('span', { 'aria-hidden': 'true', text: '›' })]) : h('button', { type: 'button', class: 'flow-go next', 'data-flow-go': 'other', onclick: goSide(flow.side.id === 'pulm' ? 'cc' : 'pulm') }, [h('span', {}, [h('i', { text: 'End of this side' }), h('b', { text: SIDES[flow.side.id === 'pulm' ? 'cc' : 'pulm'].title })]), h('span', { 'aria-hidden': 'true', text: '›' })])]) : null;
+    flow.prev ? h('button', { type: 'button', class: 'flow-go prev', 'data-flow-go': 'prev', onclick: flow.prev.go }, [h('span', { 'aria-hidden': 'true', text: '‹' }), h('span', {}, [h('i', { text: 'Before' }), h('b', { text: flow.prev.title })])]) : h('button', { type: 'button', class: 'flow-go prev', 'data-flow-go': 'side', onclick: goSide(flow.side.id) }, [h('span', { 'aria-hidden': 'true', text: '‹' }), h('span', {}, [h('i', { text: ED ? 'Back to' : 'Start of' }), h('b', { text: flow.side.word })])]),
+    h('button', { type: 'button', class: 'flow-at', 'data-flow-at': flow.at.step.key, title: 'Open ' + flow.side.word, onclick: goSide(flow.side.id) }, [h('i', { text: (ED ? 'Part ' : flow.side.title + ' · step ') + flow.at.stepN + ' of ' + flow.side.steps.length }), h('b', { text: flow.at.step.title })]),
+    flow.next ? h('button', { type: 'button', class: 'flow-go next', 'data-flow-go': 'next', onclick: flow.next.go }, [h('span', {}, [h('i', { text: flow.next.stepN === flow.at.stepN ? 'Next' : 'Next: ' + flow.next.step.title }), h('b', { text: flow.next.title })]), h('span', { 'aria-hidden': 'true', text: '›' })]) : (ED ? h('button', { type: 'button', class: 'flow-go next', 'data-flow-go': 'home', onclick: () => setMode('home') }, [h('span', {}, [h('i', { text: 'The last part' }), h('b', { text: 'Back to the contents' })]), h('span', { 'aria-hidden': 'true', text: '›' })])
+      : h('button', { type: 'button', class: 'flow-go next', 'data-flow-go': 'other', onclick: goSide(flow.side.id === 'pulm' ? 'cc' : 'pulm') }, [h('span', {}, [h('i', { text: 'End of this side' }), h('b', { text: SIDES[flow.side.id === 'pulm' ? 'cc' : 'pulm'].title })]), h('span', { 'aria-hidden': 'true', text: '›' })]))]) : null;
   /* v8.16: an area marked as a tree draws each group as a row that opens to its pages; the group's own page is its hub */
   const curG = cat.groups.filter(g => g.ids.indexOf(learnTopic) >= 0)[0], goTopic = (id) => () => { learnTerm = ''; setMode('learn', { topic: id }); };
   const lnBtn = (id) => h('li', {}, [h('button', { type: 'button', class: 'ln-btn', 'data-topic': id, 'aria-current': id === learnTopic ? 'true' : null, text: topics[id].title, onclick: goTopic(id) })]);
@@ -32949,14 +32973,14 @@ function stepLearn() {
   if (learnIndex) {       /* the area as a list: every topic a row, grouped as in the rail */
     const n = cat.groups.reduce((x, g) => x + g.ids.filter(id => topics[id]).length, 0); nav.classList.add('open');
     $('main').appendChild(h('div', { class: 'learn learn-index', 'data-learn-index': cat.id }, [
-      h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-up': side || 'home', 'aria-label': side ? SIDES[side].title + ': all steps' : 'Home', title: side ? SIDES[side].title + ': all steps' : 'Home', text: '‹', onclick: side ? goSide(side) : () => setMode('home') }), catSel]),
-      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', 'data-ix-kicker': side || 'both', text: flow ? flow.side.title + ' · ' + flow.at.step.title : side ? SIDES[side].title : 'Both sides' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: cat.tree ? cat.groups.filter(g => g.hub).length + ' groups · ' + cat.groups.reduce((x, g) => x + (g.hub ? g.ids.filter(id => topics[id] && id !== g.hub).length : 0), 0) + ' pages' : n + (n === 1 ? ' topic' : ' topics') })]), nav, flowBar]));
+      h('div', { class: 'ix-head' }, [h('button', { type: 'button', class: 'ix-back', 'data-ix-up': side || 'home', 'aria-label': side && !ED ? SIDES[side].title + ': all steps' : 'Home', title: side && !ED ? SIDES[side].title + ': all steps' : 'Home', text: '‹', onclick: side ? goSide(side) : () => setMode('home') }), catCtl]),
+      h('div', { class: 'ix-top' }, [h('p', { class: 'kicker', 'data-ix-kicker': side || 'both', text: ED ? ED.name : flow ? flow.side.title + ' · ' + flow.at.step.title : side ? SIDES[side].title : 'Both sides' }), h('h2', { class: 'ix-title', text: cat.title }), h('p', { class: 'ix-count', 'data-ix-count': String(n), text: cat.tree ? cat.groups.filter(g => g.hub).length + ' groups · ' + cat.groups.reduce((x, g) => x + (g.hub ? g.ids.filter(id => topics[id] && id !== g.hub).length : 0), 0) + ' pages' : n + (n === 1 ? ' topic' : ' topics') })]), nav, flowBar]));
     return;
   }
   const hubBack = cat.tree && curG && curG.hub && curG.hub !== learnTopic ? curG.hub : null, toIndex = () => setMode('learn', { topic: learnTopic, index: true });   // in a tree, back goes up one level
   const back = h('button', { type: 'button', class: 'ix-back', 'data-learn-back': cat.id, 'data-back-to': hubBack || 'index', 'aria-label': hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, title: hubBack ? 'Back to ' + curG.title : 'All topics in ' + cat.title, text: '‹', onclick: hubBack ? goTopic(hubBack) : toIndex });
   const sep = () => h('span', { 'aria-hidden': 'true', text: '›' });
-  const crumbs = h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, (side ? [h('button', { type: 'button', class: 'lnk', 'data-crumb-side': side, text: SIDES[side].title, onclick: goSide(side) }), sep()] : []).concat(
+  const crumbs = h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, (side ? [h('button', { type: 'button', class: 'lnk', 'data-crumb-side': side, text: ED ? 'Home' : SIDES[side].title, onclick: goSide(side) }), sep()] : []).concat(
     [h('button', { type: 'button', class: 'lnk', 'data-crumb': 'area', text: cat.title, onclick: toIndex })], hubBack ? [sep(), h('button', { type: 'button', class: 'lnk', 'data-crumb': 'group', text: curG.title, onclick: goTopic(hubBack) })] : []));
   const lead = GL.terms['test.' + learnTopic];
   const idx = cat.groups.reduce((a, g) => a.concat(g.ids), []).filter(id => topics[id]), pos = idx.indexOf(learnTopic);
@@ -32971,7 +32995,7 @@ function stepLearn() {
     flowBar
   ]);
   annotateTerms(article, cat.id); compactCaptions(article);
-  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catSel, toggle]), nav]), article]));
+  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catCtl, toggle]), nav]), article]));
 }
 
 
@@ -33305,6 +33329,7 @@ function homeIcon(kind) {
   if (kind === 'nodule') { svg.appendChild(sv('circle', { cx: 32, cy: 24, r: 20, class: 'hi-fill' })); svg.appendChild(sv('circle', { cx: 32, cy: 24, r: 20, class: 'hi-line' })); svg.appendChild(sv('circle', { cx: 40, cy: 18, r: 5, class: 'hi-dot' })); p('M14 24 C 20 14 44 14 50 24', 'hi-line'); }
   if (kind === 'needle') { p('M8 42 L24 26', 'hi-line hi-anim'); p('M22 28 L40 10 L46 16 L28 34 Z', 'hi-fill'); p('M22 28 L40 10 L46 16 L28 34 Z', 'hi-line'); p('M43 13 L52 4 M47 1 L55 9 M30 20 L34 24 M35 15 L39 19', 'hi-line'); }
   if (kind === 'bank') { svg.appendChild(sv('rect', { x: 10, y: 10, width: 44, height: 30, rx: 3, class: 'hi-fill' })); p('M10 18 L54 18 M18 26 L46 26 M18 32 L38 32', 'hi-line'); }
+  if (kind === 'tree') { p('M32 3 L32 17', 'hi-line'); p('M32 17 L19 28 M32 17 L45 28', 'hi-line'); p('M19 28 L11 42 M19 28 L25 42 M45 28 L39 42 M45 28 L53 42', 'hi-line hi-anim'); svg.appendChild(sv('circle', { cx: 25, cy: 23, r: 3.5, class: 'hi-dot' })); }
   if (kind === 'tool') { p('M10 40 L10 8 L54 8 L54 40 Z', 'hi-fill'); p('M16 32 L22 22 L28 28 L34 16 L40 26 L48 18', 'hi-line hi-anim'); }
   return svg;
 }
@@ -33313,7 +33338,7 @@ function homeIcon(kind) {
    full — each with its setting, its icon and name, two lines of what is inside (the whole description on hover) and four doors;
    then the record as three equal tiles, and the labs as chips. */
 function homeTile(o) {
-  const links = (o.links || []).slice(0, 4);
+  const links = o.all ? (o.links || []) : (o.links || []).slice(0, 4);   // an edition's tile lists every page in it
   const linkEls = links.length ? h('div', { class: 'ht-links' }, links.map(l => h('button', { type: 'button', class: 'ht-link', 'data-home-link': l[0], text: l[1], onclick: (e) => { e.stopPropagation(); l[2](); } }))) : null;
   const head = h('div', { class: 'ht-head' }, [homeIcon(o.icon), h('div', { class: 'ht-name' }, [h('h3', { text: o.title }), h('span', { class: 'ht-badge' }, [o.tag && o.badge ? h('span', { class: 'ht-tag', text: o.tag + ' · ' }) : null, h('span', { class: 'ht-n', text: o.badge || o.tag || '' })])])]);
   const sub = tip(h('p', { class: 'ht-sub', text: o.sub }), o.sub, o.title);
@@ -33369,6 +33394,7 @@ function sideOfTopic(id) {
 function catsOfSide(sid) {
   const own = (c) => SIDE_ORDER.filter(x => SIDES[x].steps.some(st => st.tiles.some(t => tileCat(t) === c.id)));
   if (!sid) return LEARN_CATS.filter(c => own(c).length !== 1);
+  if (!SIDES[sid]) return [];
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
@@ -33430,11 +33456,11 @@ function sideTile(t, sid, step) {
 /* the labs and tools, each on its side (or on both) */
 const HOME_LABS = [['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'O₂ dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Output monitors'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['rsi_buddy', 'Intubation buddy'], ['sed_record', 'Sedation recorder'], ['proc_start', 'Checklists'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung axis']];
 function homeLabs() { const al = (window.PFT_PROC || {}).alias || {};
-  return HOME_LABS.filter(x => LEARN_CATS.some(c => c.topics[x[0]]) || al[x[0]]).map(x => ({ id: x[0], label: x[1], side: sideOfTopic(al[x[0]] ? al[x[0]][0] : x[0]) })); }
+  return HOME_LABS.filter(x => (LEARN_CATS.some(c => c.topics[x[0]]) || al[x[0]]) && edHas(al[x[0]] ? al[x[0]][0] : x[0])).map(x => ({ id: x[0], label: x[1], side: sideOfTopic(al[x[0]] ? al[x[0]][0] : x[0]) })); }
 function homeSearchBox(goLearn) {
   const results = h('div', { class: 'ix-list home-results', 'data-home-results': '1', hidden: true, 'aria-live': 'polite' }, []);
   const search = h('div', { class: 'home-search' }, [(() => { const g = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); g.appendChild(sv('circle', { cx: 10.5, cy: 10.5, r: 6.5 })); g.appendChild(sv('path', { d: 'M15.5 15.5 21 21' })); return g; })(),
-    h('input', { type: 'search', id: 'home-search', 'data-home-search': '1', placeholder: 'Search both sides: topics, tools, thresholds', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search the guide', oninput: (e) => {
+    h('input', { type: 'search', id: 'home-search', 'data-home-search': '1', placeholder: ED ? 'Search this edition: pages, figures, terms' : 'Search both sides: topics, tools, thresholds', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search the guide', oninput: (e) => {
       const hits = homeSearch(e.target.value), root = document.querySelector('[data-home]'); results.textContent = ''; results.hidden = !hits; if (root) root.classList.toggle('searching', !!hits);
       if (hits) { hits.forEach(x => results.appendChild(h('button', { type: 'button', class: 'ix-row', 'data-home-hit': x.id, onclick: goLearn(x.id) }, [h('span', { class: 'ix-tx' }, [h('span', { class: 'ix-t', text: x.title }), h('span', { class: 'ix-s', text: x.cat + (x.where ? ' · ' + x.where : '') })])]))); if (!hits.length) results.appendChild(h('p', { class: 'ix-none', text: 'Nothing matches. Try a shorter word.' })); }
     } })]);
@@ -33456,6 +33482,7 @@ function homeDoor(sid) {
     h('button', { type: 'button', class: 'btn door-go', 'data-door-go': sid, text: 'Open ' + sd.word + ' →', onclick: open })]);
 }
 function stepHome() {
+  if (ED) { stepHomeEdition(); return; }
   const goLearn = goLearnTopic;
   const last = lastVisited(), lastOk = last && LEARN_CATS.some(c => c.topics[last.topic]);
   const lead = h('p', { class: 'home-lead', id: 'home-lead', 'data-home-lead': '1', text: 'Come in. This guide is kept by a fellow for fellows, and it is open to whoever is visiting: residents and students on rotation, nurses, respiratory therapists, pharmacists, colleagues from other services. It has two sides, and each runs in the order you would work through a patient. Start at the top of one and keep going, or search for the one thing you need.' });
@@ -33485,7 +33512,7 @@ function stepHome() {
 }
 /* a side as its own page: the approach in a paragraph, then every step with its areas and tools as tiles */
 function stepSide() {
-  const sd = SIDES[sideId] || SIDES.pulm, other = SIDES[sideId === 'pulm' ? 'cc' : 'pulm'], goLearn = goLearnTopic;
+  const sd = SIDES[sideId] || SIDES.pulm, other = SIDES[sideId === 'pulm' ? 'cc' : 'pulm'] || sd, goLearn = goLearnTopic;
   const jump = (key) => () => { const el = document.getElementById('side-step-' + key); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.focus({ preventScroll: true }); } };
   const steps = sd.steps.map((st, i) => h('section', { class: 'side-step', id: 'side-step-' + st.key, 'data-side-step': st.key, tabindex: '-1', 'aria-label': 'Step ' + (i + 1) + ': ' + st.title }, [
     h('div', { class: 'ss-head' }, [h('span', { class: 'ss-n', 'aria-hidden': 'true', text: String(i + 1) }), h('div', {}, [h('h3', { text: st.title }), h('p', { text: st.line })])]),
@@ -33519,14 +33546,116 @@ function homeSearch(q) {
   return out[0].concat(out[1], out[2]).slice(0, 40);
 }
 
+/* ========================================================================== Editions (v8.20)
+   An edition is the same guide cut down to part of itself and published at its own link: the same pages, figures and colours,
+   with a front page, a header and a search that know only what the edition holds. The shared edition is the one sent to peers
+   for comment: lung anatomy, respiratory physiology and the bronchial tree navigator.
+
+   How it is chosen: the published file for an edition carries window.__PCD_EDITION (web/build.js writes it), and the full
+   page takes ?edition=<id> in its address, which is what app/shared/index.html sends a visitor to. With neither, nothing here
+   runs and the guide is whole.
+
+   What applyEdition does, once, before the first page is drawn:
+   - Learn keeps one area, its groups the edition's steps, its topics only the pages listed (LEARN_CATS is cut in place, so the
+     rail, the area list, the search and the labs follow without knowing about editions);
+   - the two sides become one path (SIDES.pulm), so the crumbs and the flow bar at the foot of each page walk the edition;
+   - the header and the phone's tab bar name the edition's steps;
+   - setMode refuses everything else: the interpreter, the case bank, a side's page, and any page not listed.
+   To add a page to the shared edition, add its id to a step below (or add a step); nothing else needs to change. */
+const EDITIONS = {
+  shared: {
+    name: 'Shared edition', title: 'PulmCrit Daddy Shared', tag: 'Lung anatomy, physiology and the bronchoscopy navigator',
+    area: 'airway', areaTitle: 'Lung anatomy, physiology & the navigator',
+    lead: 'Come in. This is the part of the guide that is out for comment: the anatomy of the lung, how it moves gas, and a bronchial tree you can drive a scope through. Start with the first part and keep going, or search for the one figure you need. If something is wrong, unclear or missing, tell whoever sent you the link.',
+    steps: [
+      { key: 'anatomy', title: 'Anatomy', tab: 'Anatomy', icon: 'lungs', name: 'Lung anatomy', line: 'Lobes, segments, the wall of the airway and the nodes: on the model and on CT.',
+        sub: 'The lungs from the lobes to the wall of the airway, level by level; the segments; CT anatomy of the chest, drawn and on real scans; and the mediastinal nodal stations',
+        ids: ['lunganat', 'histo', 'airway', 'ct', 'stations'] },
+      { key: 'physiology', title: 'Physiology', tab: 'Physiology', icon: 'hl', name: 'Respiratory physiology', line: 'How the lung moves air and gas, in the order the gas travels.',
+        sub: 'Mechanics, airflow, ventilation and dead space, diffusion, V/Q, gas transport and the control of breathing, with the heart–lung lab, the oxygen dissociation lab and a spirometer you can breathe',
+        ids: ['mechanics', 'airflow', 'ventilation', 'diffusion', 'vq', 'transport', 'control', 'heartlung'] },
+      { key: 'navigator', title: 'Bronchoscopy navigator', tab: 'Navigator', icon: 'tree', name: 'Bronchial tree navigator', line: 'Walk the airway and name what you see.',
+        sub: 'Drive a scope from the larynx into any segment: a map of where you are, the view from the tip, what lies against the wall at each level, a drill that asks you to find a segment, and the same tree in three dimensions',
+        ids: ['tree'] }],
+    short: { lunganat: 'Gross anatomy', histo: 'Airway wall', airway: 'Lobes and segments', ct: 'CT anatomy', stations: 'Nodal stations', mechanics: 'Mechanics', airflow: 'Airflow', ventilation: 'Ventilation',
+      diffusion: 'Diffusion', vq: 'V/Q', transport: 'Gas transport', control: 'Control of breathing', heartlung: 'Heart–lung lab', tree: 'Open the navigator' }
+  }
+};
+let ED = null;
+const edHas = (topic) => !ED || !!ED.topics[topic];
+const edStepOf = (topic) => (ED ? ED.steps.filter(st => st.ids.indexOf(topic) >= 0)[0] || null : null);
+function edWanted() { if (typeof window.__PCD_EDITION === 'string') return window.__PCD_EDITION; try { return new URLSearchParams(window.location.search).get('edition') || ''; } catch (e) { return ''; } }
+/* the phone's tab icons for the steps: the lungs, a curve on two axes, and a branching airway */
+const ED_TAB_ICON = {
+  anatomy: 'M12 3v8M12 11l-2.5 2M12 11l2.5 2M9.5 8.5C6.5 9 4.5 13 4.5 17.5 4.5 19 5.3 20 6.5 20h2c1.3 0 2-.8 2-2V9.5c0-.6-.4-1-1-1zM14.5 8.5c3 .5 5 4.5 5 9 0 1.5-.8 2.5-2 2.5h-2c-1.3 0-2-.8-2-2V9.5c0-.6.4-1 1-1z',
+  physiology: 'M5 4v15h15M8 16c4-.5 7-3.5 9-10',
+  navigator: 'M12 3v7M12 10l-5 5v5M12 10l5 5v5M7 15l-3 2M17 15l3 2'
+};
+function applyEdition() {
+  const id = edWanted(), e = EDITIONS[id]; if (!e) return false;
+  const cat = LEARN_CATS.filter(c => c.id === e.area)[0]; if (!cat) return false;
+  const topics = {}; e.steps.forEach(st => st.ids.forEach(t => { if (cat.topics[t]) topics[t] = cat.topics[t]; }));
+  const steps = e.steps.map(st => Object.assign({}, st, { ids: st.ids.filter(t => topics[t]) })).filter(st => st.ids.length);
+  ED = Object.assign({}, e, { id: id, topics: topics, steps: steps });
+  /* Learn: one area, its groups the edition's steps */
+  cat.topics = topics; cat.title = e.areaTitle; cat.groups = steps.map(st => ({ title: st.title, ids: st.ids.slice() }));
+  LEARN_CATS.splice(0, LEARN_CATS.length, cat);
+  /* one path where there were two sides */
+  const part = (st) => 'a:' + e.area + ':' + st.title;
+  SIDES.pulm = { id: 'pulm', title: e.name, word: 'the contents', icon: 'lungs', kicker: '', lead: e.lead, steps: steps.map(st => ({ key: st.key, title: st.title, line: st.line, tiles: [part(st)] })) };
+  delete SIDES.cc; SIDE_ORDER.splice(0, SIDE_ORDER.length, 'pulm');
+  steps.forEach(st => { SIDE_PARTS[part(st)] = { title: st.name, icon: st.icon, sub: st.sub, links: st.ids.map(t => [t, e.short[t] || topics[t].title]) }; });
+  HOME_IX = null; learnTopic = steps[0].ids[0];
+  /* the page around it: the tab's title, the line under the name, the header's views and the phone's tabs */
+  document.documentElement.setAttribute('data-edition', id); document.title = e.title;
+  const tagEl = document.querySelector('.brand p'); if (tagEl) tagEl.textContent = e.name + ' · ' + e.tag.toLowerCase();
+  const views = document.querySelector('header.top .views');
+  if (views) { views.setAttribute('aria-label', 'The parts of this edition');
+    evFill(views, [h('button', { type: 'button', class: 'vw', 'data-view': 'home', 'aria-current': 'page', text: 'Home' })].concat(steps.map(st => h('button', { type: 'button', class: 'vw', 'data-view': 'ed:' + st.key, text: st.tab || st.title })))); }
+  const bar = document.getElementById('tabbar');
+  if (bar) { bar.setAttribute('aria-label', 'The parts of this edition'); const back = bar.querySelector('[data-nav-back]');
+    bar.querySelectorAll('.tb[data-tab="pulm"], .tb[data-tab="cc"]').forEach(x => x.remove());
+    steps.forEach(st => { const svg = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); svg.appendChild(sv('path', { d: ED_TAB_ICON[st.key] || ED_TAB_ICON.anatomy }));
+      bar.insertBefore(h('button', { type: 'button', class: 'tb', 'data-tab': 'ed:' + st.key }, [svg, h('span', { text: st.tab || st.title })]), back); }); }
+  return true;
+}
+/* the header's views and the phone's tabs: open a step at its first page */
+function edOpen(key) { const st = ED && ED.steps.filter(x => x.key === key)[0]; if (!st) return; learnTerm = ''; setMode('learn', { topic: st.ids[0] }); }
+/* one part of the edition as a tile: its icon and name, what is inside, and every page one tap away */
+function edTile(st, i) { const go = goLearnTopic, n = st.ids.length;
+  return homeTile({ id: 'ed:' + st.key, setting: st.key, tag: 'Part ' + (i + 1), kind: 'learn', icon: st.icon, title: st.name, badge: n + (n === 1 ? ' page' : ' pages'), sub: st.sub, all: true, go: go(st.ids[0]),
+    links: st.ids.map(t => [t, ED.short[t] || ED.topics[t].title, go(t)]) }); }
+/* the edition's front page: the welcome, the search, its parts as tiles, the labs it holds */
+function stepHomeEdition() {
+  const e = ED, goLearn = goLearnTopic, last = lastVisited(), lastOk = last && e.topics[last.topic], total = e.steps.reduce((a, st) => a + st.ids.length, 0);
+  const lead = h('p', { class: 'home-lead', id: 'home-lead', 'data-home-lead': '1', text: e.lead });
+  const more = h('button', { type: 'button', class: 'lnk home-more', 'data-home-more': '1', 'aria-expanded': 'false', 'aria-controls': 'home-lead', text: 'Read the welcome', onclick: () => { const o = lead.classList.toggle('open'); more.setAttribute('aria-expanded', String(o)); more.textContent = o ? 'Show less' : 'Read the welcome'; } });
+  const hero = h('section', { class: 'home-top' }, [
+    h('p', { class: 'home-hello', 'data-home-hello': '1', text: 'Welcome' }),
+    h('h2', { class: 'home-word' }, ['PulmCrit Daddy', h('i', { 'aria-hidden': 'true' })]),
+    h('p', { class: 'home-tag', 'data-ed-tag': e.id, text: e.name + ': ' + e.tag.toLowerCase() + '.' }),
+    lead, more
+  ].concat(homeSearchBox(goLearn), [
+    lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null]));
+  const parts = h('section', { class: 'home-grid ed-grid', 'data-ed-grid': String(e.steps.length), 'aria-label': 'The parts of this edition' }, e.steps.map(edTile));
+  const labs = homeLabs(), labRow = labs.length ? h('section', { class: 'home-labs' }, [h('h3', { text: 'Straight to a figure or a lab' }), h('div', { class: 'home-chips', 'data-home-labs': 'ed' }, labs.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x.id, text: x.label, onclick: goLearn(x.id) })))]) : null;
+  const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
+    h('li', {}, [h('b', { text: e.steps.length + ' parts, ' + total + ' pages.' }), ' Each page ends with the one before it and the one after.']),
+    h('li', {}, [h('b', { text: 'Search.' }), ' It finds any page, figure or term in this edition.']),
+    h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
+  $('main').appendChild(h('div', { class: 'home ed-home', 'data-home': '1', 'data-ed-home': e.id }, [hero, parts, how, labRow,
+    h('p', { class: 'fine home-foot', 'data-ed-foot': e.id, text: 'The shared edition of PulmCrit Daddy ' + P.version + ': part of a larger guide to pulmonary and critical care, sent out for comment. Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
+}
+
 
 /* ------------------------------------------------------------------------- boot */
 wirePop();
+applyEdition();   // before the header is wired: an edition rewrites its views
 wireHeader();
 wirePreview();
 render();
 sedWatchInit();
-window.__pft = { get sed() { return SD; }, nav: { back: () => navGo(-1), forward: () => navGo(1), get list() { return NAV.stack.map(e => e.key); }, get ys() { return NAV.stack.map(e => Math.round(e.y || 0)); }, get at() { return NAV.idx; }, get history() { return NAV.hist; } }, get side() { return sideNow(); }, get state() { return S; }, get result() { return R; }, goto: goto, setMode: setMode, openLearn: openLearn, bank: bankLoad, signature: signature, load: loadState, t3CtZ: () => T3.ctZ, anatHl: () => anatHl, ctShapes: () => CT.shapes, get EHR() { return EHR; } };
+window.__pft = { get sed() { return SD; }, get edition() { return ED ? { id: ED.id, name: ED.name, topics: Object.keys(ED.topics), steps: ED.steps.map(st => ({ key: st.key, ids: st.ids.slice() })) } : null; }, nav: { back: () => navGo(-1), forward: () => navGo(1), get list() { return NAV.stack.map(e => e.key); }, get ys() { return NAV.stack.map(e => Math.round(e.y || 0)); }, get at() { return NAV.idx; }, get history() { return NAV.hist; } }, get side() { return sideNow(); }, get state() { return S; }, get result() { return R; }, goto: goto, setMode: setMode, openLearn: openLearn, bank: bankLoad, signature: signature, load: loadState, t3CtZ: () => T3.ctZ, anatHl: () => anatHl, ctShapes: () => CT.shapes, get EHR() { return EHR; } };
 })();
 
 </script>

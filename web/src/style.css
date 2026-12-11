@@ -3322,3 +3322,19 @@ body.has-pop { overflow: hidden; }
   /* on a phone the strip keeps its two rows when a prompt is live: the last-dose row gives way to it, so nothing below jumps */
   .sr-strip[data-alert="due"] .sr-cell.wide, .sr-strip[data-alert="over"] .sr-cell.wide { display: none; } }
 @media print { .sr-due, .sr-hold, .sed-alert { display: none !important; } }
+
+/* ------------------------------------------------------------------ v8.20: an edition (part of the guide at its own link) */
+html[data-edition] #new-case, html[data-edition] #hu-chip { display: none !important; }
+.learn-cat-name { display: block; flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--ink); padding: 6px 2px; overflow-wrap: anywhere; }
+/* the edition's parts: one tile to a row until three fit side by side, and every page of a part listed on its tile at any width */
+.home .ed-grid { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 900px) { .home .ed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home .ed-grid .ht { grid-template-rows: auto auto 1fr; align-content: start; min-height: 0; }
+.home .ed-grid .ht-sub { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.home .ed-grid .ht-icon { display: inline-block; } .home .ed-grid .ht-tag { display: inline; }
+.home .ed-grid .ht:nth-child(odd) { background: var(--tint-a); } .home .ed-grid .ht:nth-child(even) { background: var(--tint-b); }
+.home .ed-grid .ht-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: end; }
+.home .ed-grid .ht-link { font-size: 13px; padding: 7px 9px; }
+.ed-home .home-how { margin-top: var(--s2, 8px); }
+/* the phone's tab bar: Home, the edition's three parts and Back on one row */
+@media (max-width: 759px) { html[data-edition] .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); } html[data-edition] .tb { font-size: 10.5px; padding-left: 0; padding-right: 0; } }

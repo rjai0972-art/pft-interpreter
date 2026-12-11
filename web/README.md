@@ -884,3 +884,29 @@ threshold rechecks, handover, the 5-minute set, a record left idle, the note, th
 waiting, due and overdue; the sound and the buzz counted through a stand-in; the tapped depth and the full set as answers; sound off
 and on; a repeated dose; a threshold recheck; scope out; a reversal watch; handover; the bar on other pages and at start-up; the
 pause after 30 idle minutes; a dose tapped as the panel moves; print; dark theme; a phone).
+
+v8.20, editions: part of the guide at its own link.
+`src/ui_8b_edition.js` holds `EDITIONS` (today one, `shared`: a name, a tab title, a tag line, a welcome, the Learn area it is cut
+from, and `steps`, each with a key, titles, an icon, a line, a description and the topic ids it holds) and `applyEdition()`, which
+`ui_9_boot.js` calls once before the header is wired. The edition is chosen by `window.__PCD_EDITION` (set in the published file)
+or by `?edition=<id>` on the full page; with neither, nothing runs. `applyEdition` cuts `LEARN_CATS` in place to the one area with
+the edition's steps as its groups and only the listed topics, replaces the two sides by one path (`SIDES.pulm`, `SIDE_ORDER`,
+`SIDE_PARTS`), sets `html[data-edition]`, the document title and the line under the brand, and rewrites the header's views and the
+phone's tabs (`data-view` / `data-tab` = `home` or `ed:<step key>`). Everything else follows from those structures: the rail, the
+area list, the search index, the labs, the crumbs and the flow bar. `setMode` turns any mode but `learn` into `home` and refuses a
+topic the edition does not hold (with a toast); `render` repeats the first rule. `edHas(topic)` guards the glossary's Learn more
+button and the lab chips. `stepHomeEdition()` draws the front page (`[data-ed-home]`, `[data-ed-tag]`, `[data-ed-grid]` of
+`[data-home-tile="ed:<key>"]` tiles with every page as a `[data-home-link]`, the labs, `[data-ed-foot]`); `homeTile` takes
+`all: true` to list every link. In `ui_4_learn.js` one area shows its name (`b#learn-cat`) where the picker was, crumbs say Home,
+and the flow bar says Part N of M with `[data-flow-go="home"]` at the end. `window.__pft.edition` reports the edition for tests.
+Build: `build.js` also writes `dist/PulmCritDaddy_shared.html` and `dist/pcd_shared.artifact.html`: the same document with the
+edition set before the app starts, its own `<title>` and `claude:search` description, and without `echo_real.js`, `nod_real.js`
+and `us_real.js` (`pageOf(omit)`: pictures for pages the edition does not hold, which the app only asks for when such a page is
+drawn), which takes it from 13 MB to 7.6. `build_desktop.js` writes `app/shared/index.html`, a small page that sends the visitor
+to `../index.html?edition=shared`, so GitHub Pages serves the shared edition at `/shared/` without a second copy. The text of the
+other sections is switched off in an edition, not removed from the file.
+To add a page to the shared edition: add its id to a step's `ids` (and a short label to `short`); to add a part, add a step.
+Tests: `tests/e2e23.js` (52: the front page, header and tabs; all fourteen pages compared word for word and figure for figure with
+the full guide, and every colour token in both themes; crumbs, rail, flow bar and the walk through the parts; sixteen outside pages,
+the interpreter, the case bank and the sides refused; search; the glossary; `?edition=shared`; the redirect page; the published
+file; a phone; dark theme).

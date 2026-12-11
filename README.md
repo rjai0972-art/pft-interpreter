@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.19)
+## How the reading is built (version 8.20)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -722,6 +722,17 @@ says whether the last sedative can be judged yet. After a reversal agent the pan
 other page of the guide a bar at the foot of the screen says a reassessment is due and leads back to the recorder. The
 note gains one sentence on how many timed checks were recorded on time, late or not at all, and the page lists where each
 time comes from. The prompts pause after 30 minutes without an entry, and a locked phone does not ring.
+
+Version 8.20 adds a **shared edition**: the same guide cut down to lung anatomy, respiratory physiology and the bronchial
+tree navigator, at its own link, to send to peers for comment. It has its own welcome and front page (three tiles, every
+page one tap away), a header and a phone tab bar that name its three parts, a search that looks only inside it, and a bar
+at the foot of each page that walks the parts in order. The fourteen pages are the ones in the full guide, word for word
+and figure for figure, in the same colours. Nothing else can be reached from it: the two sides, the PFT interpreter, the
+case bank and every other page are refused, and glossary terms keep their definitions but no longer link to pages it does
+not hold. On the web it lives at `/shared/` beside the full guide (a small page that opens the full page as the shared
+edition, `?edition=shared`), so the two cannot drift apart; the copy published as its own page leaves out the pictures of
+sections it does not hold and is a little over half the size. `web/src/ui_8b_edition.js` lists what the edition holds: to
+add a page, add its id there.
 
 `extras/` holds a reworked Anki deck
 (`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no

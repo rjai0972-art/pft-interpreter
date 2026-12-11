@@ -89,7 +89,7 @@ function popBuild(key) {
   if (t.r) { dl.appendChild(h('dt', { text: 'How to read it' })); dl.appendChild(h('dd', { text: t.r })); }
   if (t.l) { dl.appendChild(h('dt', { text: 'Watch for' })); dl.appendChild(h('dd', { text: t.l })); }
   if (dl.childNodes.length) box.appendChild(dl);
-  if (t.t && !(key.indexOf('t.') === 0 && mode === 'learn' && learnTopic === t.t)) box.appendChild(h('button', { type: 'button', class: 'pop-more', 'data-learn': t.t, text: 'Learn more →', onclick: () => openLearn(t.t, key.indexOf('code.') === 0 || key.indexOf('t.') === 0 ? '' : key) }));
+  if (t.t && edHas(t.t) && !(key.indexOf('t.') === 0 && mode === 'learn' && learnTopic === t.t)) box.appendChild(h('button', { type: 'button', class: 'pop-more', 'data-learn': t.t, text: 'Learn more →', onclick: () => openLearn(t.t, key.indexOf('code.') === 0 || key.indexOf('t.') === 0 ? '' : key) }));
   box.setAttribute('aria-label', t.n + ': ' + t.f);
 }
 function popPlace() {

@@ -157,16 +157,19 @@ function sync() {
   renderSteps(); renderHeaderChip(); renderViews();
 }
 function renderViews() {
-  const sn = sideNow(), on = (v) => v === mode || (!!sn && v === sn);   // the header marks the side a page is on; the tool bar marks the page
+  const sn = sideNow(), es = ED && mode === 'learn' && !learnIndex ? edStepOf(learnTopic) : null, on = (v) => v === mode || (!!sn && v === sn) || (!!es && v === 'ed:' + es.key);   // the header marks the side (in an edition, the part) a page is on; the tool bar marks the page
   document.querySelectorAll('.vw').forEach(b => { if (on(b.getAttribute('data-view'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.tb').forEach(b => { if (on(b.getAttribute('data-tab'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.documentElement.setAttribute('data-mode', mode); document.documentElement.setAttribute('data-side', sn || '');
   const n = $('bank-n'); if (n) { const c = bankCount(); n.textContent = c ? String(c) : ''; n.hidden = !c; }
 }
 function setMode(m, opts) {
-  mode = m; opts = opts || {};
-  if (m === 'side' && SIDES[opts.side]) sideId = opts.side;
+  opts = opts || {};
   if (m === 'learn' && opts.topic) { const al = ((window.PFT_PROC || {}).alias || {})[opts.topic]; if (al) opts = Object.assign({}, opts, { topic: al[0], term: opts.term || al[1] }); }   // a page that became a section of another
+  /* v8.20: an edition holds part of the guide. Its front page stands in for the sides and the interpreter, and a page it does not hold is refused where it is asked for. */
+  if (ED) { if (m !== 'learn') m = 'home'; else if (opts.topic && !ED.topics[opts.topic]) { toast('That page is not in this ' + ED.name.toLowerCase() + '.'); return; } }
+  mode = m;
+  if (m === 'side' && SIDES[opts.side]) sideId = opts.side;
   if (m === 'learn') { if (opts.topic) learnTopic = opts.topic; learnTerm = opts.term || ''; learnIndex = !!opts.index; if (!learnIndex) rememberVisit(learnTopic); }
   render(); window.scrollTo(0, 0);
   const mm = $('main'); if (mm) mm.focus({ preventScroll: true });
@@ -1322,6 +1325,7 @@ function render() {
   widgets = [];
   NAV.y0 = window.scrollY;   // where the page being replaced was scrolled to
   const main = $('main'); main.textContent = '';
+  if (ED && mode !== 'learn') mode = 'home';   // an edition has a front page and its pages, nothing else
   if (mode === 'home') { lastSide = null; stepHome(); }
   else if (mode === 'side') stepSide();
   else if (mode === 'learn') stepLearn();
@@ -1363,7 +1367,7 @@ function wireHeader() {
   });
   const brand = document.querySelector('.brand');
   if (brand) { brand.setAttribute('role', 'link'); brand.setAttribute('tabindex', '0'); brand.title = 'Home'; brand.addEventListener('click', () => setMode('home')); brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('home'); } }); }
-  const openView = (v) => { if (SIDES[v]) setMode('side', { side: v }); else setMode(v); };
+  const openView = (v) => { if (v.indexOf('ed:') === 0) edOpen(v.slice(3)); else if (SIDES[v]) setMode('side', { side: v }); else setMode(v); };
   document.querySelectorAll('header.top .vw').forEach(v => v.addEventListener('click', () => openView(v.getAttribute('data-view'))));
   document.querySelectorAll('.tb[data-tab]').forEach(t => { if (!t.hasAttribute('data-nav-back')) t.addEventListener('click', () => openView(t.getAttribute('data-tab'))); });
   wireNav();
