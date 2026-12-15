@@ -21,21 +21,24 @@ function ecCompute() {
   ECS.out = EC.run(ECS.p, ECS.s); return ECS.out;
 }
 
-/* ---- colours: blood by its saturation, from venous purple to arterial red ---- */
+/* ---- colours: blood by its saturation, from the dark red of venous blood to the bright red of arterial ---- */
 function ecBlood(sat) {
   const t = Math.max(0, Math.min(1, (sat - 0.35) / 0.65));
-  const a = [86, 52, 120], b = [226, 46, 38];   // deoxygenated → oxygenated
+  const a = [92, 20, 52], b = [226, 40, 34];   // deoxygenated → oxygenated
   const c = a.map((x, i) => Math.round(x + (b[i] - x) * Math.pow(t, 1.3)));
   return 'rgb(' + c.join(',') + ')';
 }
 
 /* ---- the drawing: a patient and the circuit, coloured by the model ---- */
+let EC_GID = 0;
 function ecSvg(o, s, p, opts) {
   opts = opts || {};
   const vv = s.mode === 'vv', cfg = s.config;
   const W = 600, H = 560;
   const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'ec-svg', role: 'img', 'aria-label': (vv ? 'Venovenous' : 'Venoarterial') + ' ECMO circuit on a patient' });
   const Q = o ? o.flow : 4, rpm = s.rpm || 3000;
+  svg.style.setProperty('--ec-beat', (60 / Math.max(40, Math.min(160, (o && o.hr) || 80))).toFixed(2) + 's');
+  if (o && !vv && o.avOpens === false) svg.classList.add('ec-silent');
   const flowDur = (2.2 / Math.max(0.25, Q)).toFixed(2) + 's', pumpDur = (1800 / Math.max(800, rpm)).toFixed(2) + 's';
   const venCol = ecBlood(o ? (vv ? o.svo2 : o.svo2) : 0.65), preCol = ecBlood(o ? o.preSat : 0.65), postCol = ecBlood(o ? o.postSat : 0.99);
   const upCol = ecBlood(o ? (vv ? o.sao2 : o.rrSat) : 0.95), lowCol = ecBlood(o ? (vv ? o.sao2 : o.femSat) : 0.95), corCol = ecBlood(o ? (vv ? o.sao2 : o.corSat) : 0.95);
@@ -83,29 +86,52 @@ function ecSvg(o, s, p, opts) {
   }
   // the circuit: cannulas in the patient and the tubing outside
   const circuit = sv('g', { class: 'ec-circuit' });
-  const tube = (d, col, cls, extra) => {
-    circuit.appendChild(sv('path', Object.assign({ d: d, class: 'ec-tube ' + (cls || ''), stroke: col, 'stroke-width': 7 }, extra || {})));
-    const f = sv('path', { d: d, class: 'ec-flow', style: 'animation-duration:' + flowDur + (o && o.flow < 0.2 ? ';animation-play-state:paused' : '') }); circuit.appendChild(f);
+  /* v8.23: tubing drawn as tubing. A clear wall, the blood inside it in the colour of its saturation, a line of light along
+     it, and the blood seen to move: pale and dark streaks travel at a pace set by the flow and stop when it stops. */
+  const still = o && o.flow < 0.2 ? ';animation-play-state:paused' : '';
+  const tube = (d, col, cls, extra, shake) => {
+    const g = sv('g', { class: 'ec-tubeg' + (shake ? ' ec-chatter' : '') });
+    g.appendChild(sv('path', { d: d, class: 'ec-tube-wall' }));
+    g.appendChild(sv('path', Object.assign({ d: d, class: 'ec-tube ' + (cls || ''), stroke: col, 'stroke-width': 7 }, extra || {})));
+    g.appendChild(sv('path', { d: d, class: 'ec-flow dark', style: 'animation-duration:' + flowDur + still }));
+    g.appendChild(sv('path', { d: d, class: 'ec-flow', style: 'animation-duration:' + flowDur + still }));
+    g.appendChild(sv('path', { d: d, class: 'ec-tube-shine' }));
+    circuit.appendChild(g);
   };
   // drainage: femoral vein (tip near the RA) → out at the groin → down and right to the pump
   const drainIn = cfg === 'dl' ? 'M178 86 L178 152' : 'M150 384 L178 362 L178 200';
   const drainOut = cfg === 'dl' ? 'M178 86 L196 60 L330 60 L330 470 L400 470' : 'M150 384 L150 470 L400 470';
   circuit.appendChild(sv('path', { d: drainIn, class: 'ec-cannula', stroke: preCol }));
-  tube(drainOut, preCol, 'ec-drain' + (o && o.pump.chatter ? ' ec-chatter' : ''), { 'data-drain': '1' });
+  tube(drainOut, preCol, 'ec-drain', { 'data-drain': '1' }, !!(o && o.pump.chatter));
   // the pump
-  const pump = sv('g', { class: 'ec-pump', transform: 'translate(420 470)' });
-  pump.appendChild(sv('circle', { r: 22, class: 'ec-pumpbody' }));
+  /* the pump head: a clear housing full of blood on its drive, the rotor turning inside; the faster it turns the more it blurs */
+  const pump = sv('g', { class: 'ec-pump', transform: 'translate(420 470)' }), spinK = Math.max(0, Math.min(1, (rpm - 1000) / 3500));
+  pump.appendChild(sv('rect', { x: -27, y: 12, width: 54, height: 20, rx: 6, class: 'ec-drive' }));
+  pump.appendChild(sv('circle', { r: 23, class: 'ec-pumpbody' }));
+  pump.appendChild(sv('circle', { r: 18.5, class: 'ec-pumpblood', fill: preCol }));
   const imp = sv('g', { class: 'ec-impeller', style: 'animation-duration:' + pumpDur + (rpm < 900 ? ';animation-play-state:paused' : '') });
-  for (let k = 0; k < 6; k++) imp.appendChild(sv('path', { d: 'M0 0 Q 8 -6 16 0', transform: 'rotate(' + (k * 60) + ')', class: 'ec-vane' }));
-  pump.appendChild(imp); pump.appendChild(sv('circle', { r: 3, class: 'ec-hub' }));
+  for (let k = 0; k < 6; k++) imp.appendChild(sv('path', { d: 'M3 0 Q 9 -7 17 -1', transform: 'rotate(' + (k * 60) + ')', class: 'ec-vane' }));
+  pump.appendChild(imp);
+  if (rpm >= 900) pump.appendChild(sv('circle', { r: 11.5, class: 'ec-blur', 'stroke-opacity': (0.12 + 0.4 * spinK).toFixed(2) }));
+  pump.appendChild(sv('circle', { r: 3.4, class: 'ec-hub' }));
+  pump.appendChild(sv('path', { d: 'M-15 -15 A 21 21 0 0 1 8 -19.5', class: 'ec-glint' }));
   circuit.appendChild(pump);
   // pump → membrane lung (inlet at the bottom), membrane → return
   tube('M442 470 L480 470 L480 330', preCol, 'ec-prepump');
+  /* the membrane lung: blood comes in dark at the bottom and leaves bright at the top, through a mat of hollow fibres that carry the sweep gas */
+  const gid = 'ecg' + (++EC_GID), sweepOn = s.sweep === undefined || s.sweep > 0, gasDur = (3.2 / Math.max(0.5, s.sweep === undefined ? 3 : s.sweep)).toFixed(2) + 's';
+  const defs = sv('defs', {}), grad = sv('linearGradient', { id: gid, x1: 0, y1: 1, x2: 0, y2: 0 });
+  [[0, preCol], [0.25, preCol], [0.8, postCol], [1, postCol]].forEach(st => grad.appendChild(sv('stop', { offset: st[0], 'stop-color': st[1] })));
+  defs.appendChild(grad); svg.appendChild(defs);
   const ox = sv('g', { class: 'ec-oxy', transform: 'translate(452 220)' });
   ox.appendChild(sv('rect', { x: 0, y: 0, width: 56, height: 110, rx: 8, class: 'ec-oxybody' }));
-  for (let k = 0; k < 9; k++) ox.appendChild(sv('line', { x1: 8, y1: 10 + k * 11, x2: 48, y2: 10 + k * 11, class: 'ec-fibre', opacity: (0.35 + 0.65 * (s.oxy === undefined ? 1 : s.oxy)).toFixed(2) }));
+  ox.appendChild(sv('rect', { x: 5, y: 5, width: 46, height: 100, rx: 5, class: 'ec-oxyblood', fill: 'url(#' + gid + ')' }));
+  for (let k = 0; k < 17; k++) ox.appendChild(sv('line', { x1: 7, y1: 10 + k * 5.6, x2: 49, y2: 10 + k * 5.6, class: 'ec-fibre', opacity: (0.3 + 0.6 * (s.oxy === undefined ? 1 : s.oxy)).toFixed(2) }));
+  ox.appendChild(sv('path', { d: 'M9 6 L9 104', class: 'ec-oxyshine' }));
+  ox.appendChild(sv('path', { d: 'M56 30 L64 30 M56 46 L64 46', class: 'ec-water' }));
   if (s.oxy !== undefined && s.oxy < 0.7) for (let k = 0; k < Math.round((0.7 - s.oxy) * 10); k++) ox.appendChild(sv('circle', { cx: 10 + ((k * 37) % 36), cy: 14 + ((k * 23) % 86), r: 3.5, class: 'ec-clot' }));
   ox.appendChild(sv('path', { d: 'M28 -18 L28 0', class: 'ec-gas' })); ox.appendChild(sv('path', { d: 'M28 110 L28 128', class: 'ec-gas ec-gasout' }));
+  if (sweepOn) { ox.appendChild(sv('path', { d: 'M28 -18 L28 0', class: 'ec-gasflow', style: 'animation-duration:' + gasDur })); ox.appendChild(sv('path', { d: 'M28 110 L28 128', class: 'ec-gasflow', style: 'animation-duration:' + gasDur })); }
   circuit.appendChild(ox);
   // the return: VV to the jugular (RA) or the other femoral vein; VA to the femoral artery (retrograde), the axillary artery, or the ascending aorta
   let retOut, retIn, retLabelAt;
@@ -161,7 +187,7 @@ function ecmoCircuitFig() {
   [[150, 455, '1'], [392, 445, '2'], [452, 208, '3'], [252, 44, '4'], [372, 470, '5'], [470, 184, '6']].forEach(n => { const g = sv('g', { class: 'ec-num' }); g.appendChild(sv('circle', { cx: n[0], cy: n[1], r: 9 })); g.appendChild(svt(n[0], n[1] + 4, n[2], { 'text-anchor': 'middle' })); svg.appendChild(g); });
   return h('figure', { class: 'an-fig ec-fig', 'data-ecmocircuit': '1' }, [
     h('div', { class: 'ec-circuit-grid' }, [svg, h('ol', { class: 'ec-key' }, parts.map(x => h('li', {}, [h('b', { text: x[1] + '. ' }), x[2]])))]),
-    h('figcaption', { text: 'A femoro-jugular VV circuit on a patient with severe ARDS, drawn from the lab’s model: the blood is coloured by its saturation (purple venous, red after the membrane), the dashes move with the flow, the impeller turns with the speed. Pressures in mm Hg.' })
+    h('figcaption', { text: 'A femoro-jugular VV circuit on a patient with severe ARDS, drawn from the lab’s model: the blood is coloured by its saturation (dark venous, bright red after the membrane), the dashes move with the flow, the impeller turns with the speed. Pressures in mm Hg.' })
   ]);
 }
 
@@ -310,17 +336,42 @@ function ecDeck() {
   ]);
 }
 function ecCell(label, value, unit, cls) { return h('div', { class: 'vs-cell' + (cls ? ' ' + cls : ''), 'data-ec-cell': label }, [h('span', { class: 'lbl', text: label }), h('b', { text: value }), unit ? h('span', { class: 'ec-unit', text: unit }) : null]); }
+/* v8.23: the lab's monitor is a pump console. Flow and speed are the large numbers, with keys that turn the speed as the console's
+   knob does; the pressures follow the blood path, each with its limit; what the venous sensor reads, what the blender is set to
+   and what is worked out or read off the patient's monitor sit in their own rows. The labels are those of the console chosen
+   (the same choice as on the console page), and a value that console does not measure itself is marked. The layout is this
+   guide's own. data-tile keeps the lab's names, whatever the label says. */
+const EC_TILE_KEY = { 'Flow': 'flow', 'Speed': 'rpm', 'P drain': 'pven', 'P pre': 'pint', 'P post': 'part', 'ΔP': 'dp', 'SvO2 (drainage)': 'svo2', 'Sweep': 'sweep', 'FdO2': 'fdo2' };
+const EC_TILE_LIM = { 'P drain': 'limit −100', 'P pre': 'limit 300', 'P post': 'limit 300', 'ΔP': 'watch above 60' };
+function ecNudge(d) {
+  const inp = document.querySelector('[data-ecmolab] input[data-ec="rpm"]'); if (!inp || inp.disabled) return;
+  inp.value = String(Math.max(+inp.min, Math.min(+inp.max, +inp.value + d))); inp.dispatchEvent(new Event('input', { bubbles: true }));
+  const b = document.querySelector('[data-ec-console] [data-pc-nudge="' + d + '"]'); if (b) b.focus();
+}
 function ecConsole() {
   const sh = ecShown(), o = sh.out, s = sh.s, pm = o.pump;
   const f0 = (x) => x.toFixed(0), f1 = (x) => x.toFixed(1);
-  const al = EC.alarms(o, s);
-  const tiles = [['Flow', f1(o.flow), 'L/min', pm.chatter ? 'alarm' : ''], ['Speed', f0(s.rpm), 'rpm', ''], ['Sweep', ecFmt('sweep', s.sweep), 'L/min', ''], ['FdO2', s.fdo2.toFixed(2), '', ''],
-    ['P drain', f0(pm.pDrain), 'mm Hg', pm.pDrain < -100 ? 'alarm' : ''], ['P pre', f0(pm.pPre), 'mm Hg', pm.pPre > 300 ? 'alarm' : ''], ['P post', f0(pm.pPost), 'mm Hg', pm.pPost > 300 ? 'alarm' : ''], ['ΔP', f0(pm.dP), 'mm Hg', pm.dP > 60 ? 'alarm' : ''],
-    ['SvO2 (drainage)', f0(o.preSat * 100), '%', o.mode === 'vv' && o.preSat > 0.75 && s.recirc > 0.2 ? 'alarm' : ''], ['O2 transfer', f0(o.transfer), 'mL/min', s.sweep > 0 && o.transfer < 100 ? 'alarm' : ''], ['MAP', f0(o.map), 'mm Hg', o.map < 60 ? 'alarm' : ''], [o.mode === 'vv' ? 'Qeff / CO' : 'Native output', o.mode === 'vv' ? f0(o.flowRatio * 100) + '%' : f1(o.qn) + ' L/min', '', o.mode === 'vv' && o.flowRatio < 0.55 ? 'alarm' : (o.mode === 'va' && o.distension ? 'alarm' : '')]];
-  return h('div', { class: 'vent-screen ec-console', 'data-ec-console': '1' }, [
-    h('div', { class: 'vsc-head' }, [h('span', { class: 'vsc-mode', text: (o.mode === 'vv' ? 'V-V ' : 'V-A ') + (EC.CONFIGS[s.mode].filter(c => c[0] === s.config)[0] || [])[1] }), h('span', { class: 'vsc-brand', text: 'ECMO console' })]),
+  const al = EC.alarms(o, s), dev = EC.consoleOf(ECX.cons.dev), generic = dev.id === 'generic';
+  const STATE = { opt: 'optional channel', ext: 'from another monitor', unk: 'check your console' };
+  const tile = (t, big) => { const key = EC_TILE_KEY[t[0]], cv = key ? EC.CVALS[key] : null, hs = key && dev.has[key] ? dev.has[key] : ['own', ''], stt = generic || !key ? 'own' : hs[0], label = !generic && hs[1] ? hs[1] : t[0];
+    const el = h('div', { class: 'vsc-tile' + (t[3] ? ' ' + t[3] : '') + (big ? ' big' : '') + (stt !== 'own' ? ' off' : ''), 'data-tile': t[0], 'data-pc-state': stt, 'data-pc-label': label }, [
+      h('span', { class: 'vsc-k', text: label }), h('b', { class: 'vsc-v', text: t[1] }), h('span', { class: 'vsc-u', text: t[2] }),
+      EC_TILE_LIM[t[0]] ? h('span', { class: 'pc-lim', text: EC_TILE_LIM[t[0]] }) : null, stt !== 'own' ? h('span', { class: 'pc-tag', text: STATE[stt] }) : null].concat(t[4] || []));
+    return cv ? tip(el, cv.what + ' Usual: ' + cv.usual, cv.l) : el; };
+  const hasRpm = !ECS.rounds.id, flowBar = h('span', { class: 'pc-bar', 'aria-hidden': 'true' }, [h('i', { style: 'width:' + Math.max(0, Math.min(100, o.flow / 7 * 100)).toFixed(0) + '%' })]);
+  const keys = hasRpm ? h('span', { class: 'pc-keys' }, [h('button', { type: 'button', class: 'pc-key', 'data-pc-nudge': '-50', 'aria-label': 'Speed down 50 rpm', text: '−', onclick: () => ecNudge(-50) }), h('button', { type: 'button', class: 'pc-key', 'data-pc-nudge': '50', 'aria-label': 'Speed up 50 rpm', text: '+', onclick: () => ecNudge(50) })]) : null;
+  const row = (cls, cap, tiles) => [cap ? h('span', { class: 'pc-cap', text: cap }) : null, h('div', { class: 'pc-row ' + cls }, tiles)];
+  const pick = h('label', { class: 'pc-pick' }, ['Labels', h('select', { 'data-pc-dev': '1', 'aria-label': 'Label the console as', onchange: (e) => { ECX.cons.dev = e.target.value; ecRefresh(); const sel = document.querySelector('[data-ec-console] [data-pc-dev]'); if (sel) sel.focus(); } }, EC.CONSOLES.map(c => h('option', { value: c.id, selected: c.id === dev.id, text: c.name })))]);
+  return h('div', { class: 'vent-screen ec-console pc', 'data-ec-console': '1', 'data-pc-devnow': dev.id }, [
+    h('div', { class: 'vsc-head pc-top' }, [h('span', { class: 'vsc-mode', text: (o.mode === 'vv' ? 'V-V ' : 'V-A ') + (EC.CONFIGS[s.mode].filter(c => c[0] === s.config)[0] || [])[1] }), pick]),
     h('div', { class: 'vsc-alarms' + (al.length ? ' on' : ''), 'data-ec-alarms': al.length }, [h('span', { text: al.length ? '⚠ ' + al.map(a => a.t).join(' · ') : 'No alarms' })]),
-    h('div', { class: 'vsc-grid ec-grid' }, tiles.map(t => h('div', { class: 'vsc-tile' + (t[3] ? ' ' + t[3] : ''), 'data-tile': t[0] }, [h('span', { class: 'vsc-k', text: t[0] }), h('b', { class: 'vsc-v', text: t[1] }), h('span', { class: 'vsc-u', text: t[2] })])))
+    h('div', { class: 'vsc-grid ec-grid pc-grid' }, [].concat(
+      row('pc-main', '', [tile(['Flow', f1(o.flow), 'L/min', pm.chatter ? 'alarm' : '', [flowBar]], true), tile(['Speed', f0(s.rpm), 'rpm', '', keys ? [keys] : []], true)]),
+      row('pc-four', 'Pressures, in the order of the blood', [tile(['P drain', f0(pm.pDrain), 'mm Hg', pm.pDrain < -100 ? 'alarm' : '']), tile(['P pre', f0(pm.pPre), 'mm Hg', pm.pPre > 300 ? 'alarm' : '']), tile(['P post', f0(pm.pPost), 'mm Hg', pm.pPost > 300 ? 'alarm' : '']), tile(['ΔP', f0(pm.dP), 'mm Hg', pm.dP > 60 ? 'alarm' : ''])]),
+      row('pc-three', 'Venous sensor and gas blender', [tile(['SvO2 (drainage)', f0(o.preSat * 100), '%', o.mode === 'vv' && o.preSat > 0.75 && s.recirc > 0.2 ? 'alarm' : '']), tile(['Sweep', ecFmt('sweep', s.sweep), 'L/min', '']), tile(['FdO2', s.fdo2.toFixed(2), '', ''])]),
+      row('pc-three', 'Worked out, or from the patient’s monitor', [tile(['O2 transfer', f0(o.transfer), 'mL/min', s.sweep > 0 && o.transfer < 100 ? 'alarm' : '']), tile(['MAP', f0(o.map), 'mm Hg', o.map < 60 ? 'alarm' : '']),
+        tile([o.mode === 'vv' ? 'Qeff / CO' : 'Native output', o.mode === 'vv' ? f0(o.flowRatio * 100) + '%' : f1(o.qn) + ' L/min', '', o.mode === 'vv' && o.flowRatio < 0.55 ? 'alarm' : (o.mode === 'va' && o.distension ? 'alarm' : '')])]))),
+    h('div', { class: 'pc-foot' }, [h('span', { text: generic ? 'Mains · battery full · bubble sensor on' : dev.name + ' labels · a teaching layout, not the maker’s screen' }), h('button', { type: 'button', class: 'lnk', 'data-pc-info': '1', text: 'Each value explained →', onclick: () => setMode('learn', { topic: 'ecmo_console' }) })])
   ]);
 }
 /* the gases: one column per sampling site, the same rows in each, then what the patient is doing with them */

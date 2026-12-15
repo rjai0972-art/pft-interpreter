@@ -85,7 +85,7 @@ function ventWavesFig() {
 }
 
 /* ---- the simulator ---- */
-const VS = { caseId: 'copd', plan: '', triaged: '', s: null, out: null, tr: null, day: 0, log: [], pOver: {}, anim: { raf: 0, t0: 0 } };
+const VS = { make: 'generic', caseId: 'copd', plan: '', triaged: '', s: null, out: null, tr: null, day: 0, log: [], pOver: {}, anim: { raf: 0, t0: 0 } };
 const O2DEV = [['nc2', 'Nasal cannula 2 L/min', 0.28], ['nc4', 'Nasal cannula 4 L/min', 0.36], ['mask6', 'Simple mask 6 L/min', 0.45], ['mask10', 'Mask 10 L/min', 0.6], ['nrb', 'Non-rebreather 15 L/min', 0.85]];
 const PATIENT_SLIDERS = [
   ['crs', 'Lung compliance (Crs)', 10, 120, 2, 'mL/cm H2O', 'How much volume each cm H2O buys. Low: ARDS, oedema, fibrosis, consolidation. High: emphysema'],
@@ -124,11 +124,22 @@ function vsRecord() {
   if (VS.log.length > 8) VS.log.shift();
   vsRefresh();
 }
+/* v8.23: the same three modes under the names each maker gives them (the names are the makers'; the screen is this guide's own).
+   Generic keeps the names used everywhere else in the guide. */
+const VENT_MAKES = [
+  { id: 'generic', name: 'Generic', modes: { vcac: 'VC-AC', pcac: 'PC-AC', psv: 'PSV' } },
+  { id: 'pb', name: 'Puritan Bennett 840 / 980', modes: { vcac: 'AC-VC', pcac: 'A/C-PC', psv: 'SPONT-PS' } },
+  { id: 'servo', name: 'Servo-i / Servo-u', modes: { vcac: 'Volume Control', pcac: 'Pressure Control', psv: 'PS/CPAP' } },
+  { id: 'drager', name: 'Dräger Evita V500', modes: { vcac: 'VC-AC', pcac: 'PC-AC', psv: 'SPN-CPAP/PS' } },
+  { id: 'hamilton', name: 'Hamilton', modes: { vcac: '(S)CMV', pcac: 'P-CMV', psv: 'SPONT' } },
+  { id: 'ge', name: 'GE Carestation R860', modes: { vcac: 'AC/VC', pcac: 'A/C PC', psv: 'CPAP/PSV' } }
+];
+function vsMake() { return VENT_MAKES.filter(m => m.id === VS.make)[0] || VENT_MAKES[0]; }
 function vsSummary(s) {
   if (s.mode === 'o2') return (O2DEV.filter(d => d[0] === s.dev)[0] || O2DEV[2])[1];
   if (s.mode === 'hfnc') return 'HFNC ' + s.flow + ' L/min, FiO2 ' + s.fio2.toFixed(2);
   if (s.mode === 'niv') return 'BiPAP ' + s.ipap + '/' + s.epap + ', FiO2 ' + s.fio2.toFixed(2) + ', backup ' + s.rr;
-  const nm = { vcac: 'VC-AC', pcac: 'PC-AC', psv: 'PSV' }[s.mode];
+  const nm = vsMake().modes[s.mode];
   return nm + ' ' + (s.mode === 'vcac' ? 'VT ' + s.vt + ' × ' + s.rr + ', flow ' + s.flow : (s.mode === 'pcac' ? 'Pinsp ' + s.pinsp + ' × ' + s.rr + ', Ti ' + s.ti : 'PS ' + s.ps + ', backup ' + s.rr)) + ', PEEP ' + s.peep + ', FiO2 ' + s.fio2.toFixed(2) + ', ' + s.sed;
 }
 /* live refresh of everything that depends on the model, without rebuilding the inputs */
@@ -138,6 +149,7 @@ function vsRefresh() {
   live.textContent = '';
   live.appendChild(vsLiveBlock());
   const mon = document.querySelector('[data-vs-monitor]'); if (mon) { mon.textContent = ''; mon.appendChild(vsScreenTiles()); }
+  const sets = document.querySelector('[data-vs-setslot]'); if (sets) { sets.textContent = ''; sets.appendChild(vsScreenSets()); }
   const lungs = document.querySelector('[data-vs-lungs-static]'); if (lungs) { lungs.textContent = ''; lungs.appendChild(vsLungsSvg()); }
   const pv = document.querySelector('[data-vs-pv]'); if (pv) { pv.textContent = ''; pv.appendChild(vsPvSvg()); }
 }
@@ -176,13 +188,30 @@ function vsScreenTiles() {
     h('div', { class: 'vsc-grid' }, tiles.map(t => h('div', { class: 'vsc-tile' + (t[3] ? ' ' + t[3] : ''), 'data-tile': t[0] }, [h('span', { class: 'vsc-k', text: t[0] }), h('b', { class: 'vsc-v', text: t[1] }), h('span', { class: 'vsc-u', text: t[2] })])))
   ]);
 }
+/* the row of settings along the foot of the screen, as on a ventilator: what is set, each a key that takes you to its control */
+const VS_KEYS = {
+  vcac: [['vt', 'VT', 'mL'], ['rr', 'Rate', '/min'], ['flow', 'Flow', 'L/min'], ['peep', 'PEEP', 'cm H2O'], ['fio2', 'FiO2', '']],
+  pcac: [['pinsp', 'P insp', 'above PEEP'], ['rr', 'Rate', '/min'], ['ti', 'Ti', 's'], ['peep', 'PEEP', 'cm H2O'], ['fio2', 'FiO2', '']],
+  psv: [['ps', 'P supp', 'above PEEP'], ['rr', 'Backup', '/min'], ['ti', 'Ti', 's'], ['peep', 'PEEP', 'cm H2O'], ['fio2', 'FiO2', '']],
+  niv: [['ipap', 'IPAP', 'cm H2O'], ['epap', 'EPAP', 'cm H2O'], ['rr', 'Backup', '/min'], ['ti', 'Ti', 's'], ['fio2', 'FiO2', '']],
+  hfnc: [['flow', 'Flow', 'L/min'], ['fio2', 'FiO2', '']]
+};
+function vsScreenSets() {
+  const s = VS.s, K = (s && VS_KEYS[s.mode]) || [];
+  if (!K.length) return h('div', { class: 'vsc-sets', 'data-vs-sets': '0', hidden: true });
+  const fmt = (k) => (k === 'fio2' ? (+s[k]).toFixed(2) : String(s[k]));
+  const to = (k) => () => { const el = document.querySelector('[data-ventsim] [data-vs="' + k + '"]'); if (!el) return; el.focus(); if (el.select) el.select(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); };
+  return h('div', { class: 'vsc-sets', 'data-vs-sets': String(K.length), role: 'group', 'aria-label': 'What is set. A key goes to its control' }, K.map(k => h('button', { type: 'button', class: 'vsc-key', 'data-vs-key': k[0], title: 'Change ' + k[1], onclick: to(k[0]) }, [h('span', { class: 'vsc-k', text: k[1] }), h('b', { text: fmt(k[0]) }), h('span', { class: 'vsc-u', text: k[2] })])));
+}
 function vsScreen() {
   const s = vsSettings(), own = s && (s.mode === 'o2' || s.mode === 'hfnc');
   const cv = h('canvas', { class: 'vsc-canvas', width: SCR.W, height: SCR.H, 'aria-label': 'Ventilator waveforms: pressure, flow and volume against time' });
   VS.canvas = cv;
-  const head = h('div', { class: 'vsc-head' }, [h('span', { class: 'vsc-mode', 'data-vs-screenmode': '1', text: s ? vsSummary(s) : '' }), h('span', { class: 'vsc-brand', text: own ? 'Bedside monitor' : 'Ventilator' })]);
+  const named = s && VENT_MAKES[0].modes[s.mode];   // only the ventilator's own modes change name with the maker
+  const pick = named ? h('label', { class: 'pc-pick vsc-pick' }, ['Names', h('select', { 'data-vs-make': '1', 'aria-label': 'Name the modes as on', onchange: (e) => { VS.make = e.target.value; const sm = document.querySelector('[data-vs-screenmode]'); if (sm) sm.textContent = vsSummary(vsSettings()); const scr = document.querySelector('[data-vs-screen]'); if (scr) scr.setAttribute('data-vs-makenow', vsMake().id); } }, VENT_MAKES.map(m => h('option', { value: m.id, selected: m.id === vsMake().id, text: m.name })))]) : null;
+  const head = h('div', { class: 'vsc-head' }, [h('span', { class: 'vsc-mode', 'data-vs-screenmode': '1', text: s ? vsSummary(s) : '' }), pick || h('span', { class: 'vsc-brand', text: own ? 'Bedside monitor' : 'Ventilator' })]);
   const mon = h('div', { 'data-vs-monitor': '1' }, [vsScreenTiles()]);
-  return h('div', { class: 'vent-screen' + (own ? ' monitor' : ''), 'data-vs-screen': '1' }, [head, h('div', { class: 'vsc-body' }, [cv, mon])]);
+  return h('div', { class: 'vent-screen' + (own ? ' monitor' : ''), 'data-vs-screen': '1', 'data-vs-makenow': vsMake().id }, [head, h('div', { class: 'vsc-body' }, [cv, mon]), h('div', { 'data-vs-setslot': '1' }, [vsScreenSets()])]);
 }
 /* draw one frame of the screen: the traces of the cycle repeated across an 8 s window with a sweeping cursor */
 function vsDrawScreen(now) {
@@ -278,7 +307,7 @@ function vsLungsSvg() {
 function vsAnimateLungs(now) {
   const tr = VS.tr, o = VS.out, p = vsPatient(); if (!tr || !o) return;
   const pair = document.querySelector('[data-lung-pair]'), dia = document.querySelector('[data-dia]'); if (!pair || !pair.isConnected) return;
-  const T = tr.T, t = ((now - VS.anim.t0) / 1000) % T, i = Math.min(tr.vol.length - 1, Math.floor(t / T * tr.vol.length));
+  const T = tr.T, t = ((((now - VS.anim.t0) / 1000) % T) + T) % T, i = Math.max(0, Math.min(tr.vol.length - 1, Math.floor(t / T * tr.vol.length)));   // the frame's clock can start a hair before the screen was drawn
   // the volume above a normal FRC: what the PEEP holds, what is trapped, an emphysematous baseline, and the breath itself
   const base = (o.peepSet || 0) * p.crs + (p.obstructive ? 350 : 0), v = base + tr.vol[i];
   const sc = 0.9 + 0.00022 * Math.min(1300, v);

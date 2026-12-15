@@ -73,9 +73,10 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await D.click('[data-pg-all="fold"]'); await D.click('[data-pg-jump="2"]');
   st = await page.evaluate(() => { const h = document.querySelector('.learn-body > h3[data-pg-sec="2"]'), r = h.getBoundingClientRect(); return { open: h.getAttribute('data-pg-open'), top: r.top, vh: window.innerHeight }; });
   ok(await D.count('.pg-sheet') === 0 && st.open === '1' && st.top >= -2 && st.top < st.vh * 0.6 && await D.folded() === nH - 1, 'a heading in the contents closes the sheet, opens that section alone and brings it to the top');
-  await D.click('.pg-fab'); await page.keyboard.press('Escape'); await page.waitForTimeout(80);
-  ok(await D.count('.pg-sheet') === 0, 'the floating Contents button opens the same sheet; Escape closes it');
-  await D.click('.pg-fab'); await D.click('[data-pg-page="ecmo_labs"]');
+  ok(await D.count('.pg-rail [data-pg]') === 2 && await D.count('.pg-fab:visible') === 0 && await page.$eval('.pg-rail', e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'on a wide screen the rail beside the page keeps Contents and Find in view, and nothing floats over the page');
+  await D.click('.pg-rail [data-pg="contents"]'); await page.keyboard.press('Escape'); await page.waitForTimeout(80);
+  ok(await D.count('.pg-sheet') === 0, 'the rail’s Contents opens the same sheet; Escape closes it');
+  await D.click('.pg-rail [data-pg="contents"]'); await D.click('[data-pg-page="ecmo_labs"]');
   ok(await D.topic() === 'ecmo_labs' && await D.count('.pg-sheet') === 0, 'a page in the contents opens it');
   await D.click('.pg-tools [data-pg="fold"]'); await D.go('ecmo_circuit'); await page.evaluate(() => window.scrollTo(0, 0));
   /* find */
@@ -132,8 +133,10 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await P.go('ecmo_circuit');
   const row = await pp.$$eval('.pg-tools .pg-b', a => a.filter(b => getComputedStyle(b).display !== 'none').map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), r.right]; }));
   ok(new Set(row.map(r => r[0])).size === 1 && row.length === 5 && await P.over() <= 0 && await pp.$eval('.pg-tools', (e, rs) => rs.every(r => r[1] <= e.getBoundingClientRect().right + 0.5), row), 'phone: the page’s tools are one row inside the page (Forward gives way to the swipe)');
+  ok(await P.count('.pg-fab:visible') === 0, 'phone: at the top of a page, where its tools are, nothing floats');
+  await pp.evaluate(() => window.scrollTo(0, 900)); await pp.waitForTimeout(250);
   const fab = await pp.evaluate(() => { const f = document.querySelector('.pg-fab').getBoundingClientRect(), t = document.querySelector('#tabbar').getBoundingClientRect(); return { above: f.bottom <= t.top, w: f.width, h: f.height }; });
-  ok(fab.above && fab.w >= 44 && fab.h >= 44, 'phone: the Contents button floats above the tabs, a full target');
+  ok(fab.above && fab.w >= 44 && fab.h >= 44, 'phone: further down, a Contents button floats above the tabs, a full target');
   await pp.tap('.pg-fab'); await pp.waitForTimeout(150);
   const sh = await pp.evaluate(() => { const p = document.querySelector('.pg-panel').getBoundingClientRect(); return { w: p.width, top: p.top, bottom: p.bottom, vh: window.innerHeight, vw: window.innerWidth }; });
   ok(sh.w === sh.vw && sh.top > 30 && Math.abs(sh.bottom - sh.vh) < 2 && await P.count('.pg-fab:visible') === 0, 'phone: the contents come up as a sheet from the bottom');
@@ -154,7 +157,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await sp.evaluate(() => window.__pft.setMode('lib')); await sp.waitForTimeout(150); ok(await S.mode() === 'home', 'asking it for the library shows its front page');
   await S.go('mechanics');
   ok(await S.count('.pg-tools') === 1 && await S.count('.learn-body > h3.pg-h') >= 2, 'its pages fold and have their tools');
-  await sp.tap('.pg-fab'); await sp.waitForTimeout(150);
+  await sp.evaluate(() => window.scrollTo(0, 900)); await sp.waitForTimeout(250); await sp.tap('.pg-fab'); await sp.waitForTimeout(150);
   ok(await S.count('[data-pg-list="area"] .pg-li') === 14 && await S.count('[data-pg-lib]') === 0, 'its contents list its fourteen pages and no way to a library');
   await sp.tap('[data-pg-close]'); await sp.tap('#find'); await sp.waitForTimeout(200);
   ok(await S.mode() === 'home' && await sp.evaluate(() => document.activeElement && document.activeElement.id) === 'home-search', 'its magnifier goes to its own search');

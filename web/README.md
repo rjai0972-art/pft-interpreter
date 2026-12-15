@@ -967,3 +967,23 @@ Private links: `web/local.json` (git-ignored; `{ "links": { "rounds": "https://c
 and written as `window.__PCD_LINKS` into `dist/pft_interpreter.artifact.html` only. With it, home shows `[data-home-rounds]` and
 the library a Rounds section; the standalone, shared, public web (`app/index.html`) and desktop builds never carry it.
 Tests: `tests/e2e25.js` (69).
+
+v8.23, the ECMO circuit redrawn, a pump console in the lab, the ventilator screen's settings and names.
+`ecSvg` (ui_4i_ecmo.js): `tube()` now builds `g.ec-tubeg` (with `.ec-chatter` on the group when the drainage chatters) holding
+`.ec-tube-wall`, `.ec-tube` (the blood; keeps `data-drain` / `data-return`), `.ec-flow.dark` and `.ec-flow` (streaks; duration from
+the flow, paused under 0.2 L/min) and `.ec-tube-shine`. The pump is `.ec-drive`, `.ec-pumpbody`, `.ec-pumpblood` (the colour of the
+blood reaching it), `.ec-impeller` (duration from the speed), `.ec-blur` (stroke-opacity from the speed), `.ec-hub`, `.ec-glint`.
+The membrane has a `linearGradient` (ids `ecg<n>`) from the arriving colour to the leaving colour on `.ec-oxyblood`, 17 `.ec-fibre`
+lines and `.ec-gasflow` dashes while the sweep is on. `--ec-beat` on the svg is 60 / heart rate; `.ec-silent` (VA with a closed
+aortic valve) stops the left ventricle. `ecBlood` runs from a dark red to a bright red.
+`ecConsole` is the pump console: `.ec-console.pc[data-ec-console][data-pc-devnow]`, tiles keep `data-tile` (the lab's names),
+`.vsc-v` and `.alarm`, and add `data-pc-label` (the label of the chosen console), `data-pc-state` (own, opt, ext, unk), limits
+(`.pc-lim`) and, on Speed, `[data-pc-nudge="-50|50"]`, which move the lab's own rpm slider (`ecNudge`). `[data-pc-dev]` chooses
+the console (`ECX.cons.dev`, shared with the console page); `[data-pc-info]` opens that page.
+Ventilator (ui_4h_vent.js): `VENT_MAKES` and `vsMake()` name the simulator's three modes per maker (`VS.make`, `[data-vs-make]`,
+`[data-vs-screen][data-vs-makenow]`; Generic keeps VC-AC, PC-AC, PSV); `vsScreenSets()` draws `.vsc-sets[data-vs-sets=<n>]` with
+`button.vsc-key[data-vs-key]`, each focusing `[data-vs=<key>]`; `vsRefresh` repaints it in `[data-vs-setslot]`. The lungs'
+animation no longer reads a frame before the screen's clock starts. vent.js: the settings page gains One mode, six names.
+Reader: on screens of 900 px and wider, Contents and Find sit at the head of the side rail (`.pg-rail`) and nothing floats;
+below that the floating button shows only while the page's own tools are off screen (`html[data-pg-top]`).
+Tests: `tests/e2e26.js` (40); e2e25 is 71.

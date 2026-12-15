@@ -457,12 +457,22 @@
   T.vent_settings = { title: 'The settings, one by one', kicker: 'Nomenclature: what each knob does, what it is called, what happens when it moves', blocks: [
     { p: 'Every ventilator screen shows the same two dozen things under a dozen different names. Below they are grouped by what they do — the breath, its timing, the pressure targets, the triggers, the alarms, and the numbers the ventilator measures rather than sets — with typical values and what moves when each is turned up or down. Search by name or by alias.' },
     { widget: 'ventsettings' },
+    { h: 'One mode, six names', p: 'The makers name the same modes differently, and the name on the screen is the first thing to translate when you move between units. The simulator can show its three modes under any of these names.' },
+    { table: { head: ['What it is', 'Hamilton', 'Puritan Bennett 840 / 980', 'Servo-i / Servo-u', 'GE Carestation R860', 'Dräger Evita V500'], rows: [
+      ['Volume control, assist-control', '(S)CMV', 'AC-VC', 'Volume Control', 'AC/VC (VCV)', 'VC-AC'],
+      ['Pressure control, assist-control', 'P-CMV (PCV+ on some)', 'A/C-PC', 'Pressure control', 'A/C PC (PCV)', 'PC-AC'],
+      ['Adaptive pressure control: a set volume, delivered by pressure', 'APVcmv ((S)CMV+ on some)', 'AC-VC+', 'PRVC', 'A/C PRVC', 'A volume mode with AutoFlow'],
+      ['Pressure support', 'SPONT', 'SPONT, SPONT-PS', 'PS/CPAP', 'CPAP/PSV', 'SPN-CPAP/PS'],
+      ['Two pressure levels with free breathing', 'DuoPAP', 'BiLevel', 'Bi-vent/APRV', 'BiLevel', 'PC-BIPAP'],
+      ['Airway pressure release', 'APRV', 'BiLevel', 'Bi-vent/APRV', 'APRV', 'PC-APRV'],
+      ['Closed loop: the ventilator chooses rate and volume', 'ASV', 'no equivalent', 'no equivalent', 'no equivalent', 'no equivalent']] } },
+    { note: 'Two things do not translate by name alone. An inspiratory pressure is set above PEEP on most ventilators and as a total pressure on some: read which before you copy a number from one machine to another. And adaptive pressure control lowers its pressure when the patient pulls harder, so a patient with a high drive does more of the work as the ventilator does less.' },
     { h: 'Reading the numbers back', ul: [
       'Peak pressure: the highest airway pressure of the breath; resistance and compliance together. Plateau: the alveolar pressure, read on an inspiratory hold. Total PEEP: set PEEP plus auto-PEEP, read on an expiratory hold. Driving pressure = plateau − total PEEP. Compliance = VT / driving pressure. Resistance = (peak − plateau) / flow.',
       'A sudden high-pressure alarm in volume control: peak up with plateau up is the lung or the chest (pneumothorax, a mainstem intubation, oedema, abdominal pressure, fighting the ventilator); peak up with plateau unchanged is the airway (a kink, a bite, a plug, bronchospasm). Disconnect and bag if in doubt: DOPES — Displacement, Obstruction, Pneumothorax, Equipment, Stacking.',
       'A sudden low pressure or low volume alarm: a disconnection, a cuff leak, a chest drain leak, a circuit crack.'] },
     { h: 'Predicted body weight', note: 'Men: 50 + 0.91 × (height in cm − 152.4). Women: 45.5 + 0.91 × (height − 152.4). A 165 cm woman is 57 kg for the ventilator whatever she weighs; 6 mL/kg is 340 mL.' },
-    { src: ['Chatburn RL. Classification of ventilator modes: update and proposal for implementation. Respir Care 2007;52:301–23.', 'Hess DR, Kacmarek RM. Essentials of Mechanical Ventilation, 4th ed. McGraw Hill 2019.', 'ARDS Clinical Network. Mechanical ventilation protocol summary (the PEEP/FiO2 tables).'] }
+    { src: ['Hamilton Medical. Ventilation modes: names compared across manufacturers (reference card).', 'Dräger. Ventilation modes in intensive care: the VC-, PC- and SPN- nomenclature (booklet).', 'Chatburn RL. Classification of ventilator modes: update and proposal for implementation. Respir Care 2007;52:301–23.', 'Hess DR, Kacmarek RM. Essentials of Mechanical Ventilation, 4th ed. McGraw Hill 2019.', 'ARDS Clinical Network. Mechanical ventilation protocol summary (the PEEP/FiO2 tables).'] }
   ] };
 
   T.vent_niv = { title: 'Non-invasive support', kicker: 'CPAP · bilevel NIV · high-flow nasal oxygen: who, how, and when it is failing', blocks: [

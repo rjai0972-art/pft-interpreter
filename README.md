@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.22)
+## How the reading is built (version 8.23)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -757,4 +757,19 @@ headings and the other pages of its area, also on a button that floats in reach)
 choice is remembered, so pages can open as a list of headings) and **Save**. Saved and recent pages are kept on the device
 only. A second set of **colours** (blue, with a green and a yellow, on cool greys) sits beside the burnt orange one, each
 in light and dark; the two-dot button in the header switches, and the Library has the same choice under Appearance.
+
+Version 8.23 redraws the **ECMO circuit** and rebuilds the screens of the two simulators. The tubing is drawn as tubing:
+a clear wall, blood in the colour of its saturation (dark venous red to bright arterial red), a line of light, and
+streaks that travel at a pace set by the flow and stop when it stops. The pump head is a clear housing full of blood
+whose rotor turns with the speed and blurs as it rises; the membrane lung takes blood in dark at the bottom and gives it
+back bright at the top through a mat of fibres, with gas moving in and out while the sweep is on; the heart beats at the
+patient's rate (a ventricle behind a closed aortic valve does not), the lungs move, and a chattering drainage line shakes
+as a whole. Reduced-motion settings stop all of it. The **lab's monitor is a pump console**: flow and speed as the large
+numbers with − and + keys that turn the speed, the pressures in the order of the blood path with their limits, then the
+venous sensor and the blender, then what is worked out. A Labels menu puts Cardiohelp, Rotaflow, CentriMag, Novalung,
+Bio-Console 560 or LifeSparc names on the values and marks what that console does not measure itself; the choice is
+shared with the console page. The **ventilator simulator's screen** gains the row of settings along its foot (each a
+key that goes to its control) and a Names menu that shows its modes as Puritan Bennett, Servo, Dräger, Hamilton or GE
+name them; the settings page has the names side by side. Both screens are this guide's own layouts, not copies of any
+maker's.
 

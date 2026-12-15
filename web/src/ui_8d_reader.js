@@ -123,9 +123,20 @@ function readerSetup(article, topicId) {
   if (head && head.nextSibling) article.insertBefore(tools, head.nextSibling); else article.insertBefore(tools, article.firstChild);
   if (PG.foldAll && many) PG.heads.forEach((x, i) => pgSet(i, false));
   if (learnTerm) { const el = document.getElementById('term-' + learnTerm); if (el && article.contains(el)) { let top = el; while (top && top.parentElement !== article) top = top.parentElement; if (top && top.classList.contains('pg-folded')) pgReveal(el); } }
+  pgWatchTools(tools);
   pgPaint();
 }
-/* the button that keeps the contents in reach while the page scrolls */
+/* is the row of tools on screen? The floating button shows only when it is not. */
+function pgWatchTools(tools) {
+  if (PG.io) { PG.io.disconnect(); PG.io = null; }
+  document.documentElement.setAttribute('data-pg-top', '1');
+  if (typeof IntersectionObserver !== 'function') { document.documentElement.removeAttribute('data-pg-top'); return; }
+  PG.io = new IntersectionObserver((es) => { es.forEach(e => { if (e.isIntersecting) document.documentElement.setAttribute('data-pg-top', '1'); else document.documentElement.removeAttribute('data-pg-top'); }); });
+  PG.io.observe(tools);
+}
+/* on a wide screen the rail beside the page stays put, so the contents and the search of the page live at its head */
+function readerRail() { return h('div', { class: 'pg-rail', 'data-pg-rail': '1' }, [pgBtn('contents', 'Contents', pgOpenSheet, { 'aria-haspopup': 'dialog' }), pgBtn('find', 'Find', pgOpenFind)]); }
+/* the button that keeps the contents in reach while the page scrolls (narrow screens, where there is no rail) */
 function readerFab() { return h('button', { type: 'button', class: 'pg-fab', 'data-pg-fab': '1', 'aria-label': 'Contents of this page', title: 'Contents', onclick: pgOpenSheet }, [pgIcon(PG_ICONS.contents), h('span', { text: 'Contents' })]); }
-function readerLeave() { pgCloseSheet(); pgCloseFind(); PG.art = null; PG.heads = []; }
+function readerLeave() { pgCloseSheet(); pgCloseFind(); if (PG.io) { PG.io.disconnect(); PG.io = null; } document.documentElement.removeAttribute('data-pg-top'); PG.art = null; PG.heads = []; }
 window.addEventListener('beforeprint', () => { if (PG.art) PG.heads.forEach((x, i) => pgSet(i, true)); });

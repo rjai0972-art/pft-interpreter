@@ -1505,6 +1505,7 @@ body.has-pop { overflow: hidden; }
 .ec-cannula { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 3; opacity: 0.9; }
 .ec-flow { fill: none; stroke: rgba(255,255,255,0.75); stroke-width: 2.2; stroke-dasharray: 5 12; stroke-linecap: round; animation: ec-dash 1s linear infinite; }
 @keyframes ec-dash { to { stroke-dashoffset: -17; } }
+@keyframes ec-dash2 { to { stroke-dashoffset: -34; } }
 .ec-chatter { animation: ec-shake 0.18s linear infinite; }
 @keyframes ec-shake { 0% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 50% { transform: translate(-1px, 1.2px); } 75% { transform: translate(1px, 1px); } 100% { transform: translate(0, 0); } }
 @media (prefers-reduced-motion: reduce) { .ec-flow, .ec-chatter, .ec-impeller { animation: none !important; } }
@@ -3579,3 +3580,83 @@ summary.ecx-fh::after { content: ''; position: absolute; right: 14px; top: 17px;
 mark.pg-hit { background: color-mix(in srgb, var(--hit) 55%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 mark.pg-hit.cur { background: var(--hit); color: var(--hit-ink); outline: 2px solid var(--accent); outline-offset: 1px; }
 @media print { .pg-tools, .pg-fab, .pg-sheet, .pg-find, .pg-chev { display: none !important; } .pg-folded { display: revert !important; } }
+
+/* ------------------------------------------------------------------ v8.23: the ECMO circuit drawn closer to the thing, and a pump console for the lab */
+.ec-tube-wall { fill: none; stroke: rgba(118, 138, 152, 0.5); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.ec-tube-shine { fill: none; stroke: rgba(255, 255, 255, 0.34); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transform: translate(-1.6px, -1.6px); pointer-events: none; }
+.ec-flow { stroke: rgba(255, 255, 255, 0.42); stroke-width: 3; stroke-dasharray: 9 25; animation-name: ec-dash2; }
+.ec-flow.dark { stroke: rgba(40, 0, 10, 0.26); stroke-width: 4.5; stroke-dasharray: 12 22; stroke-dashoffset: -17; animation-name: ec-dash3; }
+@keyframes ec-dash3 { from { stroke-dashoffset: -17; } to { stroke-dashoffset: -51; } }
+.ec-cannula { stroke-width: 4.5; stroke-dasharray: none; opacity: 1; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)); }
+.ec-drive { fill: #55656f; stroke: #3d4a53; stroke-width: 1.5; }
+.ec-pumpbody { fill: rgba(226, 236, 242, 0.92); stroke: #6f8798; stroke-width: 2; }
+.ec-pumpblood { stroke: rgba(60, 10, 20, 0.5); stroke-width: 1; }
+.ec-vane { stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.4; stroke-linecap: round; }
+.ec-blur { fill: none; stroke: #ffffff; stroke-width: 9; }
+.ec-hub { fill: #e8eef2; stroke: #4b6478; stroke-width: 1.2; }
+.ec-glint { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke-width: 2; stroke-linecap: round; }
+.ec-oxybody { fill: rgba(233, 240, 245, 0.9); }
+.ec-oxyblood { stroke: rgba(60, 10, 20, 0.35); stroke-width: 0.8; }
+.ec-fibre { stroke: rgba(255, 255, 255, 0.62); stroke-width: 1.3; }
+.ec-oxyshine { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 2.5; stroke-linecap: round; }
+.ec-water { fill: none; stroke: #5d8fb5; stroke-width: 4; stroke-linecap: round; }
+.ec-gasflow { fill: none; stroke: rgba(255, 255, 255, 0.9); stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; animation: ec-dash4 1s linear infinite; }
+@keyframes ec-dash4 { to { stroke-dashoffset: -14; } }
+.ec-clot { fill: #3a0d14; stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.6; }
+.ec-lv, .ec-ra { transform-box: fill-box; transform-origin: 50% 50%; animation: ec-beat var(--ec-beat, 0.8s) ease-in-out infinite; }
+.ec-ra { animation-delay: -0.12s; }
+@keyframes ec-beat { 0%, 100% { transform: scale(1); } 18% { transform: scale(0.9); } 45% { transform: scale(1.02); } }
+.ec-silent .ec-lv { animation: none; }
+.ec-lung { transform-box: fill-box; transform-origin: 50% 12%; animation: ec-breathe 4.6s ease-in-out infinite; }
+@keyframes ec-breathe { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.035, 1.045); } }
+@media (prefers-reduced-motion: reduce) { .ec-gasflow, .ec-lv, .ec-ra, .ec-lung, .ec-tubeg.ec-chatter { animation: none !important; } }
+
+/* the lab's monitor as a pump console: flow and speed large, the pressures in the order of the blood path, each with its limit */
+.ec-console.pc { display: grid; gap: 8px; padding: 10px; border-radius: 16px; background: #0d1a24; border: 2px solid #20384a; color: #e8eff4; min-width: 0; }
+.pc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; min-width: 0; }
+.pc-top .vsc-mode { font-size: 12.5px; font-weight: 650; color: #cfe0ea; min-width: 0; }
+.pc-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #8ea6b6; }
+.pc-pick select { font: inherit; font-size: 12px; padding: 3px 6px; border-radius: 8px; border: 1px solid #35566c; background: #12242f; color: #e8eff4; max-width: 150px; }
+.ec-console.pc .vsc-alarms { border-radius: 9px; }
+.pc-row { display: grid; gap: 6px; min-width: 0; }
+.pc-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pc-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 520px) { .pc-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pc-cap { font-size: 10px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #7f97a8; margin: 2px 2px -2px; }
+.ec-console.pc .vsc-tile { display: grid; gap: 1px; align-content: start; padding: 7px 9px 8px; border-radius: 10px; border: 1.5px solid #20384a; background: #12242f; min-width: 0; text-align: left; }
+.ec-console.pc .vsc-k { font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #a9bfce; overflow-wrap: anywhere; }
+.ec-console.pc .vsc-v { font-size: 21px; font-weight: 700; line-height: 1.15; color: #f4f8fa; font-variant-numeric: tabular-nums; }
+.ec-console.pc .vsc-u { font-size: 10.5px; color: #8ea6b6; }
+.ec-console.pc .vsc-tile.big .vsc-v { font-size: 34px; letter-spacing: -0.01em; }
+.ec-console.pc .vsc-tile.alarm { border-color: #e0786c; background: #3a1c1a; } .ec-console.pc .vsc-tile.alarm .vsc-v { color: #ffc2b9; }
+.ec-console.pc .vsc-tile.off { border-style: dashed; background: transparent; } .ec-console.pc .vsc-tile.off .vsc-v { color: #9db3c2; }
+.pc-lim { font-size: 10px; color: #7f97a8; line-height: 1.3; } .pc-tag { font-size: 9.5px; color: #c9a86a; line-height: 1.3; }
+.pc-bar { position: relative; height: 5px; border-radius: 3px; background: #20384a; margin-top: 3px; overflow: hidden; } .pc-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #7fd0a2; } .vsc-tile.alarm .pc-bar i { background: #e0786c; }
+.pc-keys { display: inline-flex; gap: 6px; margin-top: 4px; }
+.pc-key { width: 44px; height: 34px; border-radius: 9px; border: 1.5px solid #35566c; background: #173142; color: #e8eff4; font: inherit; font-size: 19px; font-weight: 700; line-height: 1; cursor: pointer; }
+.pc-key:hover { border-color: #8fd0ff; } .pc-key:focus-visible { outline: 2px solid #8fd0ff; outline-offset: 2px; } .pc-key:disabled { opacity: 0.35; cursor: default; }
+.pc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 11px; color: #7f97a8; }
+.pc-foot .lnk { color: #8fd0ff; font-size: 12px; }
+.ec-console.pc .vsc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ec-console.pc .vsc-k { text-transform: none; }
+/* the floating Contents button steps aside while the page's own tools are on screen */
+:root[data-pg-top] .pg-fab { display: none; }
+
+/* the ventilator's screen: the settings along its foot as keys, and the makers' names for its modes */
+.vsc-pick { flex: none; } .vsc-pick select { max-width: 170px; }
+.vsc-sets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding-top: 6px; border-top: 1px solid #1f3444; min-width: 0; }
+.vsc-sets[data-vs-sets="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vsc-key { display: grid; gap: 0; justify-items: center; padding: 5px 3px 6px; border-radius: 9px; border: 1.5px solid #2c4a5f; background: #132a3a; color: #f2f6f9; font: inherit; cursor: pointer; min-width: 0; line-height: 1.15; }
+.vsc-key b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; } .vsc-key .vsc-k { color: #a9bfce; } .vsc-key .vsc-u { max-width: 100%; }
+.vsc-key:hover { border-color: #8fd0ff; } .vsc-key:focus-visible { outline: 2px solid #8fd0ff; outline-offset: 2px; }
+@media (max-width: 420px) { .vsc-key b { font-size: 15px; } .vsc-sets { gap: 4px; } }
+.pg-rail { display: none; }
+@media (min-width: 900px) { .pg-rail { display: flex; gap: 6px; } .pg-rail .pg-b { flex: 1; justify-content: center; } .pg-fab { display: none; } }
+@media (max-width: 520px) { [data-vs-screen] .vsc-head { flex-wrap: wrap; } [data-vs-screen] .vsc-head .vsc-mode { white-space: normal; flex: 1 1 100%; } }
+@media (min-width: 980px) and (max-width: 1499px) { .ec-sites.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* the speed keys sit beside the number where there is room, so the console stays short */
+.ec-console.pc .vsc-tile.big { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+.ec-console.pc .vsc-tile.big > * { grid-column: 1; }
+.ec-console.pc .vsc-tile.big > .pc-keys { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-top: 0; }
+.ec-console.pc .vsc-tile.big > .pc-bar { grid-column: 1 / -1; }
+@media (max-width: 520px) { .ec-console.pc .vsc-tile.big > .pc-keys { grid-column: 1; grid-row: auto; margin-top: 4px; } }
