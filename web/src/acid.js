@@ -86,7 +86,7 @@
       const dis = o.disorders.filter(x => x.id === prim)[0];
       let big, cls = 'v1', txt;
       if (r.add) { D(r.add, 'second', 'compensation'); big = A.NAMES[r.add] + ' as well'; cls = 'v2';
-        txt = (r.add === 'macid') === acid ? 'The bicarbonate is ' + (acid ? 'lower' : 'higher') + ' than even an acute respiratory ' + word + ' would leave it, so a metabolic ' + (acid ? 'acidosis' : 'alkalosis') + ' is present too.' : 'The bicarbonate has moved further than full chronic compensation would take it, so a metabolic ' + (acid ? 'alkalosis' : 'acidosis') + ' is present too.'; }
+        txt = (r.add === 'macid') === acid ? 'The bicarbonate is ' + (acid ? 'lower' : 'higher') + ' than even an acute respiratory ' + word + ' would leave it, so a metabolic ' + (acid ? 'acidosis' : 'alkalosis') + ' is present too.' : 'The bicarbonate has moved further than full chronic compensation would take it, so a metabolic ' + (acid ? 'alkalosis' : 'acidosis') + ' is present too.' + (acid && pc <= 70 && h <= 24 + 0.5 * (pc - 40) + 2 ? ' One caution: stable outpatients compensate further than the classic rule, up to about ' + f1(24 + 0.5 * (pc - 40) + 2) + ' at this PaCO₂, so well-compensated chronic retention alone can look like this.' : ''); }
       else if (r.time === 'acute') { big = 'Acute'; dis.name = 'Acute respiratory ' + word; dis.time = 'acute'; cls = 'v2'; txt = 'The bicarbonate has barely moved: this is acute, minutes to hours old, and the kidneys have not yet responded.'; }
       else if (r.time === 'chronic') { big = 'Chronic'; dis.name = 'Chronic respiratory ' + word; dis.time = 'chronic'; cls = 'v0'; txt = 'The bicarbonate has ' + (acid ? 'risen' : 'fallen') + ' as far as renal compensation takes it: this has been present for days or longer.'; }
       else if (r.time === 'between') { big = 'Between acute and chronic'; dis.name = 'Acute-on-chronic respiratory ' + word; dis.time = 'between';
@@ -196,6 +196,91 @@
     if (any('malk') && any('ralk')) return 'Two alkaloses: cirrhosis on diuretics, pregnancy with vomiting, a ventilated patient on gastric suction, massive transfusion. A pH above 7.55 causes arrhythmia and seizures.';
     if (any('nagma') && any('ralk')) return 'A normal-gap acidosis with a respiratory alkalosis: check whether this is really a chronic respiratory alkalosis, whose renal compensation looks the same.';
     return ''; };
+
+  /* ---------------------------------------------------------------- acute or chronic? (v8.27)
+     timing(values) takes one gas (arterial, or venous read as arterial), a bicarbonate if there is one and the patient's usual
+     bicarbonate if it is known, and says whether a respiratory disorder is acute, chronic or between the two, with the pH and
+     bicarbonate each would give at this PCO2. It uses resp() above, so it never disagrees with the analyser. Venous offsets are
+     the mean differences of the two studies named in TSRC; the limits of agreement go into the caution, not the arithmetic. */
+  A.SAMPLES = [['art', 'Arterial'], ['cv', 'Central venous'], ['pv', 'Peripheral venous']];
+  A.VEN = { cv: { dph: 0.027, dpc: 3.8, below: 5, above: 12, who: 'central venous' }, pv: { dph: 0.033, dpc: 4.4, below: 20, above: 26, who: 'peripheral venous' } };
+  /* [id, label, unit, min, max, placeholder, required] */
+  A.TFIELDS = [['ph', 'pH', '', 6.5, 8, '7.25', 1], ['pco2', 'PCO₂', 'mm Hg', 5, 200, '78', 1], ['hco3', 'Bicarbonate', 'mEq/L', 1, 60, '33', 0], ['base', 'Usual bicarbonate', 'mEq/L', 8, 55, 'if known', 0]];
+  A.timing = function (raw) {
+    raw = raw || {}; const v = {}, need = [];
+    for (const f of A.TFIELDS) { const s = raw[f[0]], blank = s === undefined || s === null || String(s).trim() === '', x = num(s);
+      if (blank) { v[f[0]] = NaN; if (f[6]) need.push(f[1]); continue; }
+      if (!isFinite(x)) return { error: f[1] + ': a number is needed' };
+      if (x < f[3] || x > f[4]) return { error: f[1] + ' between ' + f[3] + ' and ' + f[4] + (f[2] ? ' ' + f[2] : '') };
+      v[f[0]] = x; }
+    if (need.length) return { need: need };
+    const sample = A.VEN[raw.sample] ? raw.sample : 'art', ven = A.VEN[sample] || null;
+    const ph = ven ? v.ph + ven.dph : v.ph, pc = ven ? v.pco2 - ven.dpc : v.pco2;
+    const hGas = bicarb(ph, pc), hasH = isFinite(v.hco3), h = hasH ? v.hco3 : r1(hGas), hasB = isFinite(v.base);
+    const o = { sample: sample, venous: !!ven, v: v, ph: ph, pco2: pc, hco3: h, hco3gas: r1(hGas), fromGas: !hasH, kind: 'none', r: null, rows: [], notes: [], pct: null, usual: null, steady: null, base: null, meta: null, expect: '' };
+    const V = (id, big, cls, text) => { o.verdict = { id: id, big: big, cls: cls, text: text }; };
+    const P0 = Math.round(pc);
+    if (ven) o.notes.push('Read as an arterial pH of ' + f2(ph) + ' and a PCO₂ of ' + P0 + ': on average a ' + ven.who + ' sample runs ' + f2(ven.dph).replace(/^0/, '0') + ' lower in pH and ' + f1(ven.dpc) + ' mm Hg higher in PCO₂. For one patient the venous PCO₂ can sit anywhere from ' + ven.below + ' below to ' + ven.above + ' above the arterial value, and further off in shock. Treat the verdict as a guide; a high venous PCO₂ that matters needs an arterial sample.');
+    if (hasH && Math.abs(h - hGas) > 4) o.notes.push('The pH and PCO₂ imply a bicarbonate of ' + f1(hGas) + ', not ' + f1(h) + '. Check that the samples were drawn together; the bicarbonate you entered is used.');
+    if (pc >= 35 && pc <= 45) { V('normal', 'No respiratory change', 'v0', 'The ' + (ven ? 'arterial estimate of the ' : '') + 'PCO₂ is ' + P0 + ', inside 35 to 45. There is no respiratory disorder to time.' + (ven ? (v.pco2 <= 45 ? ' A venous gas is a fair screen: a normal venous PCO₂ makes arterial hypercapnia unlikely.' : ' The venous value itself is above 45, and for one patient the estimate can be off by more than the difference; if hypercapnia would change what you do, take an arterial sample.') : '') + (ph < 7.38 || ph > 7.42 ? ' The pH is off for another reason; the analyser above works it through.' : '')); return o; }
+    const up = pc > 45, word = up ? 'acidosis' : 'alkalosis', r = A.resp(pc, h); o.r = r;
+    /* the pH on the far side of 7.40: the PCO2 is answering a metabolic disorder, or sits beside one */
+    if (up ? ph > 7.42 : ph < 7.38) { const e = up ? 0.7 * h + 20 : 1.5 * h + 8, tol = up ? 5 : 2, beyond = up ? pc > e + tol : pc < e - tol; o.kind = 'meta'; o.meta = { exp: e, lo: e - tol, hi: e + tol, beyond: beyond, rule: up ? '0.7 × bicarbonate + 20' : '1.5 × bicarbonate + 8' };
+      o.rows.push({ k: 'meta', label: 'PCO₂ this bicarbonate calls for', ph: null, hco3: null, text: Math.round(e) + ' (' + Math.round(e - tol) + ' to ' + Math.round(e + tol) + ')' });
+      if (!beyond) V('compensation', up ? 'Compensation, not a respiratory acidosis' : 'Compensation, not a respiratory alkalosis', 'v1', 'The pH is ' + (up ? 'alkaline' : 'acid') + ', and compensation never carries the pH past 7.40. The ' + (up ? 'high' : 'low') + ' PCO₂ is the lungs’ answer to a metabolic ' + (up ? 'alkalosis' : 'acidosis') + ': a bicarbonate of ' + f1(h) + ' calls for a PCO₂ of about ' + Math.round(e) + ', and ' + P0 + ' is within ' + tol + ' of that. There is no respiratory change to time.');
+      else V(up ? 'plus-malk' : 'plus-macid', 'Two disorders', 'v2', 'The pH is ' + (up ? 'alkaline' : 'acid') + ', so a metabolic ' + (up ? 'alkalosis' : 'acidosis') + ' leads. But a bicarbonate of ' + f1(h) + ' calls for a PCO₂ of about ' + Math.round(e) + ', and ' + P0 + ' is ' + (up ? 'higher' : 'lower') + ': a respiratory ' + word + ' is present as well. With a metabolic disorder moving the bicarbonate, the bicarbonate cannot say whether the respiratory part is acute or chronic.');
+      return o; }
+    o.kind = up ? 'racid' : 'ralk';
+    /* what stable outpatients with chronic hypercapnia actually show, over the range that study measured: the top of the chronic range */
+    if (up && pc <= 70) { const hS = 24 + 0.5 * (pc - 40); o.steady = { hco3: hS, lo: hS - 2, hi: hS + 2, ph: HH(hS, pc), within: h >= hS - 2 && h <= hS + 2 }; }
+    const cRow = { k: 'chronic', label: 'If chronic', ph: r.phC, hco3: r.hC }; if (o.steady) { cRow.ph2 = o.steady.ph; cRow.hco32 = o.steady.hco3; }
+    o.rows.push({ k: 'acute', label: 'If acute', ph: r.phA, hco3: r.hA }, cRow);
+    o.short = { a: r.sA, c: r.sC };
+    o.pct = Math.max(0, Math.min(100, Math.round(r.frac * 100)));
+    o.expect = 'At a PCO₂ of ' + P0 + ': if acute, a bicarbonate near ' + f1(r.hA) + ' and a pH near ' + f2(r.phA) + '; if chronic, a bicarbonate ' + (o.steady ? 'of ' + f1(r.hC) + ' to ' + f1(o.steady.hco3) + ' and a pH of ' + f2(r.phC) + ' to ' + f2(o.steady.ph) : 'near ' + f1(r.hC) + ' and a pH near ' + f2(r.phC)) + '.';
+    const moved = up ? 'risen' : 'fallen', met = (id) => (id === 'macid' ? 'metabolic acidosis' : 'metabolic alkalosis');
+    if (r.add) { const hides = (r.add === 'macid') === up;   // on the acute side of the acute value: the timing is hidden
+      if (hides) V('plus-' + r.add, cap(met(r.add)) + ' as well', 'v2', 'The bicarbonate is ' + (up ? 'lower' : 'higher') + ' than even an acute respiratory ' + word + ' would leave it (' + f1(r.hA) + '). A ' + met(r.add) + ' is present too, and it hides the timing: the respiratory part could be acute or chronic.');
+      else V('plus-' + r.add, 'Chronic, with a ' + met(r.add), 'v1', 'The bicarbonate has ' + moved + ' further than chronic compensation takes it (' + f1(r.hC) + ', give or take 3). The usual reading is a chronic respiratory ' + word + ' with a ' + met(r.add) + ' added' + (up ? ': diuretics, steroids, vomiting, or a retainer ventilated down quickly.' : '.') + (o.steady && o.steady.within ? ' One caution: stable outpatients compensate further than the classic rule, and at this PCO₂ their range runs up to ' + f1(o.steady.hi) + '. Well-compensated chronic retention alone can look like this.' : '')); }
+    else if (r.time === 'acute') V('acute', 'Acute', 'v2', 'The bicarbonate sits at the acute value (' + f1(r.hA) + '); days at this PCO₂ would have ' + (up ? 'lifted' : 'lowered') + ' it to about ' + f1(r.hC) + '. This is minutes to hours old' + (up ? ', and the pH is unprotected.' : '.'));
+    else if (r.time === 'chronic') V('chronic', 'Chronic', 'v0', 'The bicarbonate has ' + moved + ' as far as renal compensation takes it. The PCO₂ has been at about this level for days or longer.');
+    else if (r.time === 'between') V('between', up ? 'Acute on chronic' : 'Between acute and chronic', 'v1', 'The bicarbonate is ' + o.pct + '% of the way from the acute value to the chronic one. ' + (up ? 'The usual reading is an acute rise on top of chronic retention.' : 'The usual reading is a respiratory alkalosis two or three days old, or an acute fall on top of a chronic one.') + ' The same numbers come from a chronic disorder with a metabolic ' + (up ? 'acidosis' : 'alkalosis') + ', an acute one with a metabolic ' + (up ? 'alkalosis' : 'acidosis') + (up ? ', or a rise two or three days old that the kidney is still answering' : '') + '. An old bicarbonate and the history decide.');
+    else V('either', 'Too close to call', 'v1', 'The PCO₂ is only ' + f1(r.d) + ' mm Hg from 40, so the acute and chronic bicarbonates are ' + f1(r.span) + ' mEq/L apart, less than the measurements can resolve. This gas fits either.');
+    /* between, in an acidosis, with nothing known of the baseline: the usual PCO2 the two rules imply */
+    if (up && !hasB && o.verdict.id === 'between') { const Pc = (h - 10 - 0.1 * pc) / 0.25; if (Pc >= 45 && Pc <= pc - 4) o.usual = { pco2: Pc, from: 'rules' }; }
+    /* a usual bicarbonate settles it: the PCO2 it implies, and what an acute change from there would give now */
+    if (hasB) { const b = v.base, Pb = up ? (b > 25.5 ? Math.min(pc, 40 + (b - 24) / 0.35) : 40) : (b < 22.5 ? Math.max(pc, 40 - (24 - b) / 0.4) : 40);
+      const Hx = up ? b + 0.1 * Math.max(0, pc - Pb) : b - 0.2 * Math.max(0, Pb - pc), d = h - Hx, chronicBase = up ? Pb > 45 : Pb < 35, step = Math.abs(pc - Pb);
+      o.base = { hco3: b, pco2: Pb, now: Hx, ph: HH(Hx, pc), chronic: chronicBase, diff: d };
+      o.rows.push({ k: 'base', label: 'Acute change from the usual ' + f1(b), ph: o.base.ph, hco3: Hx });
+      if (chronicBase) o.usual = { pco2: Pb, from: 'base' };
+      const lead = 'A usual bicarbonate of ' + f1(b) + (chronicBase ? ' fits a usual PCO₂ near ' + Math.round(Pb) + '. ' : ' means no chronic respiratory disorder at baseline. ');
+      if (Math.abs(d) <= 2) { if (step <= 5) V(chronicBase ? 'baseline' : 'either', chronicBase ? 'Chronic, at the usual level' : 'Too close to call', chronicBase ? 'v0' : 'v1', lead + 'The PCO₂ and the bicarbonate are both where they usually are.');
+        else V(chronicBase ? 'between' : 'acute', chronicBase ? 'Acute on chronic' : 'Acute', 'v2', lead + 'An acute ' + (up ? 'rise' : 'fall') + ' from there to ' + P0 + ' would leave the bicarbonate at ' + f1(Hx) + ', and it is ' + f1(h) + ': ' + (chronicBase ? 'an acute change on top of the chronic one.' : 'the whole change is new.')); }
+      else if (up ? d < -2 : d > 2) V(up ? 'plus-macid' : 'plus-malk', cap(met(up ? 'macid' : 'malk')) + ' as well', 'v2', lead + 'An acute ' + (up ? 'rise' : 'fall') + ' to ' + P0 + ' would leave the bicarbonate at ' + f1(Hx) + '. It is ' + f1(h) + ', ' + (up ? 'lower' : 'higher') + ' than that: a ' + met(up ? 'macid' : 'malk') + ' has been added.');
+      else V('days', up ? 'Days old, or an alkalosis added' : 'Days old, or an acidosis added', 'v1', lead + 'An acute ' + (up ? 'rise' : 'fall') + ' to ' + P0 + ' would leave the bicarbonate at ' + f1(Hx) + '. It is ' + f1(h) + ', further along than that: the PCO₂ has been ' + (up ? 'up' : 'down') + ' long enough for the kidney to follow' + (r.time === 'chronic' ? ' (it matches the chronic value)' : '') + ', or a metabolic ' + (up ? 'alkalosis' : 'acidosis') + ' has been added.'); }
+    o.rows.push({ k: 'now', label: ven ? 'This gas, as arterial' : 'This gas', ph: ph, hco3: h });
+    return o;
+  };
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  A.TEX = [
+    { id: 'copd', label: 'COPD exacerbation', v: { sample: 'art', ph: '7.25', pco2: '78', hco3: '33' } },
+    { id: 'opioid', label: 'Opioid overdose', v: { sample: 'art', ph: '7.21', pco2: '70', hco3: '27' } },
+    { id: 'stable', label: 'Stable retainer', v: { sample: 'art', ph: '7.36', pco2: '62', hco3: '34' } },
+    { id: 'vbg', label: 'Venous gas, drowsy on oxygen', v: { sample: 'pv', ph: '7.24', pco2: '83', hco3: '33' } },
+    { id: 'known', label: 'Known retainer, usual bicarbonate 32', v: { sample: 'art', ph: '7.20', pco2: '90', hco3: '34', base: '32' } },
+    { id: 'panic', label: 'Panic attack', v: { sample: 'art', ph: '7.58', pco2: '22', hco3: '20' } },
+    { id: 'liver', label: 'Liver disease', v: { sample: 'art', ph: '7.47', pco2: '22', hco3: '15.5' } }];
+  A.TSRC = ['Brackett NC, Cohen JJ, Schwartz WB. Carbon dioxide titration curve of normal man: effect of increasing degrees of acute hypercapnia on acid-base equilibrium. N Engl J Med 1965;272:6–12.',
+    'Brackett NC, Wingo CF, Muren O, Solano JT. Acid-base response to chronic hypercapnia in man. N Engl J Med 1969;280:124–30.',
+    'Arbus GS, Hebert LA, Levesque PR, Etsten BE, Schwartz WB. Characterization and clinical application of the “significance band” for acute respiratory alkalosis. N Engl J Med 1969;280:117–23.',
+    'Krapf R, Beeler I, Hertner D, Hulter HN. Chronic respiratory alkalosis: the effect of sustained hyperventilation on renal regulation of acid-base equilibrium. N Engl J Med 1991;324:1394–401.',
+    'González SB, Menga G, Raimondi GA, Tighiouart H, Adrogué HJ, Madias NE. Secondary response to chronic respiratory acidosis in humans: a prospective study. Kidney Int Rep 2018;3:1163–70.',
+    'Berend K, de Vries APJ, Gans ROB. Physiological approach to assessment of acid-base disturbances. N Engl J Med 2014;371:1434–45.',
+    'Bloom BM, Grundlingh J, Bestwick JP, Harris T. The role of venous blood gas in the emergency department: a systematic review and meta-analysis. Eur J Emerg Med 2014;21:81–8.',
+    'Treger R, Pirouz S, Kamangar N, Corry D. Agreement between central venous and arterial blood gas measurements in the intensive care unit. Clin J Am Soc Nephrol 2010;5:390–4.',
+    'Byrne AL, Bennett M, Chatterji R, Symons R, Pace NL, Thomas PS. Peripheral venous and arterial blood gas analysis in adults: are they comparable? A systematic review and meta-analysis. Respirology 2014;19:168–75.',
+    'Kelly AM. Review article: can venous blood gas analysis replace arterial in emergency medical care. Emerg Med Australas 2010;22:493–8.'];
 
   A.RULES = [['Metabolic acidosis', 'PaCO₂ = 1.5 × bicarbonate + 8, ± 2 (Winters)'], ['Metabolic alkalosis', 'PaCO₂ = 0.7 × bicarbonate + 20, ± 5'], ['Respiratory acidosis, acute', 'Bicarbonate rises 1 for each 10 mm Hg of PaCO₂ above 40'], ['Respiratory acidosis, chronic', 'Bicarbonate rises 3.5 for each 10 mm Hg'], ['Respiratory alkalosis, acute', 'Bicarbonate falls 2 for each 10 mm Hg of PaCO₂ below 40'], ['Respiratory alkalosis, chronic', 'Bicarbonate falls 4 for each 10 mm Hg, to a floor of about 12']];
   A.CAUSETABLE = [['High anion gap acidosis', 'Lactate, ketoacids, methanol and ethylene glycol, salicylate, renal failure, 5-oxoproline'], ['Normal anion gap acidosis', 'Diarrhoea, saline, renal tubular acidosis, early kidney disease, acetazolamide'], ['Metabolic alkalosis', 'Vomiting, diuretics, volume contraction, mineralocorticoid excess, alkali'], ['Respiratory acidosis', 'Sedatives, neuromuscular weakness, COPD, obesity hypoventilation, ventilator settings'], ['Respiratory alkalosis', 'Hypoxaemia, sepsis, salicylate, liver failure, pregnancy, pain, ventilator settings']];

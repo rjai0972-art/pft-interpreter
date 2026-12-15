@@ -127,9 +127,14 @@ function stepLabs() {
 const CALC_ELSEWHERE = [['calc_acid', 'Acid-base analyser', 'A gas worked through to its likely causes'], ['drips_calc', 'Drip calculator', 'Dose to rate and back, for the unit’s infusions'], ['hemo_calc', 'Hemos calculator', 'Output, resistances, gradients, PAPi, power'],
   ['ecmo_check', 'ECMO bedside check', 'The circuit’s numbers read back, with what to look at'], ['rsi_preox', 'Safe apnoea time', 'How long the saturation holds after induction'], ['rsi_buddy', 'Intubation buddy', 'Drug doses and the plan for one patient'],
   ['echo_valves', 'Valve calculators', 'Areas, gradients and regurgitant volumes'], ['echo_diastology', 'Diastology', 'Filling pressure from the Doppler'], ['nodules', 'Nodule advisor', 'Risk and the interval to the next scan']];
+const goSection = (topic, title) => () => { setMode('learn', { topic: topic });
+  const hd = [...document.querySelectorAll('.learn-body .pg-h')].filter(x => x.getAttribute('data-pg-title') === title)[0]; if (!hd) return;
+  const i = PG.heads.indexOf(hd); if (i >= 0) pgSet(i, true); pgReveal(hd); requestAnimationFrame(() => pgReveal(hd)); hd.classList.add('flash'); setTimeout(() => hd.classList.remove('flash'), 1400); };
 function stepCalcs() {
   const cat = LEARN_CATS.filter(c => c.id === 'calc')[0], al = (window.PFT_PROC || {}).alias || {}, known = (id) => topicKnown(al[id] ? al[id][0] : id);
   const bed = CALC_ELSEWHERE.filter(x => known(x[0])).map(x => fRow({ id: 'calc:' + x[0], title: x[1], sub: x[2], go: goLearnTopic(x[0]), cls: 'page' }));
+  /* v8.27: a tool that is a section of a longer page gets a row of its own, which opens the page at that section */
+  if (known('calc_acid')) bed.splice(1, 0, fRow({ id: 'calc:acidtime', title: 'Acute or chronic?', sub: 'One gas, arterial or venous: the pH and bicarbonate each would give', words: 'abg vbg venous blood gas hypercapnia respiratory acidosis alkalosis acute on chronic', go: goSection('calc_acid', 'Acute or chronic?'), cls: 'page' }));
   bed.push(fRow({ id: 'calc:interpret', title: 'PFT interpreter', sub: 'A study in, the reading out', words: 'spirometry lung function', go: () => setMode('case'), cls: 'page' }));
   const groups = cat ? cat.groups.filter(g => g.title !== 'Start' && g.title !== 'Acid-base') : [], n = groups.reduce((a, g) => a + g.ids.filter(id => cat.topics[id]).length, 0);
   const secs = groups.map(g => libSection('calc:' + g.title, g.title, g.ids.filter(id => cat.topics[id]).map(id => { const t = cat.topics[id]; return fRow({ id: 'calc:' + id, title: t.title, sub: t.kicker || '', words: (t.short || '') + ' ' + g.title, go: goLearnTopic(id), cls: 'page' }); })));

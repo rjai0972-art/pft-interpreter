@@ -1040,3 +1040,18 @@ x toward the patient's right so that the print is not mirrored. With no `AN.REAL
 drawn tubes. ui_4f_ct.js reads `TREE3D_DRAWN` and `MEDIASTINUM.DRAWN`: the CT sections are still the drawn thorax, so
 the 3D inset beside them (real airway) and the sections differ slightly.
 Tests: `tests/airway.test.js` (the module in node); `tests/e2e7.js` follows the real lengths (seven readouts).
+
+v8.27, acute or chronic? (acid.js `A.timing`, ui_4x_calc.js `acidTimeFig`, widget `acidtime`).
+`A.timing({sample, ph, pco2, hco3?, base?})` returns `{need}` or `{error}`, else `{sample, venous, ph, pco2 (arterial or
+arterial estimate), hco3, fromGas, kind: racid|ralk|meta|none, r (A.resp), rows, pct, short, expect, steady, usual, base,
+meta, notes, verdict: {id, big, cls, text}}`. Venous offsets are in `A.VEN` (pv: pH +0.033, PCO2 −4.4; cv: +0.027, −3.8).
+Verdict ids: acute, chronic, between, either, plus-macid, plus-malk, days, baseline (with a usual bicarbonate),
+compensation (pH on the far side of 7.40 and the PCO2 within the metabolic rule), normal. Rows: acute, chronic (with `ph2`
+and `hco32`, the outpatient figures, when the PCO2 is 45 to 70), base, now; or one `meta` row. `usual` is the PCO2 the usual
+bicarbonate implies, or, between the two with no baseline, `(HCO3 − 10 − 0.1 × PCO2) / 0.25` from the two rules.
+`A.TEX` are the examples and `A.TSRC` the sources. Screen: `figure[data-at]`, `[data-at-ex]`, `[data-at-above]`,
+`[data-at-clear]`, `[data-at-sample]`, `[data-at-in]`, `[data-at-out][data-at-verdict][data-at-kind][data-at-pct]`,
+`[data-at-big]`, `[data-at-expect]`, `table[data-at-table]` with `[data-at-row]`, the analyser's scale (`acidScale` takes an
+optional `phC2`), `.at-rows`, `[data-at-notes]`. State lives in `CKS.at`. The analyser's own compensation step carries the
+outpatient caution too. `goSection(topic, title)` in ui_8c_library.js opens a page at a heading; the Calculators row
+`calc:acidtime` uses it. Tests: calc.test.js (now 1415), `tests/e2e29.js` (40); e2e27 follows the eleventh bedside row.

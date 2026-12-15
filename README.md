@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.26)
+## How the reading is built (version 8.27)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -802,3 +802,13 @@ the drawn tree and have still to be checked by a clinician; in this airway the r
 trunk. The nodes are the same 21, moved onto the real wall. The vessels and the heart are still the textbook shapes,
 fitted around the real airway; they are not that patient's. The CT sections page keeps the drawn thorax. The STL
 download is now this airway as a hollow model. The page is one megabyte larger.
+
+Version 8.27 adds **Acute or chronic?** to the acid-base analyser, as a subsection with its own inputs. It takes one gas,
+arterial or venous, a bicarbonate if there is one, and the patient's usual bicarbonate if it is known. For a high or a low
+PCO₂ it shows the pH and bicarbonate that PCO₂ would give if the change were acute and if it were chronic, beside the
+patient's own, and says which they fit: acute, chronic, acute on chronic, or a metabolic disorder as well. Where the pH is
+on the far side of 7.40 it says the PCO₂ is compensation and gives the value the bicarbonate calls for. A venous gas is
+read as an arterial estimate (the mean differences from paired-sample studies) with a caution on how far one venous PCO₂
+can be off. Up to a PCO₂ of 70 the chronic values are a range, from the classic rule (3.5 per 10 mm Hg) to what a
+prospective study of stable outpatients found (5 per 10). The tool uses the analyser's own rules, so the two never
+disagree; the Calculators list has a row that opens the page at the subsection.

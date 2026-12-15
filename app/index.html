@@ -3717,6 +3717,23 @@ a.hq-way { text-decoration: none; }
 }
 @media (min-width: 760px) and (max-width: 1179px) { html[data-rounds] .brand p { display: none; } html[data-rounds] header.top .vw { padding: 4px 8px; font-size: 12px; } }
 
+/* ------------------------------------------------------------------ v8.27: acute or chronic? */
+.at-g { gap: 10px; } .at-seg .seg { flex-wrap: wrap; gap: 4px; } .at-seg .seg .ch { flex: 0 1 auto; font-size: 13px; padding-inline: 12px; overflow: visible; text-overflow: clip; }
+.ab-span.chron { opacity: 0.9; }
+.at-g .ck-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); }
+.learn-body .pr-fig p.at-expect { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.at-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.at-table th, .at-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.at-table thead th { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; background: var(--surface-2); }
+.at-table tbody th { font-weight: 500; color: var(--ink-2); } .at-table td { font-weight: 600; white-space: nowrap; }
+.at-table tbody tr:last-child th, .at-table tbody tr:last-child td { border-bottom: 0; }
+.at-table tr.now th, .at-table tr.now td { color: var(--ink); font-weight: 700; background: var(--tint-a, var(--surface-2)); }
+.at-rows dd { font-weight: 500; }
+@media (max-width: 480px) { .at-table { font-size: 13.5px; } .at-table th, .at-table td { padding: 7px 9px; } .at-table thead th { letter-spacing: 0.05em; } }
+@media (max-width: 759px) { .at-seg .seg .ch { min-height: 36px; display: inline-flex; align-items: center; } }
+/* the narrowest phones: the page tools keep to one row by tightening, so Save stays on screen */
+@media (max-width: 345px) { .pg-tools { gap: 4px; } .pg-b { padding: 7px 8px; font-size: 12.5px; gap: 4px; } .pg-b[data-pg="fold"], .pg-b[data-pg="save"] { padding: 7px 7px; } }
+
 </style>
 </head>
 <body>
@@ -8149,7 +8166,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.26.0',
+  version: '8.27.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -21127,7 +21144,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
       const dis = o.disorders.filter(x => x.id === prim)[0];
       let big, cls = 'v1', txt;
       if (r.add) { D(r.add, 'second', 'compensation'); big = A.NAMES[r.add] + ' as well'; cls = 'v2';
-        txt = (r.add === 'macid') === acid ? 'The bicarbonate is ' + (acid ? 'lower' : 'higher') + ' than even an acute respiratory ' + word + ' would leave it, so a metabolic ' + (acid ? 'acidosis' : 'alkalosis') + ' is present too.' : 'The bicarbonate has moved further than full chronic compensation would take it, so a metabolic ' + (acid ? 'alkalosis' : 'acidosis') + ' is present too.'; }
+        txt = (r.add === 'macid') === acid ? 'The bicarbonate is ' + (acid ? 'lower' : 'higher') + ' than even an acute respiratory ' + word + ' would leave it, so a metabolic ' + (acid ? 'acidosis' : 'alkalosis') + ' is present too.' : 'The bicarbonate has moved further than full chronic compensation would take it, so a metabolic ' + (acid ? 'alkalosis' : 'acidosis') + ' is present too.' + (acid && pc <= 70 && h <= 24 + 0.5 * (pc - 40) + 2 ? ' One caution: stable outpatients compensate further than the classic rule, up to about ' + f1(24 + 0.5 * (pc - 40) + 2) + ' at this PaCO₂, so well-compensated chronic retention alone can look like this.' : ''); }
       else if (r.time === 'acute') { big = 'Acute'; dis.name = 'Acute respiratory ' + word; dis.time = 'acute'; cls = 'v2'; txt = 'The bicarbonate has barely moved: this is acute, minutes to hours old, and the kidneys have not yet responded.'; }
       else if (r.time === 'chronic') { big = 'Chronic'; dis.name = 'Chronic respiratory ' + word; dis.time = 'chronic'; cls = 'v0'; txt = 'The bicarbonate has ' + (acid ? 'risen' : 'fallen') + ' as far as renal compensation takes it: this has been present for days or longer.'; }
       else if (r.time === 'between') { big = 'Between acute and chronic'; dis.name = 'Acute-on-chronic respiratory ' + word; dis.time = 'between';
@@ -21237,6 +21254,91 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
     if (any('malk') && any('ralk')) return 'Two alkaloses: cirrhosis on diuretics, pregnancy with vomiting, a ventilated patient on gastric suction, massive transfusion. A pH above 7.55 causes arrhythmia and seizures.';
     if (any('nagma') && any('ralk')) return 'A normal-gap acidosis with a respiratory alkalosis: check whether this is really a chronic respiratory alkalosis, whose renal compensation looks the same.';
     return ''; };
+
+  /* ---------------------------------------------------------------- acute or chronic? (v8.27)
+     timing(values) takes one gas (arterial, or venous read as arterial), a bicarbonate if there is one and the patient's usual
+     bicarbonate if it is known, and says whether a respiratory disorder is acute, chronic or between the two, with the pH and
+     bicarbonate each would give at this PCO2. It uses resp() above, so it never disagrees with the analyser. Venous offsets are
+     the mean differences of the two studies named in TSRC; the limits of agreement go into the caution, not the arithmetic. */
+  A.SAMPLES = [['art', 'Arterial'], ['cv', 'Central venous'], ['pv', 'Peripheral venous']];
+  A.VEN = { cv: { dph: 0.027, dpc: 3.8, below: 5, above: 12, who: 'central venous' }, pv: { dph: 0.033, dpc: 4.4, below: 20, above: 26, who: 'peripheral venous' } };
+  /* [id, label, unit, min, max, placeholder, required] */
+  A.TFIELDS = [['ph', 'pH', '', 6.5, 8, '7.25', 1], ['pco2', 'PCO₂', 'mm Hg', 5, 200, '78', 1], ['hco3', 'Bicarbonate', 'mEq/L', 1, 60, '33', 0], ['base', 'Usual bicarbonate', 'mEq/L', 8, 55, 'if known', 0]];
+  A.timing = function (raw) {
+    raw = raw || {}; const v = {}, need = [];
+    for (const f of A.TFIELDS) { const s = raw[f[0]], blank = s === undefined || s === null || String(s).trim() === '', x = num(s);
+      if (blank) { v[f[0]] = NaN; if (f[6]) need.push(f[1]); continue; }
+      if (!isFinite(x)) return { error: f[1] + ': a number is needed' };
+      if (x < f[3] || x > f[4]) return { error: f[1] + ' between ' + f[3] + ' and ' + f[4] + (f[2] ? ' ' + f[2] : '') };
+      v[f[0]] = x; }
+    if (need.length) return { need: need };
+    const sample = A.VEN[raw.sample] ? raw.sample : 'art', ven = A.VEN[sample] || null;
+    const ph = ven ? v.ph + ven.dph : v.ph, pc = ven ? v.pco2 - ven.dpc : v.pco2;
+    const hGas = bicarb(ph, pc), hasH = isFinite(v.hco3), h = hasH ? v.hco3 : r1(hGas), hasB = isFinite(v.base);
+    const o = { sample: sample, venous: !!ven, v: v, ph: ph, pco2: pc, hco3: h, hco3gas: r1(hGas), fromGas: !hasH, kind: 'none', r: null, rows: [], notes: [], pct: null, usual: null, steady: null, base: null, meta: null, expect: '' };
+    const V = (id, big, cls, text) => { o.verdict = { id: id, big: big, cls: cls, text: text }; };
+    const P0 = Math.round(pc);
+    if (ven) o.notes.push('Read as an arterial pH of ' + f2(ph) + ' and a PCO₂ of ' + P0 + ': on average a ' + ven.who + ' sample runs ' + f2(ven.dph).replace(/^0/, '0') + ' lower in pH and ' + f1(ven.dpc) + ' mm Hg higher in PCO₂. For one patient the venous PCO₂ can sit anywhere from ' + ven.below + ' below to ' + ven.above + ' above the arterial value, and further off in shock. Treat the verdict as a guide; a high venous PCO₂ that matters needs an arterial sample.');
+    if (hasH && Math.abs(h - hGas) > 4) o.notes.push('The pH and PCO₂ imply a bicarbonate of ' + f1(hGas) + ', not ' + f1(h) + '. Check that the samples were drawn together; the bicarbonate you entered is used.');
+    if (pc >= 35 && pc <= 45) { V('normal', 'No respiratory change', 'v0', 'The ' + (ven ? 'arterial estimate of the ' : '') + 'PCO₂ is ' + P0 + ', inside 35 to 45. There is no respiratory disorder to time.' + (ven ? (v.pco2 <= 45 ? ' A venous gas is a fair screen: a normal venous PCO₂ makes arterial hypercapnia unlikely.' : ' The venous value itself is above 45, and for one patient the estimate can be off by more than the difference; if hypercapnia would change what you do, take an arterial sample.') : '') + (ph < 7.38 || ph > 7.42 ? ' The pH is off for another reason; the analyser above works it through.' : '')); return o; }
+    const up = pc > 45, word = up ? 'acidosis' : 'alkalosis', r = A.resp(pc, h); o.r = r;
+    /* the pH on the far side of 7.40: the PCO2 is answering a metabolic disorder, or sits beside one */
+    if (up ? ph > 7.42 : ph < 7.38) { const e = up ? 0.7 * h + 20 : 1.5 * h + 8, tol = up ? 5 : 2, beyond = up ? pc > e + tol : pc < e - tol; o.kind = 'meta'; o.meta = { exp: e, lo: e - tol, hi: e + tol, beyond: beyond, rule: up ? '0.7 × bicarbonate + 20' : '1.5 × bicarbonate + 8' };
+      o.rows.push({ k: 'meta', label: 'PCO₂ this bicarbonate calls for', ph: null, hco3: null, text: Math.round(e) + ' (' + Math.round(e - tol) + ' to ' + Math.round(e + tol) + ')' });
+      if (!beyond) V('compensation', up ? 'Compensation, not a respiratory acidosis' : 'Compensation, not a respiratory alkalosis', 'v1', 'The pH is ' + (up ? 'alkaline' : 'acid') + ', and compensation never carries the pH past 7.40. The ' + (up ? 'high' : 'low') + ' PCO₂ is the lungs’ answer to a metabolic ' + (up ? 'alkalosis' : 'acidosis') + ': a bicarbonate of ' + f1(h) + ' calls for a PCO₂ of about ' + Math.round(e) + ', and ' + P0 + ' is within ' + tol + ' of that. There is no respiratory change to time.');
+      else V(up ? 'plus-malk' : 'plus-macid', 'Two disorders', 'v2', 'The pH is ' + (up ? 'alkaline' : 'acid') + ', so a metabolic ' + (up ? 'alkalosis' : 'acidosis') + ' leads. But a bicarbonate of ' + f1(h) + ' calls for a PCO₂ of about ' + Math.round(e) + ', and ' + P0 + ' is ' + (up ? 'higher' : 'lower') + ': a respiratory ' + word + ' is present as well. With a metabolic disorder moving the bicarbonate, the bicarbonate cannot say whether the respiratory part is acute or chronic.');
+      return o; }
+    o.kind = up ? 'racid' : 'ralk';
+    /* what stable outpatients with chronic hypercapnia actually show, over the range that study measured: the top of the chronic range */
+    if (up && pc <= 70) { const hS = 24 + 0.5 * (pc - 40); o.steady = { hco3: hS, lo: hS - 2, hi: hS + 2, ph: HH(hS, pc), within: h >= hS - 2 && h <= hS + 2 }; }
+    const cRow = { k: 'chronic', label: 'If chronic', ph: r.phC, hco3: r.hC }; if (o.steady) { cRow.ph2 = o.steady.ph; cRow.hco32 = o.steady.hco3; }
+    o.rows.push({ k: 'acute', label: 'If acute', ph: r.phA, hco3: r.hA }, cRow);
+    o.short = { a: r.sA, c: r.sC };
+    o.pct = Math.max(0, Math.min(100, Math.round(r.frac * 100)));
+    o.expect = 'At a PCO₂ of ' + P0 + ': if acute, a bicarbonate near ' + f1(r.hA) + ' and a pH near ' + f2(r.phA) + '; if chronic, a bicarbonate ' + (o.steady ? 'of ' + f1(r.hC) + ' to ' + f1(o.steady.hco3) + ' and a pH of ' + f2(r.phC) + ' to ' + f2(o.steady.ph) : 'near ' + f1(r.hC) + ' and a pH near ' + f2(r.phC)) + '.';
+    const moved = up ? 'risen' : 'fallen', met = (id) => (id === 'macid' ? 'metabolic acidosis' : 'metabolic alkalosis');
+    if (r.add) { const hides = (r.add === 'macid') === up;   // on the acute side of the acute value: the timing is hidden
+      if (hides) V('plus-' + r.add, cap(met(r.add)) + ' as well', 'v2', 'The bicarbonate is ' + (up ? 'lower' : 'higher') + ' than even an acute respiratory ' + word + ' would leave it (' + f1(r.hA) + '). A ' + met(r.add) + ' is present too, and it hides the timing: the respiratory part could be acute or chronic.');
+      else V('plus-' + r.add, 'Chronic, with a ' + met(r.add), 'v1', 'The bicarbonate has ' + moved + ' further than chronic compensation takes it (' + f1(r.hC) + ', give or take 3). The usual reading is a chronic respiratory ' + word + ' with a ' + met(r.add) + ' added' + (up ? ': diuretics, steroids, vomiting, or a retainer ventilated down quickly.' : '.') + (o.steady && o.steady.within ? ' One caution: stable outpatients compensate further than the classic rule, and at this PCO₂ their range runs up to ' + f1(o.steady.hi) + '. Well-compensated chronic retention alone can look like this.' : '')); }
+    else if (r.time === 'acute') V('acute', 'Acute', 'v2', 'The bicarbonate sits at the acute value (' + f1(r.hA) + '); days at this PCO₂ would have ' + (up ? 'lifted' : 'lowered') + ' it to about ' + f1(r.hC) + '. This is minutes to hours old' + (up ? ', and the pH is unprotected.' : '.'));
+    else if (r.time === 'chronic') V('chronic', 'Chronic', 'v0', 'The bicarbonate has ' + moved + ' as far as renal compensation takes it. The PCO₂ has been at about this level for days or longer.');
+    else if (r.time === 'between') V('between', up ? 'Acute on chronic' : 'Between acute and chronic', 'v1', 'The bicarbonate is ' + o.pct + '% of the way from the acute value to the chronic one. ' + (up ? 'The usual reading is an acute rise on top of chronic retention.' : 'The usual reading is a respiratory alkalosis two or three days old, or an acute fall on top of a chronic one.') + ' The same numbers come from a chronic disorder with a metabolic ' + (up ? 'acidosis' : 'alkalosis') + ', an acute one with a metabolic ' + (up ? 'alkalosis' : 'acidosis') + (up ? ', or a rise two or three days old that the kidney is still answering' : '') + '. An old bicarbonate and the history decide.');
+    else V('either', 'Too close to call', 'v1', 'The PCO₂ is only ' + f1(r.d) + ' mm Hg from 40, so the acute and chronic bicarbonates are ' + f1(r.span) + ' mEq/L apart, less than the measurements can resolve. This gas fits either.');
+    /* between, in an acidosis, with nothing known of the baseline: the usual PCO2 the two rules imply */
+    if (up && !hasB && o.verdict.id === 'between') { const Pc = (h - 10 - 0.1 * pc) / 0.25; if (Pc >= 45 && Pc <= pc - 4) o.usual = { pco2: Pc, from: 'rules' }; }
+    /* a usual bicarbonate settles it: the PCO2 it implies, and what an acute change from there would give now */
+    if (hasB) { const b = v.base, Pb = up ? (b > 25.5 ? Math.min(pc, 40 + (b - 24) / 0.35) : 40) : (b < 22.5 ? Math.max(pc, 40 - (24 - b) / 0.4) : 40);
+      const Hx = up ? b + 0.1 * Math.max(0, pc - Pb) : b - 0.2 * Math.max(0, Pb - pc), d = h - Hx, chronicBase = up ? Pb > 45 : Pb < 35, step = Math.abs(pc - Pb);
+      o.base = { hco3: b, pco2: Pb, now: Hx, ph: HH(Hx, pc), chronic: chronicBase, diff: d };
+      o.rows.push({ k: 'base', label: 'Acute change from the usual ' + f1(b), ph: o.base.ph, hco3: Hx });
+      if (chronicBase) o.usual = { pco2: Pb, from: 'base' };
+      const lead = 'A usual bicarbonate of ' + f1(b) + (chronicBase ? ' fits a usual PCO₂ near ' + Math.round(Pb) + '. ' : ' means no chronic respiratory disorder at baseline. ');
+      if (Math.abs(d) <= 2) { if (step <= 5) V(chronicBase ? 'baseline' : 'either', chronicBase ? 'Chronic, at the usual level' : 'Too close to call', chronicBase ? 'v0' : 'v1', lead + 'The PCO₂ and the bicarbonate are both where they usually are.');
+        else V(chronicBase ? 'between' : 'acute', chronicBase ? 'Acute on chronic' : 'Acute', 'v2', lead + 'An acute ' + (up ? 'rise' : 'fall') + ' from there to ' + P0 + ' would leave the bicarbonate at ' + f1(Hx) + ', and it is ' + f1(h) + ': ' + (chronicBase ? 'an acute change on top of the chronic one.' : 'the whole change is new.')); }
+      else if (up ? d < -2 : d > 2) V(up ? 'plus-macid' : 'plus-malk', cap(met(up ? 'macid' : 'malk')) + ' as well', 'v2', lead + 'An acute ' + (up ? 'rise' : 'fall') + ' to ' + P0 + ' would leave the bicarbonate at ' + f1(Hx) + '. It is ' + f1(h) + ', ' + (up ? 'lower' : 'higher') + ' than that: a ' + met(up ? 'macid' : 'malk') + ' has been added.');
+      else V('days', up ? 'Days old, or an alkalosis added' : 'Days old, or an acidosis added', 'v1', lead + 'An acute ' + (up ? 'rise' : 'fall') + ' to ' + P0 + ' would leave the bicarbonate at ' + f1(Hx) + '. It is ' + f1(h) + ', further along than that: the PCO₂ has been ' + (up ? 'up' : 'down') + ' long enough for the kidney to follow' + (r.time === 'chronic' ? ' (it matches the chronic value)' : '') + ', or a metabolic ' + (up ? 'alkalosis' : 'acidosis') + ' has been added.'); }
+    o.rows.push({ k: 'now', label: ven ? 'This gas, as arterial' : 'This gas', ph: ph, hco3: h });
+    return o;
+  };
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  A.TEX = [
+    { id: 'copd', label: 'COPD exacerbation', v: { sample: 'art', ph: '7.25', pco2: '78', hco3: '33' } },
+    { id: 'opioid', label: 'Opioid overdose', v: { sample: 'art', ph: '7.21', pco2: '70', hco3: '27' } },
+    { id: 'stable', label: 'Stable retainer', v: { sample: 'art', ph: '7.36', pco2: '62', hco3: '34' } },
+    { id: 'vbg', label: 'Venous gas, drowsy on oxygen', v: { sample: 'pv', ph: '7.24', pco2: '83', hco3: '33' } },
+    { id: 'known', label: 'Known retainer, usual bicarbonate 32', v: { sample: 'art', ph: '7.20', pco2: '90', hco3: '34', base: '32' } },
+    { id: 'panic', label: 'Panic attack', v: { sample: 'art', ph: '7.58', pco2: '22', hco3: '20' } },
+    { id: 'liver', label: 'Liver disease', v: { sample: 'art', ph: '7.47', pco2: '22', hco3: '15.5' } }];
+  A.TSRC = ['Brackett NC, Cohen JJ, Schwartz WB. Carbon dioxide titration curve of normal man: effect of increasing degrees of acute hypercapnia on acid-base equilibrium. N Engl J Med 1965;272:6–12.',
+    'Brackett NC, Wingo CF, Muren O, Solano JT. Acid-base response to chronic hypercapnia in man. N Engl J Med 1969;280:124–30.',
+    'Arbus GS, Hebert LA, Levesque PR, Etsten BE, Schwartz WB. Characterization and clinical application of the “significance band” for acute respiratory alkalosis. N Engl J Med 1969;280:117–23.',
+    'Krapf R, Beeler I, Hertner D, Hulter HN. Chronic respiratory alkalosis: the effect of sustained hyperventilation on renal regulation of acid-base equilibrium. N Engl J Med 1991;324:1394–401.',
+    'González SB, Menga G, Raimondi GA, Tighiouart H, Adrogué HJ, Madias NE. Secondary response to chronic respiratory acidosis in humans: a prospective study. Kidney Int Rep 2018;3:1163–70.',
+    'Berend K, de Vries APJ, Gans ROB. Physiological approach to assessment of acid-base disturbances. N Engl J Med 2014;371:1434–45.',
+    'Bloom BM, Grundlingh J, Bestwick JP, Harris T. The role of venous blood gas in the emergency department: a systematic review and meta-analysis. Eur J Emerg Med 2014;21:81–8.',
+    'Treger R, Pirouz S, Kamangar N, Corry D. Agreement between central venous and arterial blood gas measurements in the intensive care unit. Clin J Am Soc Nephrol 2010;5:390–4.',
+    'Byrne AL, Bennett M, Chatterji R, Symons R, Pace NL, Thomas PS. Peripheral venous and arterial blood gas analysis in adults: are they comparable? A systematic review and meta-analysis. Respirology 2014;19:168–75.',
+    'Kelly AM. Review article: can venous blood gas analysis replace arterial in emergency medical care. Emerg Med Australas 2010;22:493–8.'];
 
   A.RULES = [['Metabolic acidosis', 'PaCO₂ = 1.5 × bicarbonate + 8, ± 2 (Winters)'], ['Metabolic alkalosis', 'PaCO₂ = 0.7 × bicarbonate + 20, ± 5'], ['Respiratory acidosis, acute', 'Bicarbonate rises 1 for each 10 mm Hg of PaCO₂ above 40'], ['Respiratory acidosis, chronic', 'Bicarbonate rises 3.5 for each 10 mm Hg'], ['Respiratory alkalosis, acute', 'Bicarbonate falls 2 for each 10 mm Hg of PaCO₂ below 40'], ['Respiratory alkalosis, chronic', 'Bicarbonate falls 4 for each 10 mm Hg, to a floor of about 12']];
   A.CAUSETABLE = [['High anion gap acidosis', 'Lactate, ketoacids, methanol and ethylene glycol, salicylate, renal failure, 5-oxoproline'], ['Normal anion gap acidosis', 'Diarrhoea, saline, renal tubular acidosis, early kidney disease, acetazolamide'], ['Metabolic alkalosis', 'Vomiting, diuretics, volume contraction, mineralocorticoid excess, alkali'], ['Respiratory acidosis', 'Sedatives, neuromuscular weakness, COPD, obesity hypoventilation, ventilator settings'], ['Respiratory alkalosis', 'Hypoxaemia, sepsis, salicylate, liver failure, pregnancy, pain, ventilator settings']];
@@ -21745,6 +21847,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   T.calc_acid = { title: 'Acid-base analyser', short: 'Acid-base', kicker: 'Enter the gas and the chemistry; read the disorders, the expected compensation and the likely causes', blocks: [
     { p: 'The analyser follows the physiological method used at the bedside. It names the primary disorder, tests whether the compensation is what that disorder should produce (with the bicarbonate and pH expected if a respiratory disorder is acute and if it is chronic), opens the anion gap and corrects it for albumin, runs the delta-delta, and then lists causes, putting first the ones your other numbers point to.' },
     { widget: 'acid' },
+    { h: 'Acute or chronic?' },
+    { p: 'For a high or a low PCO₂ on its own. Enter one gas, arterial or venous, with the bicarbonate if you have it. The tool gives the pH and bicarbonate that PCO₂ would produce if the change were acute and if it were chronic, sets the patient’s own values beside them, and says which they fit: acute, chronic, between the two, or a metabolic disorder as well.' },
+    { widget: 'acidtime' },
+    { fold: 'How a venous gas is read, and where the chronic figures come from', blocks: [
+      { ul: ['A venous gas is converted to an arterial estimate with the average differences from paired samples: a peripheral venous pH runs 0.033 lower and the PCO₂ 4.4 mm Hg higher; a central venous pH 0.027 lower and the PCO₂ 3.8 higher. The pH and bicarbonate agree well enough to use. The PCO₂ does not: the limits of agreement run from about 20 below to 26 above for a peripheral sample and from 5 below to 12 above for a central one.', 'So a venous gas screens. A normal venous PCO₂ makes hypercapnia unlikely; a high one says to look, and an arterial sample says how high. In shock the venous values drift further from the arterial ones.', 'Acute rules: the bicarbonate rises 1 mEq/L for each 10 mm Hg of PCO₂ above 40 and falls 2 for each 10 below. These come from healthy volunteers breathing carbon dioxide and from anaesthetised patients being hyperventilated.', 'Chronic rules: the classic figure for hypercapnia is a rise of 3.5 per 10 mm Hg, from studies of the 1960s. A prospective study of stable outpatients found about 5 per 10, give or take 2, up to a PCO₂ of 70, with a pH that stays between 7.35 and 7.38. Where both apply the tool shows the range between them. For chronic hypocapnia the bicarbonate falls 4 per 10, to a floor near 12.', 'The kidney takes two to five days to finish. A change that is two days old sits between the acute and chronic values without being acute on chronic.'] },
+      { src: A.TSRC }] },
     { h: 'The rules it applies' },
     { table: { head: ['Primary disorder', 'Expected compensation'], rows: A.RULES } },
     { p: 'Reference values: pH 7.40, PaCO₂ 40 mm Hg, bicarbonate 24 mEq/L, anion gap 12 mEq/L at an albumin of 4 g/dL. Compensation moves the pH toward normal and never past it; a pH on the wrong side of 7.40 for the primary disorder means a second disorder.' },
@@ -21760,7 +21868,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
     { note: 'A study aid. The analysis is only as good as the numbers and cannot see the patient; it lists possibilities, not a diagnosis.' },
     { src: A.SRC },
     { go: [['calc_osmgap', 'Osmolar gap', 'on its own'], ['calc_aagrad', 'A–a gradient', 'and P/F ratio'], ['vent_start', 'Ventilation', 'changing the PaCO₂'], ['calc_start', 'All calculators', '']] },
-    { find: 'ABG arterial blood gas pH PaCO2 bicarbonate HCO3 anion gap delta-delta delta ratio Winters formula compensation expected pH acute chronic respiratory acidosis alkalosis metabolic acidosis alkalosis osmolar gap urine anion gap urine chloride lactate aetiology etiology causes HAGMA NAGMA GOLDMARK MUDPILES' }] };
+    { find: 'ABG arterial blood gas pH PaCO2 bicarbonate HCO3 anion gap delta-delta delta ratio Winters formula compensation expected pH acute chronic respiratory acidosis alkalosis acute on chronic VBG venous blood gas central venous peripheral venous hypercapnia retainer usual bicarbonate metabolic acidosis alkalosis osmolar gap urine anion gap urine chloride lactate aetiology etiology causes HAGMA NAGMA GOLDMARK MUDPILES' }] };
 
   const groups = [{ title: 'Start', ids: ['calc_start'] }, { title: 'Acid-base', ids: ['calc_acid'] }].concat(C.GROUPS.map(g => ({ title: g[1], ids: C.ORDER.filter(id => C.DEF[id].g === g[0]).map(C.tid) })));
   C.topics = T; C.groups = groups; C.count = Object.keys(T).length; C.GTITLE = GTITLE;
@@ -33590,13 +33698,15 @@ function rsiWidget(kind) {
 /* ------------------------------------------------------------------ scores and calculators: the widgets
    calc:<id>  one calculator (fields, live result, Example and Clear)     calcdir  the directory, with a filter
    acid       the acid-base analyser: inputs, the reading, a PaCO2–bicarbonate map, the steps, the causes.
+   acidtime   acute or chronic? One gas (arterial or venous), the pH and bicarbonate each would give, and where this one sits.
    Everything typed lives in CKS for the session and nowhere else. */
 const CK = window.PFT_CALC, AB = window.PFT_ACID;
-const CKS = { v: {}, ab: {} };
+const CKS = { v: {}, ab: {}, at: { sample: 'art' } };
 
 function calcWidget(kind) {
   if (kind === 'calcdir') return calcDirFig();
   if (kind === 'acid') return acidFig();
+  if (kind === 'acidtime') return acidTimeFig();
   if (kind.indexOf('calc:') === 0 && CK.DEF[kind.slice(5)]) return calcFig(kind.slice(5));
   return null;
 }
@@ -33682,11 +33792,13 @@ function acidMap(o) {
 /* the measured pH between the values an acute and a chronic respiratory disorder would give */
 function acidScale(o) {
   const c = o.comp, ph = o.v.ph; if (!c || !(c.kind === 'racid' || c.kind === 'ralk') || Math.abs(c.phA - c.phC) < 0.04) return null;
-  const lo0 = Math.min(c.phA, c.phC, ph), hi0 = Math.max(c.phA, c.phC, ph), pad = (hi0 - lo0) * 0.12 + 0.02, lo = lo0 - pad, hi = hi0 + pad, W = 360, x = (p) => 14 + (p - lo) / (hi - lo) * (W - 28);
-  const svg = sv('svg', { viewBox: '0 0 ' + W + ' 74', class: 'ab-scale', role: 'img', 'data-ab-scale': ph.toFixed(2), 'aria-label': 'Measured pH ' + ph.toFixed(2) + '; expected ' + c.phA.toFixed(2) + ' if acute and ' + c.phC.toFixed(2) + ' if chronic' });
+  const c2 = isFinite(c.phC2) && Math.abs(c.phC2 - c.phC) >= 0.005 ? c.phC2 : null;   // v8.27: the far end of the chronic range, where there is one
+  const lo0 = Math.min(c.phA, c.phC, ph, c2 === null ? ph : c2), hi0 = Math.max(c.phA, c.phC, ph, c2 === null ? ph : c2), pad = (hi0 - lo0) * 0.12 + 0.02, lo = lo0 - pad, hi = hi0 + pad, W = 360, x = (p) => 14 + (p - lo) / (hi - lo) * (W - 28);
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' 74', class: 'ab-scale', role: 'img', 'data-ab-scale': ph.toFixed(2), 'aria-label': 'Measured pH ' + ph.toFixed(2) + '; expected ' + c.phA.toFixed(2) + ' if acute and ' + c.phC.toFixed(2) + (c2 === null ? '' : ' to ' + c2.toFixed(2)) + ' if chronic' });
   const el = (tag, attrs, text) => rsEl(svg, tag, attrs, text), left = c.phA < c.phC;
   el('line', { x1: x(lo), x2: x(hi), y1: 38, y2: 38, class: 'ab-rail' }); el('line', { x1: x(c.phA), x2: x(c.phC), y1: 38, y2: 38, class: 'ab-span' });
-  [[c.phA, 'If acute ', left], [c.phC, 'If chronic ', !left]].forEach(t => { el('line', { x1: x(t[0]), x2: x(t[0]), y1: 31, y2: 45, class: 'ab-tick' }); el('text', { x: x(t[0]) + (t[2] ? 3 : -3), y: 62, class: 'cm-tx', 'text-anchor': t[2] ? 'end' : 'start' }, t[1] + t[0].toFixed(2)); });
+  if (c2 !== null) { el('line', { x1: x(c.phC), x2: x(c2), y1: 38, y2: 38, class: 'ab-span chron' }); el('line', { x1: x(c2), x2: x(c2), y1: 31, y2: 45, class: 'ab-tick' }); }
+  [[c.phA, 'If acute ', left, ''], [c.phC, 'If chronic ', !left, c2 === null ? '' : ' to ' + c2.toFixed(2)]].forEach(t => { el('line', { x1: x(t[0]), x2: x(t[0]), y1: 31, y2: 45, class: 'ab-tick' }); el('text', { x: x(t[0]) + (t[2] ? 3 : -3), y: 62, class: 'cm-tx', 'text-anchor': t[2] ? 'end' : 'start' }, t[1] + t[0].toFixed(2) + t[3]); });
   el('circle', { cx: x(ph), cy: 38, r: 6, class: 'ab-pt' });
   const mx = x(ph); el('text', { x: Math.min(W - 6, Math.max(6, mx)), y: 20, class: 'cm-tx ab-meas', 'text-anchor': mx < 70 ? 'start' : mx > W - 70 ? 'end' : 'middle' }, 'Measured ' + ph.toFixed(2));
   return svg;
@@ -33709,6 +33821,46 @@ function acidFig() {
   const input = (f) => { const iid = uid('ab'); return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: f[1] }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f[0]] === undefined ? '' : String(st[f[0]]), placeholder: f[5] || '', 'data-ab-in': f[0], autocomplete: 'off', oninput: (e) => { st[f[0]] = e.target.value; paint(); } }), f[2] ? h('span', { class: 'ck-u', text: f[2] }) : null])]); };
   evFill(fig, [h('div', { class: 'ab-ex' }, [h('span', { class: 'ck-lab', text: 'Examples' })].concat(AB.EXAMPLES.map(x => h('button', { type: 'button', class: 'ch', 'aria-pressed': String(st.__ex === x.id), 'data-ab-ex': x.id, text: x.label, onclick: () => again(Object.assign({}, x.v), x.id) })), [h('button', { type: 'button', class: 'btn sm quiet', 'data-ab-clear': '1', text: 'Clear', onclick: () => again({}) })])),
     h('div', { class: 'ab-groups' }, AB.FIELDS.map(g => h('fieldset', { class: 'ab-g', 'data-ab-g': g.g }, [h('legend', { text: g.title }), h('div', { class: 'ck-grid' }, g.f.map(input)), h('p', { class: 'ab-hint', text: g.hint })]))), out]);
+  paint();
+  return fig;
+}
+
+/* -------------------------------------------------------------------- acute or chronic? (v8.27)
+   One gas, arterial or venous, with a bicarbonate and the patient's usual bicarbonate if they are known. The answer is a
+   verdict, a small table of the pH and bicarbonate an acute and a chronic disorder would give at this PCO2 beside the
+   patient's own, the same scale the analyser draws, and the working. */
+function acidTimeFig() {
+  const st = CKS.at, fig = h('figure', { class: 'an-fig pr-fig ab-fig at-fig', 'data-at': '1' }), out = h('div', { class: 'ab-out at-out', 'data-at-out': '1', 'aria-live': 'polite' });
+  const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, ''), n2 = (x) => x.toFixed(2);
+  const paint = () => { const o = AB.timing(st); ['data-at-verdict', 'data-at-kind', 'data-at-pct'].forEach(a => out.removeAttribute(a));
+    if (o.need) { out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', text: 'Enter a pH and a PCO₂, or pick an example.' })]); return; }
+    if (o.error) { out.setAttribute('data-state', 'error'); evFill(out, [h('p', { class: 'pr-err', text: o.error + '.' })]); return; }
+    out.setAttribute('data-state', 'ok'); out.setAttribute('data-at-verdict', o.verdict.id); out.setAttribute('data-at-kind', o.kind); if (o.pct !== null) out.setAttribute('data-at-pct', String(o.pct));
+    const resp = o.kind === 'racid' || o.kind === 'ralk', word = o.kind === 'racid' ? 'Respiratory acidosis' : o.kind === 'ralk' ? 'Respiratory alkalosis' : 'Reading';
+    const cell = (a, b, f) => (a === null || a === undefined ? '' : b !== undefined && Math.abs(b - a) >= (f === n2 ? 0.005 : 0.05) ? f(Math.min(a, b)) + '–' + f(Math.max(a, b)) : f(a));
+    const table = resp ? h('table', { class: 'at-table', 'data-at-table': '1' }, [h('thead', {}, [h('tr', {}, [h('th', { scope: 'col', text: 'At PCO₂ ' + Math.round(o.pco2) }), h('th', { scope: 'col', text: 'pH' }), h('th', { scope: 'col', text: 'Bicarbonate' })])]),
+      h('tbody', {}, o.rows.map(r => h('tr', { class: 'at-r ' + r.k, 'data-at-row': r.k }, [h('th', { scope: 'row', text: r.label }), h('td', { 'data-at-ph': '1', text: cell(r.ph, r.ph2, n2) }), h('td', { 'data-at-h': '1', text: cell(r.hco3, r.hco32, n1) })])))]) : null;
+    const scale = resp ? acidScale({ comp: { kind: o.kind, phA: o.r.phA, phC: o.r.phC, phC2: o.steady ? o.steady.ph : NaN }, v: { ph: o.ph } }) : null;
+    const extra = [];
+    if (o.meta) extra.push(['PCO₂ this bicarbonate calls for', o.rows[0].text + ' mm Hg, by ' + o.meta.rule]);
+    if (resp) { extra.push(['Bicarbonate, acute to chronic', o.pct + '% of the way']);
+      if (o.usual) extra.push([o.usual.from === 'base' ? 'Usual PCO₂, from the usual bicarbonate' : 'Usual PCO₂, if this is acute on chronic', 'near ' + Math.round(o.usual.pco2) + ' mm Hg' + (o.usual.from === 'rules' ? ' (an estimate from the two rules, with nothing metabolic added)' : '')]);
+      extra.push(['By the 0.08 and 0.03 per 10 mm Hg shortcut', 'pH ' + n2(o.short.a) + ' acute, ' + n2(o.short.c) + ' chronic']);
+      if (o.steady) extra.push(['Chronic range', 'the lower figure is the classic rule (3.5 per 10 mm Hg); the higher is what stable outpatients show (5 per 10, give or take 2, measured up to a PCO₂ of 70)']); }
+    extra.push(['Bicarbonate used', n1(o.hco3) + ' mEq/L' + (o.fromGas ? ', worked out from the pH and PCO₂' : ', as entered')]);
+    evFill(out, [h('div', { class: 'ab-sum at-sum ' + o.verdict.cls }, [h('i', { text: word }), h('b', { 'data-at-big': '1', text: o.verdict.big }), h('span', { text: o.verdict.text })]),
+      resp ? h('p', { class: 'at-expect', 'data-at-expect': '1', text: o.expect }) : null, table, scale, ckRows(extra, 'ck-rows ab-rows at-rows'),
+      o.notes.length ? h('div', { class: 'ab-hints at-notes', 'data-at-notes': String(o.notes.length) }, [h('i', { text: o.venous ? 'A venous gas' : 'Check' }), h('ul', {}, o.notes.map(t => h('li', { text: t })))]) : null]); };
+  const again = (vals, ex) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, { sample: 'art' }, vals); st.__ex = ex || ''; fig.replaceWith(acidTimeFig()); };
+  const input = (f) => { const iid = uid('at'); return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: f[1] }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f[0]] === undefined ? '' : String(st[f[0]]), placeholder: f[5] || '', 'data-at-in': f[0], autocomplete: 'off', oninput: (e) => { st[f[0]] = e.target.value; paint(); } }), f[2] ? h('span', { class: 'ck-u', text: f[2] }) : null])]); };
+  const fromAbove = () => { const a = CKS.ab || {}; if (String(a.ph || '').trim() && String(a.pco2 || '').trim()) { again({ sample: 'art', ph: a.ph, pco2: a.pco2, hco3: a.hco3 === undefined ? '' : a.hco3 }); return; }
+    out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', 'data-at-none': '1', text: 'There is no gas in the analyser above yet. Enter one there, or type it here.' })]); };
+  evFill(fig, [h('div', { class: 'ab-ex' }, [h('span', { class: 'ck-lab', text: 'Examples' })].concat(AB.TEX.map(x => h('button', { type: 'button', class: 'ch', 'aria-pressed': String(st.__ex === x.id), 'data-at-ex': x.id, text: x.label, onclick: () => again(Object.assign({}, x.v), x.id) })),
+      [h('button', { type: 'button', class: 'btn sm quiet', 'data-at-above': '1', text: 'Use the gas above', onclick: fromAbove }), h('button', { type: 'button', class: 'btn sm quiet', 'data-at-clear': '1', text: 'Clear', onclick: () => again({}) })])),
+    h('fieldset', { class: 'ab-g at-g' }, [h('legend', { text: 'The gas' }),
+      h('div', { class: 'ck-f ck-segf at-seg', 'data-at-seg': '1' }, [h('span', { class: 'ck-lab', text: 'Sample' }), rsSeg('Sample', 'data-at-sample', AB.SAMPLES, st.sample || 'art', (x) => { st.sample = x; paint(); })]),
+      h('div', { class: 'ck-grid' }, AB.TFIELDS.map(input)),
+      h('p', { class: 'ab-hint', text: 'Leave the bicarbonate blank to use the one the gas implies. The usual bicarbonate is the patient’s value when well, from an old chemistry panel; it settles whether a change is new.' })]), out]);
   paint();
   return fig;
 }
@@ -35053,9 +35205,14 @@ function stepLabs() {
 const CALC_ELSEWHERE = [['calc_acid', 'Acid-base analyser', 'A gas worked through to its likely causes'], ['drips_calc', 'Drip calculator', 'Dose to rate and back, for the unit’s infusions'], ['hemo_calc', 'Hemos calculator', 'Output, resistances, gradients, PAPi, power'],
   ['ecmo_check', 'ECMO bedside check', 'The circuit’s numbers read back, with what to look at'], ['rsi_preox', 'Safe apnoea time', 'How long the saturation holds after induction'], ['rsi_buddy', 'Intubation buddy', 'Drug doses and the plan for one patient'],
   ['echo_valves', 'Valve calculators', 'Areas, gradients and regurgitant volumes'], ['echo_diastology', 'Diastology', 'Filling pressure from the Doppler'], ['nodules', 'Nodule advisor', 'Risk and the interval to the next scan']];
+const goSection = (topic, title) => () => { setMode('learn', { topic: topic });
+  const hd = [...document.querySelectorAll('.learn-body .pg-h')].filter(x => x.getAttribute('data-pg-title') === title)[0]; if (!hd) return;
+  const i = PG.heads.indexOf(hd); if (i >= 0) pgSet(i, true); pgReveal(hd); requestAnimationFrame(() => pgReveal(hd)); hd.classList.add('flash'); setTimeout(() => hd.classList.remove('flash'), 1400); };
 function stepCalcs() {
   const cat = LEARN_CATS.filter(c => c.id === 'calc')[0], al = (window.PFT_PROC || {}).alias || {}, known = (id) => topicKnown(al[id] ? al[id][0] : id);
   const bed = CALC_ELSEWHERE.filter(x => known(x[0])).map(x => fRow({ id: 'calc:' + x[0], title: x[1], sub: x[2], go: goLearnTopic(x[0]), cls: 'page' }));
+  /* v8.27: a tool that is a section of a longer page gets a row of its own, which opens the page at that section */
+  if (known('calc_acid')) bed.splice(1, 0, fRow({ id: 'calc:acidtime', title: 'Acute or chronic?', sub: 'One gas, arterial or venous: the pH and bicarbonate each would give', words: 'abg vbg venous blood gas hypercapnia respiratory acidosis alkalosis acute on chronic', go: goSection('calc_acid', 'Acute or chronic?'), cls: 'page' }));
   bed.push(fRow({ id: 'calc:interpret', title: 'PFT interpreter', sub: 'A study in, the reading out', words: 'spirometry lung function', go: () => setMode('case'), cls: 'page' }));
   const groups = cat ? cat.groups.filter(g => g.title !== 'Start' && g.title !== 'Acid-base') : [], n = groups.reduce((a, g) => a + g.ids.filter(id => cat.topics[id]).length, 0);
   const secs = groups.map(g => libSection('calc:' + g.title, g.title, g.ids.filter(id => cat.topics[id]).map(id => { const t = cat.topics[id]; return fRow({ id: 'calc:' + id, title: t.title, sub: t.kicker || '', words: (t.short || '') + ' ' + g.title, go: goLearnTopic(id), cls: 'page' }); })));

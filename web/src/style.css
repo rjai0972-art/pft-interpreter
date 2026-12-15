@@ -3706,3 +3706,20 @@ a.hq-way { text-decoration: none; }
   .rounds-own { justify-self: end; color: var(--muted); text-decoration: none; font-size: 12px; white-space: nowrap; }
 }
 @media (min-width: 760px) and (max-width: 1179px) { html[data-rounds] .brand p { display: none; } html[data-rounds] header.top .vw { padding: 4px 8px; font-size: 12px; } }
+
+/* ------------------------------------------------------------------ v8.27: acute or chronic? */
+.at-g { gap: 10px; } .at-seg .seg { flex-wrap: wrap; gap: 4px; } .at-seg .seg .ch { flex: 0 1 auto; font-size: 13px; padding-inline: 12px; overflow: visible; text-overflow: clip; }
+.ab-span.chron { opacity: 0.9; }
+.at-g .ck-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); }
+.learn-body .pr-fig p.at-expect { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.at-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.at-table th, .at-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.at-table thead th { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; background: var(--surface-2); }
+.at-table tbody th { font-weight: 500; color: var(--ink-2); } .at-table td { font-weight: 600; white-space: nowrap; }
+.at-table tbody tr:last-child th, .at-table tbody tr:last-child td { border-bottom: 0; }
+.at-table tr.now th, .at-table tr.now td { color: var(--ink); font-weight: 700; background: var(--tint-a, var(--surface-2)); }
+.at-rows dd { font-weight: 500; }
+@media (max-width: 480px) { .at-table { font-size: 13.5px; } .at-table th, .at-table td { padding: 7px 9px; } .at-table thead th { letter-spacing: 0.05em; } }
+@media (max-width: 759px) { .at-seg .seg .ch { min-height: 36px; display: inline-flex; align-items: center; } }
+/* the narrowest phones: the page tools keep to one row by tightening, so Save stays on screen */
+@media (max-width: 345px) { .pg-tools { gap: 4px; } .pg-b { padding: 7px 8px; font-size: 12.5px; gap: 4px; } .pg-b[data-pg="fold"], .pg-b[data-pg="save"] { padding: 7px 7px; } }

@@ -209,11 +209,62 @@ const T = C.topics, tids = Object.keys(T);
 ok(tids.length === 41 && C.count === 41, 'forty-one pages: a directory, the analyser and thirty-nine calculators');
 ok(C.groups.length === 8 && C.groups[0].ids[0] === 'calc_start' && C.groups[1].ids[0] === 'calc_acid' && C.groups.reduce((n, g) => n + g.ids.length, 0) === 41 && C.groups.every(g => g.ids.every(id => T[id])), 'eight groups that cover every page once');
 for (const id of C.ORDER) { const t = T['calc_' + id]; ok(t && t.title === C.DEF[id].title && t.blocks.some(b => b.widget === 'calc:' + id) && t.blocks.some(b => b.find) && t.blocks.some(b => b.src) && t.blocks.filter(b => b.table).length === 2, id + ': its page has the tool, two tables, sources and search text'); }
-ok(T.calc_start.blocks.some(b => b.widget === 'calcdir') && T.calc_acid.blocks.some(b => b.widget === 'acid') && T.calc_acid.blocks.filter(b => b.fold).length === 2, 'the directory and the analyser pages');
+ok(T.calc_start.blocks.some(b => b.widget === 'calcdir') && T.calc_acid.blocks.some(b => b.widget === 'acid') && T.calc_acid.blocks.filter(b => b.fold).length === 3, 'the directory and the analyser pages');
 const KNOWN = new Set(tids.concat(['vent_start']));
 for (const id of tids) for (const b of T[id].blocks) if (b.go) ok(b.go.every(g => KNOWN.has(g[0])), id + ': links go to pages that exist');
 const flat = JSON.stringify(T);
 ok(!/—/.test(flat) && !/\bundefined\b|NaN/.test(flat), 'no em dashes, undefined or NaN anywhere in the pages');
+
+/* ------------------------------------------------------------------ v8.27: acute or chronic? (A.timing) */
+{ const t = (v) => A.timing(v), vid = (v) => t(v).verdict.id, row = (o, k) => o.rows.filter(r => r.k === k)[0];
+  ok(JSON.stringify(t({}).need) === JSON.stringify(['pH', 'PCO₂']) && t({ ph: '7.2' }).need.length === 1, 'timing: a pH and a PCO2 are needed, nothing else');
+  ok(/pH between 6.5 and 8/.test(t({ ph: '9', pco2: '40' }).error) && /Usual bicarbonate between 8 and 55 mEq\/L/.test(t({ ph: '7.3', pco2: '60', base: '70' }).error) && /a number is needed/.test(t({ ph: 'x', pco2: '60' }).error), 'timing: values out of range are refused by name');
+  // the arithmetic, against the rules worked by hand
+  { const o = t({ ph: '7.25', pco2: '78', hco3: '33' }), a = row(o, 'acute'), c = row(o, 'chronic'), n = row(o, 'now');
+    ok(o.kind === 'racid' && near(a.hco3, 27.8) && near(c.hco3, 37.3) && near(a.ph, A.HH(27.8, 78)) && near(c.ph, A.HH(37.3, 78)) && near(n.ph, 7.25) && n.hco3 === 33, 'PCO2 78: bicarbonate 27.8 if acute and 37.3 if chronic, each with the pH Henderson-Hasselbalch gives');
+    ok(o.verdict.id === 'between' && o.verdict.big === 'Acute on chronic' && o.pct === 55 && /55% of the way/.test(o.verdict.text), 'a bicarbonate of 33 is 55% of the way: acute on chronic');
+    ok(o.usual && o.usual.from === 'rules' && near(o.usual.pco2, (33 - 10 - 7.8) / 0.25) && Math.round(o.usual.pco2) === 61 && near(24 + 0.35 * (o.usual.pco2 - 40) + 0.1 * (78 - o.usual.pco2), 33), 'the usual PCO2 the two rules imply is 61, and it reproduces the bicarbonate');
+    ok(o.steady === null && c.ph2 === undefined && near(o.short.a, 7.40 - 0.008 * 38) && near(o.short.c, 7.40 - 0.003 * 38) && /if acute, a bicarbonate near 27\.8 and a pH near 7\.17; if chronic, a bicarbonate near 37\.3 and a pH near 7\.30/.test(o.expect), 'above a PCO2 of 70 the chronic value is the classic rule alone; the shortcut values ride along'); }
+  { const o = t({ ph: '7.21', pco2: '70', hco3: '27' }), c = row(o, 'chronic'); ok(o.verdict.id === 'acute' && o.verdict.cls === 'v2' && o.pct === 0 && o.steady && near(o.steady.hco3, 39) && near(c.hco32, 39) && near(c.ph2, A.HH(39, 70)) && !o.steady.within && o.usual === null, 'PCO2 70, bicarbonate 27: acute; the chronic range runs from 34.5 to 39'); }
+  { const o = t({ ph: '7.36', pco2: '62', hco3: '34' }); ok(o.verdict.id === 'chronic' && o.verdict.cls === 'v0' && o.steady.within && near(o.steady.hco3, 35) && near(o.steady.lo, 33) && near(o.steady.hi, 37) && /a bicarbonate of 31\.7 to 35 and a pH of 7\.33 to 7\.37/.test(o.expect), 'a stable retainer: chronic, inside the range stable outpatients show'); }
+  { const o = t({ ph: '7.38', pco2: '60', hco3: '35' }), p = t({ ph: '7.40', pco2: '60', hco3: '38' }); ok(o.verdict.id === 'plus-malk' && /^Chronic, with a metabolic alkalosis$/.test(o.verdict.big) && /range runs up to 36/.test(o.verdict.text) && p.verdict.id === 'plus-malk' && !/One caution/.test(p.verdict.text), 'more bicarbonate than the classic rule allows: a metabolic alkalosis, with a caution while it is still inside the outpatient range'); }
+  { const o = t({ ph: '7.10', pco2: '70', hco3: '21' }); ok(o.verdict.id === 'plus-macid' && o.verdict.big === 'Metabolic acidosis as well' && /hides the timing/.test(o.verdict.text) && o.rows.length === 3, 'less bicarbonate than even an acute rise leaves: a metabolic acidosis as well'); }
+  ok(vid({ ph: '7.34', pco2: '48', hco3: '25' }) === 'either', 'close to 40 the two values cannot be told apart');
+  // respiratory alkalosis
+  { const a = t({ ph: '7.58', pco2: '22', hco3: '20' }), c = t({ ph: '7.47', pco2: '22', hco3: '15.5' }), b = t({ ph: '7.52', pco2: '22', hco3: '18.6' });
+    ok(a.kind === 'ralk' && a.verdict.id === 'acute' && near(row(a, 'acute').hco3, 20.4) && near(row(a, 'chronic').hco3, 16.8) && a.steady === null, 'PCO2 22: bicarbonate 20.4 if acute, 16.8 if chronic');
+    ok(c.verdict.id === 'chronic' && b.verdict.id === 'between' && b.verdict.big === 'Between acute and chronic' && b.usual === null, 'alkalosis: chronic, and between the two');
+    ok(vid({ ph: '7.66', pco2: '22', hco3: '24' }) === 'plus-malk' && t({ ph: '7.40', pco2: '22', hco3: '13' }).verdict.big === 'Chronic, with a metabolic acidosis', 'alkalosis: a metabolic disorder on either side'); }
+  // the pH on the far side of 7.40: the PCO2 answers a metabolic disorder
+  { const a = t({ ph: '7.48', pco2: '48', hco3: '35' }), b = t({ ph: '7.44', pco2: '60', hco3: '40' }), c = t({ ph: '7.31', pco2: '29', hco3: '14' }), d = t({ ph: '7.20', pco2: '20', hco3: '14' });
+    ok(a.kind === 'meta' && a.verdict.id === 'compensation' && near(a.meta.exp, 44.5) && a.rows.length === 1 && a.rows[0].k === 'meta' && a.rows[0].text === '45 (40 to 50)' && a.pct === null, 'alkaline pH with a high PCO2 inside 0.7 × bicarbonate + 20 ± 5: compensation, nothing to time');
+    ok(b.verdict.id === 'plus-malk' && b.verdict.big === 'Two disorders' && b.meta.beyond && /cannot say whether/.test(b.verdict.text), 'a PCO2 above that: a respiratory acidosis as well, and the bicarbonate cannot time it');
+    ok(c.verdict.id === 'compensation' && near(c.meta.exp, 29) && c.rows[0].text === '29 (27 to 31)' && d.verdict.id === 'plus-macid' && d.meta.beyond, 'acid pH with a low PCO2: Winters decides between compensation and a second disorder'); }
+  { const o = t({ ph: '7.40', pco2: '40' }); ok(o.kind === 'none' && o.verdict.id === 'normal' && o.rows.length === 0 && o.fromGas && near(o.hco3, Math.round(A.bicarb(7.40, 40) * 10) / 10), 'a normal PCO2: nothing to time; a blank bicarbonate is worked out from the gas'); }
+  // a venous gas
+  { const p = t({ sample: 'pv', ph: '7.24', pco2: '83', hco3: '33' }), c = t({ sample: 'cv', ph: '7.24', pco2: '83', hco3: '33' }), a = t({ sample: 'art', ph: '7.24', pco2: '83', hco3: '33' });
+    ok(p.venous && near(p.ph, 7.273) && near(p.pco2, 78.6) && near(c.ph, 7.267) && near(c.pco2, 79.2) && !a.venous && a.ph === 7.24 && a.pco2 === 83, 'a venous gas is read as arterial: pH + 0.033 and PCO2 − 4.4 peripheral, + 0.027 and − 3.8 central');
+    ok(p.notes.length === 1 && /peripheral venous/.test(p.notes[0]) && /20 below to 26 above/.test(p.notes[0]) && /5 below to 12 above/.test(c.notes[0]) && /arterial sample/.test(c.notes[0]) && a.notes.length === 0, 'and says how far one venous PCO2 can sit from the arterial one');
+    ok(row(p, 'now').label === 'This gas, as arterial' && row(a, 'now').label === 'This gas' && p.verdict.id === 'between' && t({ sample: 'bogus', ph: '7.24', pco2: '83' }).sample === 'art', 'the patient\'s row says it is an estimate; an unknown sample is arterial');
+    const n1 = t({ sample: 'pv', ph: '7.35', pco2: '44' }), n2 = t({ sample: 'cv', ph: '7.33', pco2: '47' });
+    ok(n1.verdict.id === 'normal' && /fair screen/.test(n1.verdict.text) && n2.verdict.id === 'normal' && /above 45/.test(n2.verdict.text) && !/fair screen/.test(n2.verdict.text), 'a normal venous PCO2 screens out hypercapnia; one just above 45 does not get that reassurance'); }
+  ok(t({ ph: '7.20', pco2: '20', hco3: '14' }).notes.some(x => /imply a bicarbonate of 7\.6, not 14/.test(x)) && t({ ph: '7.25', pco2: '78', hco3: '33' }).notes.length === 0, 'a bicarbonate that does not fit the gas is pointed out');
+  // a usual bicarbonate settles it
+  { const o = t({ ph: '7.20', pco2: '90', hco3: '34', base: '32' }), b = row(o, 'base');
+    ok(o.base && near(o.base.pco2, 40 + 8 / 0.35) && near(o.base.now, 32 + 0.1 * (90 - o.base.pco2)) && near(b.hco3, o.base.now) && near(b.ph, A.HH(o.base.now, 90)) && b.label === 'Acute change from the usual 32' && o.rows.map(r => r.k).join() === 'acute,chronic,base,now', 'usual bicarbonate 32: a usual PCO2 near 63, and an acute rise from there to 90 leaves 34.7');
+    ok(o.verdict.id === 'between' && o.verdict.big === 'Acute on chronic' && /usual PCO₂ near 63/.test(o.verdict.text) && o.usual.from === 'base', 'which the gas matches: acute on chronic');
+    ok(vid({ ph: '7.30', pco2: '60', hco3: '29', base: '24' }) === 'days' && vid({ ph: '7.21', pco2: '70', hco3: '27', base: '24' }) === 'acute' && t({ ph: '7.33', pco2: '64', hco3: '32.5', base: '32' }).verdict.big === 'Chronic, at the usual level' && vid({ ph: '7.15', pco2: '90', hco3: '30', base: '32' }) === 'plus-macid', 'a normal baseline with a risen bicarbonate is days old; at baseline is chronic; below the acute-on-chronic value is a metabolic acidosis');
+    const k = t({ ph: '7.58', pco2: '18', hco3: '16.5', base: '18' }); ok(k.kind === 'ralk' && near(k.base.pco2, 25) && near(k.base.now, 18 - 0.2 * 7) && k.verdict.big === 'Acute on chronic' && vid({ ph: '7.62', pco2: '18', hco3: '20', base: '18' }) === 'plus-malk', 'alkalosis with a usual bicarbonate of 18: a usual PCO2 of 25, and an acute fall on it'); }
+  // it never disagrees with the analyser
+  { let n = 0, bad = 0; for (let pc = 15; pc <= 100; pc += 5) { if (pc >= 35 && pc <= 45) continue; for (let hc = 8; hc <= 50; hc += 1) { const ph = (Math.round(A.HH(hc, pc) * 100) / 100).toFixed(2); if (+ph < 6.5 || +ph > 8) continue;
+        const m = A.analyse({ ph: ph, pco2: String(pc), hco3: String(hc) }), o = A.timing({ ph: ph, pco2: String(pc), hco3: String(hc) }); if (!(m.primary === 'racid' || m.primary === 'ralk') || !(o.kind === 'racid' || o.kind === 'ralk')) continue; n++;
+        const want = m.comp.add ? 'plus-' + m.comp.add : m.comp.time; if (o.verdict.id !== want || o.kind !== m.primary) bad++; } }
+    ok(n > 120 && bad === 0, 'timing and the analyser give the same reading for every respiratory gas on a grid (' + n + ' gases, ' + bad + ' apart)'); }
+  { const st = (v) => A.analyse(v).steps.filter(x => x.k === 'comp')[0].text; ok(/One caution: stable outpatients compensate further than the classic rule, up to about 41 at this PaCO₂/.test(st({ ph: '7.36', pco2: '70', hco3: '38.5' })) && A.analyse({ ph: '7.36', pco2: '70', hco3: '38.5' }).disorders.map(d => d.id).join() === 'racid,malk' && /metabolic alkalosis is present too\.$/.test(st({ ph: '7.36', pco2: '80', hco3: '43' })), 'the analyser carries the same caution, only inside the range the outpatient study measured'); }
+  ok(A.TEX.map(x => x.id + ':' + vid(x.v)).join() === 'copd:between,opioid:acute,stable:chronic,vbg:between,known:between,panic:acute,liver:chronic', 'each example reads as labelled');
+  ok(A.SAMPLES.map(x => x[0]).join() === 'art,cv,pv' && A.TFIELDS.map(f => f[0]).join() === 'ph,pco2,hco3,base' && A.TSRC.length === 10 && A.TSRC.every(x => /(19|20)\d\d;/.test(x)) && A.TSRC.some(x => /González/.test(x)) && A.TSRC.some(x => /Bloom/.test(x)) && A.TSRC.some(x => /Treger/.test(x)), 'three samples, four fields, ten sources');
+  const acidPage = C.topics.calc_acid.blocks, hi = acidPage.findIndex(b => b.h === 'Acute or chronic?'), wi = acidPage.findIndex(b => b.widget === 'acidtime');
+  ok(hi > acidPage.findIndex(b => b.widget === 'acid') && wi === hi + 2 && acidPage[wi + 1].fold && acidPage[wi + 1].blocks.some(b => b.src === A.TSRC) && acidPage.findIndex(b => b.h === 'The rules it applies') > wi, 'the page: the subsection sits under the analyser, with its tool, its explanation and its sources'); }
 
 console.log('calc ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

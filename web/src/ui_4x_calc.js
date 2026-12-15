@@ -1,13 +1,15 @@
 /* ------------------------------------------------------------------ scores and calculators: the widgets
    calc:<id>  one calculator (fields, live result, Example and Clear)     calcdir  the directory, with a filter
    acid       the acid-base analyser: inputs, the reading, a PaCO2–bicarbonate map, the steps, the causes.
+   acidtime   acute or chronic? One gas (arterial or venous), the pH and bicarbonate each would give, and where this one sits.
    Everything typed lives in CKS for the session and nowhere else. */
 const CK = window.PFT_CALC, AB = window.PFT_ACID;
-const CKS = { v: {}, ab: {} };
+const CKS = { v: {}, ab: {}, at: { sample: 'art' } };
 
 function calcWidget(kind) {
   if (kind === 'calcdir') return calcDirFig();
   if (kind === 'acid') return acidFig();
+  if (kind === 'acidtime') return acidTimeFig();
   if (kind.indexOf('calc:') === 0 && CK.DEF[kind.slice(5)]) return calcFig(kind.slice(5));
   return null;
 }
@@ -93,11 +95,13 @@ function acidMap(o) {
 /* the measured pH between the values an acute and a chronic respiratory disorder would give */
 function acidScale(o) {
   const c = o.comp, ph = o.v.ph; if (!c || !(c.kind === 'racid' || c.kind === 'ralk') || Math.abs(c.phA - c.phC) < 0.04) return null;
-  const lo0 = Math.min(c.phA, c.phC, ph), hi0 = Math.max(c.phA, c.phC, ph), pad = (hi0 - lo0) * 0.12 + 0.02, lo = lo0 - pad, hi = hi0 + pad, W = 360, x = (p) => 14 + (p - lo) / (hi - lo) * (W - 28);
-  const svg = sv('svg', { viewBox: '0 0 ' + W + ' 74', class: 'ab-scale', role: 'img', 'data-ab-scale': ph.toFixed(2), 'aria-label': 'Measured pH ' + ph.toFixed(2) + '; expected ' + c.phA.toFixed(2) + ' if acute and ' + c.phC.toFixed(2) + ' if chronic' });
+  const c2 = isFinite(c.phC2) && Math.abs(c.phC2 - c.phC) >= 0.005 ? c.phC2 : null;   // v8.27: the far end of the chronic range, where there is one
+  const lo0 = Math.min(c.phA, c.phC, ph, c2 === null ? ph : c2), hi0 = Math.max(c.phA, c.phC, ph, c2 === null ? ph : c2), pad = (hi0 - lo0) * 0.12 + 0.02, lo = lo0 - pad, hi = hi0 + pad, W = 360, x = (p) => 14 + (p - lo) / (hi - lo) * (W - 28);
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' 74', class: 'ab-scale', role: 'img', 'data-ab-scale': ph.toFixed(2), 'aria-label': 'Measured pH ' + ph.toFixed(2) + '; expected ' + c.phA.toFixed(2) + ' if acute and ' + c.phC.toFixed(2) + (c2 === null ? '' : ' to ' + c2.toFixed(2)) + ' if chronic' });
   const el = (tag, attrs, text) => rsEl(svg, tag, attrs, text), left = c.phA < c.phC;
   el('line', { x1: x(lo), x2: x(hi), y1: 38, y2: 38, class: 'ab-rail' }); el('line', { x1: x(c.phA), x2: x(c.phC), y1: 38, y2: 38, class: 'ab-span' });
-  [[c.phA, 'If acute ', left], [c.phC, 'If chronic ', !left]].forEach(t => { el('line', { x1: x(t[0]), x2: x(t[0]), y1: 31, y2: 45, class: 'ab-tick' }); el('text', { x: x(t[0]) + (t[2] ? 3 : -3), y: 62, class: 'cm-tx', 'text-anchor': t[2] ? 'end' : 'start' }, t[1] + t[0].toFixed(2)); });
+  if (c2 !== null) { el('line', { x1: x(c.phC), x2: x(c2), y1: 38, y2: 38, class: 'ab-span chron' }); el('line', { x1: x(c2), x2: x(c2), y1: 31, y2: 45, class: 'ab-tick' }); }
+  [[c.phA, 'If acute ', left, ''], [c.phC, 'If chronic ', !left, c2 === null ? '' : ' to ' + c2.toFixed(2)]].forEach(t => { el('line', { x1: x(t[0]), x2: x(t[0]), y1: 31, y2: 45, class: 'ab-tick' }); el('text', { x: x(t[0]) + (t[2] ? 3 : -3), y: 62, class: 'cm-tx', 'text-anchor': t[2] ? 'end' : 'start' }, t[1] + t[0].toFixed(2) + t[3]); });
   el('circle', { cx: x(ph), cy: 38, r: 6, class: 'ab-pt' });
   const mx = x(ph); el('text', { x: Math.min(W - 6, Math.max(6, mx)), y: 20, class: 'cm-tx ab-meas', 'text-anchor': mx < 70 ? 'start' : mx > W - 70 ? 'end' : 'middle' }, 'Measured ' + ph.toFixed(2));
   return svg;
@@ -120,6 +124,46 @@ function acidFig() {
   const input = (f) => { const iid = uid('ab'); return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: f[1] }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f[0]] === undefined ? '' : String(st[f[0]]), placeholder: f[5] || '', 'data-ab-in': f[0], autocomplete: 'off', oninput: (e) => { st[f[0]] = e.target.value; paint(); } }), f[2] ? h('span', { class: 'ck-u', text: f[2] }) : null])]); };
   evFill(fig, [h('div', { class: 'ab-ex' }, [h('span', { class: 'ck-lab', text: 'Examples' })].concat(AB.EXAMPLES.map(x => h('button', { type: 'button', class: 'ch', 'aria-pressed': String(st.__ex === x.id), 'data-ab-ex': x.id, text: x.label, onclick: () => again(Object.assign({}, x.v), x.id) })), [h('button', { type: 'button', class: 'btn sm quiet', 'data-ab-clear': '1', text: 'Clear', onclick: () => again({}) })])),
     h('div', { class: 'ab-groups' }, AB.FIELDS.map(g => h('fieldset', { class: 'ab-g', 'data-ab-g': g.g }, [h('legend', { text: g.title }), h('div', { class: 'ck-grid' }, g.f.map(input)), h('p', { class: 'ab-hint', text: g.hint })]))), out]);
+  paint();
+  return fig;
+}
+
+/* -------------------------------------------------------------------- acute or chronic? (v8.27)
+   One gas, arterial or venous, with a bicarbonate and the patient's usual bicarbonate if they are known. The answer is a
+   verdict, a small table of the pH and bicarbonate an acute and a chronic disorder would give at this PCO2 beside the
+   patient's own, the same scale the analyser draws, and the working. */
+function acidTimeFig() {
+  const st = CKS.at, fig = h('figure', { class: 'an-fig pr-fig ab-fig at-fig', 'data-at': '1' }), out = h('div', { class: 'ab-out at-out', 'data-at-out': '1', 'aria-live': 'polite' });
+  const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, ''), n2 = (x) => x.toFixed(2);
+  const paint = () => { const o = AB.timing(st); ['data-at-verdict', 'data-at-kind', 'data-at-pct'].forEach(a => out.removeAttribute(a));
+    if (o.need) { out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', text: 'Enter a pH and a PCO₂, or pick an example.' })]); return; }
+    if (o.error) { out.setAttribute('data-state', 'error'); evFill(out, [h('p', { class: 'pr-err', text: o.error + '.' })]); return; }
+    out.setAttribute('data-state', 'ok'); out.setAttribute('data-at-verdict', o.verdict.id); out.setAttribute('data-at-kind', o.kind); if (o.pct !== null) out.setAttribute('data-at-pct', String(o.pct));
+    const resp = o.kind === 'racid' || o.kind === 'ralk', word = o.kind === 'racid' ? 'Respiratory acidosis' : o.kind === 'ralk' ? 'Respiratory alkalosis' : 'Reading';
+    const cell = (a, b, f) => (a === null || a === undefined ? '' : b !== undefined && Math.abs(b - a) >= (f === n2 ? 0.005 : 0.05) ? f(Math.min(a, b)) + '–' + f(Math.max(a, b)) : f(a));
+    const table = resp ? h('table', { class: 'at-table', 'data-at-table': '1' }, [h('thead', {}, [h('tr', {}, [h('th', { scope: 'col', text: 'At PCO₂ ' + Math.round(o.pco2) }), h('th', { scope: 'col', text: 'pH' }), h('th', { scope: 'col', text: 'Bicarbonate' })])]),
+      h('tbody', {}, o.rows.map(r => h('tr', { class: 'at-r ' + r.k, 'data-at-row': r.k }, [h('th', { scope: 'row', text: r.label }), h('td', { 'data-at-ph': '1', text: cell(r.ph, r.ph2, n2) }), h('td', { 'data-at-h': '1', text: cell(r.hco3, r.hco32, n1) })])))]) : null;
+    const scale = resp ? acidScale({ comp: { kind: o.kind, phA: o.r.phA, phC: o.r.phC, phC2: o.steady ? o.steady.ph : NaN }, v: { ph: o.ph } }) : null;
+    const extra = [];
+    if (o.meta) extra.push(['PCO₂ this bicarbonate calls for', o.rows[0].text + ' mm Hg, by ' + o.meta.rule]);
+    if (resp) { extra.push(['Bicarbonate, acute to chronic', o.pct + '% of the way']);
+      if (o.usual) extra.push([o.usual.from === 'base' ? 'Usual PCO₂, from the usual bicarbonate' : 'Usual PCO₂, if this is acute on chronic', 'near ' + Math.round(o.usual.pco2) + ' mm Hg' + (o.usual.from === 'rules' ? ' (an estimate from the two rules, with nothing metabolic added)' : '')]);
+      extra.push(['By the 0.08 and 0.03 per 10 mm Hg shortcut', 'pH ' + n2(o.short.a) + ' acute, ' + n2(o.short.c) + ' chronic']);
+      if (o.steady) extra.push(['Chronic range', 'the lower figure is the classic rule (3.5 per 10 mm Hg); the higher is what stable outpatients show (5 per 10, give or take 2, measured up to a PCO₂ of 70)']); }
+    extra.push(['Bicarbonate used', n1(o.hco3) + ' mEq/L' + (o.fromGas ? ', worked out from the pH and PCO₂' : ', as entered')]);
+    evFill(out, [h('div', { class: 'ab-sum at-sum ' + o.verdict.cls }, [h('i', { text: word }), h('b', { 'data-at-big': '1', text: o.verdict.big }), h('span', { text: o.verdict.text })]),
+      resp ? h('p', { class: 'at-expect', 'data-at-expect': '1', text: o.expect }) : null, table, scale, ckRows(extra, 'ck-rows ab-rows at-rows'),
+      o.notes.length ? h('div', { class: 'ab-hints at-notes', 'data-at-notes': String(o.notes.length) }, [h('i', { text: o.venous ? 'A venous gas' : 'Check' }), h('ul', {}, o.notes.map(t => h('li', { text: t })))]) : null]); };
+  const again = (vals, ex) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, { sample: 'art' }, vals); st.__ex = ex || ''; fig.replaceWith(acidTimeFig()); };
+  const input = (f) => { const iid = uid('at'); return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: f[1] }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f[0]] === undefined ? '' : String(st[f[0]]), placeholder: f[5] || '', 'data-at-in': f[0], autocomplete: 'off', oninput: (e) => { st[f[0]] = e.target.value; paint(); } }), f[2] ? h('span', { class: 'ck-u', text: f[2] }) : null])]); };
+  const fromAbove = () => { const a = CKS.ab || {}; if (String(a.ph || '').trim() && String(a.pco2 || '').trim()) { again({ sample: 'art', ph: a.ph, pco2: a.pco2, hco3: a.hco3 === undefined ? '' : a.hco3 }); return; }
+    out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', 'data-at-none': '1', text: 'There is no gas in the analyser above yet. Enter one there, or type it here.' })]); };
+  evFill(fig, [h('div', { class: 'ab-ex' }, [h('span', { class: 'ck-lab', text: 'Examples' })].concat(AB.TEX.map(x => h('button', { type: 'button', class: 'ch', 'aria-pressed': String(st.__ex === x.id), 'data-at-ex': x.id, text: x.label, onclick: () => again(Object.assign({}, x.v), x.id) })),
+      [h('button', { type: 'button', class: 'btn sm quiet', 'data-at-above': '1', text: 'Use the gas above', onclick: fromAbove }), h('button', { type: 'button', class: 'btn sm quiet', 'data-at-clear': '1', text: 'Clear', onclick: () => again({}) })])),
+    h('fieldset', { class: 'ab-g at-g' }, [h('legend', { text: 'The gas' }),
+      h('div', { class: 'ck-f ck-segf at-seg', 'data-at-seg': '1' }, [h('span', { class: 'ck-lab', text: 'Sample' }), rsSeg('Sample', 'data-at-sample', AB.SAMPLES, st.sample || 'art', (x) => { st.sample = x; paint(); })]),
+      h('div', { class: 'ck-grid' }, AB.TFIELDS.map(input)),
+      h('p', { class: 'ab-hint', text: 'Leave the bicarbonate blank to use the one the gas implies. The usual bicarbonate is the patient’s value when well, from an old chemistry panel; it settles whether a change is new.' })]), out]);
   paint();
   return fig;
 }
