@@ -53,10 +53,9 @@ function stepLibrary() {
   const tools = [
     libRow({ id: 'tool:interpret', title: 'PFT interpreter', sub: 'Enter a study, get the reading', icon: homeIcon('loop'), go: () => setMode('case') }),
     libRow({ id: 'tool:bank', title: 'Case bank', sub: 'PFT cases saved on this device', n: bankCount(), icon: homeIcon('bank'), go: () => setMode('bank') }),
-    topicKnown('calc_start') ? libRow({ id: 'tool:calc', title: 'Scores and calculators', sub: 'The gas, the gradient and the scores', n: window.PFT_CALC.ORDER.length, icon: homeIcon('calc'), go: () => setMode('learn', { topic: 'calc_start', index: true }) }) : null,
+    topicKnown('calc_start') ? libRow({ id: 'tool:calc', title: 'Scores and calculators', sub: 'The gas, the gradient and the scores', n: window.PFT_CALC.ORDER.length, icon: homeIcon('calc'), go: () => setMode('calcs') }) : null,
     topicKnown('echo_log') ? libRow({ id: 'tool:log', title: 'Echo logbook', sub: 'Your case log toward the echo boards', icon: homeIcon('probe'), go: goLearnTopic('echo_log') }) : null];
-  const labFold = labs.length ? h('details', { class: 'lib-fold', 'data-lib-labs': String(labs.length) }, [h('summary', { class: 'lib-row' }, [homeIcon('tool'), h('span', { class: 'lr-tx' }, [h('b', { text: 'Labs, simulators and bedside tools' }), h('span', { text: 'Every interactive page, one tap away' })]), h('span', { class: 'lr-n', text: '(' + labs.length + ')' }), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]),
-    h('div', { class: 'home-chips lib-chips' }, labs.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-lib-lab': x.id, text: x.label, onclick: goLearnTopic(x.id) })))]) : null;
+  const labFold = labs.length ? libRow({ id: 'tool:labs', title: 'Labs, simulators and bedside tools', sub: 'Every interactive page, by area', n: labs.length + 1, icon: homeIcon('tool'), go: () => setMode('labs') }) : null;
   const total = LEARN_CATS.reduce((a, c) => a + c.groups.reduce((b, g) => b + g.ids.filter(id => c.topics[id]).length, 0), 0);
   $('main').appendChild(h('div', { class: 'home lib', 'data-lib': '1' }, [
     h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'Everything in the guide' }), h('h2', { class: 'home-word lib-word' }, ['Library', h('i', { 'aria-hidden': 'true' })]),
@@ -88,4 +87,62 @@ function wirePalette() {
   const saved = prefGet(PALETTE_KEY); applyPalette(typeof saved === 'string' ? saved : 'orange');
   const b = $('palette'); if (!b) return;
   b.addEventListener('click', () => { const i = PALETTES.map(p => p.id).indexOf(paletteNow()), next = PALETTES[(i + 1) % PALETTES.length]; setPalette(next.id); toast('Colours: ' + next.name.toLowerCase()); if (mode === 'lib') render(); });
+}
+
+/* ========================================================================== Labs and Calculators as places of their own (v8.24)
+   The guide's interactive pages were reachable only through their areas or a row of chips. Labs lists every simulator, model
+   and tool by area; Calculators lists every score and calculator by organ system, with the calculators that live in other
+   areas beside them. Both are rows like the library's, with a box that narrows the list as you type. */
+function libFilterBox(rootSel, placeholder, key) {
+  const icon = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); icon.appendChild(sv('circle', { cx: 10.5, cy: 10.5, r: 6.5 })); icon.appendChild(sv('path', { d: 'M15.5 15.5 21 21' }));
+  const none = h('p', { class: 'ix-none', 'data-lib-none': '1', hidden: true, text: 'Nothing matches. Try a shorter word.' });
+  const run = (v) => { const root = document.querySelector(rootSel); if (!root) return; const words = String(v || '').toLowerCase().split(/\s+/).filter(Boolean); let shown = 0;
+    root.querySelectorAll('.lib-sec').forEach(sec => { let n = 0; sec.querySelectorAll('.lib-row[data-f]').forEach(r => { const okRow = words.every(w => r.getAttribute('data-f').indexOf(w) >= 0); r.hidden = !okRow; if (okRow) n++; }); sec.hidden = !n; shown += n; });
+    none.hidden = shown > 0; root.setAttribute('data-lib-shown', String(shown)); };
+  return [h('div', { class: 'home-search lib-search' }, [icon, h('input', { type: 'search', 'data-lib-filter': key, placeholder: placeholder, autocomplete: 'off', spellcheck: 'false', 'aria-label': placeholder, oninput: (e) => run(e.target.value) })]), none];
+}
+const fRow = (o) => { const r = libRow(o); r.setAttribute('data-f', (o.title + ' ' + (o.sub || '') + ' ' + (o.words || '')).toLowerCase()); return r; };
+/* every interactive page, grouped by its area in the order of the two sides */
+function labsGroups() {
+  const al = (window.PFT_PROC || {}).alias || {}, by = {};
+  homeLabs().forEach(x => { const real = al[x.id] ? al[x.id][0] : x.id, c = learnCatOf(real), t = c.topics[real]; if (!t) return;
+    (by[c.id] = by[c.id] || []).push({ id: x.id, title: x.label, sub: al[x.id] ? 'In ' + t.title : (t.kicker || t.title) }); });
+  by.pft = by.pft || [];   // the interpreter is the lab of the function area
+  return catsOfSide('pulm').concat(catsOfSide('cc'), catsOfSide('')).filter((c, i, a) => by[c.id] && a.indexOf(c) === i).map(c => ({ cat: c, rows: by[c.id] }));
+}
+const labIds = () => { const al = (window.PFT_PROC || {}).alias || {}; return HOME_LABS.map(x => (al[x[0]] ? al[x[0]][0] : x[0])); };
+function stepLabs() {
+  const groups = labsGroups(), n = groups.reduce((a, g) => a + g.rows.length, 0) + 1;
+  const secs = groups.map(g => { const rows = g.rows.map(r => fRow({ id: 'lab:' + r.id, title: r.title, sub: r.sub, words: g.cat.title, go: goLearnTopic(r.id), cls: 'page' }));
+    if (g.cat.id === 'pft') rows.unshift(fRow({ id: 'lab:interpret', title: 'PFT interpreter', sub: 'Enter a study, get the reading in the ERS/ATS language', words: 'pft spirometry', go: () => setMode('case'), cls: 'page' }));
+    return libSection('lab:' + g.cat.id, g.cat.title, rows, h('button', { type: 'button', class: 'lnk lib-more', 'data-labs-area': g.cat.id, text: 'The area →', onclick: () => { learnTerm = ''; setMode('learn', { topic: g.cat.groups[0].ids.filter(id => g.cat.topics[id])[0], index: true }); } })); });
+  $('main').appendChild(h('div', { class: 'home lib labs', 'data-labs': String(n) }, [
+    h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'Hands on' }), h('h2', { class: 'home-word lib-word' }, ['Labs', h('i', { 'aria-hidden': 'true' })]),
+      h('p', { class: 'home-tag', text: n + ' simulators, models and bedside tools, by area. Each opens ready to use.' })].concat(libFilterBox('[data-labs]', 'Find a lab: swan, bronch, ECMO, echo', 'labs'))),
+    h('div', { class: 'lib-body' }, secs),
+    h('p', { class: 'fine home-foot', text: 'Teaching models: the directions are right, the numbers are illustrative.' })]));
+}
+/* the calculators of other areas, listed beside the scores */
+const CALC_ELSEWHERE = [['calc_acid', 'Acid-base analyser', 'A gas worked through to its likely causes'], ['drips_calc', 'Drip calculator', 'Dose to rate and back, for the unit’s infusions'], ['hemo_calc', 'Hemos calculator', 'Output, resistances, gradients, PAPi, power'],
+  ['ecmo_check', 'ECMO bedside check', 'The circuit’s numbers read back, with what to look at'], ['rsi_preox', 'Safe apnoea time', 'How long the saturation holds after induction'], ['rsi_buddy', 'Intubation buddy', 'Drug doses and the plan for one patient'],
+  ['echo_valves', 'Valve calculators', 'Areas, gradients and regurgitant volumes'], ['echo_diastology', 'Diastology', 'Filling pressure from the Doppler'], ['nodules', 'Nodule advisor', 'Risk and the interval to the next scan']];
+function stepCalcs() {
+  const cat = LEARN_CATS.filter(c => c.id === 'calc')[0], al = (window.PFT_PROC || {}).alias || {}, known = (id) => topicKnown(al[id] ? al[id][0] : id);
+  const bed = CALC_ELSEWHERE.filter(x => known(x[0])).map(x => fRow({ id: 'calc:' + x[0], title: x[1], sub: x[2], go: goLearnTopic(x[0]), cls: 'page' }));
+  bed.push(fRow({ id: 'calc:interpret', title: 'PFT interpreter', sub: 'A study in, the reading out', words: 'spirometry lung function', go: () => setMode('case'), cls: 'page' }));
+  const groups = cat ? cat.groups.filter(g => g.title !== 'Start' && g.title !== 'Acid-base') : [], n = groups.reduce((a, g) => a + g.ids.filter(id => cat.topics[id]).length, 0);
+  const secs = groups.map(g => libSection('calc:' + g.title, g.title, g.ids.filter(id => cat.topics[id]).map(id => { const t = cat.topics[id]; return fRow({ id: 'calc:' + id, title: t.title, sub: t.kicker || '', words: (t.short || '') + ' ' + g.title, go: goLearnTopic(id), cls: 'page' }); })));
+  $('main').appendChild(h('div', { class: 'home lib calcs', 'data-calcs': String(n) }, [
+    h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'The numbers' }), h('h2', { class: 'home-word lib-word' }, ['Calculators', h('i', { 'aria-hidden': 'true' })]),
+      h('p', { class: 'home-tag', text: n + ' scores by organ system, and the calculators of the unit. Each shows its working and its sources.' })].concat(libFilterBox('[data-calcs]', 'Find a calculator: MELD, Wells, anion gap', 'calcs'))),
+    h('div', { class: 'lib-body' }, [libSection('calc:bedside', 'At the bedside', bed)].concat(secs)),
+    h('p', { class: 'fine home-foot', text: 'A calculator supports a decision; it does not make one. Check the inputs and the units.' })]));
+}
+/* which of the phone's tabs a place belongs to */
+function tabNow() {
+  if (mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs') return mode;
+  if (mode === 'side') return 'home';   // the two sides are the doors of the home page
+  if (mode === 'case' || mode === 'bank') return 'labs';
+  if (mode === 'learn') { if (learnCatOf(learnTopic).id === 'calc') return 'calcs'; return !learnIndex && labIds().indexOf(learnTopic) >= 0 ? 'labs' : 'lib'; }
+  return 'lib';
 }

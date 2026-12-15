@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.23)
+## How the reading is built (version 8.24)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -773,3 +773,13 @@ key that goes to its control) and a Names menu that shows its modes as Puritan B
 name them; the settings page has the names side by side. Both screens are this guide's own layouts, not copies of any
 maker's.
 
+Version 8.24 lays the **home page out in rows** and adds two places. Each of the two doors is now its seven steps as
+small numbered headings, and under each heading a row for every area, tool and group of procedures on that step, with a
+line on what is in it and how many pages it holds; the chips are gone. Under the search are three ways in: Library,
+**Labs** and **Calculators**. Labs lists every interactive page of the guide by area (the bronchial tree and CT, the
+ventilator and ECMO simulators, the Swan, the monitors, the echo tools, the buddy and the recorder, and the rest), each
+with a line on what it does. Calculators lists the calculators of the unit first (acid-base, drips, hemos, the ECMO
+bedside check, safe apnoea time, the valves, diastology, the nodule advisor, the PFT interpreter) and then every score by
+organ system. Both have a box that narrows the list as you type. On a phone the tabs at the foot of the screen are Home,
+Library, Labs, Calculators and Back; the two sides open from their doors on the home page. A page lights the tab it
+belongs to: a lab lights Labs, a score Calculators, anything else Library.

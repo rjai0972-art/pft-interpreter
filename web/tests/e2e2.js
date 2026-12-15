@@ -306,7 +306,7 @@ const tickAll = async (pg) => { const keys = await pg.locator('[data-test-on]').
   await ov('learn loops'); await mp.screenshot({ path: SHOTS + '/m_learn_loops.png', fullPage: true });
   await mp.locator('.ln-btn, .learn-toggle').first().count();
   await mp.locator('.learn-toggle').tap(); await mp.locator('.ln-btn[data-topic="equations"]').tap(); await mp.waitForSelector('.learn-body[data-topic="equations"]'); await ov('learn equations');
-  await mp.locator('.tb[data-tab="pulm"]').tap(); await mp.waitForSelector('.side[data-side="pulm"]'); await mp.locator('[data-home-tile="interpret"]').tap();
+  await mp.evaluate(() => window.__pft.setMode('side', { side: 'pulm' })); await mp.waitForSelector('.side[data-side="pulm"]'); await mp.locator('[data-home-tile="interpret"]').tap();
   await loadExample(mp, 1, true);
   await mp.evaluate(() => window.__pft.goto('sixmw'));
   await ov('6MWT section'); await mp.screenshot({ path: SHOTS + '/m_six.png', fullPage: true });

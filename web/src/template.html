@@ -23,6 +23,8 @@
         <button type="button" class="vw" data-view="pulm">Pulmonary</button>
         <button type="button" class="vw" data-view="cc">Critical care</button>
         <button type="button" class="vw" data-view="lib">Library</button>
+        <button type="button" class="vw" data-view="labs">Labs</button>
+        <button type="button" class="vw" data-view="calcs">Calculators</button>
       </nav>
       <button type="button" class="icon-btn" id="find" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
       <button type="button" class="icon-btn" id="palette" aria-label="Change the colours" title="Change the colours"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="pal-a" cx="9" cy="9" r="5.5"/><circle class="pal-b" cx="15.5" cy="14.5" r="5.5"/></svg></button>
@@ -34,11 +36,11 @@
     <main class="main" id="main" tabindex="-1"></main>
     <aside class="pv" id="pv" aria-label="Report" hidden></aside>
   </div>
-  <nav class="tabbar" id="tabbar" aria-label="The two sides">
+  <nav class="tabbar" id="tabbar" aria-label="The sections of the guide">
     <button type="button" class="tb" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button type="button" class="tb" data-tab="pulm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v8M12 11l-2.5 2M12 11l2.5 2M9.5 8.5C6.5 9 4.5 13 4.5 17.5 4.5 19 5.3 20 6.5 20h2c1.3 0 2-.8 2-2V9.5c0-.6-.4-1-1-1zM14.5 8.5c3 .5 5 4.5 5 9 0 1.5-.8 2.5-2 2.5h-2c-1.3 0-2-.8-2-2V9.5c0-.6.4-1 1-1z"/></svg><span>Pulmonary</span></button>
-    <button type="button" class="tb" data-tab="cc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M6 12h3l1.5-3.5 2.5 6 1.5-2.5H18M9 21h6"/></svg><span>Critical care</span></button>
     <button type="button" class="tb" data-tab="lib"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM14.2 6.2l3.8-1 3.6 13.6-3.8 1z"/></svg><span>Library</span></button>
+    <button type="button" class="tb" data-tab="labs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.2A1.6 1.6 0 0 0 6.4 20.5h11.2a1.6 1.6 0 0 0 1.4-2.3L13.5 9.5v-6M7.6 14.5h8.8"/></svg><span>Labs</span></button>
+    <button type="button" class="tb" data-tab="calcs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 7.5h7M8.7 12h.1M12 12h.1M15.3 12h.1M8.7 16h.1M12 16h.1M15.3 16h.1"/></svg><span>Calculators</span></button>
     <button type="button" class="tb" data-tab="back" data-nav-back disabled aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Back</span></button>
   </nav>
 </div>

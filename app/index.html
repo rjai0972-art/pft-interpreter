@@ -3671,6 +3671,32 @@ mark.pg-hit.cur { background: var(--hit); color: var(--hit-ink); outline: 2px so
 .ec-console.pc .vsc-tile.big > .pc-bar { grid-column: 1 / -1; }
 @media (max-width: 520px) { .ec-console.pc .vsc-tile.big > .pc-keys { grid-column: 1; grid-row: auto; margin-top: 4px; } }
 
+/* ------------------------------------------------------------------ v8.24: home in rows; Labs and Calculators as places */
+.hq-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.hq-way { display: grid; gap: 2px; justify-items: start; align-content: start; padding: 11px 12px 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.hq-way:hover, .hq-way:focus-visible { background: var(--surface-2); }
+.hq-way .ht-icon { display: block; width: 36px; height: 27px; margin-bottom: 3px; }
+.hq-way b { font-size: 15.5px; font-weight: 650; line-height: 1.25; } .hq-way .hq-sub { white-space: normal; font-size: 12px; line-height: 1.3; }
+@media (max-width: 420px) { .hq-way { padding: 9px 9px 10px; } .hq-way b { font-size: 14px; } .hq-way .hq-sub { font-size: 11px; } }
+.door.rows { gap: 10px; }
+.door-grps { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; flex: 1 1 auto; min-width: 0; }
+.door-grp { display: grid; gap: 5px; min-width: 0; }
+.door-grp-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.door-grp-h .ds-n { width: 19px; height: 19px; font-size: 11px; letter-spacing: 0; }
+.door .door-rows { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.door .door-rows .lib-row { min-height: 52px; }
+.door .door-rows .lr-n .dl-n { font-size: inherit; color: inherit; }
+.door.rows .door-go { margin-top: auto; align-self: flex-start; }
+.home-labs .lib-h { padding: 0; margin-bottom: 6px; } .home-labs .lib-h h3 { font-size: inherit; letter-spacing: 0; text-transform: none; color: var(--ink); }
+@media (max-width: 759px) { .home-labs-wide { display: none; } }   /* a phone has Labs in its tabs */
+.lib-row[hidden], .lib-sec[hidden] { display: none; }
+.labs .lib-row.page .lr-tx span, .calcs .lib-row.page .lr-tx span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* six views in the header: between a phone and a wide window the line under the name gives way and the views tighten, so the header stays one row */
+@media (min-width: 760px) and (max-width: 1079px) { .brand p { display: none; } header.top .vw { padding: 4px 8px; font-size: 12px; } }
+@media (max-width: 345px) { .tb { font-size: 9.5px; letter-spacing: -0.01em; } }
+@media (max-width: 759px) { .home-search input { font-size: 16px; } }   /* below 16 px a phone zooms into the box */
+@media (min-width: 1000px) { .labs .lib-body, .calcs .lib-body { display: block; columns: 2; column-gap: 24px; } .labs .lib-sec, .calcs .lib-sec { break-inside: avoid; margin-bottom: 20px; } }
+
 </style>
 </head>
 <body>
@@ -3692,6 +3718,8 @@ mark.pg-hit.cur { background: var(--hit); color: var(--hit-ink); outline: 2px so
         <button type="button" class="vw" data-view="pulm">Pulmonary</button>
         <button type="button" class="vw" data-view="cc">Critical care</button>
         <button type="button" class="vw" data-view="lib">Library</button>
+        <button type="button" class="vw" data-view="labs">Labs</button>
+        <button type="button" class="vw" data-view="calcs">Calculators</button>
       </nav>
       <button type="button" class="icon-btn" id="find" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
       <button type="button" class="icon-btn" id="palette" aria-label="Change the colours" title="Change the colours"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="pal-a" cx="9" cy="9" r="5.5"/><circle class="pal-b" cx="15.5" cy="14.5" r="5.5"/></svg></button>
@@ -3703,11 +3731,11 @@ mark.pg-hit.cur { background: var(--hit); color: var(--hit-ink); outline: 2px so
     <main class="main" id="main" tabindex="-1"></main>
     <aside class="pv" id="pv" aria-label="Report" hidden></aside>
   </div>
-  <nav class="tabbar" id="tabbar" aria-label="The two sides">
+  <nav class="tabbar" id="tabbar" aria-label="The sections of the guide">
     <button type="button" class="tb" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button type="button" class="tb" data-tab="pulm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v8M12 11l-2.5 2M12 11l2.5 2M9.5 8.5C6.5 9 4.5 13 4.5 17.5 4.5 19 5.3 20 6.5 20h2c1.3 0 2-.8 2-2V9.5c0-.6-.4-1-1-1zM14.5 8.5c3 .5 5 4.5 5 9 0 1.5-.8 2.5-2 2.5h-2c-1.3 0-2-.8-2-2V9.5c0-.6.4-1 1-1z"/></svg><span>Pulmonary</span></button>
-    <button type="button" class="tb" data-tab="cc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M6 12h3l1.5-3.5 2.5 6 1.5-2.5H18M9 21h6"/></svg><span>Critical care</span></button>
     <button type="button" class="tb" data-tab="lib"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM14.2 6.2l3.8-1 3.6 13.6-3.8 1z"/></svg><span>Library</span></button>
+    <button type="button" class="tb" data-tab="labs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.2A1.6 1.6 0 0 0 6.4 20.5h11.2a1.6 1.6 0 0 0 1.4-2.3L13.5 9.5v-6M7.6 14.5h8.8"/></svg><span>Labs</span></button>
+    <button type="button" class="tb" data-tab="calcs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 7.5h7M8.7 12h.1M12 12h.1M15.3 12h.1M8.7 16h.1M12 16h.1M15.3 16h.1"/></svg><span>Calculators</span></button>
     <button type="button" class="tb" data-tab="back" data-nav-back disabled aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Back</span></button>
   </nav>
 </div>
@@ -8101,7 +8129,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.23.0',
+  version: '8.24.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -22631,7 +22659,8 @@ function sync() {
 function renderViews() {
   const sn = sideNow(), es = ED && mode === 'learn' && !learnIndex ? edStepOf(learnTopic) : null, on = (v) => v === mode || (!!sn && v === sn) || (!!es && v === 'ed:' + es.key);   // the header marks the side (in an edition, the part) a page is on; the tool bar marks the page
   document.querySelectorAll('.vw').forEach(b => { if (on(b.getAttribute('data-view'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  document.querySelectorAll('.tb').forEach(b => { if (on(b.getAttribute('data-tab'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const tn = ED ? null : tabNow();   // the phone's tabs are places (home, library, labs, calculators): a page lights the one it belongs to
+  document.querySelectorAll('.tb').forEach(b => { const t = b.getAttribute('data-tab'); if (ED ? on(t) : t === tn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.documentElement.setAttribute('data-mode', mode); document.documentElement.setAttribute('data-side', sn || '');
   const n = $('bank-n'); if (n) { const c = bankCount(); n.textContent = c ? String(c) : ''; n.hidden = !c; }
 }
@@ -23695,7 +23724,7 @@ function navHere() {
   e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
 }
 function navTitle(e) {
-  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library';
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators';
   const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
 }
 function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
@@ -23803,6 +23832,8 @@ function render() {
   if (mode === 'home') { lastSide = null; stepHome(); }
   else if (mode === 'side') stepSide();
   else if (mode === 'lib') stepLibrary();
+  else if (mode === 'labs') stepLabs();
+  else if (mode === 'calcs') stepCalcs();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
@@ -34557,7 +34588,7 @@ function catsOfSide(sid) {
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
-function sideNow() { return mode === 'home' || mode === 'lib' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
+function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
 /* a side as a walk: every tile in order, with where it leads */
 function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { const x = stopInfo(t); if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
 function stopInfo(t) {
@@ -34625,28 +34656,40 @@ function homeSearchBox(goLearn) {
     } })]);
   return [search, results];
 }
-/* v8.22: under the search, the way into the library and the last few pages read */
+/* v8.24: under the search, the three ways in (the library, the labs, the calculators) and the last few pages read */
 function homeQuick(goLearn) {
   const rec = recentList().filter(id => { const l = lastVisited(); return !l || l.topic !== id; }).slice(0, 4), nSaved = savedList().length;
+  const way = (id, label, sub, icon, go) => h('button', { type: 'button', class: 'hq-way', 'data-home-way': id, onclick: go }, [homeIcon(icon), h('b', { text: label }), h('span', { class: 'hq-sub', text: sub })]);
+  const lib = way('lib', 'Library', 'every page, by area' + (nSaved ? ' · ' + nSaved + ' saved' : ''), 'bank', () => setMode('lib')); lib.setAttribute('data-home-lib', '1');
   return h('div', { class: 'home-quick', 'data-home-quick': '1' }, [
-    h('button', { type: 'button', class: 'btn hq-lib', 'data-home-lib': '1', onclick: () => setMode('lib') }, ['Library', h('span', { class: 'hq-sub', text: 'every page, by area' + (nSaved ? ' · ' + nSaved + ' saved' : '') })]),
+    h('div', { class: 'hq-ways', 'data-home-ways': '3' }, [lib, way('labs', 'Labs', homeLabs().length + 1 + ' simulators and tools', 'tool', () => setMode('labs')), way('calcs', 'Calculators', window.PFT_CALC.ORDER.length + ' scores, and the unit’s sums', 'calc', () => setMode('calcs'))]),
     (window.__PCD_LINKS || {}).rounds ? h('a', { class: 'btn hq-lib hq-ext', 'data-home-rounds': '1', href: window.__PCD_LINKS.rounds, target: '_blank', rel: 'noopener noreferrer' }, ['Rounds', h('span', { class: 'hq-sub', text: 'the manual as a reference, on its own page' })]) : null,
     rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]);
 }
-/* a side as a door on the home page: what it is, then its steps as a numbered list, each area one tap away */
+/* a side as a door on the home page (v8.24): what it is, then its steps in order, each a small numbered heading over
+   rows like the library's: one row for every area, tool and group of procedures, with what is in it and how much */
+const STOP_LINE = { 'a:airway:Physiology': 'Mechanics, V/Q, gas transport, the control of breathing', interpret: 'Enter a study, get the reading', pft: 'Patterns, z-scores, volumes, DLCO, the phrasing',
+  'a:airway:Anatomy': 'Lobes to airway wall: the 3D tree, CT, nodal stations', cancer: 'Fleischner, Lung-RADS, the risk models, screening', 'a:airway:Bronchoscopy': 'Indications, preparation, lavage, biopsy, EBUS',
+  vent: 'Modes, every setting, the waveforms, a simulator', hl: 'The Campbell and Guyton diagrams on one axis', hemo: 'Filling pressures, the Swan, the numbers, shock', monitor: 'Arterial line, CVP, output monitors, capnography',
+  echo: 'The views, RUSH and lung ultrasound, the full study', ecg: 'How conduction writes the twelve leads', drips: 'Pressors, inotropes, sedation, paralysis', ecmo: 'VV and VA: the circuit, the console, the bedside check',
+  calc_acid: 'A gas worked through to its likely causes', calc: 'Every score, by organ system' };
 function homeDoor(sid) {
-  const sd = SIDES[sid], open = () => setMode('side', { side: sid });
-  const chip = (id, label, go, n) => h('button', { type: 'button', class: 'ch door-link', 'data-door-link': id, onclick: (e) => { e.stopPropagation(); go(); } }, [label, n ? h('span', { class: 'dl-n', text: String(n) }) : null]);
-  const chipsOf = (t) => {
-    if (t === 'calc') return [chip('calc_acid', 'Acid-base analyser', goLearnTopic('calc_acid')), chip('calc', 'Scores & calculators', () => setMode('learn', { topic: 'calc_start', index: true }), window.PFT_CALC.ORDER.length)];
-    const x = stopInfo(t); if (!x) return [];
-    return [chip(t.indexOf('g:') === 0 ? procHub(t.slice(2)).id : t, x.title, x.go, x.n)]; };
-  return h('article', { class: 'door ' + sid, 'data-door': sid }, [
+  const sd = SIDES[sid], open = () => setMode('side', { side: sid }), stops = sideStops(sid);
+  const iconOf = (t) => homeIcon(t === 'interpret' ? 'loop' : t.indexOf('g:') === 0 ? 'needle' : t.indexOf('a:') === 0 ? SIDE_PARTS[t].icon : ((HOME_AREAS.filter(x => x.id === t)[0] || {}).icon || 'tool'));
+  const row = (id, title, sub, n, icon, go) => h('button', { type: 'button', class: 'lib-row', 'data-door-link': id, onclick: go }, [icon, h('span', { class: 'lr-tx' }, [h('b', { text: title }), sub ? h('span', { text: sub }) : null]),
+    n != null ? h('span', { class: 'lr-n' }, ['(', h('span', { class: 'dl-n', text: String(n) }), ')']) : null, h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]);
+  const groups = sd.steps.map((st, i) => { const rows = [];
+    stops.filter(x => x.step === st).forEach(x => {
+      if (x.stop === 'calc') { rows.push(row('calc_acid', 'Acid-base analyser', STOP_LINE.calc_acid, null, homeIcon('calc'), goLearnTopic('calc_acid'))); rows.push(row('calc', 'Scores & calculators', STOP_LINE.calc, window.PFT_CALC.ORDER.length, homeIcon('calc'), () => setMode('calcs'))); return; }
+      const hb = x.stop.indexOf('g:') === 0 ? procHub(x.stop.slice(2)) : null;
+      rows.push(row(hb ? hb.id : x.stop, x.title, hb ? hb.kicker : (STOP_LINE[x.stop] || ''), x.n, iconOf(x.stop), x.go)); });
+    return rows.length ? h('section', { class: 'door-grp', 'data-door-step': st.key, 'aria-label': st.title }, [tip(h('p', { class: 'door-grp-h' }, [h('span', { class: 'ds-n', text: String(i + 1) }), h('b', { text: st.title })]), st.line, st.title), h('div', { class: 'lib-rows door-rows' }, rows)]) : null; });
+  return h('article', { class: 'door rows ' + sid, 'data-door': sid }, [
     h('div', { class: 'door-head', role: 'link', tabindex: '0', 'data-door-open': sid, 'aria-label': 'Open ' + sd.word, onclick: open, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } }, [
       homeIcon(sd.icon), h('div', { class: 'door-name' }, [h('p', { class: 'door-k', text: sd.kicker }), h('h3', { text: sd.title })]), h('span', { class: 'door-arrow', 'aria-hidden': 'true', text: '→' })]),
     h('p', { class: 'door-lead', text: sd.lead }),
-    h('ol', { class: 'door-steps' }, sd.steps.map((st, i) => h('li', { class: 'door-step', 'data-door-step': st.key }, [h('span', { class: 'ds-n', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'ds-t', text: st.title }), h('span', { class: 'ds-links' }, st.tiles.reduce((a, t) => a.concat(chipsOf(t)), []))]))),
-    h('button', { type: 'button', class: 'btn door-go', 'data-door-go': sid, text: 'Open ' + sd.word + ' →', onclick: open })]);
+    h('div', { class: 'door-grps', 'data-door-rows': String(groups.filter(Boolean).length) }, groups),
+    h('button', { type: 'button', class: 'btn door-go', 'data-door-go': sid, text: 'Open ' + sd.word + ', step by step →', onclick: open })]);
 }
 function stepHome() {
   if (ED) { stepHomeEdition(); return; }
@@ -34670,10 +34713,10 @@ function stepHome() {
     homeTile({ id: 'boards', setting: 'record', tag: 'Both sides', kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
   ]);
   const all = homeLabs(), labRow = (title, key, list) => (list.length ? h('div', { class: 'home-labrow', 'data-home-labs': key }, [h('h4', { text: title }), h('div', { class: 'home-chips' }, list.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x.id, text: x.label, onclick: goLearn(x.id) })))]) : null);
-  const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Straight to a lab or a tool' }), labRow('Pulmonary', 'pulm', all.filter(x => x.side === 'pulm')), labRow('Critical care', 'cc', all.filter(x => x.side === 'cc')), labRow('Both sides', 'both', all.filter(x => !x.side))]);
+  const labs = h('section', { class: 'home-labs home-labs-wide' }, [h('div', { class: 'lib-h' }, [h('h3', { text: 'Straight to a lab or a tool' }), h('button', { type: 'button', class: 'lnk lib-more', 'data-home-alllabs': '1', text: 'All labs →', onclick: () => setMode('labs') })]), labRow('Pulmonary', 'pulm', all.filter(x => x.side === 'pulm')), labRow('Critical care', 'cc', all.filter(x => x.side === 'cc')), labRow('Both sides', 'both', all.filter(x => !x.side))]);
   const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
-    h('li', {}, [h('b', { text: 'Two sides.' }), ' Each is a numbered path, and either is one tap away from anywhere.']),
-    h('li', {}, [h('b', { text: 'Library.' }), ' Every area and page in one list, with what you saved and read last. Search finds any page, tool or threshold.']),
+    h('li', {}, [h('b', { text: 'Two sides.' }), ' Pulmonary and critical care, each in the order the work is done.']),
+    h('li', {}, [h('b', { text: 'Library, Labs, Calculators.' }), ' Every page in one list; every simulator; every score. Search finds any page, tool or threshold.']),
     h('li', {}, [h('b', { text: 'On a page.' }), ' Headings fold. Contents lists the page and its neighbours; Find searches it.']),
     h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, doors, how, h('h3', { class: 'home-h', text: 'The record' }), homeProgress(goLearn), record, labs,
@@ -34770,10 +34813,9 @@ function stepLibrary() {
   const tools = [
     libRow({ id: 'tool:interpret', title: 'PFT interpreter', sub: 'Enter a study, get the reading', icon: homeIcon('loop'), go: () => setMode('case') }),
     libRow({ id: 'tool:bank', title: 'Case bank', sub: 'PFT cases saved on this device', n: bankCount(), icon: homeIcon('bank'), go: () => setMode('bank') }),
-    topicKnown('calc_start') ? libRow({ id: 'tool:calc', title: 'Scores and calculators', sub: 'The gas, the gradient and the scores', n: window.PFT_CALC.ORDER.length, icon: homeIcon('calc'), go: () => setMode('learn', { topic: 'calc_start', index: true }) }) : null,
+    topicKnown('calc_start') ? libRow({ id: 'tool:calc', title: 'Scores and calculators', sub: 'The gas, the gradient and the scores', n: window.PFT_CALC.ORDER.length, icon: homeIcon('calc'), go: () => setMode('calcs') }) : null,
     topicKnown('echo_log') ? libRow({ id: 'tool:log', title: 'Echo logbook', sub: 'Your case log toward the echo boards', icon: homeIcon('probe'), go: goLearnTopic('echo_log') }) : null];
-  const labFold = labs.length ? h('details', { class: 'lib-fold', 'data-lib-labs': String(labs.length) }, [h('summary', { class: 'lib-row' }, [homeIcon('tool'), h('span', { class: 'lr-tx' }, [h('b', { text: 'Labs, simulators and bedside tools' }), h('span', { text: 'Every interactive page, one tap away' })]), h('span', { class: 'lr-n', text: '(' + labs.length + ')' }), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]),
-    h('div', { class: 'home-chips lib-chips' }, labs.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-lib-lab': x.id, text: x.label, onclick: goLearnTopic(x.id) })))]) : null;
+  const labFold = labs.length ? libRow({ id: 'tool:labs', title: 'Labs, simulators and bedside tools', sub: 'Every interactive page, by area', n: labs.length + 1, icon: homeIcon('tool'), go: () => setMode('labs') }) : null;
   const total = LEARN_CATS.reduce((a, c) => a + c.groups.reduce((b, g) => b + g.ids.filter(id => c.topics[id]).length, 0), 0);
   $('main').appendChild(h('div', { class: 'home lib', 'data-lib': '1' }, [
     h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'Everything in the guide' }), h('h2', { class: 'home-word lib-word' }, ['Library', h('i', { 'aria-hidden': 'true' })]),
@@ -34805,6 +34847,64 @@ function wirePalette() {
   const saved = prefGet(PALETTE_KEY); applyPalette(typeof saved === 'string' ? saved : 'orange');
   const b = $('palette'); if (!b) return;
   b.addEventListener('click', () => { const i = PALETTES.map(p => p.id).indexOf(paletteNow()), next = PALETTES[(i + 1) % PALETTES.length]; setPalette(next.id); toast('Colours: ' + next.name.toLowerCase()); if (mode === 'lib') render(); });
+}
+
+/* ========================================================================== Labs and Calculators as places of their own (v8.24)
+   The guide's interactive pages were reachable only through their areas or a row of chips. Labs lists every simulator, model
+   and tool by area; Calculators lists every score and calculator by organ system, with the calculators that live in other
+   areas beside them. Both are rows like the library's, with a box that narrows the list as you type. */
+function libFilterBox(rootSel, placeholder, key) {
+  const icon = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); icon.appendChild(sv('circle', { cx: 10.5, cy: 10.5, r: 6.5 })); icon.appendChild(sv('path', { d: 'M15.5 15.5 21 21' }));
+  const none = h('p', { class: 'ix-none', 'data-lib-none': '1', hidden: true, text: 'Nothing matches. Try a shorter word.' });
+  const run = (v) => { const root = document.querySelector(rootSel); if (!root) return; const words = String(v || '').toLowerCase().split(/\s+/).filter(Boolean); let shown = 0;
+    root.querySelectorAll('.lib-sec').forEach(sec => { let n = 0; sec.querySelectorAll('.lib-row[data-f]').forEach(r => { const okRow = words.every(w => r.getAttribute('data-f').indexOf(w) >= 0); r.hidden = !okRow; if (okRow) n++; }); sec.hidden = !n; shown += n; });
+    none.hidden = shown > 0; root.setAttribute('data-lib-shown', String(shown)); };
+  return [h('div', { class: 'home-search lib-search' }, [icon, h('input', { type: 'search', 'data-lib-filter': key, placeholder: placeholder, autocomplete: 'off', spellcheck: 'false', 'aria-label': placeholder, oninput: (e) => run(e.target.value) })]), none];
+}
+const fRow = (o) => { const r = libRow(o); r.setAttribute('data-f', (o.title + ' ' + (o.sub || '') + ' ' + (o.words || '')).toLowerCase()); return r; };
+/* every interactive page, grouped by its area in the order of the two sides */
+function labsGroups() {
+  const al = (window.PFT_PROC || {}).alias || {}, by = {};
+  homeLabs().forEach(x => { const real = al[x.id] ? al[x.id][0] : x.id, c = learnCatOf(real), t = c.topics[real]; if (!t) return;
+    (by[c.id] = by[c.id] || []).push({ id: x.id, title: x.label, sub: al[x.id] ? 'In ' + t.title : (t.kicker || t.title) }); });
+  by.pft = by.pft || [];   // the interpreter is the lab of the function area
+  return catsOfSide('pulm').concat(catsOfSide('cc'), catsOfSide('')).filter((c, i, a) => by[c.id] && a.indexOf(c) === i).map(c => ({ cat: c, rows: by[c.id] }));
+}
+const labIds = () => { const al = (window.PFT_PROC || {}).alias || {}; return HOME_LABS.map(x => (al[x[0]] ? al[x[0]][0] : x[0])); };
+function stepLabs() {
+  const groups = labsGroups(), n = groups.reduce((a, g) => a + g.rows.length, 0) + 1;
+  const secs = groups.map(g => { const rows = g.rows.map(r => fRow({ id: 'lab:' + r.id, title: r.title, sub: r.sub, words: g.cat.title, go: goLearnTopic(r.id), cls: 'page' }));
+    if (g.cat.id === 'pft') rows.unshift(fRow({ id: 'lab:interpret', title: 'PFT interpreter', sub: 'Enter a study, get the reading in the ERS/ATS language', words: 'pft spirometry', go: () => setMode('case'), cls: 'page' }));
+    return libSection('lab:' + g.cat.id, g.cat.title, rows, h('button', { type: 'button', class: 'lnk lib-more', 'data-labs-area': g.cat.id, text: 'The area →', onclick: () => { learnTerm = ''; setMode('learn', { topic: g.cat.groups[0].ids.filter(id => g.cat.topics[id])[0], index: true }); } })); });
+  $('main').appendChild(h('div', { class: 'home lib labs', 'data-labs': String(n) }, [
+    h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'Hands on' }), h('h2', { class: 'home-word lib-word' }, ['Labs', h('i', { 'aria-hidden': 'true' })]),
+      h('p', { class: 'home-tag', text: n + ' simulators, models and bedside tools, by area. Each opens ready to use.' })].concat(libFilterBox('[data-labs]', 'Find a lab: swan, bronch, ECMO, echo', 'labs'))),
+    h('div', { class: 'lib-body' }, secs),
+    h('p', { class: 'fine home-foot', text: 'Teaching models: the directions are right, the numbers are illustrative.' })]));
+}
+/* the calculators of other areas, listed beside the scores */
+const CALC_ELSEWHERE = [['calc_acid', 'Acid-base analyser', 'A gas worked through to its likely causes'], ['drips_calc', 'Drip calculator', 'Dose to rate and back, for the unit’s infusions'], ['hemo_calc', 'Hemos calculator', 'Output, resistances, gradients, PAPi, power'],
+  ['ecmo_check', 'ECMO bedside check', 'The circuit’s numbers read back, with what to look at'], ['rsi_preox', 'Safe apnoea time', 'How long the saturation holds after induction'], ['rsi_buddy', 'Intubation buddy', 'Drug doses and the plan for one patient'],
+  ['echo_valves', 'Valve calculators', 'Areas, gradients and regurgitant volumes'], ['echo_diastology', 'Diastology', 'Filling pressure from the Doppler'], ['nodules', 'Nodule advisor', 'Risk and the interval to the next scan']];
+function stepCalcs() {
+  const cat = LEARN_CATS.filter(c => c.id === 'calc')[0], al = (window.PFT_PROC || {}).alias || {}, known = (id) => topicKnown(al[id] ? al[id][0] : id);
+  const bed = CALC_ELSEWHERE.filter(x => known(x[0])).map(x => fRow({ id: 'calc:' + x[0], title: x[1], sub: x[2], go: goLearnTopic(x[0]), cls: 'page' }));
+  bed.push(fRow({ id: 'calc:interpret', title: 'PFT interpreter', sub: 'A study in, the reading out', words: 'spirometry lung function', go: () => setMode('case'), cls: 'page' }));
+  const groups = cat ? cat.groups.filter(g => g.title !== 'Start' && g.title !== 'Acid-base') : [], n = groups.reduce((a, g) => a + g.ids.filter(id => cat.topics[id]).length, 0);
+  const secs = groups.map(g => libSection('calc:' + g.title, g.title, g.ids.filter(id => cat.topics[id]).map(id => { const t = cat.topics[id]; return fRow({ id: 'calc:' + id, title: t.title, sub: t.kicker || '', words: (t.short || '') + ' ' + g.title, go: goLearnTopic(id), cls: 'page' }); })));
+  $('main').appendChild(h('div', { class: 'home lib calcs', 'data-calcs': String(n) }, [
+    h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'The numbers' }), h('h2', { class: 'home-word lib-word' }, ['Calculators', h('i', { 'aria-hidden': 'true' })]),
+      h('p', { class: 'home-tag', text: n + ' scores by organ system, and the calculators of the unit. Each shows its working and its sources.' })].concat(libFilterBox('[data-calcs]', 'Find a calculator: MELD, Wells, anion gap', 'calcs'))),
+    h('div', { class: 'lib-body' }, [libSection('calc:bedside', 'At the bedside', bed)].concat(secs)),
+    h('p', { class: 'fine home-foot', text: 'A calculator supports a decision; it does not make one. Check the inputs and the units.' })]));
+}
+/* which of the phone's tabs a place belongs to */
+function tabNow() {
+  if (mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs') return mode;
+  if (mode === 'side') return 'home';   // the two sides are the doors of the home page
+  if (mode === 'case' || mode === 'bank') return 'labs';
+  if (mode === 'learn') { if (learnCatOf(learnTopic).id === 'calc') return 'calcs'; return !learnIndex && labIds().indexOf(learnTopic) >= 0 ? 'labs' : 'lib'; }
+  return 'lib';
 }
 
 /* ========================================================================== Reading a page (v8.22)
@@ -35018,7 +35118,7 @@ function applyEdition() {
     evFill(views, [h('button', { type: 'button', class: 'vw', 'data-view': 'home', 'aria-current': 'page', text: 'Home' })].concat(steps.map(st => h('button', { type: 'button', class: 'vw', 'data-view': 'ed:' + st.key, text: st.tab || st.title })))); }
   const bar = document.getElementById('tabbar');
   if (bar) { bar.setAttribute('aria-label', 'The parts of this edition'); const back = bar.querySelector('[data-nav-back]');
-    bar.querySelectorAll('.tb[data-tab="pulm"], .tb[data-tab="cc"], .tb[data-tab="lib"]').forEach(x => x.remove());
+    bar.querySelectorAll('.tb[data-tab="lib"], .tb[data-tab="labs"], .tb[data-tab="calcs"]').forEach(x => x.remove());
     steps.forEach(st => { const svg = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); svg.appendChild(sv('path', { d: ED_TAB_ICON[st.key] || ED_TAB_ICON.anatomy }));
       bar.insertBefore(h('button', { type: 'button', class: 'tb', 'data-tab': 'ed:' + st.key }, [svg, h('span', { text: st.tab || st.title })]), back); }); }
   return true;

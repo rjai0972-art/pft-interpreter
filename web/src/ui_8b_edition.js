@@ -66,7 +66,7 @@ function applyEdition() {
     evFill(views, [h('button', { type: 'button', class: 'vw', 'data-view': 'home', 'aria-current': 'page', text: 'Home' })].concat(steps.map(st => h('button', { type: 'button', class: 'vw', 'data-view': 'ed:' + st.key, text: st.tab || st.title })))); }
   const bar = document.getElementById('tabbar');
   if (bar) { bar.setAttribute('aria-label', 'The parts of this edition'); const back = bar.querySelector('[data-nav-back]');
-    bar.querySelectorAll('.tb[data-tab="pulm"], .tb[data-tab="cc"], .tb[data-tab="lib"]').forEach(x => x.remove());
+    bar.querySelectorAll('.tb[data-tab="lib"], .tb[data-tab="labs"], .tb[data-tab="calcs"]').forEach(x => x.remove());
     steps.forEach(st => { const svg = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); svg.appendChild(sv('path', { d: ED_TAB_ICON[st.key] || ED_TAB_ICON.anatomy }));
       bar.insertBefore(h('button', { type: 'button', class: 'tb', 'data-tab': 'ed:' + st.key }, [svg, h('span', { text: st.tab || st.title })]), back); }); }
   return true;

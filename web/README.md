@@ -987,3 +987,20 @@ animation no longer reads a frame before the screen's clock starts. vent.js: the
 Reader: on screens of 900 px and wider, Contents and Find sit at the head of the side rail (`.pg-rail`) and nothing floats;
 below that the floating button shows only while the page's own tools are off screen (`html[data-pg-top]`).
 Tests: `tests/e2e26.js` (40); e2e25 is 71.
+
+v8.24, the home page in rows; Labs and Calculators as places; the phone's tabs.
+Modes gain `labs` and `calcs` (`render`, `navTitle`, `sideNow` null). Both pages live in ui_8c_library.js: `stepLabs`
+(`.labs[data-labs=<n>]`, sections `lab:<area>` from `labsGroups()`, which reads `homeLabs()` and resolves aliases; rows
+`[data-lib-row="lab:<id>"]`, plus `lab:interpret`; `[data-labs-area]` opens the area) and `stepCalcs` (`.calcs[data-calcs=<n>]`,
+section `calc:bedside` from `CALC_ELSEWHERE` plus the interpreter, then one section per group of the calc area; rows
+`[data-lib-row="calc:<id>"]`). `fRow` adds `data-f` (the words a row answers to) and `libFilterBox(root, placeholder, key)`
+gives `[data-lib-filter=<key>]`, which hides rows and empty sections and shows `[data-lib-none]`.
+Home (ui_8_home.js): `homeQuick` is three tiles (`[data-home-ways] [data-home-way="lib|labs|calcs"]`; the library one keeps
+`data-home-lib`). `homeDoor` builds `.door.rows`: `.door-grps` of `section.door-grp[data-door-step]` (heading `.door-grp-h`
+with `.ds-n` and the step's name) over `.lib-rows.door-rows` of `button.lib-row[data-door-link]`; the count is `.lr-n > .dl-n`;
+sub-lines come from `STOP_LINE` or the procedure hub's kicker. The Numbers step is two rows: `calc_acid` and `calc` (opens
+`calcs`). The chips of labs stay on screens of 760 px and wider (`.home-labs-wide`, with `[data-home-alllabs]`).
+Header views: home, pulm, cc, lib, labs, calcs. Phone tabs: home, lib, labs, calcs, back; `tabNow()` decides which is lit
+(side → home; a calc-area page → calcs; a page in `HOME_LABS`, the interpreter and the case bank → labs; otherwise lib).
+The library's tools section links to both (`tool:labs`, `tool:calc`). An edition has neither.
+Tests: `tests/e2e27.js` (73); e2e15, e2e21, e2e23, e2e25 and e2e2 follow the new tabs.

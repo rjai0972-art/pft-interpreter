@@ -44,8 +44,9 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   ok(await D.topic() === 'ecmo_vv', 'a hit opens its page');
   await D.click('#find');
   ok(await D.mode() === 'lib' && await page.evaluate(() => document.activeElement && document.activeElement.id) === 'lib-search', 'the magnifier in the header opens the library with the search ready');
-  await D.click('[data-lib-labs] > summary');
-  ok(await D.count('[data-lib-labs][open] [data-lib-lab]') >= 30 && await D.count('[data-lib-lab="ecmo_check"]') === 1, 'labs and tools unfold to every interactive page');
+  await D.click('[data-lib-row="tool:labs"]');
+  ok(await D.mode() === 'labs' && await D.count('[data-lib-row^="lab:"]') >= 30 && await D.count('[data-lib-row="lab:ecmo_check"]') === 1, 'the labs row opens the Labs section: every interactive page (v8.24)');
+  await D.set('lib');
   await D.click('[data-lib-row="tool:interpret"]'); ok(await D.mode() === 'case', 'the interpreter is a row too');
 
   /* ---------------------------------------------------------------- desktop: a page that folds */
@@ -126,7 +127,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
 
   /* ---------------------------------------------------------------- a phone */
   const P = await open(U('PulmCritDaddy_standalone.html'), 390, 800), pp = P.pg;
-  ok((await pp.$$eval('#tabbar .tb', a => a.map(b => b.getAttribute('data-tab')).join())) === 'home,pulm,cc,lib,back' && await pp.$$eval('#tabbar .tb', a => { const r = a.map(b => b.getBoundingClientRect()); return r.every(x => Math.abs(x.top - r[0].top) < 1 && x.width > 50) && a.every(b => b.scrollWidth <= b.clientWidth + 1); }), 'phone: five tabs on one line, none clipped');
+  ok((await pp.$$eval('#tabbar .tb', a => a.map(b => b.getAttribute('data-tab')).join())) === 'home,lib,labs,calcs,back' && await pp.$$eval('#tabbar .tb', a => { const r = a.map(b => b.getBoundingClientRect()); return r.every(x => Math.abs(x.top - r[0].top) < 1 && x.width > 50) && a.every(b => b.scrollWidth <= b.clientWidth + 1); }), 'phone: five tabs on one line, none clipped');
   await pp.tap('.tb[data-tab="lib"]'); await pp.waitForTimeout(200);
   ok(await P.mode() === 'lib' && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'lib' && await P.over() <= 0 && await pp.$$eval('.lib-row', a => a.every(r => r.getBoundingClientRect().height >= 44 && r.getBoundingClientRect().right <= window.innerWidth)) && await pp.$$eval('[data-lib-row^="area:"]', a => a.every(r => { const n = r.querySelector('.lr-n').getBoundingClientRect(), g = r.querySelector('.lr-go').getBoundingClientRect(); return n.right <= g.left + 1; })), 'phone: the Library tab; rows are full targets, inside the screen, count and chevron side by side');
   await pp.tap('[data-lib-row="area:vent"]'); await pp.waitForTimeout(200); ok((await P.topic()).indexOf('index:vent') === 0, 'phone: an area row opens its list');

@@ -32,7 +32,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await home();
   const rec = await boxes('[data-home-record] > [data-home-tile]');
   ok(rec.length === 3 && rows(rec).length === 1 && even(rec, 1), 'the record row: three even tiles');
-  ok(await page.evaluate(() => document.documentElement.scrollHeight) < 1750, 'the whole home page is under a screen and three quarters (' + await page.evaluate(() => document.documentElement.scrollHeight) + ' px)');
+  ok(await page.evaluate(() => document.documentElement.scrollHeight) < 2700, 'the home page, now two doors of rows (v8.24), is under three screens (' + await page.evaluate(() => document.documentElement.scrollHeight) + ' px)');
   await side('cc');
   const tiles = await boxes('[data-home-grid] > [data-home-tile].learn');
   const tr = rows(tiles);

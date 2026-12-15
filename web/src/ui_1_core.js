@@ -159,7 +159,8 @@ function sync() {
 function renderViews() {
   const sn = sideNow(), es = ED && mode === 'learn' && !learnIndex ? edStepOf(learnTopic) : null, on = (v) => v === mode || (!!sn && v === sn) || (!!es && v === 'ed:' + es.key);   // the header marks the side (in an edition, the part) a page is on; the tool bar marks the page
   document.querySelectorAll('.vw').forEach(b => { if (on(b.getAttribute('data-view'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  document.querySelectorAll('.tb').forEach(b => { if (on(b.getAttribute('data-tab'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const tn = ED ? null : tabNow();   // the phone's tabs are places (home, library, labs, calculators): a page lights the one it belongs to
+  document.querySelectorAll('.tb').forEach(b => { const t = b.getAttribute('data-tab'); if (ED ? on(t) : t === tn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.documentElement.setAttribute('data-mode', mode); document.documentElement.setAttribute('data-side', sn || '');
   const n = $('bank-n'); if (n) { const c = bankCount(); n.textContent = c ? String(c) : ''; n.hidden = !c; }
 }
@@ -1223,7 +1224,7 @@ function navHere() {
   e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
 }
 function navTitle(e) {
-  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library';
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators';
   const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
 }
 function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
@@ -1331,6 +1332,8 @@ function render() {
   if (mode === 'home') { lastSide = null; stepHome(); }
   else if (mode === 'side') stepSide();
   else if (mode === 'lib') stepLibrary();
+  else if (mode === 'labs') stepLabs();
+  else if (mode === 'calcs') stepCalcs();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
