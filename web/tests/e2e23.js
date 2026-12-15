@@ -38,7 +38,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
 
   // ================================================================ the same pages, words and figures as the full guide
   const F = await open(FULL), full = F.pg, FD = F.D;
-  ok(await FD.attr('html', 'data-edition') === null && await full.title() === 'PulmCrit Daddy' && (await full.$$eval('header.top .vw', a => a.map(b => b.getAttribute('data-view')).join())) === 'home,pulm,cc' && await FD.count('[data-home-sides] [data-door]') === 2 && await full.evaluate(() => window.__pft.edition) === null, 'the full guide is untouched: no edition, two sides');
+  ok(await FD.attr('html', 'data-edition') === null && await full.title() === 'PulmCrit Daddy' && (await full.$$eval('header.top .vw', a => a.map(b => b.getAttribute('data-view')).join())) === 'home,pulm,cc,lib' && await FD.count('[data-home-sides] [data-door]') === 2 && await full.evaluate(() => window.__pft.edition) === null, 'the full guide is untouched: no edition, two sides');
   let same = 0, figs = 0; const diff = [];
   for (const id of IDS) { await D.go(id); await FD.go(id); const a = await D.body(), b = await FD.body();
     if (id === 'heartlung') { const num = (t) => t.replace(/[-−]?\d+(\.\d+)?/g, '#'); a.text = num(a.text); b.text = num(b.text); }   // its lab is breathing: the readouts move, the words do not

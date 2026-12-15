@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.21)
+## How the reading is built (version 8.22)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -748,3 +748,13 @@ means and the first move; a selector for Cardiohelp, Rotaflow, CentriMag, Novalu
 each console's own labels on the values and shows which it measures itself, and six scenarios move the numbers. **Labs
 to trend**: nineteen labs as cards (why each is sent, its range, what confounds it, what to consider when it rises or
 falls, what then) and a table of patterns that point at the pump head, the membrane, DIC, HIT or the patient.
+
+Version 8.22 is about finding things. A **Library** (in the header, and a tab on a phone) lists everything in one place:
+a search box, the pages you saved, the pages you read last, then every area as a row with its number of pages, by side,
+and the tools. An area row opens the area's list and a row there opens the page, the same three levels every time. On a
+page, **every heading folds**, and a row of tools under the title gives Back and Forward, **Contents** (the page's
+headings and the other pages of its area, also on a button that floats in reach), **Find** on the page, **Fold all** (the
+choice is remembered, so pages can open as a list of headings) and **Save**. Saved and recent pages are kept on the device
+only. A second set of **colours** (blue, with a green and a yellow, on cool greys) sits beside the burnt orange one, each
+in light and dark; the two-dot button in the header switches, and the Library has the same choice under Appearance.
+

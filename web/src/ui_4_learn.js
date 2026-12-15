@@ -235,5 +235,6 @@ function stepLearn() {
     flowBar
   ]);
   annotateTerms(article, cat.id); compactCaptions(article);
-  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catCtl, toggle]), nav]), article]));
+  readerSetup(article, learnTopic);   // v8.22: headings fold, and the page gets its tools
+  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catCtl, toggle]), nav]), article, readerFab()]));
 }

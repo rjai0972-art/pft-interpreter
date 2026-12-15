@@ -5,6 +5,7 @@ const LAST_KEY = 'pft.last.v1';
 function lastVisited() { try { const v = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); return v && v.topic ? v : null; } catch (e) { return null; } }
 function rememberVisit(topic) {
   try { const cat = learnCatOf(topic); const t = cat.topics[topic]; if (t) localStorage.setItem(LAST_KEY, JSON.stringify({ topic: topic, title: t.title, cat: cat.title })); } catch (e) { /* storage is a convenience */ }
+  noteRecent(topic);
 }
 /* the featured links of each area: topic ids (missing ones are skipped) */
 const HOME_AREAS = [
@@ -107,7 +108,7 @@ function catsOfSide(sid) {
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
-function sideNow() { return mode === 'home' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
+function sideNow() { return mode === 'home' || mode === 'lib' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
 /* a side as a walk: every tile in order, with where it leads */
 function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { const x = stopInfo(t); if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
 function stopInfo(t) {
@@ -175,6 +176,14 @@ function homeSearchBox(goLearn) {
     } })]);
   return [search, results];
 }
+/* v8.22: under the search, the way into the library and the last few pages read */
+function homeQuick(goLearn) {
+  const rec = recentList().filter(id => { const l = lastVisited(); return !l || l.topic !== id; }).slice(0, 4), nSaved = savedList().length;
+  return h('div', { class: 'home-quick', 'data-home-quick': '1' }, [
+    h('button', { type: 'button', class: 'btn hq-lib', 'data-home-lib': '1', onclick: () => setMode('lib') }, ['Library', h('span', { class: 'hq-sub', text: 'every page, by area' + (nSaved ? ' · ' + nSaved + ' saved' : '') })]),
+    (window.__PCD_LINKS || {}).rounds ? h('a', { class: 'btn hq-lib hq-ext', 'data-home-rounds': '1', href: window.__PCD_LINKS.rounds, target: '_blank', rel: 'noopener noreferrer' }, ['Rounds', h('span', { class: 'hq-sub', text: 'the manual as a reference, on its own page' })]) : null,
+    rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]);
+}
 /* a side as a door on the home page: what it is, then its steps as a numbered list, each area one tap away */
 function homeDoor(sid) {
   const sd = SIDES[sid], open = () => setMode('side', { side: sid });
@@ -203,7 +212,8 @@ function stepHome() {
     h('p', { class: 'home-tag', text: 'An approach to pulmonary and critical care medicine.' }),
     lead, more
   ].concat(homeSearchBox(goLearn), [
-    lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null]));
+    lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null,
+    homeQuick(goLearn)]));
   const doors = h('section', { class: 'home-sides', 'data-home-sides': '1', 'aria-label': 'The two sides' }, SIDE_ORDER.map(homeDoor));
   const record = h('section', { class: 'home-record', 'data-home-record': '1', 'aria-label': 'Keeping the record' }, [
     homeTile({ id: 'bank', setting: 'record', tag: 'Pulmonary', kind: 'tool', icon: 'bank', title: 'Case bank', badge: bankCount() ? bankCount() + ' saved' : 'empty', sub: 'PFT cases saved on this computer with their readings, review notes and ratings. Export a backup before moving machines.', go: () => setMode('bank'), links: [] }),
@@ -214,7 +224,8 @@ function stepHome() {
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Straight to a lab or a tool' }), labRow('Pulmonary', 'pulm', all.filter(x => x.side === 'pulm')), labRow('Critical care', 'cc', all.filter(x => x.side === 'cc')), labRow('Both sides', 'both', all.filter(x => !x.side))]);
   const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
     h('li', {}, [h('b', { text: 'Two sides.' }), ' Each is a numbered path, and either is one tap away from anywhere.']),
-    h('li', {}, [h('b', { text: 'Search.' }), ' It finds any page, tool or threshold on both sides.']),
+    h('li', {}, [h('b', { text: 'Library.' }), ' Every area and page in one list, with what you saved and read last. Search finds any page, tool or threshold.']),
+    h('li', {}, [h('b', { text: 'On a page.' }), ' Headings fold. Contents lists the page and its neighbours; Find searches it.']),
     h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, doors, how, h('h3', { class: 'home-h', text: 'The record' }), homeProgress(goLearn), record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));

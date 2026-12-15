@@ -143,7 +143,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.click('.learn-body > details.edu-fold >> nth=0 >> summary'); await page.click('.learn-body > details.edu-fold >> nth=1 >> summary'); await page.waitForTimeout(100);
   ok(await page.locator('.learn-body > details.edu-fold >> nth=0 >> tbody tr').count() === 14 && /25\.1 ± 2\.8 mm/.test(await txt('.learn-body > details.edu-fold >> nth=0')) && await page.locator('.learn-body > details.edu-fold >> nth=1 >> tbody tr').count() === 4 && /17 cm/.test(await txt('.learn-body > details.edu-fold >> nth=1')), 'the dimensions the model is built from, and its depths beside the published ones');
   const keys1 = await page.evaluate(() => { try { return Object.keys(localStorage); } catch (e) { return []; } });
-  ok(keys1.filter(k => keys0.indexOf(k) < 0).every(k => k === 'pft.last.v1'), 'nothing about the float is stored');
+  ok(keys1.filter(k => keys0.indexOf(k) < 0).every(k => k === 'pft.last.v1' || k === 'pft.recent.v1'), 'nothing about the float is stored: only which pages were open last');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ' — ' + errs.slice(0, 2).join(' | ') : ''));
 
   // ================================================================ phone width

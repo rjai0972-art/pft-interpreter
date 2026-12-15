@@ -3484,6 +3484,112 @@ summary.ecx-fh::after { content: ''; position: absolute; right: 14px; top: 17px;
 .learn-body .ecx-info p.ecx-on, .ecx-on { margin: 0; padding: 8px 11px; border-radius: 9px; background: var(--bg); font-size: 13.5px; line-height: 1.45; color: var(--ink); }
 @media print { .ecx-check .ck-acts, .ecx-labs .ck-acts { display: none; } .ecx-lab:not([open]) > .ecx-lb { display: grid; } }
 
+/* ------------------------------------------------------------------ v8.22: a library, pages that fold, and a second set of colours */
+/* a second palette: blues with a green and a yellow beside them, on cool greys. The orange one stays the default. */
+:root { --brand-2: var(--brand); --brand-2-ink: var(--brand-ink); --brand-3: var(--brand); --hit: #FFE08A; --hit-ink: #2B2410; }
+:root[data-palette="blue"] {
+  --bg: #F3F6F8; --surface: #FFFFFF; --surface-2: #E6ECF0; --ink: #2E3436; --ink-2: #4A5053; --muted: #6C7477; --line: #D8E0E5; --line-strong: #B7C3CB;
+  --accent: #0E4D8F; --accent-ink: #FFFFFF; --accent-soft: #E4ECF2; --tint-a: #DCE9F4; --tint-b: #E1F0DC; --brand: #0E4D8F; --brand-ink: #FFFFFF;
+  --brand-2: #57B147; --brand-2-ink: #06260A; --brand-3: #FFC939; --hit: #FFC939; --hit-ink: #2E3436; --chart-1: #5E97C9;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="blue"]:not([data-theme="light"]) {
+    --bg: #1B2226; --surface: #262E33; --surface-2: #323C42; --ink: #F1F4F6; --ink-2: #CBD3D8; --muted: #98A4AB; --line: #38434A; --line-strong: #51606A;
+    --accent: #8DBCE6; --accent-ink: #10212F; --accent-soft: #2F3B43; --tint-a: #2A3A47; --tint-b: #2B3A2C; --brand: #1F6AA8; --brand-ink: #FFFFFF;
+    --brand-2: #57B147; --brand-2-ink: #06260A; --brand-3: #FFC939; --hit: #FFC939; --hit-ink: #1B2226; --chart-1: #8DBCE6;
+  }
+}
+:root[data-palette="blue"][data-theme="dark"] {
+  --bg: #1B2226; --surface: #262E33; --surface-2: #323C42; --ink: #F1F4F6; --ink-2: #CBD3D8; --muted: #98A4AB; --line: #38434A; --line-strong: #51606A;
+  --accent: #8DBCE6; --accent-ink: #10212F; --accent-soft: #2F3B43; --tint-a: #2A3A47; --tint-b: #2B3A2C; --brand: #1F6AA8; --brand-ink: #FFFFFF;
+  --brand-2: #57B147; --brand-2-ink: #06260A; --brand-3: #FFC939; --hit: #FFC939; --hit-ink: #1B2226; --chart-1: #8DBCE6;
+}
+/* where the second and third colours show: the dot after the name, and the critical care side's numbers */
+:root[data-palette="blue"] .home-word i { background: var(--brand-3); } :root[data-palette="blue"] .lib-word i { background: var(--brand-2); }
+:root[data-palette="blue"] .door.cc { border-top-color: var(--brand-2); }
+:root[data-palette="blue"] .door.cc .ds-n, :root[data-palette="blue"] .side.cc .ss-n, :root[data-palette="blue"] .side.cc .sj-n { background: var(--brand-2); color: var(--brand-2-ink); }
+#palette svg { width: 22px; height: 22px; } #palette .pal-a { fill: var(--brand); stroke: var(--surface); stroke-width: 1.5; } #palette .pal-b { fill: var(--brand-2); stroke: var(--surface); stroke-width: 1.5; }
+:root:not([data-palette]) #palette .pal-b { fill: var(--ink); }
+
+/* the phone's tabs are five now */
+@media (max-width: 759px) { .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tb { font-size: 10.5px; padding-left: 0; padding-right: 0; white-space: nowrap; } }
+
+/* ---- the library ---- */
+.lib { gap: 16px; }
+.lib-top { gap: 10px; }
+.lib-body { display: grid; gap: 20px; min-width: 0; }
+.lib.searching .lib-body, .lib.searching .home-continue { display: none; }
+.lib-sec { display: grid; gap: 8px; min-width: 0; }
+.lib-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px; min-width: 0; }
+.lib-h h3 { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lib-more { font-size: 13px; white-space: nowrap; }
+.lib-rows { display: grid; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; min-width: 0; }
+.lib-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; min-width: 0; }
+.lib-rows > .lib-row:last-child, .lib-rows > .lib-fold:last-child > summary.lib-row { border-bottom: 0; }
+.lib-row:hover, .lib-row:focus-visible { background: var(--surface-2); }
+.lib-row .ht-icon { display: block; width: 40px; height: 30px; grid-column: 1; } .lib-row .lr-tx { grid-column: 2; } .lib-row .lr-n { grid-column: 3; } .lib-row .lr-go { grid-column: 4; }
+.lib-row.page { min-height: 50px; } .lib-row.page .lr-tx { grid-column: 1 / span 3; }
+@media (max-width: 759px) { .lib-row { gap: 10px; padding: 9px 12px; } .lib-row .ht-icon { width: 34px; height: 26px; } }
+.lr-tx { display: grid; gap: 1px; min-width: 0; } .lr-tx b { font-size: 15.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; } .lr-tx span { font-size: 12.5px; color: var(--muted); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lr-n { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .lr-go { font-size: 20px; line-height: 1; color: var(--muted); }
+.lib-fold > summary { list-style: none; } .lib-fold > summary::-webkit-details-marker { display: none; } .lib-fold[open] > summary .lr-go { transform: rotate(90deg); } .lib-fold[open] > summary.lib-row { border-bottom: 1px solid var(--line); }
+.lib-chips { padding: 12px 14px 14px; }
+.lib-empty .fine { margin: 0; padding: 0 4px; }
+.look-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 0 4px; min-width: 0; }
+.look-seg { flex-wrap: wrap; } .look-ch { display: inline-flex; align-items: center; gap: 7px; } .look-ch[aria-checked="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.look-sw { display: inline-flex; } .look-sw i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--surface); margin-left: -4px; } .look-sw i:first-child { margin-left: 0; }
+/* home: the way in to the library */
+.home-quick { display: grid; gap: 10px; min-width: 0; }
+.hq-lib { display: flex; align-items: baseline; justify-content: flex-start; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 14px; font-size: 15.5px; font-weight: 650; text-align: left; }
+.hq-lib::after { content: '›'; margin-left: auto; font-size: 20px; line-height: 1; color: var(--muted); }
+.hq-ext { text-decoration: none; color: var(--ink); } .hq-ext::after { content: '↗'; font-size: 15px; }
+.hq-sub { font-size: 12.5px; font-weight: 400; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hq-recent { display: grid; gap: 5px; min-width: 0; }
+
+/* ---- a page: headings that fold, its tools, the contents, find ---- */
+.pg-folded { display: none !important; }
+.learn-body > h3.pg-h { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 9px 0 8px; margin-bottom: 0; border-top: 1px solid var(--line); scroll-margin-top: 70px; -webkit-tap-highlight-color: transparent; }
+.learn-body > h3.pg-h[data-pg-open="0"] { color: var(--ink-2); }
+.pg-chev { flex: none; margin-left: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; position: relative; cursor: pointer; }
+.pg-chev::before { content: ''; position: absolute; left: 10px; top: 9px; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 0.15s; }
+.pg-chev[aria-expanded="false"]::before { transform: rotate(-45deg); top: 11px; left: 8px; }
+.pg-chev:hover, .pg-chev:focus-visible { background: var(--surface-2); }
+.pg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.pg-hist { display: inline-flex; gap: 2px; margin-right: 2px; }
+.pg-b { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 550; line-height: 1.2; cursor: pointer; }
+.pg-b { min-height: 34px; } .pg-hist { align-items: stretch; }
+.pg-b svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.pg-b.ico { padding: 6px 8px; } .pg-b.ico span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pg-b:hover { background: var(--surface-2); } .pg-b:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 480px) { .pg-tools { gap: 5px; flex-wrap: nowrap; } .pg-b[data-pg="fwd"] { display: none; } .pg-b { padding: 7px 10px; } .pg-b[data-pg="fold"], .pg-b[data-pg="save"] { padding: 7px 9px; } .pg-b[data-pg="fold"] span, .pg-b[data-pg="save"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .pg-b[data-pg="save"] { margin-left: auto; } }
+.pg-b[data-pg="save"][aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); } .pg-b[data-pg="save"][aria-pressed="true"] svg { fill: currentColor; }
+.pg-fab { position: fixed; right: 18px; bottom: 22px; z-index: 38; display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); cursor: pointer; }
+.pg-fab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (max-width: 759px) { .pg-fab { right: 14px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; padding: 0; justify-content: center; } .pg-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+:root[data-pg-sheet] .pg-fab, :root[data-pg-find] .pg-fab { display: none; }
+.pg-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(15, 20, 24, 0.42); display: flex; justify-content: flex-end; }
+.pg-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(380px, 100%); height: 100%; background: var(--surface); color: var(--ink); border-left: 1px solid var(--line-strong); box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2); outline: 0; }
+@media (max-width: 759px) { .pg-sheet { align-items: flex-end; } .pg-panel { width: 100%; height: auto; max-height: min(82vh, 100% - 40px); border-left: 0; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); } }
+.pg-sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 12px 10px 18px; border-bottom: 1px solid var(--line); }
+.pg-sh-head .kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); } .pg-sh-t { display: block; font-size: 16px; line-height: 1.3; }
+.pg-sh-body { overflow-y: auto; padding: 10px 12px 18px; display: grid; gap: 14px; align-content: start; overscroll-behavior: contain; }
+.pg-sh-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 6px 2px; } .pg-sh-h h3 { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); } .pg-sh-acts { display: inline-flex; gap: 12px; font-size: 13px; }
+.pg-ol, .pg-grp ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.pg-grp h4 { margin: 8px 6px 2px; font-size: 12.5px; font-weight: 650; color: var(--ink-2); }
+.pg-li { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 9px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; line-height: 1.35; text-align: left; cursor: pointer; }
+.pg-li:hover, .pg-li:focus-visible { background: var(--surface-2); } .pg-li[aria-current="true"] { color: var(--accent); font-weight: 650; }
+.pg-li-n { flex: none; width: 20px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.pg-sh-lib { justify-self: start; margin-left: 6px; }
+.pg-find { position: fixed; z-index: 58; right: 18px; bottom: 22px; display: flex; align-items: center; gap: 4px; width: min(420px, calc(100% - 36px)); padding: 5px 6px 5px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22); }
+@media (max-width: 759px) { .pg-find { left: 12px; right: 12px; width: auto; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); } }
+.pg-find > svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; flex: none; }
+.pg-find-in { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; outline: 0; padding: 6px 4px; }
+.pg-find-n { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pg-find .icon-btn { width: 34px; height: 34px; font-size: 14px; } .pg-find .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+mark.pg-hit { background: color-mix(in srgb, var(--hit) 55%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+mark.pg-hit.cur { background: var(--hit); color: var(--hit-ink); outline: 2px solid var(--accent); outline-offset: 1px; }
+@media print { .pg-tools, .pg-fab, .pg-sheet, .pg-find, .pg-chev { display: none !important; } .pg-folded { display: revert !important; } }
+
 </style>
 </head>
 <body>
@@ -3504,8 +3610,10 @@ summary.ecx-fh::after { content: ''; position: absolute; right: 14px; top: 17px;
         <button type="button" class="vw" data-view="home" aria-current="page">Home</button>
         <button type="button" class="vw" data-view="pulm">Pulmonary</button>
         <button type="button" class="vw" data-view="cc">Critical care</button>
+        <button type="button" class="vw" data-view="lib">Library</button>
       </nav>
       <button type="button" class="icon-btn" id="find" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+      <button type="button" class="icon-btn" id="palette" aria-label="Change the colours" title="Change the colours"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="pal-a" cx="9" cy="9" r="5.5"/><circle class="pal-b" cx="15.5" cy="14.5" r="5.5"/></svg></button>
       <button type="button" class="btn sm quiet" id="theme" aria-pressed="false" title="Switch between the light and dark interface">Dark theme</button>
       <button type="button" class="btn sm" id="new-case">New case</button>
     </div>
@@ -3518,6 +3626,7 @@ summary.ecx-fh::after { content: ''; position: absolute; right: 14px; top: 17px;
     <button type="button" class="tb" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
     <button type="button" class="tb" data-tab="pulm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v8M12 11l-2.5 2M12 11l2.5 2M9.5 8.5C6.5 9 4.5 13 4.5 17.5 4.5 19 5.3 20 6.5 20h2c1.3 0 2-.8 2-2V9.5c0-.6-.4-1-1-1zM14.5 8.5c3 .5 5 4.5 5 9 0 1.5-.8 2.5-2 2.5h-2c-1.3 0-2-.8-2-2V9.5c0-.6.4-1 1-1z"/></svg><span>Pulmonary</span></button>
     <button type="button" class="tb" data-tab="cc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M6 12h3l1.5-3.5 2.5 6 1.5-2.5H18M9 21h6"/></svg><span>Critical care</span></button>
+    <button type="button" class="tb" data-tab="lib"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM14.2 6.2l3.8-1 3.6 13.6-3.8 1z"/></svg><span>Library</span></button>
     <button type="button" class="tb" data-tab="back" data-nav-back disabled aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Back</span></button>
   </nav>
 </div>
@@ -7911,7 +8020,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.21.0',
+  version: '8.22.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -23495,7 +23604,7 @@ function navHere() {
   e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
 }
 function navTitle(e) {
-  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank';
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library';
   const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
 }
 function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
@@ -23528,6 +23637,7 @@ function navPaint() {
   const prev = NAV.stack[NAV.idx - 1], label = prev ? 'Back to ' + navTitle(prev) : 'Back';
   document.querySelectorAll('[data-nav-back]').forEach(b => { b.disabled = !prev; b.setAttribute('aria-label', label); b.title = label; });
   document.documentElement.setAttribute('data-can-back', String(!!prev));
+  if (typeof pgPaint === 'function' && PG.art) pgPaint();
 }
 /* a swipe to the right goes back. Not from inside anything that scrolls or drags sideways, and not from the very edge of the
    screen, which belongs to the browser's own gesture. */
@@ -23596,10 +23706,12 @@ function render() {
   closePop();
   widgets = [];
   NAV.y0 = window.scrollY;   // where the page being replaced was scrolled to
+  readerLeave();
   const main = $('main'); main.textContent = '';
   if (ED && mode !== 'learn') mode = 'home';   // an edition has a front page and its pages, nothing else
   if (mode === 'home') { lastSide = null; stepHome(); }
   else if (mode === 'side') stepSide();
+  else if (mode === 'lib') stepLibrary();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
@@ -23643,8 +23755,9 @@ function wireHeader() {
   document.querySelectorAll('header.top .vw').forEach(v => v.addEventListener('click', () => openView(v.getAttribute('data-view'))));
   document.querySelectorAll('.tb[data-tab]').forEach(t => { if (!t.hasAttribute('data-nav-back')) t.addEventListener('click', () => openView(t.getAttribute('data-tab'))); });
   wireNav();
-  const find = $('find'); if (find) find.addEventListener('click', () => { if (mode !== 'home') setMode('home'); const q = $('home-search'); if (q) { q.focus(); q.select(); } });
-  wireTheme();
+  /* the magnifier opens the library with its search ready (an edition has no library: its front page has the search) */
+  const find = $('find'); if (find) find.addEventListener('click', () => { const to = ED ? 'home' : 'lib'; if (mode !== to) setMode(to); const q = $(ED ? 'home-search' : 'lib-search'); if (q) { q.focus(); q.select(); } });
+  wireTheme(); wirePalette();
 }
 
 
@@ -33868,7 +33981,8 @@ function stepLearn() {
     flowBar
   ]);
   annotateTerms(article, cat.id); compactCaptions(article);
-  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catCtl, toggle]), nav]), article]));
+  readerSetup(article, learnTopic);   // v8.22: headings fold, and the page gets its tools
+  $('main').appendChild(h('div', { class: 'learn' }, [h('div', { class: 'learn-side' }, [h('div', { class: 'learn-cat-row' }, [back, catCtl, toggle]), nav]), article, readerFab()]));
 }
 
 
@@ -34169,6 +34283,7 @@ const LAST_KEY = 'pft.last.v1';
 function lastVisited() { try { const v = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); return v && v.topic ? v : null; } catch (e) { return null; } }
 function rememberVisit(topic) {
   try { const cat = learnCatOf(topic); const t = cat.topics[topic]; if (t) localStorage.setItem(LAST_KEY, JSON.stringify({ topic: topic, title: t.title, cat: cat.title })); } catch (e) { /* storage is a convenience */ }
+  noteRecent(topic);
 }
 /* the featured links of each area: topic ids (missing ones are skipped) */
 const HOME_AREAS = [
@@ -34271,7 +34386,7 @@ function catsOfSide(sid) {
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
-function sideNow() { return mode === 'home' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
+function sideNow() { return mode === 'home' || mode === 'lib' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
 /* a side as a walk: every tile in order, with where it leads */
 function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { const x = stopInfo(t); if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
 function stopInfo(t) {
@@ -34339,6 +34454,14 @@ function homeSearchBox(goLearn) {
     } })]);
   return [search, results];
 }
+/* v8.22: under the search, the way into the library and the last few pages read */
+function homeQuick(goLearn) {
+  const rec = recentList().filter(id => { const l = lastVisited(); return !l || l.topic !== id; }).slice(0, 4), nSaved = savedList().length;
+  return h('div', { class: 'home-quick', 'data-home-quick': '1' }, [
+    h('button', { type: 'button', class: 'btn hq-lib', 'data-home-lib': '1', onclick: () => setMode('lib') }, ['Library', h('span', { class: 'hq-sub', text: 'every page, by area' + (nSaved ? ' · ' + nSaved + ' saved' : '') })]),
+    (window.__PCD_LINKS || {}).rounds ? h('a', { class: 'btn hq-lib hq-ext', 'data-home-rounds': '1', href: window.__PCD_LINKS.rounds, target: '_blank', rel: 'noopener noreferrer' }, ['Rounds', h('span', { class: 'hq-sub', text: 'the manual as a reference, on its own page' })]) : null,
+    rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]);
+}
 /* a side as a door on the home page: what it is, then its steps as a numbered list, each area one tap away */
 function homeDoor(sid) {
   const sd = SIDES[sid], open = () => setMode('side', { side: sid });
@@ -34367,7 +34490,8 @@ function stepHome() {
     h('p', { class: 'home-tag', text: 'An approach to pulmonary and critical care medicine.' }),
     lead, more
   ].concat(homeSearchBox(goLearn), [
-    lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null]));
+    lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null,
+    homeQuick(goLearn)]));
   const doors = h('section', { class: 'home-sides', 'data-home-sides': '1', 'aria-label': 'The two sides' }, SIDE_ORDER.map(homeDoor));
   const record = h('section', { class: 'home-record', 'data-home-record': '1', 'aria-label': 'Keeping the record' }, [
     homeTile({ id: 'bank', setting: 'record', tag: 'Pulmonary', kind: 'tool', icon: 'bank', title: 'Case bank', badge: bankCount() ? bankCount() + ' saved' : 'empty', sub: 'PFT cases saved on this computer with their readings, review notes and ratings. Export a backup before moving machines.', go: () => setMode('bank'), links: [] }),
@@ -34378,7 +34502,8 @@ function stepHome() {
   const labs = h('section', { class: 'home-labs' }, [h('h3', { text: 'Straight to a lab or a tool' }), labRow('Pulmonary', 'pulm', all.filter(x => x.side === 'pulm')), labRow('Critical care', 'cc', all.filter(x => x.side === 'cc')), labRow('Both sides', 'both', all.filter(x => !x.side))]);
   const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
     h('li', {}, [h('b', { text: 'Two sides.' }), ' Each is a numbered path, and either is one tap away from anywhere.']),
-    h('li', {}, [h('b', { text: 'Search.' }), ' It finds any page, tool or threshold on both sides.']),
+    h('li', {}, [h('b', { text: 'Library.' }), ' Every area and page in one list, with what you saved and read last. Search finds any page, tool or threshold.']),
+    h('li', {}, [h('b', { text: 'On a page.' }), ' Headings fold. Contents lists the page and its neighbours; Find searches it.']),
     h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
   $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, doors, how, h('h3', { class: 'home-h', text: 'The record' }), homeProgress(goLearn), record, labs,
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
@@ -34418,6 +34543,230 @@ function homeSearch(q) {
   HOME_IX.forEach(x => { if (all(x.a)) out[0].push(x); else if (all(x.a + ' ' + x.b)) out[1].push(x); else if (all(x.a + ' ' + x.b + ' ' + x.c)) out[2].push({ id: x.id, title: x.title, cat: x.cat, where: 'in the text' }); });
   return out[0].concat(out[1], out[2]).slice(0, 40);
 }
+
+/* ========================================================================== The library, saved pages, recent pages, colours (v8.22)
+   Finding things. The library is one list of everything in the guide: a search box, the pages the reader saved, the pages
+   they read last, then every area as a row with its number of pages, by side. A row opens the area's own list and a row there
+   opens the page: three levels, the same way down every time. Saved and recent pages are a per-reader convenience kept on the
+   device (and in memory for the visit where the device refuses storage); nothing is sent anywhere. */
+const SAVED_KEY = 'pft.saved.v1', RECENT_KEY = 'pft.recent.v1', PALETTE_KEY = 'pft.palette.v1', FOLD_KEY = 'pft.fold.v1';
+const LIB_MEM = {};
+const topicKnown = (id) => LEARN_CATS.some(c => c.topics[id]);
+function libList(key) { if (!LIB_MEM[key]) { const v = prefGet(key); LIB_MEM[key] = Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } return LIB_MEM[key].filter(topicKnown); }
+function libPut(key, list) { LIB_MEM[key] = list.slice(); prefSet(key, list); }
+const savedList = () => libList(SAVED_KEY), recentList = () => libList(RECENT_KEY);
+const isSaved = (id) => savedList().indexOf(id) >= 0;
+function toggleSaved(id) { const l = savedList(), i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.unshift(id); libPut(SAVED_KEY, l.slice(0, 60)); return i < 0; }
+function noteRecent(id) { if (!topicKnown(id)) return; const l = recentList().filter(x => x !== id); l.unshift(id); libPut(RECENT_KEY, l.slice(0, 12)); }
+const topicRow = (id) => { const c = learnCatOf(id), t = c.topics[id]; return { id: id, title: t.title, cat: c.title }; };
+
+/* the icon of an area, as on its tile */
+const LIB_ICON = { calc: 'calc', proc: 'needle' };
+function libIconOf(catId) { const a = HOME_AREAS.filter(x => x.id === catId)[0]; return homeIcon((a && a.icon) || LIB_ICON[catId] || 'tool'); }
+function libRow(o) {
+  const kids = [o.icon || null, h('span', { class: 'lr-tx' }, [h('b', { text: o.title }), o.sub ? h('span', { text: o.sub }) : null]), o.n != null ? h('span', { class: 'lr-n', text: '(' + o.n + ')' }) : null, h('span', { class: 'lr-go', 'aria-hidden': 'true', text: o.ext ? '↗' : '›' })];
+  if (o.href) return h('a', { class: 'lib-row' + (o.cls ? ' ' + o.cls : ''), 'data-lib-row': o.id, href: o.href, target: '_blank', rel: 'noopener noreferrer' }, kids);
+  return h('button', { type: 'button', class: 'lib-row' + (o.cls ? ' ' + o.cls : ''), 'data-lib-row': o.id, onclick: o.go }, kids);
+}
+const libPageRow = (key) => (id) => { const r = topicRow(id); return libRow({ id: key + ':' + id, title: r.title, sub: r.cat, go: goLearnTopic(id), cls: 'page' }); };
+function libSection(key, title, rows, more) {
+  return h('section', { class: 'lib-sec', 'data-lib-sec': key, 'aria-label': title }, [h('div', { class: 'lib-h' }, [h('h3', { text: title }), more || null]), h('div', { class: 'lib-rows' }, rows)]);
+}
+/* the search of the library: the same index as the home page's, with the list beneath giving way to the hits */
+function libSearchBox() {
+  const results = h('div', { class: 'ix-list home-results lib-results', 'data-lib-results': '1', hidden: true, 'aria-live': 'polite' }, []);
+  const icon = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); icon.appendChild(sv('circle', { cx: 10.5, cy: 10.5, r: 6.5 })); icon.appendChild(sv('path', { d: 'M15.5 15.5 21 21' }));
+  const search = h('div', { class: 'home-search lib-search' }, [icon, h('input', { type: 'search', id: 'lib-search', 'data-lib-search': '1', placeholder: 'Find a page, a tool or a threshold', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search the library', oninput: (e) => {
+    const hits = homeSearch(e.target.value), root = document.querySelector('[data-lib]'); results.textContent = ''; results.hidden = !hits; if (root) root.classList.toggle('searching', !!hits);
+    if (hits) { hits.forEach(x => results.appendChild(h('button', { type: 'button', class: 'ix-row', 'data-lib-hit': x.id, onclick: goLearnTopic(x.id) }, [h('span', { class: 'ix-tx' }, [h('span', { class: 'ix-t', text: x.title }), h('span', { class: 'ix-s', text: x.cat + (x.where ? ' · ' + x.where : '') })])])));
+      if (!hits.length) results.appendChild(h('p', { class: 'ix-none', text: 'Nothing matches. Try a shorter word.' })); }
+  } })]);
+  return [search, results];
+}
+/* colours and light or dark, as two rows of choices (the header's buttons do the same) */
+function appearanceBox() {
+  const pal = paletteNow(), th = document.documentElement.getAttribute('data-theme') || 'auto';
+  return h('section', { class: 'lib-sec lib-look', 'data-lib-sec': 'look', 'aria-label': 'Appearance' }, [h('div', { class: 'lib-h' }, [h('h3', { text: 'Appearance' })]),
+    h('div', { class: 'look-row' }, [h('span', { class: 'rs-lab', text: 'Colours' }), h('div', { class: 'seg look-seg', role: 'radiogroup', 'aria-label': 'Colours' }, PALETTES.map(p => h('button', { type: 'button', class: 'ch look-ch', role: 'radio', 'aria-checked': String(p.id === pal), 'data-look-palette': p.id, onclick: () => { setPalette(p.id); render(); } }, [h('span', { class: 'look-sw', 'aria-hidden': 'true' }, p.sw.map(c => h('i', { style: 'background:' + c }))), p.name])))]),
+    h('div', { class: 'look-row' }, [h('span', { class: 'rs-lab', text: 'Theme' }), h('div', { class: 'seg look-seg', role: 'radiogroup', 'aria-label': 'Theme' }, [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match the device']].map(o => h('button', { type: 'button', class: 'ch look-ch', role: 'radio', 'aria-checked': String(o[0] === th), 'data-look-theme': o[0], text: o[1], onclick: () => { prefSet(THEME_KEY, o[0] === 'auto' ? '' : o[0]); applyTheme(o[0] === 'auto' ? '' : o[0]); render(); } })))])]);
+}
+function stepLibrary() {
+  const saved = savedList(), recent = recentList().slice(0, 6), last = lastVisited(), lastOk = last && topicKnown(last.topic);
+  const areaRow = (c) => { const n = c.groups.reduce((a, g) => a + g.ids.filter(id => c.topics[id]).length, 0);
+    return libRow({ id: 'area:' + c.id, title: c.title, sub: c.groups.map(g => g.title).filter(Boolean).join(' · '), n: n, icon: libIconOf(c.id), go: () => { learnTerm = ''; setMode('learn', { topic: c.groups[0].ids.filter(id => c.topics[id])[0], index: true }); } }); };
+  const sideMore = (sid) => h('button', { type: 'button', class: 'lnk lib-more', 'data-lib-side': sid, text: 'In working order →', title: 'Open ' + SIDES[sid].word + ': the same areas as numbered steps', onclick: () => setMode('side', { side: sid }) });
+  const labs = homeLabs(), links = window.__PCD_LINKS || {};
+  const tools = [
+    libRow({ id: 'tool:interpret', title: 'PFT interpreter', sub: 'Enter a study, get the reading', icon: homeIcon('loop'), go: () => setMode('case') }),
+    libRow({ id: 'tool:bank', title: 'Case bank', sub: 'PFT cases saved on this device', n: bankCount(), icon: homeIcon('bank'), go: () => setMode('bank') }),
+    topicKnown('calc_start') ? libRow({ id: 'tool:calc', title: 'Scores and calculators', sub: 'The gas, the gradient and the scores', n: window.PFT_CALC.ORDER.length, icon: homeIcon('calc'), go: () => setMode('learn', { topic: 'calc_start', index: true }) }) : null,
+    topicKnown('echo_log') ? libRow({ id: 'tool:log', title: 'Echo logbook', sub: 'Your case log toward the echo boards', icon: homeIcon('probe'), go: goLearnTopic('echo_log') }) : null];
+  const labFold = labs.length ? h('details', { class: 'lib-fold', 'data-lib-labs': String(labs.length) }, [h('summary', { class: 'lib-row' }, [homeIcon('tool'), h('span', { class: 'lr-tx' }, [h('b', { text: 'Labs, simulators and bedside tools' }), h('span', { text: 'Every interactive page, one tap away' })]), h('span', { class: 'lr-n', text: '(' + labs.length + ')' }), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]),
+    h('div', { class: 'home-chips lib-chips' }, labs.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-lib-lab': x.id, text: x.label, onclick: goLearnTopic(x.id) })))]) : null;
+  const total = LEARN_CATS.reduce((a, c) => a + c.groups.reduce((b, g) => b + g.ids.filter(id => c.topics[id]).length, 0), 0);
+  $('main').appendChild(h('div', { class: 'home lib', 'data-lib': '1' }, [
+    h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'Everything in the guide' }), h('h2', { class: 'home-word lib-word' }, ['Library', h('i', { 'aria-hidden': 'true' })]),
+      h('p', { class: 'home-tag', 'data-lib-count': String(total), text: LEARN_CATS.length + ' areas, ' + total + ' pages. An area opens to its pages.' })].concat(libSearchBox(), [
+      lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-lib-resume': last.topic, onclick: goLearnTopic(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null])),
+    h('div', { class: 'lib-body' }, [
+      saved.length ? libSection('saved', 'Saved', saved.map(libPageRow('saved')), h('span', { class: 'fine', 'data-lib-saved-n': String(saved.length), text: saved.length + (saved.length === 1 ? ' page' : ' pages') }))
+        : h('section', { class: 'lib-sec lib-empty', 'data-lib-sec': 'saved' }, [h('div', { class: 'lib-h' }, [h('h3', { text: 'Saved' })]), h('p', { class: 'fine', text: 'Nothing saved yet. Every page has a Save button under its title; saved pages are listed here.' })]),
+      recent.length ? libSection('recent', 'Recently read', recent.map(libPageRow('recent'))) : null,
+      libSection('pulm', 'Pulmonary', catsOfSide('pulm').map(areaRow), sideMore('pulm')),
+      libSection('cc', 'Critical care', catsOfSide('cc').map(areaRow), sideMore('cc')),
+      catsOfSide('').length ? libSection('both', 'Both sides', catsOfSide('').map(areaRow)) : null,
+      libSection('tools', 'Tools and records', tools.concat([labFold])),
+      links.rounds ? libSection('rounds', 'Rounds', [libRow({ id: 'ext:rounds', title: 'Rounds', sub: 'The manual as a reference. Opens as its own page', href: links.rounds, ext: true, icon: homeIcon('bank') })], h('span', { class: 'fine', text: 'A separate page of yours' })) : null,
+      appearanceBox()]),
+    h('p', { class: 'fine home-foot', text: 'Saved and recent pages are kept on this device only.' })]));
+}
+
+/* ---------------------------------------------------------------- colours: two palettes, each in light and dark */
+const PALETTES = [{ id: 'orange', name: 'Burnt orange', sw: ['#BF5700', '#333F48', '#D6D2C4'] }, { id: 'blue', name: 'Blue, green and yellow', sw: ['#5E97C9', '#57B147', '#FFC939'] }];
+function paletteNow() { const p = document.documentElement.getAttribute('data-palette'); return PALETTES.some(x => x.id === p) ? p : 'orange'; }
+function applyPalette(id) {
+  const root = document.documentElement, p = PALETTES.filter(x => x.id === id)[0] || PALETTES[0];
+  if (p.id === 'orange') root.removeAttribute('data-palette'); else root.setAttribute('data-palette', p.id);
+  const b = $('palette'); if (b) { const other = PALETTES[(PALETTES.indexOf(p) + 1) % PALETTES.length]; b.setAttribute('data-palette-now', p.id); b.setAttribute('aria-label', 'Colours: ' + p.name.toLowerCase() + '. Switch to ' + other.name.toLowerCase()); b.title = 'Colours: ' + p.name + '. Tap for ' + other.name.toLowerCase(); }
+}
+function setPalette(id) { LIB_MEM[PALETTE_KEY] = id; prefSet(PALETTE_KEY, id); applyPalette(id); }
+function wirePalette() {
+  const saved = prefGet(PALETTE_KEY); applyPalette(typeof saved === 'string' ? saved : 'orange');
+  const b = $('palette'); if (!b) return;
+  b.addEventListener('click', () => { const i = PALETTES.map(p => p.id).indexOf(paletteNow()), next = PALETTES[(i + 1) % PALETTES.length]; setPalette(next.id); toast('Colours: ' + next.name.toLowerCase()); if (mode === 'lib') render(); });
+}
+
+/* ========================================================================== Reading a page (v8.22)
+   A long page is easier to use when its sections fold. Every heading of a guide page opens and closes its section; a row of
+   tools under the title (and a Contents button that stays in reach) gives the outline of the page with the other pages of its
+   area, a search of the page, fold all or open all, save, and back and forward. Folding hides the blocks between two headings
+   with a class; nothing is moved, so a figure keeps its state. Whether pages open folded is remembered on the device. */
+const PG = { art: null, heads: [], topic: '', find: null, hits: [], cur: -1, sheet: null, foldAll: false };
+const PG_STOP = 'h3, .nav, .flow, .learn-go, .pg-tools';
+function pgBody(h3) { const out = []; let el = h3.nextElementSibling; while (el && !el.matches(PG_STOP)) { out.push(el); el = el.nextElementSibling; } return out; }
+function pgSet(i, open) {
+  const hd = PG.heads[i]; if (!hd) return;
+  hd.setAttribute('data-pg-open', open ? '1' : '0'); const cb = hd.querySelector('.pg-chev'); if (cb) cb.setAttribute('aria-expanded', String(open));
+  pgBody(hd).forEach(el => el.classList.toggle('pg-folded', !open));
+  if (open) window.dispatchEvent(new Event('resize'));   // a figure that sizes itself to its box was measured while hidden
+}
+const pgOpen = (i) => PG.heads[i] && PG.heads[i].getAttribute('data-pg-open') !== '0';
+function pgAll(open, remember) {
+  PG.heads.forEach((x, i) => pgSet(i, open));
+  if (PG.art) PG.art.querySelectorAll('details.edu-sec').forEach(d => { d.open = open; });
+  if (remember) { PG.foldAll = !open; LIB_MEM[FOLD_KEY] = !open; prefSet(FOLD_KEY, !open); }
+  pgPaint();
+}
+function pgPaint() {
+  const anyOpen = PG.heads.some((x, i) => pgOpen(i));
+  document.querySelectorAll('[data-pg="fold"]').forEach(b => { b.setAttribute('data-pg-fold', anyOpen ? 'fold' : 'open'); const s = b.querySelector('span'); (s || b).textContent = anyOpen ? 'Fold all' : 'Open all'; });
+  document.querySelectorAll('[data-pg="save"]').forEach(b => { const on = isSaved(PG.topic); b.setAttribute('aria-pressed', String(on)); const s = b.querySelector('span'); (s || b).textContent = on ? 'Saved' : 'Save'; });
+  document.querySelectorAll('[data-pg="back"]').forEach(b => { b.disabled = !navCan(-1); });
+  document.querySelectorAll('[data-pg="fwd"]').forEach(b => { b.disabled = !navCan(1); });
+}
+/* open whatever hides an element (a folded section, a closed fold) and bring it into view */
+function pgReveal(el, block) {
+  if (!el) return;
+  for (let p = el; p && p !== PG.art; p = p.parentElement) { if (p.tagName === 'DETAILS' && !p.open) p.open = true; }
+  let top = el; while (top && top.parentElement !== PG.art) top = top.parentElement;
+  if (top && top.classList.contains('pg-folded')) { let hd = top.previousElementSibling; while (hd && hd.tagName !== 'H3') hd = hd.previousElementSibling; const i = PG.heads.indexOf(hd); if (i >= 0) pgSet(i, true); }
+  if (el.scrollIntoView) el.scrollIntoView({ block: block || 'start', behavior: 'auto' });
+  pgPaint();
+}
+function pgJump(i) { const hd = PG.heads[i]; if (!hd) return; pgSet(i, true); pgCloseSheet(); pgReveal(hd); hd.focus({ preventScroll: true }); hd.classList.add('flash'); setTimeout(() => hd.classList.remove('flash'), 1400); }
+const pgIcon = (d) => { const s = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); s.appendChild(sv('path', { d: d })); return s; };
+const PG_ICONS = { contents: 'M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11', find: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21', fold: 'M12 3v6m0 0-3-3m3 3 3-3M12 21v-6m0 0-3 3m3-3 3 3M4 12h16', save: 'M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1z', back: 'M14.5 5.5 8 12l6.5 6.5', fwd: 'M9.5 5.5 16 12l-6.5 6.5' };
+function pgBtn(kind, label, fn, extra) { return h('button', Object.assign({ type: 'button', class: 'pg-b', 'data-pg': kind, onclick: fn }, extra || {}), [pgIcon(PG_ICONS[kind]), h('span', { text: label })]); }
+
+/* ---------------------------------------------------------------- the contents sheet: this page, then its area */
+function pgCloseSheet() { if (PG.sheet) { PG.sheet.remove(); PG.sheet = null; document.documentElement.removeAttribute('data-pg-sheet'); const b = document.querySelector('.pg-tools [data-pg="contents"]'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+function pgOpenSheet() {
+  if (PG.sheet) { pgCloseSheet(); return; }
+  const cat = learnCatOf(PG.topic), title = (cat.topics[PG.topic] || {}).title || '';
+  const items = PG.art ? Array.prototype.filter.call(PG.art.children, el => el.tagName === 'H3' || el.matches('details.edu-sec')) : [];
+  const here = items.map((el, n) => { const i = PG.heads.indexOf(el), t = i >= 0 ? el.getAttribute('data-pg-title') : ((el.querySelector('.sec-t b') || el.querySelector('summary')) || el).textContent;
+    return h('li', {}, [h('button', { type: 'button', class: 'pg-li', 'data-pg-jump': i >= 0 ? String(i) : 'sec:' + el.getAttribute('data-sec'), onclick: () => { if (i >= 0) pgJump(i); else { pgCloseSheet(); pgReveal(el); el.open = true; el.scrollIntoView({ block: 'start' }); } } }, [h('span', { class: 'pg-li-n', 'aria-hidden': 'true', text: String(n + 1) }), h('span', { text: t })])]); });
+  const area = cat.groups.map(g => { const ids = g.ids.filter(id => cat.topics[id]); if (!ids.length) return null;
+    return h('div', { class: 'pg-grp' }, [g.title && cat.groups.length > 1 ? h('h4', { text: g.title }) : null, h('ul', {}, ids.map(id => h('li', {}, [h('button', { type: 'button', class: 'pg-li', 'data-pg-page': id, 'aria-current': id === PG.topic ? 'true' : null, text: cat.topics[id].title, onclick: () => { pgCloseSheet(); learnTerm = ''; setMode('learn', { topic: id }); } })])))]); });
+  const panel = h('div', { class: 'pg-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Contents', tabindex: '-1' }, [
+    h('div', { class: 'pg-sh-head' }, [h('div', {}, [h('p', { class: 'kicker', text: 'Contents' }), h('b', { class: 'pg-sh-t', text: title })]), h('button', { type: 'button', class: 'icon-btn', 'data-pg-close': '1', 'aria-label': 'Close the contents', text: '✕', onclick: pgCloseSheet })]),
+    h('div', { class: 'pg-sh-body' }, [
+      here.length ? h('section', { 'data-pg-list': 'page' }, [h('div', { class: 'pg-sh-h' }, [h('h3', { text: 'On this page' }),
+        h('span', { class: 'pg-sh-acts' }, [h('button', { type: 'button', class: 'lnk', 'data-pg-all': 'fold', text: 'Fold all', onclick: () => { pgAll(false, true); } }), h('button', { type: 'button', class: 'lnk', 'data-pg-all': 'open', text: 'Open all', onclick: () => { pgAll(true, true); } })])]), h('ol', { class: 'pg-ol' }, here)]) : null,
+      h('section', { 'data-pg-list': 'area' }, [h('div', { class: 'pg-sh-h' }, [h('h3', { text: 'More in ' + cat.title })])].concat(area)),
+      ED ? null : h('button', { type: 'button', class: 'btn sm pg-sh-lib', 'data-pg-lib': '1', text: 'The whole library →', onclick: () => { pgCloseSheet(); setMode('lib'); } })])]);
+  PG.sheet = h('div', { class: 'pg-sheet', 'data-pg-sheet': '1', onclick: (e) => { if (e.target === PG.sheet) pgCloseSheet(); }, onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); pgCloseSheet(); } } }, [panel]);
+  document.body.appendChild(PG.sheet); document.documentElement.setAttribute('data-pg-sheet', '1'); panel.focus({ preventScroll: true });
+  const b = document.querySelector('.pg-tools [data-pg="contents"]'); if (b) b.setAttribute('aria-expanded', 'true');
+}
+
+/* ---------------------------------------------------------------- find on this page */
+const PG_SKIP = 'svg, script, style, textarea, select, option, input, .pg-tools, .pg-find, canvas, .noprint-find';
+function pgClearHits() {
+  PG.hits.forEach(m => { const p = m.parentNode; if (!p) return; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); });
+  PG.hits = []; PG.cur = -1;
+}
+function pgFindRun(q) {
+  pgClearHits(); const out = PG.find && PG.find.querySelector('[data-pg-count]');
+  q = String(q || '').trim().toLowerCase();
+  if (!PG.art || q.length < 2) { if (out) out.textContent = ''; return; }
+  const walker = document.createTreeWalker(PG.art, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.toLowerCase().indexOf(q) < 0 || !n.parentElement || n.parentElement.closest(PG_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  const nodes = []; while (walker.nextNode() && nodes.length < 400) nodes.push(walker.currentNode);
+  nodes.forEach(n => { let node = n, i;
+    while (node && (i = node.nodeValue.toLowerCase().indexOf(q)) >= 0 && PG.hits.length < 600) { const hit = node.splitText(i), rest = hit.splitText(q.length), m = document.createElement('mark'); m.className = 'pg-hit'; hit.parentNode.replaceChild(m, hit); m.appendChild(hit); PG.hits.push(m); node = rest; } });
+  if (PG.hits.length) pgFindGo(1); else if (out) out.textContent = 'No match';
+}
+function pgFindGo(d) {
+  if (!PG.hits.length) return; const out = PG.find && PG.find.querySelector('[data-pg-count]');
+  if (PG.hits[PG.cur]) PG.hits[PG.cur].classList.remove('cur');
+  PG.cur = (PG.cur + d + PG.hits.length) % PG.hits.length; const m = PG.hits[PG.cur]; m.classList.add('cur'); pgReveal(m, 'center');
+  if (out) out.textContent = (PG.cur + 1) + ' of ' + PG.hits.length;
+}
+function pgCloseFind() { pgClearHits(); if (PG.find) { PG.find.remove(); PG.find = null; } document.documentElement.removeAttribute('data-pg-find'); }
+function pgOpenFind() {
+  pgCloseSheet();
+  if (PG.find) { const i = PG.find.querySelector('input'); i.focus(); i.select(); return; }
+  let t = 0;
+  const input = h('input', { type: 'search', class: 'pg-find-in', 'data-pg-find-in': '1', placeholder: 'Find on this page', 'aria-label': 'Find on this page', autocomplete: 'off', spellcheck: 'false',
+    oninput: (e) => { clearTimeout(t); const v = e.target.value; t = setTimeout(() => pgFindRun(v), 140); },
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); if (!PG.hits.length) pgFindRun(e.target.value); else pgFindGo(e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') { e.preventDefault(); pgCloseFind(); } } });
+  PG.find = h('div', { class: 'pg-find', 'data-pg-findbar': '1', role: 'search' }, [pgIcon(PG_ICONS.find), input, h('span', { class: 'pg-find-n', 'data-pg-count': '1', 'aria-live': 'polite' }),
+    h('button', { type: 'button', class: 'icon-btn', 'data-pg-prev': '1', 'aria-label': 'Previous match', onclick: () => pgFindGo(-1) }, [pgIcon('M6 14.5 12 8l6 6.5')]),
+    h('button', { type: 'button', class: 'icon-btn', 'data-pg-next': '1', 'aria-label': 'Next match', onclick: () => pgFindGo(1) }, [pgIcon('M6 9.5 12 16l6-6.5')]),
+    h('button', { type: 'button', class: 'icon-btn', 'data-pg-find-close': '1', 'aria-label': 'Close find', text: '✕', onclick: pgCloseFind })]);
+  document.body.appendChild(PG.find); document.documentElement.setAttribute('data-pg-find', '1'); input.focus();
+}
+
+/* ---------------------------------------------------------------- set a page up for reading: called once the article is built */
+function readerSetup(article, topicId) {
+  pgCloseSheet(); pgCloseFind();
+  PG.art = article; PG.topic = topicId; PG.heads = Array.prototype.filter.call(article.children, el => el.tagName === 'H3');
+  if (LIB_MEM[FOLD_KEY] === undefined) LIB_MEM[FOLD_KEY] = prefGet(FOLD_KEY) === true;
+  PG.foldAll = !!LIB_MEM[FOLD_KEY];
+  PG.heads.forEach((hd, i) => {
+    const title = hd.textContent, flip = () => { pgSet(i, !pgOpen(i)); pgPaint(); };
+    hd.setAttribute('data-pg-title', title); hd.classList.add('pg-h'); hd.id = hd.id || 'pg-sec-' + (i + 1); hd.setAttribute('data-pg-sec', String(i)); hd.setAttribute('data-pg-open', '1'); hd.setAttribute('tabindex', '-1');
+    /* the heading stays a heading; the button at its end is the control, and a click anywhere on the line does the same */
+    hd.appendChild(h('button', { type: 'button', class: 'pg-chev', 'aria-expanded': 'true', 'aria-label': 'Fold or open: ' + title, onclick: (e) => { e.stopPropagation(); flip(); } }));
+    hd.addEventListener('click', (e) => { if (e.target.closest('a, button, .gt, mark')) return; flip(); });
+  });
+  const many = PG.heads.length >= 2;
+  const tools = h('div', { class: 'pg-tools', 'data-pg-tools': String(PG.heads.length), role: 'toolbar', 'aria-label': 'This page' }, [
+    h('span', { class: 'pg-hist' }, [pgBtn('back', 'Back', () => navGo(-1), { 'aria-label': 'Back', class: 'pg-b ico' }), pgBtn('fwd', 'Forward', () => navGo(1), { 'aria-label': 'Forward', class: 'pg-b ico' })]),
+    pgBtn('contents', 'Contents', pgOpenSheet, { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }),
+    pgBtn('find', 'Find', pgOpenFind),
+    many ? pgBtn('fold', 'Fold all', () => pgAll(!PG.heads.some((x, i) => pgOpen(i)), true)) : null,
+    pgBtn('save', 'Save', () => { const on = toggleSaved(topicId); pgPaint(); toast(on ? 'Saved. Find it in the library.' : 'Removed from saved pages'); }, { 'aria-pressed': 'false' })]);
+  const head = article.querySelector(':scope > .step-head');
+  if (head && head.nextSibling) article.insertBefore(tools, head.nextSibling); else article.insertBefore(tools, article.firstChild);
+  if (PG.foldAll && many) PG.heads.forEach((x, i) => pgSet(i, false));
+  if (learnTerm) { const el = document.getElementById('term-' + learnTerm); if (el && article.contains(el)) { let top = el; while (top && top.parentElement !== article) top = top.parentElement; if (top && top.classList.contains('pg-folded')) pgReveal(el); } }
+  pgPaint();
+}
+/* the button that keeps the contents in reach while the page scrolls */
+function readerFab() { return h('button', { type: 'button', class: 'pg-fab', 'data-pg-fab': '1', 'aria-label': 'Contents of this page', title: 'Contents', onclick: pgOpenSheet }, [pgIcon(PG_ICONS.contents), h('span', { text: 'Contents' })]); }
+function readerLeave() { pgCloseSheet(); pgCloseFind(); PG.art = null; PG.heads = []; }
+window.addEventListener('beforeprint', () => { if (PG.art) PG.heads.forEach((x, i) => pgSet(i, true)); });
 
 /* ========================================================================== Editions (v8.20)
    An edition is the same guide cut down to part of itself and published at its own link: the same pages, figures and colours,
@@ -34487,7 +34836,7 @@ function applyEdition() {
     evFill(views, [h('button', { type: 'button', class: 'vw', 'data-view': 'home', 'aria-current': 'page', text: 'Home' })].concat(steps.map(st => h('button', { type: 'button', class: 'vw', 'data-view': 'ed:' + st.key, text: st.tab || st.title })))); }
   const bar = document.getElementById('tabbar');
   if (bar) { bar.setAttribute('aria-label', 'The parts of this edition'); const back = bar.querySelector('[data-nav-back]');
-    bar.querySelectorAll('.tb[data-tab="pulm"], .tb[data-tab="cc"]').forEach(x => x.remove());
+    bar.querySelectorAll('.tb[data-tab="pulm"], .tb[data-tab="cc"], .tb[data-tab="lib"]').forEach(x => x.remove());
     steps.forEach(st => { const svg = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); svg.appendChild(sv('path', { d: ED_TAB_ICON[st.key] || ED_TAB_ICON.anatomy }));
       bar.insertBefore(h('button', { type: 'button', class: 'tb', 'data-tab': 'ed:' + st.key }, [svg, h('span', { text: st.tab || st.title })]), back); }); }
   return true;

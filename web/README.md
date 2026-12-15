@@ -943,3 +943,27 @@ published documents confirm (`unk` where they do not).
 Tests: `tests/ecmo2.test.js` (105) and `tests/e2e24.js` (75: the check typed into, both examples, both modes, a finding that
 stays folded, bad entries, Clear; the labs and their chips; the console's tiles, consoles and scenarios; the equations; eight
 ECMO pages and four others at 390 px with every table inside the screen; dark theme; the shared edition).
+
+v8.22, the library, pages that fold, a second palette.
+`src/ui_8c_library.js`: mode `lib` (`stepLibrary`, `[data-lib]`; header view and phone tab `lib`, absent in an edition, where
+`setMode` turns it into home). Rows are `.lib-row[data-lib-row="area:<cat>|saved:<topic>|recent:<topic>|tool:<id>|ext:rounds"]`
+in sections `[data-lib-sec="saved|recent|pulm|cc|both|tools|rounds|look"]`; `libSearchBox` (`#lib-search`, `[data-lib-hit]`) uses
+`homeSearch`. An area row opens the area's existing index (`learnIndex`). `savedList/isSaved/toggleSaved`, `recentList/noteRecent`
+(called by `rememberVisit`) keep topic ids under `pft.saved.v1` and `pft.recent.v1`, mirrored in memory (`LIB_MEM`) so they work
+for the visit where storage is refused. Home gains `homeQuick` (`[data-home-lib]`, `[data-home-recent-go]`). The header's
+magnifier (`#find`) opens the library with `#lib-search` focused (home search in an edition).
+Colours: `PALETTES` (`orange`, the default with no attribute, and `blue`), `applyPalette/setPalette/wirePalette`, `#palette` in the
+header, `html[data-palette="blue"]`, key `pft.palette.v1`; the tokens are in the v8.22 block of style.css (`--brand-2`, `--brand-3`
+and `--hit` are new and fall back to the brand colour in the orange palette, which is unchanged). `appearanceBox` in the library
+sets palette and theme (`[data-look-palette]`, `[data-look-theme=light|dark|auto]`).
+`src/ui_8d_reader.js`: `readerSetup(article, topic)` is called by `stepLearn` once the article is built. Each direct-child `h3`
+becomes `.pg-h[data-pg-sec][data-pg-open]` with a `button.pg-chev[aria-expanded]`; folding adds `.pg-folded` to the siblings up to
+the next heading (nothing is moved). `.pg-tools[data-pg-tools=<n headings>]` holds `[data-pg="back|fwd|contents|find|fold|save"]`;
+`readerFab()` is the floating Contents button (`.pg-fab`). `pgOpenSheet` builds `.pg-sheet > .pg-panel[role=dialog]` with
+`[data-pg-list="page"] [data-pg-jump]` and `[data-pg-list="area"] [data-pg-page]`; `pgOpenFind` builds `.pg-find` and marks matches
+as `mark.pg-hit` (`.cur` for the current one), opening whatever hides a match (`pgReveal`); closing unwraps every mark. Fold all /
+Open all is remembered (`pft.fold.v1`). `render()` calls `readerLeave()` first.
+Private links: `web/local.json` (git-ignored; `{ "links": { "rounds": "https://claude.ai/artifact/…" } }`) is read by build.js
+and written as `window.__PCD_LINKS` into `dist/pft_interpreter.artifact.html` only. With it, home shows `[data-home-rounds]` and
+the library a Rounds section; the standalone, shared, public web (`app/index.html`) and desktop builds never carry it.
+Tests: `tests/e2e25.js` (69).

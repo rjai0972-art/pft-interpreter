@@ -348,7 +348,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   await page.locator('[data-ct-z]').fill('44'); await page.waitForTimeout(80);
   ok(/Aortic arch · \+44 mm/.test(await txt('[data-ct-level]')) && (await names()).indexOf('aortic arch') >= 0 && (await names()).indexOf('brachiocephalic a.') >= 0, 'the slider: the arch with the arch vessels: ' + (await names()).join(', '));
   // hover names a structure and lights it on the model
-  const cb = await page.locator('.ct-canvas').boundingBox();
+  let cb = await page.locator('.ct-canvas').boundingBox();
   const at = (x, y) => [cb.x + cb.width * (500 + x * 1.6) / 1000, cb.y + cb.height * (280 - (y - 10) * 1.6) / 560];
   await page.locator('[data-ct-preset="20"]').click(); await page.waitForTimeout(120);
   let p = at(-26, 8); await page.mouse.move(p[0], p[1]); await page.waitForTimeout(80);
@@ -375,6 +375,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   // a station on the CT opens its EBUS card
   await page.locator('[data-ct-nodes]').check(); await page.waitForTimeout(80);
   const st4r = await page.evaluate(() => { const s = window.__pft.ctShapes().filter(x => x.station === '4R')[0]; return [s.x, s.y]; });
+  cb = await page.locator('.ct-canvas').boundingBox();   // ticking the box can scroll the page a little: measure the picture again
   p = at(st4r[0], st4r[1]); await page.mouse.click(p[0], p[1]); await page.waitForSelector('[data-ebus-pop="4R"]');
   ok(true, 'tapping station 4R on the section opens its EBUS card');
   await page.keyboard.press('Escape'); await page.waitForTimeout(80);

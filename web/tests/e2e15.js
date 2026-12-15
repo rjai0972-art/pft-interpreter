@@ -47,7 +47,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.fill('#home-search', ''); await page.waitForTimeout(80); ok(await page.locator('[data-home-results]').isHidden() && await D.shown('[data-home-sides]'), 'clearing the field brings the doors back');
   await page.fill('#home-search', 'wedge'); await page.waitForTimeout(80); const first = await D.attr('[data-home-hit]', 'data-home-hit');
   await page.click('[data-home-hit]'); await page.waitForSelector('.learn-body'); ok(await D.attr('.learn-body', 'data-topic') === first && await D.mode() === 'learn' && await D.shown('.brand'), 'a result opens its page');
-  await page.click('#find'); await page.waitForTimeout(150); ok(await D.mode() === 'home' && await page.evaluate(() => document.activeElement && document.activeElement.id) === 'home-search', 'the search button in the header goes to the field from anywhere');
+  await page.click('#find'); await page.waitForTimeout(150); ok(await D.mode() === 'lib' && await page.evaluate(() => document.activeElement && document.activeElement.id) === 'lib-search', 'the search button in the header goes to the library’s search from anywhere');
+  await page.evaluate(() => window.__pft.setMode('home')); await page.waitForTimeout(150);
 
   // ---- the Continue bar
   ok(await D.count('[data-home-resume]') === 1 && await D.attr('[data-home-resume]', 'data-home-resume') === first && /^Continue/.test(await D.txt('[data-home-resume]')), 'the Continue bar names the last page opened');
@@ -82,7 +83,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark' });
   const ph = await pctx.newPage(); const perrs = []; ph.on('pageerror', e => perrs.push(e.message)); const P = mk(ph);
   await ph.goto(FILE); await ph.waitForSelector('[data-home]');
-  ok(await P.shown('.tabbar') && await P.count('.tb') === 4 && !(await P.shown('header.top .views')) && !(await P.shown('.brand')) && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'home', 'phone: a tab bar of four replaces the header sections');
+  ok(await P.shown('.tabbar') && await P.count('.tb') === 5 && !(await P.shown('header.top .views')) && !(await P.shown('.brand')) && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'home', 'phone: a tab bar of five replaces the header sections');
   ok(await ph.$eval('[data-door="pulm"] .door-head', e => e.getBoundingClientRect().bottom < 844) && await ph.$eval('#home-lead', e => e.getBoundingClientRect().height < 90) && await P.shown('[data-home-more]'), 'the welcome is three lines until asked for, so the first door starts on the first screen (v8.18)');
   await ph.click('[data-home-more]'); ok(await ph.$eval('#home-lead', e => e.getBoundingClientRect().height > 150) && await P.txt('[data-home-more]') === 'Show less' && await P.over() === 0, 'and opens in full');
   await ph.click('.tb[data-tab="cc"]'); await ph.waitForSelector('.side[data-side="cc"]');

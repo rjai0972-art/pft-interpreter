@@ -58,7 +58,13 @@ fs.writeFileSync(path.join(__dirname, 'dist/PulmCritDaddy_standalone.html'), doc
 // viewport-fit=cover asks for (the publishing tool used to add this in its own skeleton; it now takes a whole document).
 const SAFE = '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>\n';
 const artifactOf = (d) => d.replace('<meta name="color-scheme" content="light dark">\n', '<meta name="color-scheme" content="light dark">\n' + SAFE);
-fs.writeFileSync(path.join(__dirname, 'dist/pft_interpreter.artifact.html'), artifactOf(doc));
+// v8.22: links to the owner's other private pages (web/local.json, which is not in the repository) go into the owner's Claude page
+// only: the public web and desktop builds and the shared edition do not carry them.
+let LOCAL = {}; try { LOCAL = JSON.parse(rd('local.json')); } catch (e) { LOCAL = {}; }
+const withLinks = (html) => { const links = LOCAL.links && typeof LOCAL.links === 'object' ? LOCAL.links : null, a = '<div class="app">';
+  if (!links || !Object.keys(links).every(k => /^https:\/\/claude\.ai\/[A-Za-z0-9/_-]+$/.test(links[k]))) return html;
+  return html.replace(a, '<script>window.__PCD_LINKS=' + JSON.stringify(links) + ';</script>\n' + a); };
+fs.writeFileSync(path.join(__dirname, 'dist/pft_interpreter.artifact.html'), withLinks(artifactOf(doc)));
 // v8.20: an edition is the same document with its id set before the app starts, its own title in the tab and its own description
 // (src/ui_8b_edition.js says what an edition holds). The shared edition is published at its own link without the pictures of the
 // echo, nodule and vascular ultrasound pages, which it does not have; the full page also takes ?edition=shared.

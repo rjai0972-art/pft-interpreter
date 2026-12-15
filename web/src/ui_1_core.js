@@ -1223,7 +1223,7 @@ function navHere() {
   e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
 }
 function navTitle(e) {
-  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank';
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library';
   const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
 }
 function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
@@ -1256,6 +1256,7 @@ function navPaint() {
   const prev = NAV.stack[NAV.idx - 1], label = prev ? 'Back to ' + navTitle(prev) : 'Back';
   document.querySelectorAll('[data-nav-back]').forEach(b => { b.disabled = !prev; b.setAttribute('aria-label', label); b.title = label; });
   document.documentElement.setAttribute('data-can-back', String(!!prev));
+  if (typeof pgPaint === 'function' && PG.art) pgPaint();
 }
 /* a swipe to the right goes back. Not from inside anything that scrolls or drags sideways, and not from the very edge of the
    screen, which belongs to the browser's own gesture. */
@@ -1324,10 +1325,12 @@ function render() {
   closePop();
   widgets = [];
   NAV.y0 = window.scrollY;   // where the page being replaced was scrolled to
+  readerLeave();
   const main = $('main'); main.textContent = '';
   if (ED && mode !== 'learn') mode = 'home';   // an edition has a front page and its pages, nothing else
   if (mode === 'home') { lastSide = null; stepHome(); }
   else if (mode === 'side') stepSide();
+  else if (mode === 'lib') stepLibrary();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
@@ -1371,6 +1374,7 @@ function wireHeader() {
   document.querySelectorAll('header.top .vw').forEach(v => v.addEventListener('click', () => openView(v.getAttribute('data-view'))));
   document.querySelectorAll('.tb[data-tab]').forEach(t => { if (!t.hasAttribute('data-nav-back')) t.addEventListener('click', () => openView(t.getAttribute('data-tab'))); });
   wireNav();
-  const find = $('find'); if (find) find.addEventListener('click', () => { if (mode !== 'home') setMode('home'); const q = $('home-search'); if (q) { q.focus(); q.select(); } });
-  wireTheme();
+  /* the magnifier opens the library with its search ready (an edition has no library: its front page has the search) */
+  const find = $('find'); if (find) find.addEventListener('click', () => { const to = ED ? 'home' : 'lib'; if (mode !== to) setMode(to); const q = $(ED ? 'home-search' : 'lib-search'); if (q) { q.focus(); q.select(); } });
+  wireTheme(); wirePalette();
 }
