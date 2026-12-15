@@ -28,11 +28,51 @@ function eduFig(kind) {
   }
   return null;
 }
+/* a table on a wide screen; on a phone each row becomes a card, its cells labelled by their column heads, so nothing runs off the edge */
 function eduTable(t) {
-  return h('div', { class: 'tbl-wrap' }, [h('table', { class: 'edu-tbl' }, [
+  const n = t.head.length;
+  return h('div', { class: 'tbl-wrap stk-wrap' }, [h('table', { class: 'edu-tbl stk' + (n <= 2 ? ' two' : ''), 'data-cols': String(n) }, [
     h('thead', {}, [h('tr', {}, t.head.map(x => h('th', { text: x })))]),
-    h('tbody', {}, t.rows.map(r => h('tr', {}, r.map((c, i) => h(i === 0 ? 'th' : 'td', { scope: i === 0 ? 'row' : null, text: c })))))])]);
+    h('tbody', {}, t.rows.map(r => h('tr', {}, r.map((c, i) => h(i === 0 ? 'th' : 'td', { scope: i === 0 ? 'row' : null, 'data-label': i === 0 ? null : (t.head[i] || null), text: c })))))])]);
 }
+/* a formula written once as text and set as mathematics: x_2 or x_{post} is a subscript, {a}/{b} a fraction, "words" stay upright;
+   a single letter is a variable (italic), a longer name (Hb, CO, SaO2) is upright, the rest are numbers and signs. It wraps before = ≈ + − only. */
+function eqNodes(src, top) {
+  const out = []; let i = 0, depth = 0, term = null;
+  const push = (el) => { if (term) term.appendChild(el); else out.push(el); };
+  const brace = () => { let d = 0, j = i; for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}') { d--; if (d === 0) break; } } const inner = src.slice(i + 1, j); i = j + 1; return inner; };
+  const sub = (el) => { if (src[i] !== '_') return el; i++; let t; if (src[i] === '{') t = brace(); else { const m = /^[A-Za-z0-9]+/.exec(src.slice(i)); t = m ? m[0] : ''; i += t.length; }
+    return h('span', { class: 'eq-ws' }, [el, h('sub', { text: t })]); };
+  if (top) { term = h('span', { class: 'eq-term' }); out.push(term); }
+  while (i < src.length) {
+    const c = src[i];
+    if (c === ' ') { i++; continue; }
+    if (c === '{') { const a = brace(); let el;
+      if (src[i] === '/' && src[i + 1] === '{') { i++; const b = brace(); el = h('span', { class: 'eq-frac' }, [h('span', { class: 'eq-num' }, eqNodes(a)), h('span', { class: 'eq-den' }, eqNodes(b))]); }
+      else el = h('span', { class: 'eq-grp' }, eqNodes(a));
+      push(sub(el)); continue; }
+    if (c === '"') { const j = src.indexOf('"', i + 1); const t = src.slice(i + 1, j); i = j + 1; push(sub(h('span', { class: 'eq-t', text: t }))); continue; }
+    let m = /^[A-Za-zΔ][A-Za-z\u0307]*/.exec(src.slice(i));
+    if (m) { i += m[0].length; push(sub(h('span', { class: m[0].replace(/\u0307/g, '').length === 1 && m[0] !== 'Δ' ? 'eq-v' : 'eq-w', text: m[0] }))); continue; }
+    m = /^[0-9][0-9.,]*/.exec(src.slice(i));
+    if (m) { i += m[0].length; push(h('span', { class: 'eq-n', text: m[0] })); continue; }
+    if (c === '(' || c === '[') depth++; if (c === ')' || c === ']') depth--;
+    const rel = '=≈+−'.indexOf(c) >= 0;
+    if (top && rel && depth === 0 && term.childNodes.length) { term = h('span', { class: 'eq-term' }); out.push(term); }
+    push(h('span', { class: 'eq-o' + (rel || c === '×' || c === '÷' ? ' bin' : ''), text: c })); i++;
+  }
+  return out;
+}
+const eqPlain = (src) => src.replace(/[{}"]/g, '').replace(/_/g, '');
+function eqCard(e) {
+  return h('figure', { class: 'eq-card', 'data-eq': e.id }, [
+    h('figcaption', { class: 'eq-name' }, [h('span', { text: e.name }), e.unit ? h('span', { class: 'eq-unit', text: e.unit }) : null]),
+    h('div', { class: 'eq-scroll' }, [h('div', { class: 'eq-line', role: 'math', 'aria-label': eqPlain(e.f) }, eqNodes(e.f, true))]),
+    e.where && e.where.length ? h('dl', { class: 'eq-where' }, e.where.map(w => h('div', {}, [h('dt', {}, eqNodes(w[0])), h('dd', { text: w[1] })]))) : null,
+    e.read ? h('p', { class: 'eq-read', text: e.read }) : null]);
+}
+function eduEqs(list) { const by = {}; ((window.PFT_ECMO || {}).EQS || []).forEach(e => { by[e.id] = e; });
+  return h('div', { class: 'eq-list', 'data-eqs': String(list.length) }, list.map(x => (typeof x === 'string' ? by[x] : x)).filter(Boolean).map(eqCard)); }
 function eduTerms(topicId) {
   const keys = Object.keys(GL.terms).filter(k => GL.terms[k].t === topicId && k.indexOf('code.') !== 0 && k.indexOf('test.') !== 0 && k.indexOf('t.') !== 0);
   const codes = Object.keys(GL.terms).filter(k => GL.terms[k].t === topicId && k.indexOf('code.') === 0);
@@ -131,9 +171,10 @@ function eduBlocks(id, topic, opt) {
     if (b.ol) out.push(h('ol', { class: 'edu-ol' }, b.ol.map(x => h('li', { text: x }))));
     if (b.ul) out.push(h('ul', { class: 'edu-ul' }, b.ul.map(x => h('li', { text: x }))));
     if (b.table) { out.push(eduTable(b.table)); }
+    if (b.eqs) out.push(eduEqs(b.eqs));
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || ecmoWidget2(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });

@@ -473,7 +473,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
 
   // ---- ECMO: the pages, the circuit lab and the scenarios
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_intro' })); await page.waitForSelector('.learn-body[data-topic="ecmo_intro"]');
-  ok(await page.locator('#learn-cat').inputValue() === 'ecmo' && await page.locator('.ln-btn[data-topic]').count() === 11 && /ECLS-SHOCK/.test(await txt('.learn-body')), 'the ECMO area: eleven topics, the trials on the first page');
+  ok(await page.locator('#learn-cat').inputValue() === 'ecmo' && await page.locator('.ln-btn[data-topic]').count() === 14 && /ECLS-SHOCK/.test(await txt('.learn-body')), 'the ECMO area: fourteen topics, the trials on the first page');
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_circuit' })); await page.waitForSelector('[data-ecmocircuit]');
   ok(await page.locator('[data-ecmocircuit] .ec-num').count() === 6 && await page.locator('[data-ecmocircuit] .ec-flow').count() >= 3 && await page.locator('[data-ecmocircuit] .ec-tag').count() >= 5, 'the circuit page: six numbered parts, animated flow on the tubing, the pressures tagged');
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_cannulation' })); await page.waitForSelector('[data-ecmoconfigs]');

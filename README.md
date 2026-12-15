@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.20)
+## How the reading is built (version 8.21)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -734,6 +734,17 @@ edition, `?edition=shared`), so the two cannot drift apart; the copy published a
 sections it does not hold and is a little over half the size. `web/src/ui_8b_edition.js` lists what the edition holds: to
 add a page, add its id there.
 
-`extras/` holds a reworked Anki deck
-(`ECMO_Anki_Deck_v2.apkg`, 103 notes / 237 cards, cloze and basic, tagged by topic, built by `build_ecmo_anki.py` with no
-dependencies) and a bedside reference PDF generated from the same content (`build_ecmo_reference.js`).
+Version 8.21 rebuilds the **ECMO** area for use at the bedside. Guide tables no longer run off the edge of a phone: below
+640 px every table in the guide becomes a stack of cards, one per row, each cell labelled by its column head. The
+equations on the VV page are set as mathematics (fractions, subscripts, a legend and a line on how to read each), ten of
+them, including the sweep adjustment and the membrane's resistance. Three pages are new, in a group called At the
+bedside. **Bedside check**: enter whatever is to hand (flow, speed, the three pressures, sweep and FdO2, the arterial
+and membrane gases, haemoglobin, MAP, lactate, the circuit labs); it works out ΔP and ΔP ÷ flow, flow per kg, oxygen
+content and delivery, DO2 : VO2, the membrane's oxygen transfer and a sweep to aim for, then lists what is outside the
+usual range, most urgent first, each with what to check and what to do. Several membrane signs together are reported as
+one finding. Nothing typed is stored. **The console, value by value**: a teaching console of the guide's own design (it
+copies no manufacturer's screen) with a button on every value for what it is, its usual range, what a rise or a fall
+means and the first move; a selector for Cardiohelp, Rotaflow, CentriMag, Novalung, Bio-Console 560 and LifeSparc puts
+each console's own labels on the values and shows which it measures itself, and six scenarios move the numbers. **Labs
+to trend**: nineteen labs as cards (why each is sent, its range, what confounds it, what to consider when it rises or
+falls, what then) and a table of patterns that point at the pump head, the membrane, DIC, HIT or the patient.

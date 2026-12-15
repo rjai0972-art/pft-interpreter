@@ -503,7 +503,7 @@
   ] };
 
   T.ecmo_circuit = { title: 'The circuit, part by part', kicker: 'Drainage → pump → membrane lung → return, and the numbers on the console', blocks: [
-    { p: 'Follow the blood. It leaves through the drainage cannula under suction (the pre-pump limb is the only part of the circuit at negative pressure: a loose connection here entrains air, not blood), is thrown outward by a spinning centrifugal pump head (flow depends on the speed and on what the drainage supplies and the return resists — a centrifugal pump is preload- and afterload-sensitive, unlike the old roller pumps), passes through the membrane lung (blood outside thousands of hollow polymethylpentene fibres, sweep gas inside them; a heat exchanger in the same housing warms or cools), and comes back through the return cannula under positive pressure (a breach here bleeds). Three pressures and one gradient tell you how each part is doing.' },
+    { p: 'Follow the blood. It leaves through the drainage cannula under suction (the pre-pump limb is the only part of the circuit at negative pressure: a loose connection here entrains air, not blood), is thrown outward by a spinning centrifugal pump head (flow depends on the speed and on what the drainage supplies and the return resists: a centrifugal pump is preload- and afterload-sensitive, unlike the old roller pumps), passes through the membrane lung (blood outside thousands of hollow polymethylpentene fibres, sweep gas inside them; a heat exchanger in the same housing warms or cools), and comes back through the return cannula under positive pressure (a breach here bleeds). Three pressures and one gradient tell you how each part is doing.' },
     { widget: 'ecmocircuit' },
     { h: 'The parts', table: { head: ['Part', 'What it is', 'What to know'], rows: [
       ['Drainage cannula', 'Multi-stage wire-reinforced venous cannula, 21–29 Fr (31 Fr exists), tip in the IVC near the cavo-atrial junction (femoral) or in the SVC/RA', 'Determines the maximal flow: 25 Fr gives about 5–6 L/min, 29 Fr more. The side holes sit in the IVC; if the tip is withdrawn into the iliac vein or the cava collapses around the holes the circuit chatters.'],
@@ -515,15 +515,15 @@
       ['Monitors', 'Pressure transducers (drainage, pre- and post-membrane), flow probe, bubble detector, venous saturation probe on the drainage line, temperature', 'The drainage saturation (SvO2 of the circuit) is both the patient’s mixed venous saturation and the recirculation alarm.'],
       ['Console', 'Speed, flow, pressures, alarms, battery; hand crank', 'Battery life 60–90 min; know where the crank is.']] } },
     { h: 'The pressures', table: { head: ['Pressure', 'Where', 'Typical', 'What it means when it moves'], rows: [
-      ['Drainage (P1, venous, inlet)', 'Between the drainage cannula and the pump', '−20 to −80 mm Hg; keep above −100', 'More negative: the pump is asking more than the cava gives — hypovolaemia, a kinked or migrated cannula, cough, tamponade, pneumothorax, abdominal pressure, too much speed. Past −100: haemolysis and vessel collapse (suck-down).'],
+      ['Drainage (P1, venous, inlet)', 'Between the drainage cannula and the pump', '−20 to −80 mm Hg; keep above −100', 'More negative: the pump is asking more than the cava gives: hypovolaemia, a kinked or migrated cannula, cough, tamponade, pneumothorax, abdominal pressure, too much speed. Past −100: haemolysis and vessel collapse (suck-down).'],
       ['Pre-membrane (P2, internal)', 'Between the pump and the oxygenator', '100–250 mm Hg; below 300', 'Rises with flow and with the resistance downstream: a clotting membrane or a narrow return.'],
       ['Post-membrane (P3, return, arterial)', 'After the oxygenator', '< 300 mm Hg', 'High: the return cannula (too small, kinked, clotted) or, on VA, the arterial pressure.'],
-      ['ΔP (transmembrane)', 'P2 − P3', '10–40 mm Hg at 4–5 L/min; it rises with flow, so compare at the same flow', 'A rising ΔP at the same flow is clot in the fibres; > 60 and rising, or > 100, is a membrane that needs changing — with the gas transfer and the haemolysis markers, not alone.']] } },
+      ['ΔP (transmembrane)', 'P2 − P3', '10–40 mm Hg at 4–5 L/min; it rises with flow, so compare at the same flow', 'A rising ΔP at the same flow is clot in the fibres; > 60 and rising, or > 100, is a membrane that needs changing, judged with the gas transfer and the haemolysis markers and not alone.']] } },
     { h: 'The two dials and what they do', ul: [
-      'Blood flow is the oxygen dial. Oxygen transfer = flow × (post − pre content) × 10; with a working membrane every millilitre that passes leaves fully saturated, so the patient’s oxygenation is decided by how much of the venous return passes (VV) or by where the blood goes (VA). Targets: 60–80 mL/kg/min, or 3 L/min/m² (VV: about 60% of the cardiac output or more; VA: enough for the perfusion — CI > 2.2, SvO2 > 65%, lactate falling).',
+      'Blood flow is the oxygen dial. Oxygen transfer = flow × (post − pre content) × 10; with a working membrane every millilitre that passes leaves fully saturated, so the patient’s oxygenation is decided by how much of the venous return passes (VV) or by where the blood goes (VA). Targets: 60–80 mL/kg/min, or 3 L/min/m² (VV: about 60% of the cardiac output or more; VA: enough for the perfusion, meaning CI > 2.2, SvO2 > 65%, lactate falling).',
       'Sweep gas is the CO2 dial. CO2 crosses the membrane some 20 times more easily than oxygen, so the clearance depends on the gas that carries it away: start at about half the blood flow (1:1 for VA aiming at normocapnia) and titrate to the PaCO2. New sweep ≈ current sweep × (current PaCO2 / target PaCO2). A sweep change takes 30–50 min to show fully in the arterial gas.',
-      'FdO2 is for the post-membrane PO2, usually 1.0 to start; on VA (and after arrest) wean it so the arterial PaO2 stays below 300 — hyperoxia harms the reperfused brain and heart.',
-      'Correct hypercapnia slowly: no more than about half of the excess in the first few hours, longer after chronic retention — a rapid fall in PaCO2 on cannulation is the setting of intracranial haemorrhage (ELSO neurological guidance: avoid rapid changes in the first 24 h).'] },
+      'FdO2 is for the post-membrane PO2, usually 1.0 to start; on VA (and after arrest) wean it so the arterial PaO2 stays below 300: hyperoxia harms the reperfused brain and heart.',
+      'Correct hypercapnia slowly: no more than about half of the excess in the first few hours, longer after chronic retention. A rapid fall in PaCO2 on cannulation is the setting of intracranial haemorrhage (ELSO neurological guidance: avoid rapid changes in the first 24 h).'] },
     { h: 'Is the membrane working? The oxygenator check', ul: [
       'Post-membrane gas on FdO2 1.0: PO2 > 250–300 on a new membrane; < 200 is failing (< 150 is failed). PCO2 should be well below the pre-membrane value (a difference < 10 mm Hg with adequate sweep = CO2 transfer failure).',
       'Oxygen transfer: 13.4 × flow (L/min) × Hb × (post − pre saturation) in mL/min; < 100–150 mL/min at full flow is a dying membrane.',
@@ -564,12 +564,8 @@
 
   T.ecmo_vv = { title: 'VV physiology: what sets the saturation', kicker: 'The circuit is a fraction of the venous return; the rest bypasses it', blocks: [
     { p: 'On VV the membrane oxygenates every millilitre that passes through it, and the patient’s heart mixes that blood with the venous return that did not. The arterial saturation is therefore a weighted average: circuit blood (SO2 ~ 100%) in proportion to the effective circuit flow, venous blood (SvO2 ~ 60–70%) in proportion to the rest, and then whatever the native lung adds (little, in the ARDS that put the patient here). It follows that the saturation falls when the cardiac output rises (sepsis, fever, agitation) with the circuit unchanged; rises with Hb (content per litre), with a lower oxygen consumption, and with a lower recirculation. An effective circuit flow of 60% or more of the cardiac output usually gives an SaO2 near 90%; at 50% it is in the 80s, and that is often accepted.' },
-    { h: 'The equations', ul: [
-      'CaO2 = 1.34 × Hb × SaO2 + 0.003 × PaO2 (mL/dL); DO2 = CO × CaO2 × 10 (mL/min); VO2 = CO × (CaO2 − CvO2) × 10. Target DO2:VO2 ≥ 3–5; below 2 the tissues are supply-dependent and the lactate rises.',
-      'Membrane oxygen transfer = Q × (Cpost − Cpre) × 10 ≈ 13.4 × Q × Hb × (Spost − Spre). It is largest when the drainage blood is desaturated: a pre-membrane saturation of 85% means either recirculation or a patient who is not extracting.',
-      'Effective flow = pump flow × (1 − recirculation fraction). Recirculation R ≈ (Spre − Sv) / (Spost − Sv), where Sv is the true mixed venous saturation (e.g. from a PA catheter) — in practice: a drainage saturation above 75–80% with a falling SpO2, bright blood in the drainage line, and a paradoxical rise in SpO2 when the flow is turned down.',
-      'Arterial saturation (no native lung contribution) ≈ [Qeff × Spost + (CO − Qeff) × Sv] / CO.'] },
-    { h: 'Why the patient is hypoxaemic on VV — the algorithm', ol: [
+    { h: 'The equations', eqs: ['cao2', 'do2', 'vo2', 'ratio', 'xfer', 'qeff', 'recirc', 'sao2', 'sweep', 'res'] },
+    { h: 'Why the patient is hypoxaemic on VV: the algorithm', ol: [
       'Is it real? Co-oximetry on an arterial sample; perfusion, lactate, Hb.',
       'The gas: oxygen supply, blender, sweep line attached, FdO2 1.0. (Thirty seconds; the commonest reversible cause.)',
       'The membrane: post-membrane PO2 at FdO2 1.0 (> 200), ΔP trend at this flow, visible clot, consumption and haemolysis labs.',
@@ -580,13 +576,13 @@
     { h: 'CO2 on VV', ul: [
       'PaCO2 is almost entirely the sweep’s: start at about half the blood flow (2 L/min sweep for 4 L/min blood in a hypercapnic patient), aim to bring the PaCO2 down by no more than half in the first hours, and titrate 0.5–1 L/min at a time with a gas 30–60 min later.',
       'Sweep has no effect on oxygenation once the membrane is working (the post-membrane blood is already saturated); turning it up for hypoxaemia only causes alkalosis.',
-      'The native ventilator at rest contributes little alveolar ventilation; the kidney has adapted the bicarbonate of the chronic retainer — do not normalise their PaCO2.'] },
+      'The native ventilator at rest contributes little alveolar ventilation; the kidney has adapted the bicarbonate of the chronic retainer: do not normalise their PaCO2.'] },
     { h: 'The lungs at rest (ELSO 2021)', table: { head: ['Setting', 'Recommended', 'Acceptable', 'Why'], rows: [
       ['Plateau', '< 25 cm H2O (lower if possible)', '≤ 30', 'The reason for ECMO in ARDS is to stop the ventilator injuring the lung'],
       ['PEEP', '≥ 10 cm H2O', '10–24', 'Keep the lung open without stretching it; higher if it recruits'],
       ['Rate', '4–15/min', '4–30', 'Less strain per minute; the sweep does the CO2'],
       ['FiO2', 'As low as the saturation allows', '0.3–0.5', 'Oxygen toxicity and absorption atelectasis'],
-      ['Tidal volume', 'Whatever the pressures allow — often 2–4 mL/kg', '≤ 6 mL/kg', 'Driving pressure ≤ 15 as a pragmatic ceiling'],
+      ['Tidal volume', 'Whatever the pressures allow, often 2–4 mL/kg', '≤ 6 mL/kg', 'Driving pressure ≤ 15 as a pragmatic ceiling'],
       ['Effort', 'Light sedation if the drive is gentle; deep sedation ± paralysis if the patient fights or pulls big breaths', '', 'Patient self-inflicted lung injury: a high drive despite a good gas is still a strain']] } },
     { h: 'Targets on VV', table: { head: ['Variable', 'Target'], rows: [
       ['SaO2 / SpO2', '≥ 85–88% (PaO2 55–80) with normal lactate and organs; check SpO2 against co-oximetry'],

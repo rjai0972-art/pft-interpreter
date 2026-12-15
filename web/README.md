@@ -9,7 +9,7 @@ node build_catalog.js   # catalog/pft_phrases.json -> src/engine_1a_catalog.js (
 node build.js           # dist/engine.js, dist/ui.js, dist/PulmCritDaddy_standalone.html
 node build_desktop.js   # ../app/index.html
 node tests/engine.test.js && node tests/catalog.test.js      # engine rules, handoff fixtures
-node tests/physio.test.js; node tests/vent.test.js; node tests/ecmo.test.js; node tests/drips.test.js; node tests/echo.test.js; node tests/monitor.test.js; node tests/real.test.js   # the Learn models (hemo.test.js needs physio.js required first)
+node tests/physio.test.js; node tests/vent.test.js; node tests/ecmo.test.js; node tests/ecmo2.test.js; node tests/drips.test.js; node tests/echo.test.js; node tests/monitor.test.js; node tests/real.test.js   # the Learn models (hemo.test.js needs physio.js required first)
 node tests/e2e6.js; node tests/e2e7.js; node tests/e2e2.js; node tests/e2e3.js; node tests/e2e4.js; node tests/e2e_fuzz.js   # browser (Playwright)
 ```
 
@@ -910,3 +910,36 @@ Tests: `tests/e2e23.js` (52: the front page, header and tabs; all fourteen pages
 the full guide, and every colour token in both themes; crumbs, rail, flow bar and the walk through the parts; sixteen outside pages,
 the interpreter, the case bank and the sides refused; search; the glossary; `?edition=shared`; the redirect page; the published
 file; a phone; dark theme).
+
+v8.21, ECMO at the bedside, phone tables and typeset equations.
+`eduTable` (ui_4_learn.js) now writes `table.edu-tbl.stk[data-cols]` in `.tbl-wrap.stk-wrap` with `data-label` (the column
+head) on every `td`; below 640 px the stylesheet turns each row into a card (`display: grid`), hides the head row from sight
+only, and prints the label before each cell (`td::before { content: attr(data-label) }`; none on a two-column table). It
+applies to every table built by `eduTable`, in both editions. Equations: a block `{ eqs: [id | {…}] }` renders `eqCard`s
+through `eqNodes(src, top)`, a small parser of a formula written as text (`x_2`, `x_{post}` subscripts; `{a}/{b}` fractions;
+`"words"` upright; one letter italic, longer names upright; at the top level it starts a new `.eq-term` before `= ≈ + −` so a
+long line breaks there). Each card: `.eq-name` + `.eq-unit`, `.eq-line[role=math][aria-label]`, `dl.eq-where`, `p.eq-read`.
+The ten ECMO equations are `PFT_ECMO.EQS` (ecmo2.js) and the VV page lists them by id.
+`src/ecmo2.js` (after ecmo.js, same placeholder in the template; testable in node after physio.js and ecmo.js) adds three
+topics (`ecmo_check`, `ecmo_console`, `ecmo_labs`) in a group At the bedside, and:
+`bedside(input)` → `{ mode, given, bad, derived[{id,l,v,u,note,cls}], findings[{sev 0–2,id,t,why,check[],act[],read}], fine[], n }`
+from `CHECK_FIELDS` (30 optional fields with a believable range each, `only: 'vv'|'va'`, `pct` for values that may be typed as
+fractions; `pvenAbs: true` reads the drainage field as a magnitude because a phone keypad has no minus) and `CHECK_TICKS`
+(chatter, flowdrop, bleed). Findings: noflow, drain, pvenpos, return, dpneg, dp, pre, flowdrop, lowflow, postfd, post, co2x,
+hypox, recirc, diff, hyperox, svo2, co2hi, co2lo, metab, lact, map, maphi, pp, hb, pfhb, ldh, dd, fib, plt, axa, aptt, and
+`membrane` when two or more membrane signs coincide; sorted by severity, then noflow and membrane first. `bedsideText(input)`
+is the same reading as plain text. `CHECK_EX.vv/.va` are the worked examples. `LABS` (19: id, g, name, often, range, why,
+conf[], up[], down[], then), `LAB_GROUPS`, `LAB_PATTERNS`. `CVALS` (flow, rpm, pven, pint, part, dp, svo2, hb, tven, tart,
+sweep, fdo2: what, usual, up, down, first), `CTILES`, `CONSOLES` (generic + six; `has[key] = [own|opt|ext|unk, label]`),
+`CSCEN` (six scenarios: values, `hot` keys, alarm text, a sentence), `consoleOf(id)`.
+`src/ui_4i2_ecmo.js`: `ecmoCheckFig` (`[data-ecx="check"]`, `[data-ecx-mode]`, `details[data-ecx-grp]`, `[data-ecx-in=id]`,
+`[data-ecx-tick]`, `[data-ecx-ex]`, `[data-ecx-clearall]`, `[data-ecx-copy]`, `[data-ecx-out][data-ecx-finds][data-ecx-top]`,
+`[data-ecx-d=id]`, `details[data-ecx-find=id][data-sev]`, `[data-ecx-read]`; state in `ECX.check`, in memory only, with the
+open state of groups and findings), `ecmoLabsFig` (`[data-ecx-labg]`, `details[data-ecx-lab=id]`, `[data-ecx-laball]`),
+`ecmoConsoleFig` (`[data-ecx-devb]`, `[data-ecx-scenb]`, `button[data-ecx-tile=key][data-ecx-state][data-ecx-label]`,
+`[data-ecx-info=key]`, `[data-ecx-on]`, `.ecx-bar[data-ecx-alarm]`), `ecmoWidget2(kind)`. The console panel is this guide's
+own layout: no manufacturer's screen, logo or wordmark is drawn, and device statements are limited to what the makers'
+published documents confirm (`unk` where they do not).
+Tests: `tests/ecmo2.test.js` (105) and `tests/e2e24.js` (75: the check typed into, both examples, both modes, a finding that
+stays folded, bad entries, Clear; the labs and their chips; the console's tiles, consoles and scenarios; the equations; eight
+ECMO pages and four others at 390 px with every table inside the screen; dark theme; the shared edition).
