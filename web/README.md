@@ -1019,3 +1019,24 @@ sets `NAV.hist = false`, because the frame's own moves share the browser's histo
 inner window is given `window.claude` if it has none. Where the page is absent the entries are the link in
 `__PCD_LINKS.rounds`, or nothing, and `[data-rounds-off]` says Rounds is not in this copy.
 Tests: `tests/e2e28.js` (33), over a local server with a stand-in inner page.
+
+v8.26, a real airway in the navigator (airway_real.js).
+`src/airway_real.js` is generated (`extras/airway_real/`, from the AeroPath case 7 airway mask, CC BY 4.0) and is read
+after anatomy.js (`/*AIRWAYREAL*/`). It holds the phantom's hollow model thinned to about 85,000 triangles (`R.pos`
+uint16 over the bounding box, `R.idx` at `R.ib` bytes an index, `R.groups` = a triangle range for each airway id), a
+centreline path for each id with its calibre and `off`, the depth at which it leaves its parent's path, the 21 node
+positions and `R.fit`, a landmark fit from the drawn frame to the real one. On load it writes into `TREE3D` (`a`, `b`,
+`r`, `path`, `off`, `absent`) and `MEDIASTINUM` (node positions; vessels and blobs through `R.fit`, vessels then pushed
+clear of the airway) and keeps the drawn values as `TREE3D_DRAWN` and `MEDIASTINUM.DRAWN`; `AN.REAL.mesh()` decodes
+the mesh once. Frame as before: mm, carina at the origin, x toward the patient's left, y anterior, z up.
+In ui_4c_tree3d.js lengths and positions go along the path: `t3Path`, `t3At(id, mm)` (point and smoothed direction),
+`t3Len`, `t3Off(k)`, `t3KidAt(k, extra)` (a point just inside a kid's own lumen, for labels, aiming and taps),
+`t3BackDepth(k)` (pulling back lands just above the opening left), `t3Absent`. `t3RealGeo()` builds one geometry with a
+group per id; the outside view is one mesh with three materials (`t3OutMats`), painted by `materialIndex` in
+`t3PaintOut`, and a tap finds its id with `t3FaceId(faceIndex)`. The scope view uses the same geometry with the mucosa
+colours and no marching cubes. `t3SideKid()` lets `t3Advance` enter a kid that leaves beside the scope (within 9 mm of
+its `off`, not within 12 mm of the path's end) when the view is turned toward it. `t3ExportSTL` writes the real mesh,
+x toward the patient's right so that the print is not mirrored. With no `AN.REAL` every one of these falls back to the
+drawn tubes. ui_4f_ct.js reads `TREE3D_DRAWN` and `MEDIASTINUM.DRAWN`: the CT sections are still the drawn thorax, so
+the 3D inset beside them (real airway) and the sections differ slightly.
+Tests: `tests/airway.test.js` (the module in node); `tests/e2e7.js` follows the real lengths (seven readouts).

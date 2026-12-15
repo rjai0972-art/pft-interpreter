@@ -15,6 +15,7 @@ const pageOf = (omit) => tpl
   .replace('/*TERMS*/', () => safe(rd('src/terms.js')))
   .replace('/*EDUCATION*/', () => safe(rd('src/education.js')))
   .replace('/*ANATOMY*/', () => safe(rd('src/anatomy.js')))
+  .replace('/*AIRWAYREAL*/', () => safe(rd('src/airway_real.js')))
   .replace('/*ECG*/', () => safe(rd('src/ecg.js')))
   .replace('/*NODULES*/', () => safe(rd('src/nodules.js')))
   .replace('/*PHYSIO*/', () => safe(rd('src/physio.js')))

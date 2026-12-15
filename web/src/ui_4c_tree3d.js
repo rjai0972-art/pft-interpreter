@@ -4,13 +4,39 @@
    "outside" — the whole tree, orbit with a drag, zoom with the wheel or a pinch, tap a branch to go there;
    "inside" — the bronchoscopist's view from the current airway, built on the fly by marching cubes over the union of
    the airway capsules around that node, so the openings ahead are real holes in the wall; drag to look around,
-   tap an opening to advance. A procedural model from standard dimensions, not a patient's CT. */
+   tap an opening to advance.
+   Since v8.26 the airway is a real one (airway_real.js: a public CT, AeroPath case 7, CC BY 4.0, the same model as the
+   printed phantom): the outside view draws its wall, the inside view is its lumen, and the scope moves along its real
+   centreline, entering a side branch where it really leaves. Without that module the drawn tubes of anatomy.js are used. */
 const MC_EDGE = [0,265,515,778,1030,1295,1541,1804,2060,2309,2575,2822,3082,3331,3593,3840,400,153,915,666,1430,1183,1941,1692,2460,2197,2975,2710,3482,3219,3993,3728,560,825,51,314,1590,1855,1077,1340,2620,2869,2111,2358,3642,3891,3129,3376,928,681,419,170,1958,1711,1445,1196,2988,2725,2479,2214,4010,3747,3497,3232,1120,1385,1635,1898,102,367,613,876,3180,3429,3695,3942,2154,2403,2665,2912,1520,1273,2035,1786,502,255,1013,764,3580,3317,4095,3830,2554,2291,3065,2800,1616,1881,1107,1370,598,863,85,348,3676,3925,3167,3414,2650,2899,2137,2384,1984,1737,1475,1226,966,719,453,204,4044,3781,3535,3270,3018,2755,2505,2240,2240,2505,2755,3018,3270,3535,3781,4044,204,453,719,966,1226,1475,1737,1984,2384,2137,2899,2650,3414,3167,3925,3676,348,85,863,598,1370,1107,1881,1616,2800,3065,2291,2554,3830,4095,3317,3580,764,1013,255,502,1786,2035,1273,1520,2912,2665,2403,2154,3942,3695,3429,3180,876,613,367,102,1898,1635,1385,1120,3232,3497,3747,4010,2214,2479,2725,2988,1196,1445,1711,1958,170,419,681,928,3376,3129,3891,3642,2358,2111,2869,2620,1340,1077,1855,1590,314,51,825,560,3728,3993,3219,3482,2710,2975,2197,2460,1692,1941,1183,1430,666,915,153,400,3840,3593,3331,3082,2822,2575,2309,2060,1804,1541,1295,1030,778,515,265,0];
 const MC_TRI = [[],[0,8,3],[0,1,9],[1,8,3,9,8,1],[1,2,10],[0,8,3,1,2,10],[9,2,10,0,2,9],[2,8,3,2,10,8,10,9,8],[3,11,2],[0,11,2,8,11,0],[1,9,0,2,3,11],[1,11,2,1,9,11,9,8,11],[3,10,1,11,10,3],[0,10,1,0,8,10,8,11,10],[3,9,0,3,11,9,11,10,9],[9,8,10,10,8,11],[4,7,8],[4,3,0,7,3,4],[0,1,9,8,4,7],[4,1,9,4,7,1,7,3,1],[1,2,10,8,4,7],[3,4,7,3,0,4,1,2,10],[9,2,10,9,0,2,8,4,7],[2,10,9,2,9,7,2,7,3,7,9,4],[8,4,7,3,11,2],[11,4,7,11,2,4,2,0,4],[9,0,1,8,4,7,2,3,11],[4,7,11,9,4,11,9,11,2,9,2,1],[3,10,1,3,11,10,7,8,4],[1,11,10,1,4,11,1,0,4,7,11,4],[4,7,8,9,0,11,9,11,10,11,0,3],[4,7,11,4,11,9,9,11,10],[9,5,4],[9,5,4,0,8,3],[0,5,4,1,5,0],[8,5,4,8,3,5,3,1,5],[1,2,10,9,5,4],[3,0,8,1,2,10,4,9,5],[5,2,10,5,4,2,4,0,2],[2,10,5,3,2,5,3,5,4,3,4,8],[9,5,4,2,3,11],[0,11,2,0,8,11,4,9,5],[0,5,4,0,1,5,2,3,11],[2,1,5,2,5,8,2,8,11,4,8,5],[10,3,11,10,1,3,9,5,4],[4,9,5,0,8,1,8,10,1,8,11,10],[5,4,0,5,0,11,5,11,10,11,0,3],[5,4,8,5,8,10,10,8,11],[9,7,8,5,7,9],[9,3,0,9,5,3,5,7,3],[0,7,8,0,1,7,1,5,7],[1,5,3,3,5,7],[9,7,8,9,5,7,10,1,2],[10,1,2,9,5,0,5,3,0,5,7,3],[8,0,2,8,2,5,8,5,7,10,5,2],[2,10,5,2,5,3,3,5,7],[7,9,5,7,8,9,3,11,2],[9,5,7,9,7,2,9,2,0,2,7,11],[2,3,11,0,1,8,1,7,8,1,5,7],[11,2,1,11,1,7,7,1,5],[9,5,8,8,5,7,10,1,3,10,3,11],[5,7,0,5,0,9,7,11,0,1,0,10,11,10,0],[11,10,0,11,0,3,10,5,0,8,0,7,5,7,0],[11,10,5,7,11,5],[10,6,5],[0,8,3,5,10,6],[9,0,1,5,10,6],[1,8,3,1,9,8,5,10,6],[1,6,5,2,6,1],[1,6,5,1,2,6,3,0,8],[9,6,5,9,0,6,0,2,6],[5,9,8,5,8,2,5,2,6,3,2,8],[2,3,11,10,6,5],[11,0,8,11,2,0,10,6,5],[0,1,9,2,3,11,5,10,6],[5,10,6,1,9,2,9,11,2,9,8,11],[6,3,11,6,5,3,5,1,3],[0,8,11,0,11,5,0,5,1,5,11,6],[3,11,6,0,3,6,0,6,5,0,5,9],[6,5,9,6,9,11,11,9,8],[5,10,6,4,7,8],[4,3,0,4,7,3,6,5,10],[1,9,0,5,10,6,8,4,7],[10,6,5,1,9,7,1,7,3,7,9,4],[6,1,2,6,5,1,4,7,8],[1,2,5,5,2,6,3,0,4,3,4,7],[8,4,7,9,0,5,0,6,5,0,2,6],[7,3,9,7,9,4,3,2,9,5,9,6,2,6,9],[3,11,2,7,8,4,10,6,5],[5,10,6,4,7,2,4,2,0,2,7,11],[0,1,9,4,7,8,2,3,11,5,10,6],[9,2,1,9,11,2,9,4,11,7,11,4,5,10,6],[8,4,7,3,11,5,3,5,1,5,11,6],[5,1,11,5,11,6,1,0,11,7,11,4,0,4,11],[0,5,9,0,6,5,0,3,6,11,6,3,8,4,7],[6,5,9,6,9,11,4,7,9,7,11,9],[10,4,9,6,4,10],[4,10,6,4,9,10,0,8,3],[10,0,1,10,6,0,6,4,0],[8,3,1,8,1,6,8,6,4,6,1,10],[1,4,9,1,2,4,2,6,4],[3,0,8,1,2,9,2,4,9,2,6,4],[0,2,4,4,2,6],[8,3,2,8,2,4,4,2,6],[10,4,9,10,6,4,11,2,3],[0,8,2,2,8,11,4,9,10,4,10,6],[3,11,2,0,1,6,0,6,4,6,1,10],[6,4,1,6,1,10,4,8,1,2,1,11,8,11,1],[9,6,4,9,3,6,9,1,3,11,6,3],[8,11,1,8,1,0,11,6,1,9,1,4,6,4,1],[3,11,6,3,6,0,0,6,4],[6,4,8,11,6,8],[7,10,6,7,8,10,8,9,10],[0,7,3,0,10,7,0,9,10,6,7,10],[10,6,7,1,10,7,1,7,8,1,8,0],[10,6,7,10,7,1,1,7,3],[1,2,6,1,6,8,1,8,9,8,6,7],[2,6,9,2,9,1,6,7,9,0,9,3,7,3,9],[7,8,0,7,0,6,6,0,2],[7,3,2,6,7,2],[2,3,11,10,6,8,10,8,9,8,6,7],[2,0,7,2,7,11,0,9,7,6,7,10,9,10,7],[1,8,0,1,7,8,1,10,7,6,7,10,2,3,11],[11,2,1,11,1,7,10,6,1,6,7,1],[8,9,6,8,6,7,9,1,6,11,6,3,1,3,6],[0,9,1,11,6,7],[7,8,0,7,0,6,3,11,0,11,6,0],[7,11,6],[7,6,11],[3,0,8,11,7,6],[0,1,9,11,7,6],[8,1,9,8,3,1,11,7,6],[10,1,2,6,11,7],[1,2,10,3,0,8,6,11,7],[2,9,0,2,10,9,6,11,7],[6,11,7,2,10,3,10,8,3,10,9,8],[7,2,3,6,2,7],[7,0,8,7,6,0,6,2,0],[2,7,6,2,3,7,0,1,9],[1,6,2,1,8,6,1,9,8,8,7,6],[10,7,6,10,1,7,1,3,7],[10,7,6,1,7,10,1,8,7,1,0,8],[0,3,7,0,7,10,0,10,9,6,10,7],[7,6,10,7,10,8,8,10,9],[6,8,4,11,8,6],[3,6,11,3,0,6,0,4,6],[8,6,11,8,4,6,9,0,1],[9,4,6,9,6,3,9,3,1,11,3,6],[6,8,4,6,11,8,2,10,1],[1,2,10,3,0,11,0,6,11,0,4,6],[4,11,8,4,6,11,0,2,9,2,10,9],[10,9,3,10,3,2,9,4,3,11,3,6,4,6,3],[8,2,3,8,4,2,4,6,2],[0,4,2,4,6,2],[1,9,0,2,3,4,2,4,6,4,3,8],[1,9,4,1,4,2,2,4,6],[8,1,3,8,6,1,8,4,6,6,10,1],[10,1,0,10,0,6,6,0,4],[4,6,3,4,3,8,6,10,3,0,3,9,10,9,3],[10,9,4,6,10,4],[4,9,5,7,6,11],[0,8,3,4,9,5,11,7,6],[5,0,1,5,4,0,7,6,11],[11,7,6,8,3,4,3,5,4,3,1,5],[9,5,4,10,1,2,7,6,11],[6,11,7,1,2,10,0,8,3,4,9,5],[7,6,11,5,4,10,4,2,10,4,0,2],[3,4,8,3,5,4,3,2,5,10,5,2,11,7,6],[7,2,3,7,6,2,5,4,9],[9,5,4,0,8,6,0,6,2,6,8,7],[3,6,2,3,7,6,1,5,0,5,4,0],[6,2,8,6,8,7,2,1,8,4,8,5,1,5,8],[9,5,4,10,1,6,1,7,6,1,3,7],[1,6,10,1,7,6,1,0,7,8,7,0,9,5,4],[4,0,10,4,10,5,0,3,10,6,10,7,3,7,10],[7,6,10,7,10,8,5,4,10,4,8,10],[6,9,5,6,11,9,11,8,9],[3,6,11,0,6,3,0,5,6,0,9,5],[0,11,8,0,5,11,0,1,5,5,6,11],[6,11,3,6,3,5,5,3,1],[1,2,10,9,5,11,9,11,8,11,5,6],[0,11,3,0,6,11,0,9,6,5,6,9,1,2,10],[11,8,5,11,5,6,8,0,5,10,5,2,0,2,5],[6,11,3,6,3,5,2,10,3,10,5,3],[5,8,9,5,2,8,5,6,2,3,8,2],[9,5,6,9,6,0,0,6,2],[1,5,8,1,8,0,5,6,8,3,8,2,6,2,8],[1,5,6,2,1,6],[1,3,6,1,6,10,3,8,6,5,6,9,8,9,6],[10,1,0,10,0,6,9,5,0,5,6,0],[0,3,8,5,6,10],[10,5,6],[11,5,10,7,5,11],[11,5,10,11,7,5,8,3,0],[5,11,7,5,10,11,1,9,0],[10,7,5,10,11,7,9,8,1,8,3,1],[11,1,2,11,7,1,7,5,1],[0,8,3,1,2,7,1,7,5,7,2,11],[9,7,5,9,2,7,9,0,2,2,11,7],[7,5,2,7,2,11,5,9,2,3,2,8,9,8,2],[2,5,10,2,3,5,3,7,5],[8,2,0,8,5,2,8,7,5,10,2,5],[9,0,1,5,10,3,5,3,7,3,10,2],[9,8,2,9,2,1,8,7,2,10,2,5,7,5,2],[1,3,5,3,7,5],[0,8,7,0,7,1,1,7,5],[9,0,3,9,3,5,5,3,7],[9,8,7,5,9,7],[5,8,4,5,10,8,10,11,8],[5,0,4,5,11,0,5,10,11,11,3,0],[0,1,9,8,4,10,8,10,11,10,4,5],[10,11,4,10,4,5,11,3,4,9,4,1,3,1,4],[2,5,1,2,8,5,2,11,8,4,5,8],[0,4,11,0,11,3,4,5,11,2,11,1,5,1,11],[0,2,5,0,5,9,2,11,5,4,5,8,11,8,5],[9,4,5,2,11,3],[2,5,10,3,5,2,3,4,5,3,8,4],[5,10,2,5,2,4,4,2,0],[3,10,2,3,5,10,3,8,5,4,5,8,0,1,9],[5,10,2,5,2,4,1,9,2,9,4,2],[8,4,5,8,5,3,3,5,1],[0,4,5,1,0,5],[8,4,5,8,5,3,9,0,5,0,3,5],[9,4,5],[4,11,7,4,9,11,9,10,11],[0,8,3,4,9,7,9,11,7,9,10,11],[1,10,11,1,11,4,1,4,0,7,4,11],[3,1,4,3,4,8,1,10,4,7,4,11,10,11,4],[4,11,7,9,11,4,9,2,11,9,1,2],[9,7,4,9,11,7,9,1,11,2,11,1,0,8,3],[11,7,4,11,4,2,2,4,0],[11,7,4,11,4,2,8,3,4,3,2,4],[2,9,10,2,7,9,2,3,7,7,4,9],[9,10,7,9,7,4,10,2,7,8,7,0,2,0,7],[3,7,10,3,10,2,7,4,10,1,10,0,4,0,10],[1,10,2,8,7,4],[4,9,1,4,1,7,7,1,3],[4,9,1,4,1,7,0,8,1,8,7,1],[4,0,3,7,4,3],[4,8,7],[9,10,8,10,11,8],[3,0,9,3,9,11,11,9,10],[0,1,10,0,10,8,8,10,11],[3,1,10,11,3,10],[1,2,11,1,11,9,9,11,8],[3,0,9,3,9,11,1,2,9,2,11,9],[0,2,11,8,0,11],[3,2,11],[2,3,8,2,8,10,10,8,9],[9,10,2,0,9,2],[2,3,8,2,8,10,0,1,8,1,10,8],[1,10,2],[1,3,8,9,1,8],[0,9,1],[0,3,8],[]];
 const T3 = { mode: 'out', renderer: null, canvas: null, rendererIn: null, canvasIn: null, out: null, med: null, inn: null, innFor: '', raf: 0, size: [0, 0], sizeIn: [0, 0], drag: null, dragIn: null, ctZ: 20, yaw: 0, pitch: 0, orbit: { th: 0.5, ph: 1.25, d: 330 }, orbitMed: { th: 0.4, ph: 1.35, d: 430 }, tween: null, depth: 6, depthFor: '', labels: true, overlay: true, level: true, roll: 0, vlabels: true, hint: '' };
 function t3Orbit() { return T3.mode === 'out' ? T3.orbit : T3.orbitMed; }
 /* ---- position along the current airway, in millimetres from its start (real lengths: trachea 11 cm, RMB 2.4 cm, LMB 4.6 cm …) */
-function t3Len(id) { const s = t3Seg(id); return s.a.distanceTo(s.b); }
+/* each airway has a centreline path (the real one from airway_real.js, or the straight a→b of the drawn tree): lengths and
+   positions are measured along it */
+function t3Path(id) {
+  const n = AN.TREE3D[id]; if (n._p) return n._p;
+  const pts = (n.path && n.path.length > 1 ? n.path : [n.a, n.b]).map(toScene), cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  n._p = { pts: pts, cum: cum, len: cum[cum.length - 1] };
+  return n._p;
+}
+function t3At(id, mm) {
+  const p = t3Path(id), d = Math.max(0, Math.min(p.len, mm)); let i = 1; while (i < p.cum.length - 1 && p.cum[i] < d) i++;
+  const a = p.pts[i - 1], b = p.pts[i], t = (d - p.cum[i - 1]) / ((p.cum[i] - p.cum[i - 1]) || 1);
+  const j0 = Math.max(0, i - 4), j1 = Math.min(p.pts.length - 1, i + 3), dir = p.pts[j1].clone().sub(p.pts[j0]);   // smoothed over about a centimetre
+  if (dir.lengthSq() < 1e-9) dir.set(0, -1, 0);
+  return { p: a.clone().lerp(b, t), dir: dir.normalize() };
+}
+function t3Len(id) { return t3Path(id).len; }
+/* where an airway leaves its parent's path, in millimetres from the parent's start (the parent's end in the drawn tree) */
+function t3Off(k) { const n = AN.TREE3D[k], par = AN.TREE[k].parent; if (!par) return 0; return Math.min(t3Len(par), (n && typeof n.off === 'number' && n.path) ? n.off : t3Len(par)); }
+/* a point a little way into a kid's own lumen: past the stretch of its real path that still runs inside the parent */
+function t3KidAt(k, extra) { const par = AN.TREE[k].parent, lead = par ? Math.min(12, Math.max(0, t3Len(par) - t3Off(k))) : 0; return t3At(k, Math.min(t3Len(k) * (lead ? 0.8 : 0.5), lead + extra)).p; }
+function t3Absent(k) { return !!(AN.TREE3D[k] && AN.TREE3D[k].absent); }
+/* pulling back out of an airway puts the scope in the parent just above the opening it came from */
+function t3BackDepth(k) { const par = AN.TREE[k].parent; return Math.max(0, Math.min(t3MaxDepth(par), t3Off(k)) - 4); }
 function t3Depth() { if (T3.depthFor !== treeAt) { T3.depthFor = treeAt; T3.depth = Math.min(4, t3Len(treeAt) * 0.4); } return T3.depth; }
 function t3MaxDepth(id) { const len = t3Len(id); return AN.TREE[id].kids.length > 1 ? Math.max(0, len - 10) : len; }   // the tip is held a centimetre back from a carina to see both openings
 function t3SetDepth(mm) {
@@ -22,7 +48,7 @@ const T3_STEP = 5;   // millimetres per press: small steps read as a smooth adva
 /* advance or pull back by `mm`; past the end the openings must be chosen, before the start the scope is back in the parent */
 function t3Move(mm) {
   const T = AN.TREE, n = T[treeAt], d = t3Depth();
-  if (mm < 0 && d <= T3_STEP && n.parent) { T3.refocus = true; t3Enter(n.parent, Math.max(0, t3MaxDepth(n.parent) - 4)); return; }   // from the mouth of a bronchus, back out to the parent
+  if (mm < 0 && d <= T3_STEP && n.parent) { T3.refocus = true; t3Enter(n.parent, t3BackDepth(treeAt)); return; }   // from the mouth of a bronchus, back out to the parent
   if (mm > 0 && d >= t3MaxDepth(treeAt) - 0.5 && n.kids.length === 1) { T3.refocus = true; t3Enter(n.kids[0], 4); return; }
   const level = treeLevel;
   t3SetDepth(d + mm);
@@ -78,8 +104,10 @@ function t3BuildOut() {
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xfff4ec, 0x5a4a44, 0.9));
   const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(120, 200, 160); scene.add(sun);
-  const meshes = {}, group = new THREE.Group();
-  Object.keys(AN.TREE3D).forEach(id => {
+  const meshes = {}, group = new THREE.Group(), real = t3RealGeo();
+  let realMesh = null;
+  if (real) { realMesh = new THREE.Mesh(real, t3OutMats()); realMesh.userData.real = true; group.add(realMesh); }   // the real airway: one mesh, a triangle range per airway
+  else Object.keys(AN.TREE3D).forEach(id => {
     const s = t3Seg(id), dir = s.b.clone().sub(s.a), len = dir.length();
     const geo = new THREE.CylinderGeometry(s.r, s.r * (AN.TREE[id].kids.length ? 1 : 0.85), len, 20, 1, true);
     const mat = new THREE.MeshStandardMaterial({ color: 0xd9a49c, roughness: 0.55, metalness: 0.02 });
@@ -91,7 +119,27 @@ function t3BuildOut() {
   });
   scene.add(group);
   const cam = new THREE.PerspectiveCamera(38, 1, 1, 2000);
-  return { scene: scene, camera: cam, meshes: meshes, group: group };
+  return { scene: scene, camera: cam, meshes: meshes, group: group, real: realMesh };
+}
+/* the real airway as one geometry in the scene's frame, with a group (triangle range) per airway id */
+function t3RealGeo() {
+  if (T3.realGeo !== undefined) return T3.realGeo;
+  T3.realGeo = null;
+  const R = AN.REAL; if (!R || typeof R.mesh !== 'function') return null;
+  let m; try { m = R.mesh(); } catch (e) { return null; }
+  const pos = new Float32Array(m.pos.length);
+  for (let i = 0; i < m.pos.length; i += 3) { pos[i] = m.pos[i]; pos[i + 1] = m.pos[i + 2]; pos[i + 2] = m.pos[i + 1]; }   // model (x, y, z) → scene (x, z, y), as toScene
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(m.idx, 1)); geo.computeVertexNormals();
+  R.groups.forEach(g => geo.addGroup(g[1] * 3, g[2] * 3, 0));
+  T3.realIds = R.groups.map(g => g[0]);
+  T3.realGeo = geo;
+  return geo;
+}
+function t3FaceId(fi) { const R = AN.REAL; if (!R) return null; for (let i = 0; i < R.groups.length; i++) { const g = R.groups[i]; if (fi >= g[1] && fi < g[1] + g[2]) return g[0]; } return null; }
+function t3OutMats() {
+  if (!T3.mats) T3.mats = { n: new THREE.MeshStandardMaterial({ color: 0xd9a49c, roughness: 0.55, side: THREE.DoubleSide }), on: new THREE.MeshStandardMaterial({ color: 0xa7c1d6, roughness: 0.55, side: THREE.DoubleSide }), cur: new THREE.MeshStandardMaterial({ color: 0x6f93b3, roughness: 0.5, emissive: 0x203040, side: THREE.DoubleSide }) };
+  return [T3.mats.n, T3.mats.on, T3.mats.cur];
 }
 /* ---- the mediastinum: the same tree with the vessels, the oesophagus, the spine, the heart and the nodal stations around it.
    The parts (geometries, sample points, labels) are built once and shared by the mediastinum view and the see-through
@@ -152,8 +200,7 @@ function t3Highlight(v) {
 }
 function t3Marker(v) {
   t3Highlight(v);
-  const s = t3Seg(treeAt), dir = s.b.clone().sub(s.a).normalize(), len = s.a.distanceTo(s.b), d = Math.max(0, Math.min(len, t3Depth()));
-  const p = s.a.clone().add(dir.clone().multiplyScalar(d)), R = s.r * 2.4;
+  const s = t3Seg(treeAt), at = t3At(treeAt, t3Depth()), dir = at.dir, p = at.p, R = s.r * 2.4;
   v.marker.position.copy(p); v.marker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir); v.marker.scale.set(R, R, R);
   // the anterior tick: the scene's +z projected onto the section plane
   const ant = new THREE.Vector3(0, 0, 1).sub(dir.clone().multiplyScalar(dir.z)).normalize();
@@ -163,7 +210,8 @@ function t3Marker(v) {
 }
 function t3PaintOut(view) {
   const o = view || T3.out, path = treePath(treeAt);
-  if (!T3.mats) T3.mats = { n: new THREE.MeshStandardMaterial({ color: 0xd9a49c, roughness: 0.55 }), on: new THREE.MeshStandardMaterial({ color: 0xa7c1d6, roughness: 0.55 }), cur: new THREE.MeshStandardMaterial({ color: 0x6f93b3, roughness: 0.5, emissive: 0x203040 }) };
+  t3OutMats();
+  if (o.real) { const g = o.real.geometry.groups, ids = T3.realIds; for (let i = 0; i < g.length; i++) g[i].materialIndex = ids[i] === treeAt ? 2 : (path.indexOf(ids[i]) >= 0 ? 1 : 0); }
   Object.keys(o.meshes).forEach(k => {
     const id = k.replace(/\.j$/, ''), m = id === treeAt ? T3.mats.cur : (path.indexOf(id) >= 0 ? T3.mats.on : T3.mats.n);
     if (o.meshes[k].material !== m) o.meshes[k].material = m;
@@ -230,6 +278,8 @@ function marchingCubes(fn, lo, hi, n) {
 }
 function t3BuildIn(id) {
   const caps = t3Capsules(id), cur = caps[0];
+  let geo = t3RealGeo();   // the real lumen: the inner wall of the same mesh; otherwise marching cubes over the drawn tubes
+  if (!geo) {
   const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   caps.forEach(s => { [s.a, s.b].forEach(p => { lo.min(p.clone().subScalar(s.r + 3)); hi.max(p.clone().addScalar(s.r + 3)); }); });
   // keep the volume to the neighbourhood: clip the box to 70 mm around the current airway's midpoint along each axis
@@ -238,8 +288,10 @@ function t3BuildIn(id) {
   const ext = hi.clone().sub(lo), cell = Math.max(1.2, Math.max(ext.x, ext.y, ext.z) / 128);
   const n = [Math.ceil(ext.x / cell), Math.ceil(ext.y / cell), Math.ceil(ext.z / cell)];
   const pre = caps.map(capPrep);
-  const geo = marchingCubes((x, y, z) => { let d = Infinity; for (let i = 0; i < pre.length; i++) { const v = capSdf(x, y, z, pre[i]); if (v < d) d = v; } return d; }, lo, hi, n);
+  geo = marchingCubes((x, y, z) => { let d = Infinity; for (let i = 0; i < pre.length; i++) { const v = capSdf(x, y, z, pre[i]); if (v < d) d = v; } return d; }, lo, hi, n);
+  }
   // the mucosa: a wet pink with a faint mottle and vessel-like streaks, written into the vertex colours
+  if (!geo.getAttribute('color')) {
   const pa = geo.getAttribute('position'), col = new Float32Array(pa.count * 3);
   for (let i = 0; i < pa.count; i++) {
     const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
@@ -250,6 +302,7 @@ function t3BuildIn(id) {
     col[i * 3] = (base[0] * (1 - 0.6 * streak) + red[0] * 0.6 * streak) * k; col[i * 3 + 1] = (base[1] * (1 - 0.6 * streak) + red[1] * 0.6 * streak) * k; col[i * 3 + 2] = (base[2] * (1 - 0.6 * streak) + red[2] * 0.6 * streak) * k;
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  }
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x2a1210, 30, 170);
   scene.add(new THREE.AmbientLight(0xffe4dc, 0.35));
@@ -289,9 +342,8 @@ function t3Overlay(inn, eye, look) {
 }
 /* the camera sits on the axis of the current airway at the scope's depth, looking down the axis; anterior up */
 function t3PoseIn(id) {
-  const s = t3Seg(id), dir = s.b.clone().sub(s.a).normalize(), len = s.a.distanceTo(s.b);
-  const eye = s.a.clone().add(dir.clone().multiplyScalar(Math.max(0.5, Math.min(len - 0.5, t3Depth()))));
-  return { eye: eye, dir: dir };
+  const q = t3At(id, Math.max(0.5, Math.min(t3Len(id) - 0.5, t3Depth())));
+  return { eye: q.p, dir: q.dir };
 }
 function t3LookIn(inn, pose) {
   const c = inn.camera, dir = pose.dir.clone();
@@ -308,12 +360,25 @@ function t3LookIn(inn, pose) {
 function t3AimedKid() {
   const inn = T3.inn; if (!inn || !inn.look) return null;
   const kids = AN.TREE[treeAt].kids; let best = null;
-  const s0 = t3Seg(treeAt), axis = s0.b.clone().sub(s0.a).normalize();
+  const axis = t3At(treeAt, t3Depth()).dir;
   // driving straight at a carina bumps into the keel: the scope has to be turned toward one side first
   if (kids.length > 1 && Math.acos(Math.max(-1, Math.min(1, axis.dot(inn.look)))) < 0.12) return null;
   kids.forEach(k => {
-    const s = t3Seg(k), p = s.a.clone().lerp(s.b, Math.min(0.5, 10 / Math.max(1, s.a.distanceTo(s.b))));
+    if (t3Absent(k)) return;
+    const p = t3KidAt(k, 10);
     const v = p.sub(inn.eye).normalize(), ang = Math.acos(Math.max(-1, Math.min(1, v.dot(inn.look))));
+    if (ang < 0.6 && (!best || ang < best.ang)) best = { id: k, ang: ang };
+  });
+  return best ? best.id : null;
+}
+/* a side branch that leaves the path beside the scope (the real tree: B6 off the lower-lobe bronchus, say), when the scope is turned toward it */
+function t3SideKid() {
+  const inn = T3.inn; if (!inn || !inn.look) return null;
+  const d = t3Depth(), end = t3Len(treeAt); let best = null;
+  AN.TREE[treeAt].kids.forEach(k => {
+    if (t3Absent(k)) return;
+    const off = t3Off(k); if (off > end - 12 || Math.abs(d - off) > 9) return;
+    const v = t3KidAt(k, 6).sub(inn.eye).normalize(), ang = Math.acos(Math.max(-1, Math.min(1, v.dot(inn.look))));
     if (ang < 0.6 && (!best || ang < best.ang)) best = { id: k, ang: ang };
   });
   return best ? best.id : null;
@@ -321,6 +386,7 @@ function t3AimedKid() {
 /* drive: along the airway, and into whichever opening the scope is aimed at when it reaches a carina */
 function t3Advance() {
   const n = AN.TREE[treeAt], d = t3Depth();
+  const side = t3SideKid(); if (side) { T3.refocus = true; T3.yaw *= 0.3; T3.pitch *= 0.3; t3Enter(side, 4); return; }
   if (d >= t3MaxDepth(treeAt) - 0.5) {
     if (!n.kids.length) { t3Hint('End of the navigable airway — pull back.'); return; }
     const k = n.kids.length === 1 ? n.kids[0] : t3AimedKid();
@@ -391,7 +457,7 @@ function t3WireScope(cv) {
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (key === 'ArrowUp' || key === 'w') { e.preventDefault(); T3.refocus = true; t3Advance(); }
     else if (key === 'ArrowDown' || key === 's') { e.preventDefault(); T3.refocus = true; t3Move(-T3_STEP); }
-    else if (key === 'Backspace') { e.preventDefault(); if (n.parent) { T3.refocus = true; t3Enter(n.parent, Math.max(0, t3MaxDepth(n.parent) - 4)); } }
+    else if (key === 'Backspace') { e.preventDefault(); if (n.parent) { T3.refocus = true; t3Enter(n.parent, t3BackDepth(treeAt)); } }
     else if (/^[1-9]$/.test(key)) { const k = n.kids[+key - 1]; if (k) { e.preventDefault(); T3.refocus = true; t3Enter(k, 4); } }
     else if (key === 'ArrowLeft' || key === 'a') { e.preventDefault(); T3.yaw = Math.max(-1.3, T3.yaw - 0.12); t3PadSync(); }   // yaw > 0 looks to the screen's right (the patient's right)
     else if (key === 'ArrowRight' || key === 'd') { e.preventDefault(); T3.yaw = Math.min(1.3, T3.yaw + 0.12); t3PadSync(); }
@@ -408,9 +474,11 @@ function t3PickOrbit(e) {
   const rc = new THREE.Raycaster(), v = T3.mode === 'out' ? T3.out : T3.med; if (!v) return;
   rc.setFromCamera(new THREE.Vector2(x, y), v.camera);
   const hits = rc.intersectObjects(v.group.children.concat(v.med ? v.med.children : []), false);
-  const hit = hits.filter(hh => hh.object.userData.id || hh.object.userData.lm)[0];
+  const hit = hits.filter(hh => hh.object.userData.id || hh.object.userData.lm || hh.object.userData.real)[0];
   if (!hit) return;
-  if (hit.object.userData.id) treeGo(hit.object.userData.id, true);
+  const hid = hit.object.userData.real ? t3FaceId(hit.faceIndex) : hit.object.userData.id;
+  if (hit.object.userData.real && !hid) return;
+  if (hid) treeGo(hid, true);
   else if (hit.object.userData.station) { if (typeof ebusPop === 'function') ebusPop(hit.object.userData.station); else toast('Station ' + hit.object.userData.station); }
   else toast(hit.object.userData.lm);
 }
@@ -433,8 +501,9 @@ function t3PickScope(e) {
   const ray = rc.ray, kids = AN.TREE[treeAt].kids;
   let best = null;
   kids.forEach(k => {
-    const s = t3Seg(k), steps = 24;
-    for (let i = 0; i <= steps; i++) { const p = s.a.clone().lerp(s.b, i / steps); const d = ray.distanceToPoint(p); const along = p.clone().sub(ray.origin).dot(ray.direction); if (d < s.r * 1.5 && along > 2 && (!best || d / s.r < best.score)) best = { id: k, along: along, score: d / s.r }; }
+    if (t3Absent(k)) return;
+    const s = t3Seg(k), steps = 24, reach = Math.min(t3Len(k), 40);
+    for (let i = 0; i <= steps; i++) { const p = t3At(k, reach * i / steps).p; const d = ray.distanceToPoint(p); const along = p.clone().sub(ray.origin).dot(ray.direction); if (d < s.r * 1.5 && along > 2 && (!best || d / s.r < best.score)) best = { id: k, along: along, score: d / s.r }; }
   });
   if (best) { T3.refocus = true; t3Enter(best.id, 4); }
 }
@@ -465,6 +534,21 @@ function t3Frame() {
 }
 /* ---- the airway as a file for a printer: a hollow wall 1.5 mm each side of the lumen surface, as ASCII STL */
 function t3ExportSTL() {
+  if (AN.REAL && typeof AN.REAL.mesh === 'function') {   // the real airway: the same hollow model as the printed phantom, thinned; right-handed frame so it prints unmirrored
+    const m = AN.REAL.mesh(), nf = m.idx.length / 3, buf = new ArrayBuffer(84 + nf * 50), dv = new DataView(buf);
+    const head = 'Real airway (AeroPath case 7, CC BY 4.0), hollow, mm, x right y anterior z up'; for (let i = 0; i < 80; i++) dv.setUint8(i, i < head.length ? head.charCodeAt(i) : 32);
+    dv.setUint32(80, nf, true);
+    const vx = (i) => [-m.pos[3 * i], m.pos[3 * i + 1], m.pos[3 * i + 2]];
+    let o = 84;
+    for (let t = 0; t < nf * 3; t += 3) {
+      const a = vx(m.idx[t]), b = vx(m.idx[t + 1]), c = vx(m.idx[t + 2]);
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2];
+      let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      [nx, ny, nz, a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]].forEach(f => { dv.setFloat32(o, f, true); o += 4; });
+      dv.setUint16(o, 0, true); o += 2;
+    }
+    saveFile('airway_real_hollow.stl', buf, 'model/stl'); return;
+  }
   const caps = Object.keys(AN.TREE3D).map(k => Object.assign({ id: k }, t3Seg(k))).filter(c => c.id !== 'larynx');
   const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   caps.forEach(s => { [s.a, s.b].forEach(p => { lo.min(p.clone().subScalar(s.r + 4)); hi.max(p.clone().addScalar(s.r + 4)); }); });
@@ -493,9 +577,9 @@ function t3ViewLabels() {
   const box = T3.labelBox; if (!box || !T3.inn || !box.isConnected) return;
   const cam = T3.inn.camera, W = box.clientWidth, H = box.clientHeight;
   box.querySelectorAll('.an-vlabel').forEach(el => {
-    const k = el.getAttribute('data-open'); const s = t3Seg(k);
-    const p = s.a.clone().lerp(s.b, Math.min(0.5, 8 / Math.max(1, s.a.distanceTo(s.b)))).project(cam);
-    const vis = T3.vlabels && p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1;
+    const k = el.getAttribute('data-open');
+    const p = t3KidAt(k, 8).project(cam);
+    const vis = !t3Absent(k) && T3.vlabels && p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1;
     el.hidden = !vis;
     if (vis) { el.style.left = ((p.x + 1) / 2 * W).toFixed(0) + 'px'; el.style.top = ((1 - p.y) / 2 * H).toFixed(0) + 'px'; }
   });
@@ -547,7 +631,7 @@ function simFig() {
     h('span', { class: 'an-3d-depth', 'data-3d-depth': '1', text: t3DepthText() })
   ]);
   const fig = h('figure', { class: 'an-fig an-fig-3d an-sim', 'data-sim': '1' }, [opts, wrap, nav,
-    h('figcaption', { text: 'Bronchoscope view from the ' + n.name.toLowerCase() + '. Steer with the pad, ← → (or A D) and Q E; drive with ▲ ▼ (or W S, ↑ ↓; hold to glide). At a carina the scope enters the opening it is aimed at — driven straight it meets the keel; tap a label or press 1–' + Math.max(1, n.kids.length) + ' to pick one; Backspace backs out; Home restarts. The overlay shows the vessels and nodes against the wall as you pass them; tap a node for its EBUS picture and pearls. Rings in front, the flat membrane behind. Lengths and calibres from standard adult dimensions.' })]);
+    h('figcaption', { text: 'Bronchoscope view from the ' + n.name.toLowerCase() + '. Steer with the pad, ← → (or A D) and Q E; drive with ▲ ▼ (or W S, ↑ ↓; hold to glide). At a carina the scope enters the opening it is aimed at — driven straight it meets the keel; tap a label or press 1–' + Math.max(1, n.kids.length) + ' to pick one; Backspace backs out; Home restarts. The overlay shows the vessels and nodes against the wall as you pass them; tap a node for its EBUS picture and pearls.' + (AN.REAL ? ' The airway is a real one, from a public CT (AeroPath case 7, CC BY 4.0): the same model as the printed phantom.' : ' Rings in front, the flat membrane behind. Lengths and calibres from standard adult dimensions.') })]);
   if (!T3.raf) T3.raf = requestAnimationFrame(t3Frame);
   if (T3.refocus) { T3.refocus = false; setTimeout(() => { try { T3.canvasIn.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, 0); }
   return fig;
@@ -560,7 +644,7 @@ function tree3dFig(ct) {
   const modes = h('div', { class: 'an-3d-modes' }, [ct ? null : [['out', 'Outside'], ['med', 'Mediastinum']].map(m => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(T3.mode === m[0]), 'data-3d-mode': m[0], text: m[1], onclick: () => { T3.mode = m[0]; render(); } })),
     T3.mode !== 'out' ? h('label', { class: 'chk-inline', for: labId }, [h('input', { type: 'checkbox', id: labId, checked: T3.labels, 'data-3d-labels': '1', onchange: (e) => { T3.labels = e.target.checked; } }), 'Labels']) : null,
     h('button', { type: 'button', class: 'lnk', text: 'Reset view', onclick: () => { T3.orbit = { th: 0.5, ph: 1.25, d: 330 }; T3.orbitMed = { th: 0.4, ph: 1.35, d: 430 }; } }),
-    T3.mode === 'out' ? h('button', { type: 'button', class: 'lnk', 'data-3d-stl': '1', title: 'The airway as a hollow wall (1.5 mm each side of the lumen) in STL, for a printer or a CAD program', text: 'Download STL for printing', onclick: () => { toast('Building the model (a few seconds)…'); setTimeout(t3ExportSTL, 30); } }) : null]);
+    T3.mode === 'out' ? h('button', { type: 'button', class: 'lnk', 'data-3d-stl': '1', title: AN.REAL ? 'The real airway as a hollow model in STL (a thinned copy of the print file), for a printer or a CAD program' : 'The airway as a hollow wall (1.5 mm each side of the lumen) in STL, for a printer or a CAD program', text: 'Download STL for printing', onclick: () => { toast('Building the model (a few seconds)…'); setTimeout(t3ExportSTL, 30); } }) : null]);
   if (T3.mode !== 'out' && !T3.med) { T3.med = t3BuildMed(); T3.med.camera.aspect = T3.size[0] / (T3.size[1] || 1); T3.med.camera.updateProjectionMatrix(); }
   if (ct && T3.med && !T3.med.plane) {
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(230, 190), new THREE.MeshBasicMaterial({ color: 0x3f8fd0, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
@@ -572,7 +656,7 @@ function tree3dFig(ct) {
   const cap = ct ? 'The mediastinum with the slice: drag to orbit, wheel or pinch to zoom; the blue plane is the level of the CT section on the left.'
     : (T3.mode === 'out' ? 'Outside: drag to orbit, wheel or pinch to zoom, tap a branch to go there (the current path is blue). The STL is the same tree as a hollow wall, for printing a model to drive a real scope through.'
     : 'Mediastinum: the tree with the great vessels, the oesophagus, the spine behind, the heart (faint) and the nodal stations (olive). The blue ring is where the scope is, its yellow dot at 12 o’clock (anterior). Drag to orbit, tap a branch to go there, tap a structure for its name, tap a station for its EBUS card.');
-  const fig = h('figure', { class: 'an-fig an-fig-3d' }, [modes, wrap, h('figcaption', { text: cap + ' Procedural model from standard dimensions, not a patient.' })]);
+  const fig = h('figure', { class: 'an-fig an-fig-3d' }, [modes, wrap, h('figcaption', { text: cap + (AN.REAL ? ' The airway is built on a public CT (AeroPath case 7, CC BY 4.0), the same model as the printed phantom; the vessels and nodes are textbook positions fitted around it.' : ' Procedural model from standard dimensions, not a patient.') })]);
   if (!T3.raf) T3.raf = requestAnimationFrame(t3Frame);
   return fig;
 }

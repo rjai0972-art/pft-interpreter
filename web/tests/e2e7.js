@@ -207,7 +207,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   ok(await page.evaluate(() => { const S = window.PFT_ANAT.SONO; return Object.keys(S).length === 11 && S['2R'].near.length === 3 && S['2R'].near.map(v => v[2]).join() === 'DR,DDL,DDR' && S['10R'].near.map(v => v[0]).join() === 'azygos v.,right PA,SVC' && S['4L'].near.map(v => v[2]).join() === 'L,DDR' && S['10L'].near[0][2] === 'D' && S['11L'].near[0][2] === 'DL' && Object.keys(S).every(k => (S[k].pearls || []).length >= 2); }), 'every EBUS station has its poster layout (2R: BCA deep-right, the two brachiocephalic veins deeper; 10R: azygos, PA, SVC; 4L: PA beside, ascending aorta deep) and at least two pearls');
   // a photo of your own pinned to a view: kept in this browser only
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAD0lEQVQIW2P4z8DwHwAFAAH/ij1KbwAAAABJRU5ErkJggg==', 'base64');
-  await page.locator('[data-pic-add="tree:trachea"]').setInputFiles({ name: 'my atlas page.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(500);
+  await page.locator('[data-pic-add="tree:trachea"]').setInputFiles({ name: 'my atlas page.png', mimeType: 'image/png', buffer: png }); await page.waitForSelector('[data-pics="tree:trachea"] .an-pic img', { timeout: 15000 }).catch(() => {});   // v8.26: the real airway draws more slowly under the software renderer used here, so wait for the picture, not for a fixed time
   ok(await page.locator('[data-pics="tree:trachea"] .an-pic img').count() === 1 && /my atlas page/.test(await txt('[data-pics="tree:trachea"]')), 'a photo of your own is pinned to the view');
   ok((await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('pft.anat.pics.v1'))))).join() === 'tree:trachea', 'the photo is kept in this browser (localStorage)');
   await page.locator('.an-scope [data-open="rmb"]').click(); await page.waitForSelector('.an-tree[data-at="rmb"]');
@@ -242,7 +242,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   ok(await page.locator('.an-tree').getAttribute('data-at') === 'lmb', 'key 2 advances into the second opening (focus kept on the canvas)');
   // the scope's position at real lengths: a centimetre at a time, with the distance readout
   await page.evaluate(() => { document.querySelector('.an-node[data-node="trachea"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); }); await page.waitForTimeout(400);
-  ok(/0\.4 cm into the trachea \(11\.0 cm long\) · 10\.6 cm to the carina · 0\.4 cm from the vocal cords/.test(await txt('[data-3d-depth]')), 'the readout gives the depth, the length and the distance to the carina: ' + await txt('[data-3d-depth]'));
+  ok(/0\.4 cm into the trachea \(10\.5 cm long\) · 10\.1 cm to the carina · 0\.4 cm from the vocal cords/.test(await txt('[data-3d-depth]')), 'the readout gives the depth, the length and the distance to the carina: ' + await txt('[data-3d-depth]'));
   await page.locator('[data-3d-fwd]').click(); await page.waitForTimeout(60);
   ok(/0\.9 cm into the trachea/.test(await txt('[data-3d-depth]')), 'one press moves 5 mm: ' + await txt('[data-3d-depth]'));
   ok(await page.locator('.an-map .an-tip').count() === 1 && await page.locator('[data-3d-pad]').count() === 1 && await page.locator('.an-3d-wrap.scope').count() === 1, 'the simulator: the scope tip on the tree map, the steering pad, the vignette');
@@ -250,7 +250,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   const y1 = await dotY();
   for (let i = 0; i < 17; i++) await page.locator('[data-3d-fwd]').click();
   await page.waitForTimeout(100);
-  ok(/9\.4 cm into the trachea/.test(await txt('[data-3d-depth]')) && /1\.6 cm to the carina/.test(await txt('[data-3d-depth]')), 'eighteen presses on: 9.4 cm in, 1.6 cm to the carina');
+  ok(/9\.4 cm into the trachea/.test(await txt('[data-3d-depth]')) && /1\.1 cm to the carina/.test(await txt('[data-3d-depth]')), 'eighteen presses on: 9.4 cm in, 1.1 cm to the carina (the real trachea is 10.5 cm)');
   ok((await dotY()) > y1 + 60, 'the dot on the map has moved down the trachea (' + y1 + ' → ' + await dotY() + ')');
   // the see-through overlay: vessels and nodes against the wall, fading with distance; the labels on the openings
   ok(await page.locator('[data-3d-overlay]').isChecked() && await page.evaluate(() => { const T = window.__pft; return !!document.querySelector('[data-3d-overlay]'); }), 'the overlay of vessels and nodes is on by default');
@@ -259,15 +259,15 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   ok(await page.locator('[data-level="lower"]').getAttribute('aria-checked') === 'true', 'deep in the trachea the scope view shows the lower ring');
   for (let i = 0; i < 3; i++) await page.locator('[data-3d-fwd]').click();
   await page.waitForTimeout(100);
-  ok(/10\.0 cm into the trachea/.test(await txt('[data-3d-depth]')) && /tip held back/.test(await txt('[data-3d-depth]')) && await page.locator('.an-tree').getAttribute('data-at') === 'trachea', 'the tip stops a centimetre short of the carina to see both openings');
+  ok(/9\.5 cm into the trachea/.test(await txt('[data-3d-depth]')) && /tip held back/.test(await txt('[data-3d-depth]')) && await page.locator('.an-tree').getAttribute('data-at') === 'trachea', 'the tip stops a centimetre short of the carina to see both openings');
   await page.locator('canvas.an-3d-scope').focus(); await page.keyboard.press('1'); await page.waitForTimeout(400);
   ok(await page.locator('.an-tree').getAttribute('data-at') === 'rmb' && /0\.4 cm into the right main bronchus \(2\.4 cm long\)/.test(await txt('[data-3d-depth]')), 'key 1 enters the right main bronchus (2.4 cm long): ' + await txt('[data-3d-depth]'));
-  ok(/11\.4 cm from the vocal cords/.test(await txt('[data-3d-depth]')), 'the running distance from the cords carries across the carina');
+  ok(/10\.9 cm from the vocal cords/.test(await txt('[data-3d-depth]')), 'the running distance from the cords carries across the carina');
   await page.locator('[data-3d-back]').click(); await page.waitForTimeout(400);
-  ok(await page.locator('.an-tree').getAttribute('data-at') === 'trachea' && /9\.6 cm into the trachea/.test(await txt('[data-3d-depth]')), 'pulling back from the mouth of a bronchus returns to the parent just above its carina: ' + await txt('[data-3d-depth]'));
+  ok(await page.locator('.an-tree').getAttribute('data-at') === 'trachea' && /9\.0 cm into the trachea/.test(await txt('[data-3d-depth]')), 'pulling back from the mouth of a bronchus returns to the parent just above its carina: ' + await txt('[data-3d-depth]'));
   for (let i = 0; i < 16; i++) await page.locator('[data-3d-back]').click();
   await page.waitForTimeout(100);
-  ok(await page.locator('[data-level="upper"]').getAttribute('aria-checked') === 'true' && /1\.6 cm into the trachea/.test(await txt('[data-3d-depth]')), 'back in the upper trachea the scope view shows the upper ring: ' + await txt('[data-3d-depth]'));
+  ok(await page.locator('[data-level="upper"]').getAttribute('aria-checked') === 'true' && /1\.0 cm into the trachea/.test(await txt('[data-3d-depth]')), 'back in the upper trachea the scope view shows the upper ring: ' + await txt('[data-3d-depth]'));
   await page.locator('[data-level="lower"]').click(); await page.waitForTimeout(200);
   ok(/9\.5 cm into the trachea/.test(await txt('[data-3d-depth]')), 'the level buttons move the scope too');
   // drive like a scope: at the carina, advancing without aiming does nothing but hint; aim right and advance enters the right main bronchus

@@ -67,7 +67,7 @@ function ctTube(c, pts, r, hu, z, wall) {
 }
 function ctDraw() {
   const cv = CT.canvas; if (!cv) return;
-  const c = cv.getContext('2d'), z = CT.z, M = AN.MEDIASTINUM, body = ctBody(z);
+  const c = cv.getContext('2d'), z = CT.z, M = (AN.MEDIASTINUM && AN.MEDIASTINUM.DRAWN) || AN.MEDIASTINUM, body = ctBody(z);   // the CT sections keep the drawn thorax (the navigator's airway is the real one)
   CT.shapes = [];
   const dpr = cv.width / CT_W; c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.fillStyle = '#000'; c.fillRect(0, 0, CT_W, CT_H);
@@ -148,7 +148,7 @@ function ctDraw() {
   // the thyroid above the inlet
   if (z > 96) { [-1, 1].forEach(s => { ctEllipse(c, s * 17, 6, 8, 9, 130); }); ctEllipse(c, 0, 12, 12, 3.5, 130); ctAdd('thy', 'Thyroid', 0, 6, 26, 10); }
   // ---- the airways: each a cylinder, so the section is an ellipse stretched along the direction of the bronchus; the wall first, then the lumen
-  const T3D = AN.TREE3D, air = [];
+  const T3D = AN.TREE3D_DRAWN || AN.TREE3D, air = [];
   Object.keys(T3D).forEach(k => {
     const n = T3D[k]; if (k === 'larynx') return;
     const a = n.a, b = n.b, dz = b[2] - a[2]; if (Math.abs(dz) < 0.5) return;

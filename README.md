@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.25)
+## How the reading is built (version 8.26)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -790,3 +790,15 @@ only), it runs in a frame under the header, with Rounds as a fourth way in on th
 row in the Library. On a phone it takes the whole screen under a one-line strip that leads back. The frame is kept while
 other sections are open, so Rounds stays where it was left; it follows the guide's light or dark choice. The public
 website, the desktop builds and the shared edition do not look for it and are unchanged.
+
+Version 8.26 puts a **real airway in the bronchial tree navigator**. The drawn tubes give way to one airway from a public
+CT scan (the AeroPath dataset, case 7: "AeroPath: An airway segmentation benchmark dataset with challenging pathology",
+arxiv.org/abs/2311.01138, licence CC BY 4.0), the same model that is printed as the bronchoscopy phantom. The outside
+view draws its wall, the scope view is its lumen, and the scope moves along its real centreline, so the lengths and
+calibres in the readout are that airway's own (its trachea is 10.5 cm). A side branch is entered where it really leaves:
+the superior segment of the right lower lobe comes off the wall of the lower-lobe bronchus two millimetres in, and is
+reached by turning the scope toward it and advancing. The segment names were assigned by fitting the real divisions to
+the drawn tree and have still to be checked by a clinician; in this airway the right B7 and B8 leave by a short common
+trunk. The nodes are the same 21, moved onto the real wall. The vessels and the heart are still the textbook shapes,
+fitted around the real airway; they are not that patient's. The CT sections page keeps the drawn thorax. The STL
+download is now this airway as a hollow model. The page is one megabyte larger.
