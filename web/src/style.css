@@ -3686,3 +3686,23 @@ mark.pg-hit.cur { background: var(--hit); color: var(--hit-ink); outline: 2px so
 @media (max-width: 345px) { .tb { font-size: 9.5px; letter-spacing: -0.01em; } }
 @media (max-width: 759px) { .home-search input { font-size: 16px; } }   /* below 16 px a phone zooms into the box */
 @media (min-width: 1000px) { .labs .lib-body, .calcs .lib-body { display: block; columns: 2; column-gap: 24px; } .labs .lib-sec, .calcs .lib-sec { break-inside: avoid; margin-bottom: 20px; } }
+
+/* ------------------------------------------------------------------ v8.25: Rounds in a frame under the header */
+.rounds-host { position: fixed; left: 0; right: 0; bottom: 0; top: var(--rounds-top, 48px); z-index: 30; display: flex; flex-direction: column; background: var(--bg); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.rounds-host[hidden] { display: none; }
+.rounds-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; display: block; background: var(--bg); }
+.rounds-strip { display: none; }
+html[data-mode="rounds"][data-rounds] main { display: none; }
+.hq-ways[data-home-ways="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+a.hq-way { text-decoration: none; }
+@media (max-width: 599px) { .hq-ways[data-home-ways="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 759px) {
+  html[data-mode="rounds"][data-rounds] header.top, html[data-mode="rounds"][data-rounds] .tabbar { display: none; }
+  .rounds-host { top: 0; z-index: 44; padding-top: env(safe-area-inset-top, 0px); }
+  .rounds-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+  .rounds-back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px 0 2px; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .rounds-back span { font-size: 20px; line-height: 1; }
+  .rounds-name { font-weight: 650; color: var(--ink-2); }
+  .rounds-own { justify-self: end; color: var(--muted); text-decoration: none; font-size: 12px; white-space: nowrap; }
+}
+@media (min-width: 760px) and (max-width: 1179px) { html[data-rounds] .brand p { display: none; } html[data-rounds] header.top .vw { padding: 4px 8px; font-size: 12px; } }

@@ -1224,7 +1224,7 @@ function navHere() {
   e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
 }
 function navTitle(e) {
-  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators';
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators'; if (e.mode === 'rounds') return 'Rounds';
   const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
 }
 function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
@@ -1326,7 +1326,7 @@ function render() {
   closePop();
   widgets = [];
   NAV.y0 = window.scrollY;   // where the page being replaced was scrolled to
-  readerLeave();
+  readerLeave(); roundsLeave();
   const main = $('main'); main.textContent = '';
   if (ED && mode !== 'learn') mode = 'home';   // an edition has a front page and its pages, nothing else
   if (mode === 'home') { lastSide = null; stepHome(); }
@@ -1334,6 +1334,7 @@ function render() {
   else if (mode === 'lib') stepLibrary();
   else if (mode === 'labs') stepLabs();
   else if (mode === 'calcs') stepCalcs();
+  else if (mode === 'rounds') stepRounds();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
@@ -1379,5 +1380,5 @@ function wireHeader() {
   wireNav();
   /* the magnifier opens the library with its search ready (an edition has no library: its front page has the search) */
   const find = $('find'); if (find) find.addEventListener('click', () => { const to = ED ? 'home' : 'lib'; if (mode !== to) setMode(to); const q = $(ED ? 'home-search' : 'lib-search'); if (q) { q.focus(); q.select(); } });
-  wireTheme(); wirePalette();
+  wireTheme(); wirePalette(); roundsProbe();
 }

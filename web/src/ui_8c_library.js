@@ -69,7 +69,8 @@ function stepLibrary() {
       libSection('cc', 'Critical care', catsOfSide('cc').map(areaRow), sideMore('cc')),
       catsOfSide('').length ? libSection('both', 'Both sides', catsOfSide('').map(areaRow)) : null,
       libSection('tools', 'Tools and records', tools.concat([labFold])),
-      links.rounds ? libSection('rounds', 'Rounds', [libRow({ id: 'ext:rounds', title: 'Rounds', sub: 'The manual as a reference. Opens as its own page', href: links.rounds, ext: true, icon: homeIcon('bank') })], h('span', { class: 'fine', text: 'A separate page of yours' })) : null,
+      roundsOn() ? libSection('rounds', 'Rounds', [libRow({ id: 'rounds:open', title: 'Rounds', sub: 'The reference, by specialty. Opens inside the guide', icon: homeIcon('bank'), go: () => setMode('rounds') })].concat(links.rounds ? [libRow({ id: 'ext:rounds', title: 'Rounds on its own page', sub: 'The same reference, in its own tab', href: links.rounds, ext: true, cls: 'page' })] : []))
+        : links.rounds ? libSection('rounds', 'Rounds', [libRow({ id: 'ext:rounds', title: 'Rounds', sub: 'The manual as a reference. Opens as its own page', href: links.rounds, ext: true, icon: homeIcon('bank') })], h('span', { class: 'fine', text: 'A separate page of yours' })) : null,
       appearanceBox()]),
     h('p', { class: 'fine home-foot', text: 'Saved and recent pages are kept on this device only.' })]));
 }
@@ -141,7 +142,7 @@ function stepCalcs() {
 /* which of the phone's tabs a place belongs to */
 function tabNow() {
   if (mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs') return mode;
-  if (mode === 'side') return 'home';   // the two sides are the doors of the home page
+  if (mode === 'side' || mode === 'rounds') return 'home';   // the two sides are the doors of the home page
   if (mode === 'case' || mode === 'bank') return 'labs';
   if (mode === 'learn') { if (learnCatOf(learnTopic).id === 'calc') return 'calcs'; return !learnIndex && labIds().indexOf(learnTopic) >= 0 ? 'labs' : 'lib'; }
   return 'lib';

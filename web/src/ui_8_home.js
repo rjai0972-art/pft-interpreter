@@ -108,7 +108,7 @@ function catsOfSide(sid) {
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
-function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
+function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' || mode === 'rounds' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
 /* a side as a walk: every tile in order, with where it leads */
 function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { const x = stopInfo(t); if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
 function stopInfo(t) {
@@ -180,10 +180,13 @@ function homeSearchBox(goLearn) {
 function homeQuick(goLearn) {
   const rec = recentList().filter(id => { const l = lastVisited(); return !l || l.topic !== id; }).slice(0, 4), nSaved = savedList().length;
   const way = (id, label, sub, icon, go) => h('button', { type: 'button', class: 'hq-way', 'data-home-way': id, onclick: go }, [homeIcon(icon), h('b', { text: label }), h('span', { class: 'hq-sub', text: sub })]);
+  /* v8.25: Rounds is the fourth way in where there is one: inside the guide when its page is among this page's files, else a link */
+  const rl = roundsLink(), rounds = roundsOn() ? way('rounds', 'Rounds', 'the reference, by specialty', 'bank', () => setMode('rounds'))
+    : rl ? h('a', { class: 'hq-way hq-ext', 'data-home-way': 'rounds', href: rl, target: '_blank', rel: 'noopener noreferrer' }, [homeIcon('bank'), h('b', { text: 'Rounds ↗' }), h('span', { class: 'hq-sub', text: 'the reference, on its own page' })]) : null;
+  if (rounds) rounds.setAttribute('data-home-rounds', roundsOn() ? 'in' : '1');
   const lib = way('lib', 'Library', 'every page, by area' + (nSaved ? ' · ' + nSaved + ' saved' : ''), 'bank', () => setMode('lib')); lib.setAttribute('data-home-lib', '1');
   return h('div', { class: 'home-quick', 'data-home-quick': '1' }, [
-    h('div', { class: 'hq-ways', 'data-home-ways': '3' }, [lib, way('labs', 'Labs', homeLabs().length + 1 + ' simulators and tools', 'tool', () => setMode('labs')), way('calcs', 'Calculators', window.PFT_CALC.ORDER.length + ' scores, and the unit’s sums', 'calc', () => setMode('calcs'))]),
-    (window.__PCD_LINKS || {}).rounds ? h('a', { class: 'btn hq-lib hq-ext', 'data-home-rounds': '1', href: window.__PCD_LINKS.rounds, target: '_blank', rel: 'noopener noreferrer' }, ['Rounds', h('span', { class: 'hq-sub', text: 'the manual as a reference, on its own page' })]) : null,
+    h('div', { class: 'hq-ways', 'data-home-ways': rounds ? '4' : '3' }, [lib, way('labs', 'Labs', homeLabs().length + 1 + ' simulators and tools', 'tool', () => setMode('labs')), way('calcs', 'Calculators', window.PFT_CALC.ORDER.length + ' scores, and the unit’s sums', 'calc', () => setMode('calcs')), rounds]),
     rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]);
 }
 /* a side as a door on the home page (v8.24): what it is, then its steps in order, each a small numbered heading over

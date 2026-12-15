@@ -1004,3 +1004,18 @@ Header views: home, pulm, cc, lib, labs, calcs. Phone tabs: home, lib, labs, cal
 (side → home; a calc-area page → calcs; a page in `HOME_LABS`, the interpreter and the case bank → labs; otherwise lib).
 The library's tools section links to both (`tool:labs`, `tool:calc`). An edition has neither.
 Tests: `tests/e2e27.js` (73); e2e15, e2e21, e2e23, e2e25 and e2e2 follow the new tabs.
+
+v8.25, Rounds as a section (ui_8e_rounds.js).
+`web/local.json` (git-ignored) may hold `"rounds": { "embed": "rounds/index.html" }`; build.js then sets
+`window.__PCD_ROUNDS` in `dist/pft_interpreter.artifact.html` only. At boot `roundsProbe()` fetches that path (http and https
+only; the body is cancelled) and sets `ROUNDS.ok`; `roundsOn()` is true only then, and never in an edition. While on:
+`html[data-rounds]`, a header view `.vw[data-view="rounds"]` (`roundsViews`), the home tile `[data-home-way="rounds"]`
+(`data-home-rounds="in"`; `[data-home-ways]` is then "4") and the library row `rounds:open`. Mode `rounds` (`stepRounds`)
+shows `#rounds-host` (fixed under the header; `--rounds-top` from `roundsFit`) holding `.rounds-strip` (phones only:
+`[data-rounds-back]`, `.rounds-name`, `[data-rounds-own]`) and `iframe.rounds-frame[name="pcd-rounds"]`, created once and
+hidden by `roundsLeave()` on every other render. On a phone the header and the tab bar are hidden in this mode. Entering
+sets `NAV.hist = false`, because the frame's own moves share the browser's history. Across the boundary, each guarded:
+`roundsTheme()` writes the guide's choice to `rounds2.theme` and calls the inner `applyTheme` if it exists; on load the
+inner window is given `window.claude` if it has none. Where the page is absent the entries are the link in
+`__PCD_LINKS.rounds`, or nothing, and `[data-rounds-off]` says Rounds is not in this copy.
+Tests: `tests/e2e28.js` (33), over a local server with a stand-in inner page.

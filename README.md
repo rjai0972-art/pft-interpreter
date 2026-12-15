@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.24)
+## How the reading is built (version 8.25)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -783,3 +783,10 @@ bedside check, safe apnoea time, the valves, diastology, the nodule advisor, the
 organ system. Both have a box that narrows the list as you type. On a phone the tabs at the foot of the screen are Home,
 Library, Labs, Calculators and Back; the two sides open from their doors on the home page. A page lights the tab it
 belongs to: a lab lights Labs, a score Calculators, anything else Library.
+
+Version 8.25 makes room for **Rounds as a section**. Rounds is a separate reference with its own code and navigation, so
+it is not rewritten into the guide: where its page is published among the guide's own files (the owner's private page
+only), it runs in a frame under the header, with Rounds as a fourth way in on the home page, a view in the header and a
+row in the Library. On a phone it takes the whole screen under a one-line strip that leads back. The frame is kept while
+other sections are open, so Rounds stays where it was left; it follows the guide's light or dark choice. The public
+website, the desktop builds and the shared edition do not look for it and are unchanged.

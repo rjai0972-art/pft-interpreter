@@ -63,7 +63,8 @@ const artifactOf = (d) => d.replace('<meta name="color-scheme" content="light da
 let LOCAL = {}; try { LOCAL = JSON.parse(rd('local.json')); } catch (e) { LOCAL = {}; }
 const withLinks = (html) => { const links = LOCAL.links && typeof LOCAL.links === 'object' ? LOCAL.links : null, a = '<div class="app">';
   if (!links || !Object.keys(links).every(k => /^https:\/\/claude\.ai\/[A-Za-z0-9/_-]+$/.test(links[k]))) return html;
-  return html.replace(a, '<script>window.__PCD_LINKS=' + JSON.stringify(links) + ';</script>\n' + a); };
+  const emb = LOCAL.rounds && /^[a-z0-9_-]+(\/[a-z0-9_.-]+)*\.html$/.test(String(LOCAL.rounds.embed || '')) ? { embed: LOCAL.rounds.embed } : null;   // v8.25: a page among the artifact's own files to show as the Rounds section
+  return html.replace(a, '<script>window.__PCD_LINKS=' + JSON.stringify(links) + ';' + (emb ? 'window.__PCD_ROUNDS=' + JSON.stringify(emb) + ';' : '') + '</script>\n' + a); };
 fs.writeFileSync(path.join(__dirname, 'dist/pft_interpreter.artifact.html'), withLinks(artifactOf(doc)));
 // v8.20: an edition is the same document with its id set before the app starts, its own title in the tab and its own description
 // (src/ui_8b_edition.js says what an edition holds). The shared edition is published at its own link without the pictures of the
