@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.28)
+## How the reading is built (version 8.29)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -819,3 +819,16 @@ moment the guide's palette or theme button is used. It works the other way too: 
 in Rounds' own Appearance sheet becomes the guide's; a palette the guide does not have snaps back. The build also writes
 a second copy of the Claude page under its own title, with none of the owner's private links, for a link that can be made
 public.
+
+Version 8.29 lays the **vessels of the mediastinum on the real airway** and marks **where each node lies on the wall**.
+The 19 vessels of the navigator (aorta and its arch branches, caval veins, azygos, pulmonary arteries and veins,
+oesophagus, spine) and the left atrium are no longer the drawn ones fitted around the airway: each is written as a rule
+on this airway's own landmarks, given a round calibre (published CT means for the aorta, the main pulmonary artery and
+the pulmonary veins), and moved until it clears the airway wall, the nodes and the other vessels. They are textbook
+vessels, not this patient's: nothing is taken from the scan. The SVC ends just below the azygos arch, because this
+airway's anterior upper-lobe bronchus runs through the place a textbook SVC would take. Six nodes that touch no airway
+(3a, 5, 6, 8, 9R, 9L) were placed again beside these vessels. In the scope view, with the overlay on, the wall is
+darkened over each node that lies against the airway, and the schematic EBUS picture of the nearest such node sits beside
+it; a tap on the node, the patch or the picture opens the EBUS card. The same centrelines and calibres were used for a
+set of printable vessel parts that fit around the printed airway (`extras/airway_real/vessel_parts.py`; not part of the
+app). Neither the vessel layout nor the node positions have been checked by a clinician.

@@ -18,5 +18,13 @@ Steps (Python 3 with numpy, scipy and scikit-image):
    orders its triangles by id; `landmark_affine` fits the drawn frame to the real one for the vessels; `write_js` writes
    the module. The mesh in the app is thinned with cells of 1.05 mm (inner wall) and 1.9 mm (outer wall).
 
+4. `vessels.py`: the textbook vessels of the mediastinum laid out on this airway. `layout(L, W, paths, nodes_json)`
+   writes each vessel's course as rules on the airway's own landmarks, gives it a round calibre (published means for
+   the aorta, the main pulmonary artery and the pulmonary veins), and relaxes it clear of the airway wall, of the node
+   spheres and of the other vessels; `export` gives the control points. `app_pack.revise_js(old, new, layout)` puts
+   them into the module (`R.vessels`, `R.blobs`, the node positions) without touching its mesh. The vessels are not
+   taken from the scan.
+5. `vessel_parts.py`: the same vessels as printable parts that fit around the printed airway (not used by the app).
+
 The names of the segments come from that automatic fit and have still to be checked by a clinician. The lymph nodes are
 the navigator's own 21 positions moved onto the real wall; they are teaching positions, not that patient's nodes.

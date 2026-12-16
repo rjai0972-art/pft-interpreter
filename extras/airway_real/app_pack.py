@@ -289,7 +289,7 @@ def b64(a):
     return base64.b64encode(a.tobytes()).decode()
 
 
-def write_js(path, vv, ff, groups, paths, nodes, aff, meta):
+def write_js(path, vv, ff, groups, paths, nodes, aff, meta, layout=None):
     va = vv * FLIP                                               # app frame
     lo_app = va.min(0)
     size = va.max(0) - lo_app
@@ -313,15 +313,18 @@ def write_js(path, vv, ff, groups, paths, nodes, aff, meta):
     R = dict(meta, nv=int(len(vv)), nt=int(len(ff)), ib=ib, lo=[round(float(x), 3) for x in lo_app], size=[round(float(x), 3) for x in size],
              groups=groups, paths=P, nodes={k: [round(float(x), 2) for x in np.array(c) * FLIP] for k, c in nodes.items()},
              fit=[[round(float(x), 5) for x in row] for row in aff])
+    if layout is not None:
+        put_layout(R, layout)
     body = json.dumps(R, separators=(",", ":"))
     js = ("/* PulmCrit Daddy - the airway of the 3D navigator, built on a real CT airway.\n"
-          "   GENERATED FILE (real/app_pack.py in the bronchoscopy phantom project); do not edit by hand.\n"
+          "   GENERATED FILE (extras/airway_real/app_pack.py; the bronchoscopy phantom project); do not edit by hand.\n"
           "   Source: AeroPath dataset, case 7, airway segmentation (CC BY 4.0). \"AeroPath: An airway segmentation benchmark dataset\n"
           "   with challenging pathology\", https://arxiv.org/abs/2311.01138 . Changes: smoothed, wall and cartilage relief added,\n"
           "   trachea cut 105 mm above the carina, mesh thinned. The same model as the printed phantom (STL), at lower resolution.\n"
           "   Frame: mm; carina at the origin; x toward the patient's left, y anterior, z up (as TREE3D).\n"
           "   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, calibre, centreline path and the\n"
-          "   depth at which it leaves its parent's path; MEDIASTINUM gets the node positions and vessels refitted around it. */\n"
+          "   depth at which it leaves its parent's path; MEDIASTINUM gets the node positions and the textbook vessels laid out on\n"
+          "   this airway's landmarks (extras/airway_real/vessels.py): the same centrelines and calibres as the printed vessel parts. */\n"
           "(function (root) {\n'use strict';\nconst AN = root.PFT_ANAT; if (!AN) return;\n"
           "const R = " + body + ";\n"
           "R.pos = '" + b64(q) + "';\n"
@@ -330,6 +333,42 @@ def write_js(path, vv, ff, groups, paths, nodes, aff, meta):
           "})(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this));\n")
     open(path, "w").write(js)
     return len(js)
+
+
+def put_layout(R, layout):
+    """the vessel layout of vessels.py (RAS) into the module's data (app frame: x toward the patient's left)"""
+    fx = lambda p: [round(-float(p[0]), 1), round(float(p[1]), 1), round(float(p[2]), 1)]
+    R["vessels"] = {k: {"r": v["r"], "p": [fx(p) for p in v["pts"]]} for k, v in layout["vessels"].items()}
+    R["blobs"] = {"la": {"c": fx(layout["left_atrium"]["c"]), "s": layout["left_atrium"]["s"]},
+                  "heart": {"c": fx(layout["heart"]["c"]), "s": layout["heart"]["s"]}}
+    R["nodes"] = {k: [round(-float(c[0]), 2), round(float(c[1]), 2), round(float(c[2]), 2)] for k, c in layout["nodes"].items()}
+    R.pop("fit", None)
+    return R
+
+
+def revise_js(src, dst, layout):
+    """rewrite an existing airway_real.js with a vessel layout and this file's load-time code; the mesh (R.pos, R.idx),
+    the airway paths and the triangle ranges are carried over byte for byte"""
+    t = open(src).read()
+    i0 = t.index("const R = ") + len("const R = ")
+    i1 = t.index(";\nR.pos = '")
+    i2 = t.index("\n/* drawn airway kept for reference")
+    R = put_layout(json.loads(t[i0:i1]), layout)
+    head = t[:i0 - len("const R = ")]
+    c0, c1 = head.index("/*"), head.index("*/") + 2
+    new_head = ("/* PulmCrit Daddy - the airway of the 3D navigator, built on a real CT airway.\n"
+                "   GENERATED FILE (extras/airway_real/app_pack.py; the bronchoscopy phantom project); do not edit by hand.\n"
+                "   Source: AeroPath dataset, case 7, airway segmentation (CC BY 4.0). \"AeroPath: An airway segmentation benchmark dataset\n"
+                "   with challenging pathology\", https://arxiv.org/abs/2311.01138 . Changes: smoothed, wall and cartilage relief added,\n"
+                "   trachea cut 105 mm above the carina, mesh thinned. The same model as the printed phantom (STL), at lower resolution.\n"
+                "   Frame: mm; carina at the origin; x toward the patient's left, y anterior, z up (as TREE3D).\n"
+                "   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, calibre, centreline path and the\n"
+                "   depth at which it leaves its parent's path; MEDIASTINUM gets the node positions and the textbook vessels laid out on\n"
+                "   this airway's landmarks (extras/airway_real/vessels.py): the same centrelines and calibres as the printed vessel parts.\n"
+                "   The vessels are not taken from the scan. */")
+    out = head[:c0] + new_head + head[c1:] + "const R = " + json.dumps(R, separators=(",", ":")) + t[i1:i2] + JS_APPLY + t[t.rindex("})(typeof globalThis"):]
+    open(dst, "w").write(out)
+    return len(out), t[i1:i2] == out[out.index(";\nR.pos = '"):out.index("\n/* drawn airway kept for reference")]
 
 
 JS_APPLY = r"""
@@ -358,8 +397,17 @@ function clear(p, rad) {
 const M = AN.MEDIASTINUM;
 if (M) {
   M.DRAWN = JSON.parse(JSON.stringify({ vessels: M.vessels, blobs: M.blobs, nodes: M.nodes }));
-  (M.vessels || []).forEach(function (v) { v.pts = v.pts.map(function (p) { const q = refit(p); return v.k === 'o' ? q : clear(q, v.r).map(function (x) { return Math.round(x * 10) / 10; }); }); });
-  (M.blobs || []).forEach(function (b) { b.c = refit(b.c).map(function (x) { return Math.round(x * 10) / 10; }); });
+  /* the textbook vessels laid out on this airway: same centrelines and calibres as the printed vessel parts */
+  (M.vessels || []).forEach(function (v) {
+    const q = R.vessels && R.vessels[v.id];
+    if (q) { v.lp = Math.round((v.lp || 0) / Math.max(1, v.pts.length - 1) * (q.p.length - 1)); v.pts = q.p; v.r = q.r; return; }
+    if (R.fit) v.pts = v.pts.map(function (p) { const w = refit(p); return v.k === 'o' ? w : clear(w, v.r).map(function (x) { return Math.round(x * 10) / 10; }); });
+  });
+  (M.blobs || []).forEach(function (b) {
+    const q = R.blobs && R.blobs[b.id];
+    if (q) { b.c = q.c; b.s = q.s; return; }
+    if (R.fit) b.c = refit(b.c).map(function (x) { return Math.round(x * 10) / 10; });
+  });
   (M.nodes || []).forEach(function (nd) { if (R.nodes[nd.id]) nd.p = R.nodes[nd.id]; });
 }
 /* the mesh, decoded once on first use: positions (uint16 over the bounding box) and triangles (R.ib bytes an index), in the app frame */

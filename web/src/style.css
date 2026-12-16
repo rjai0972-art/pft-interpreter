@@ -1213,6 +1213,12 @@ table.ct .ix-c.txt { width: 64px; }
 .an-vlabel { position: absolute; transform: translate(-50%, -140%); pointer-events: auto; cursor: pointer; font-size: 11.5px; font-weight: 600; color: #fff; background: rgba(20, 10, 10, 0.62); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; padding: 1px 8px; white-space: nowrap; z-index: 2; }
 .an-vlabel::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 8px; background: rgba(255, 255, 255, 0.7); }
 .an-vlabel:hover { background: rgba(63, 111, 158, 0.85); }
+/* v8.29: the small EBUS picture beside a node's dark patch in the scope view */
+.an-ebus-thumb { position: absolute; width: 92px; opacity: 0.95; padding: 2px 2px 1px; pointer-events: auto; cursor: pointer; background: #08090b; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); z-index: 2; font: inherit; color: #fff; text-align: center; }
+.an-ebus-thumb[hidden] { display: none; }
+.an-ebus-thumb-in { display: block; }
+.an-ebus-thumb svg.an-sono { display: block; width: 100%; height: auto; border-radius: 6px; }
+.an-ebus-thumb-t { display: block; font-size: 10.5px; font-weight: 600; line-height: 1.5; }
 .an-hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 2; }
 .an-hud-name { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .an-hud-hint { font-size: 12px; color: #fff; background: rgba(224, 138, 42, 0.85); border-radius: 999px; padding: 2px 10px; }

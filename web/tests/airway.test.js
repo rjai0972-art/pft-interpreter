@@ -46,6 +46,25 @@ const air = []; ids.forEach(k => { if (k !== 'larynx') T3[k].path.forEach(p => a
 const gap = (p) => { let d = Infinity; for (let i = 0; i < air.length; i++) { const a = air[i], v = Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]) - a[3]; if (v < d) d = v; } return d; };
 ok(N.every(n => gap(n.p) > 1), 'no node\'s centre lies in or against a lumen, taking each airway as a tube of its own calibre (the exact check against the real lumen is made when the module is generated)');
 ok(AN.MEDIASTINUM.vessels.every(v => v.pts.every(fin)) && AN.MEDIASTINUM.vessels.filter(v => v.k !== 'o').every(v => v.pts.every(p => gap(p) > 0)), 'no vessel\'s control point lies inside an airway');
+// ---- v8.29: the textbook vessels laid out on this airway (extras/airway_real/vessels.py)
+const V = {}; AN.MEDIASTINUM.vessels.forEach(v => { V[v.id] = v; });
+ok(R.vessels && Object.keys(R.vessels).length === 19 && !R.fit && AN.MEDIASTINUM.vessels.every(v => R.vessels[v.id] && v.pts === R.vessels[v.id].p && v.r === R.vessels[v.id].r && v.pts.length >= 4 && v.lp >= 0 && v.lp < v.pts.length), 'all 19 vessels come laid out with the module: control points, calibre, a label point');
+ok(V.aao.r === 16.5 && V.dao.r === 12.2 && V.mpa.r === 12.5 && V.azy.r === 4, 'the aorta and the main pulmonary artery have the published mean calibres');
+const poly = (v) => { const out = []; for (let i = 0; i + 1 < v.pts.length; i++) for (let k = 0; k < 4; k++) out.push([0, 1, 2].map(j => v.pts[i][j] + (v.pts[i + 1][j] - v.pts[i][j]) * k / 4)); out.push(v.pts[v.pts.length - 1]); return out; };
+const over = (vs, id) => vs.some(a => poly(V[a]).some(p => T3[id].path.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 6 && p[2] - V[a].r > q[2])));
+ok(over(['arch', 'dao'], 'lmb') && over(['lpa'], 'lmb') && (over(['azy'], 'rmb') || over(['azy'], 'rul')), 'the aorta and the left pulmonary artery pass over the left main bronchus, the azygos arch over the right');
+const mid = (v) => v.pts[Math.floor(v.pts.length / 2)];
+ok(mid(V.svc)[0] < -15 && mid(V.svc)[1] > 10 && mid(V.dao)[0] > 15 && mid(V.dao)[1] < -10 && mid(V.eso)[1] < -8, 'the SVC is to the patient\'s right in front, the descending aorta to the left behind, the oesophagus behind');
+const la = AN.MEDIASTINUM.blobs.filter(b => b.id === 'la')[0];
+ok(la && la.c === R.blobs.la.c && la.c[2] + la.s[2] < n7[2] - 4, 'the left atrium lies below station 7');
+const TRUNK = { svc: 'v', rbcv: 'v', lbcv: 'v', azy: 'v', aao: 'a', arch: 'a', dao: 'a', bca: 'a', lcc: 'a', lsc: 'a', mpa: 'p', rpa: 'p', lpa: 'p', rspv: 'l', ripv: 'l', lspv: 'l', lipv: 'l', eso: 'e', spine: 's' };
+let worst = Infinity, wp = '';
+const PL = {}; Object.keys(V).forEach(a => { PL[a] = poly(V[a]); });
+Object.keys(V).forEach(a => Object.keys(V).forEach(b => { if (a < b && TRUNK[a] !== TRUNK[b]) PL[a].forEach(p => PL[b].forEach(q => { const g = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) - V[a].r - V[b].r; if (g < worst) { worst = g; wp = a + '/' + b; } })); }));
+ok(worst > -1.2, 'vessels of different trunks do not run through each other (closest: ' + wp + ', ' + worst.toFixed(1) + ' mm, on chords between control points)');
+let wn = Infinity, wi = '';
+N.forEach(n => Object.keys(V).forEach(a => PL[a].forEach(p => { const g = Math.hypot(p[0] - n.p[0], p[1] - n.p[1], p[2] - n.p[2]) - V[a].r - 4; if (g < wn) { wn = g; wi = n.id + '/' + a; } })));
+ok(wn > -1.2, 'no node sphere sits in a vessel (closest: ' + wi + ', ' + wn.toFixed(1) + ' mm)');
 // ---- the drawn tree is kept
 ok(AN.TREE3D_DRAWN && AN.TREE3D_DRAWN.trachea.a.join() === drawn.trachea.a.join() && AN.TREE3D_DRAWN.lmb.b.join() === drawn.lmb.b.join() && !AN.TREE3D_DRAWN.trachea.path, 'the drawn tubes are kept as TREE3D_DRAWN');
 ok(AN.MEDIASTINUM.DRAWN && AN.MEDIASTINUM.DRAWN.nodes.length === 21 && AN.MEDIASTINUM.DRAWN.nodes[0].p.join() === drawnNodes[0].p.join() && AN.MEDIASTINUM.DRAWN.vessels.length === AN.MEDIASTINUM.vessels.length, 'and the drawn mediastinum as MEDIASTINUM.DRAWN');

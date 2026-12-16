@@ -137,6 +137,40 @@ function t3RealGeo() {
   return geo;
 }
 function t3FaceId(fi) { const R = AN.REAL; if (!R) return null; for (let i = 0; i < R.groups.length; i++) { const g = R.groups[i]; if (fi >= g[1] && fi < g[1] + g[2]) return g[0]; } return null; }
+/* v8.29: where a node lies against an airway, the wall over it. The triangles of the real mesh within reach of the node
+   are drawn dark and see-through in the scope view (where the needle would go), and can be tapped for the EBUS card.
+   Darkest right over the node, fading to nothing about 3 mm out (an alpha on each vertex). Built once. */
+function t3NodePatches() {
+  if (T3.patches !== undefined) return T3.patches;
+  T3.patches = [];
+  const geo = t3RealGeo(), R = AN.REAL, M = AN.MEDIASTINUM; if (!geo || !R || !M) return T3.patches;
+  const pos = geo.getAttribute('position').array, idx = geo.getIndex().array, nv = pos.length / 3;
+  const vg = new Int16Array(nv).fill(-1);   // the airway each vertex belongs to
+  R.groups.forEach((g, gi) => { for (let i = g[1] * 3, e = (g[1] + g[2]) * 3; i < e; i++) vg[idx[i]] = gi; });
+  const d2 = new Float32Array(nv);
+  (M.nodes || []).forEach(nd => {
+    const c = toScene(nd.p); let best = Infinity, v0 = -1;
+    for (let i = 0; i < nv; i++) { const dx = pos[3 * i] - c.x, dy = pos[3 * i + 1] - c.y, dz = pos[3 * i + 2] - c.z, d = dx * dx + dy * dy + dz * dz; d2[i] = d; if (d < best) { best = d; v0 = i; } }
+    const d0 = Math.sqrt(best); if (v0 < 0 || d0 > 5.2 || vg[v0] < 0) return;   // not against a wall
+    const host = R.groups[vg[v0]][0], wall = Math.max(0.8, Math.min(2.4, 0.45 + 0.25 * AN.TREE3D[host].r));
+    const lim = d0 + wall + 3.2, lim2 = lim * lim, full = d0 + wall + 0.6, map = new Map(), P = [], C = [], tri = [];
+    const at = (i) => {
+      let j = map.get(i);
+      if (j === undefined) { j = P.length / 3; map.set(i, j); P.push(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]); const a = Math.max(0, Math.min(1, (lim - Math.sqrt(d2[i])) / (lim - full))); C.push(0.07, 0.03, 0.04, 0.5 * a * a * (3 - 2 * a)); }
+      return j;
+    };
+    for (let t = 0; t < idx.length; t += 3) if (d2[idx[t]] <= lim2 || d2[idx[t + 1]] <= lim2 || d2[idx[t + 2]] <= lim2) tri.push(at(idx[t]), at(idx[t + 1]), at(idx[t + 2]));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(tri);
+    T3.patches.push({ id: nd.id, host: host, c: c, at: new THREE.Vector3(pos[3 * v0], pos[3 * v0 + 1], pos[3 * v0 + 2]), geo: g });
+  });
+  return T3.patches;
+}
+/* the schematic EBUS picture of a node, small, for the scope view: the drawing of its EBUS card without the card */
+function t3SonoThumb(id) {
+  let svg = null;
+  try { const st = typeof stationOf === 'function' ? stationOf(id) : null, fig = st && typeof sonoFig === 'function' ? sonoFig(st, id) : null; svg = fig && fig.querySelector ? fig.querySelector('svg.an-sono') : null; } catch (x) { svg = null; }
+  return h('span', { class: 'an-ebus-thumb-in' }, [svg, h('span', { class: 'an-ebus-thumb-t', text: (svg ? 'EBUS · ' : 'Station ') + id })]);
+}
 function t3OutMats() {
   if (!T3.mats) T3.mats = { n: new THREE.MeshStandardMaterial({ color: 0xd9a49c, roughness: 0.55, side: THREE.DoubleSide }), on: new THREE.MeshStandardMaterial({ color: 0xa7c1d6, roughness: 0.55, side: THREE.DoubleSide }), cur: new THREE.MeshStandardMaterial({ color: 0x6f93b3, roughness: 0.5, emissive: 0x203040, side: THREE.DoubleSide }) };
   return [T3.mats.n, T3.mats.on, T3.mats.cur];
@@ -323,8 +357,15 @@ function t3BuildIn(id) {
     lab.visible = false; lab.renderOrder = 11; ov.add(lab);
     ovParts.push({ part: x, mesh: mesh, lab: lab, mat: m });
   });
+  // v8.29: the wall over each node that lies against the airway, dark and see-through (it follows the overlay switch)
+  const patches = [];
+  t3NodePatches().forEach(p => {
+    const m = new THREE.Mesh(p.geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    m.renderOrder = 3; m.userData.station = p.id; ov.add(m);
+    patches.push({ p: p, mesh: m });
+  });
   scene.add(ov);
-  return { scene: scene, camera: cam, mesh: mesh, caps: caps, id: id, ov: ov, ovParts: ovParts };
+  return { scene: scene, camera: cam, mesh: mesh, caps: caps, id: id, ov: ov, ovParts: ovParts, patches: patches };
 }
 /* the overlay fades in as the scope approaches a structure: full within 20 mm of its surface, gone beyond 55 mm */
 function t3Overlay(inn, eye, look) {
@@ -489,7 +530,11 @@ function t3NodeAt(e) {
   const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x, y), inn.camera);
   const nodes = inn.ovParts.filter(o => o.part.k === 'n' && o.mesh.visible).map(o => o.mesh);
   const hit = rc.intersectObjects(nodes, false)[0];
-  return hit ? inn.ovParts.filter(o => o.mesh === hit.object)[0].part.station : null;
+  if (hit) return inn.ovParts.filter(o => o.mesh === hit.object)[0].part.station;
+  // the dark patch on the wall over a node: only where the ray meets the wall there first (not through another wall)
+  const ph = rc.intersectObjects((inn.patches || []).map(q => q.mesh), false)[0];
+  if (ph) { const wall = rc.intersectObject(inn.mesh, false)[0]; if (!wall || ph.distance <= wall.distance + 0.6) return ph.object.userData.station; }
+  return null;
 }
 /* a tap in the scope view: a node opens its EBUS card; otherwise the opening whose airway the ray enters */
 function t3PickScope(e) {
@@ -583,6 +628,32 @@ function t3ViewLabels() {
     el.hidden = !vis;
     if (vis) { el.style.left = ((p.x + 1) / 2 * W).toFixed(0) + 'px'; el.style.top = ((1 - p.y) / 2 * H).toFixed(0) + 'px'; }
   });
+  // v8.29: the EBUS picture of the nearest node whose wall patch is in view (this airway's, its parent's or a branch's)
+  const th = T3.thumb;
+  if (th && th.isConnected) {
+    let best = null;
+    if (T3.overlay) (T3.inn.patches || []).forEach(q => {
+      const host = q.p.host, near = host === treeAt || AN.TREE[treeAt].parent === host || AN.TREE[host].parent === treeAt; if (!near) return;
+      const d = q.p.at.distanceTo(cam.position); if (d > 38 || d < 2) return;
+      const pr = q.p.at.clone().project(cam); if (pr.z >= 1 || Math.abs(pr.x) > 0.9 || Math.abs(pr.y) > 0.9) return;
+      const score = d + 18 * (Math.abs(pr.x) + Math.abs(pr.y)) - (th.getAttribute('data-ebus-thumb') === q.p.id ? 6 : 0);   // the one shown stays unless another is clearly nearer
+      if (!best || score < best.score) best = { score: score, pr: pr, id: q.p.id, c: q.p.c };
+    });
+    if (!best) th.hidden = true;
+    else {
+      if (th.getAttribute('data-ebus-thumb') !== best.id) { th.setAttribute('data-ebus-thumb', best.id); th.setAttribute('aria-label', 'EBUS picture of station ' + best.id + ': open its card'); th.replaceChildren(t3SonoThumb(best.id)); }
+      th.hidden = false;
+      // beside the node's own outline, on the side where it covers no opening's label and stays inside the view
+      const pc = best.c.clone().project(cam), pe = best.c.clone().add(new THREE.Vector3(0, 4, 0).applyQuaternion(cam.quaternion)).project(cam);
+      const ax = (pc.x + 1) / 2 * W, ay = (1 - pc.y) / 2 * H, rp = Math.min(60, Math.abs(pe.y - pc.y) / 2 * H), tw = th.offsetWidth || 92, tht = th.offsetHeight || 86, taken = [];
+      box.querySelectorAll('.an-vlabel').forEach(el => { if (el.hidden) return; const x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0, w = el.offsetWidth || 60, hh = el.offsetHeight || 22; taken.push([x - w / 2 - 4, y - 1.4 * hh - 4, x + w / 2 + 4, y + 4]); });
+      const right = [ax + rp + 8, ay - tht / 2], left = [ax - rp - 8 - tw, ay - tht / 2], below = [ax - tw / 2, ay + rp + 8], above = [ax - tw / 2, ay - rp - 8 - tht];
+      const tries = pc.x > 0.1 ? [left, right, below, above] : [right, left, below, above];
+      const free = (q) => q[0] >= 2 && q[1] >= 2 && q[0] + tw <= W - 2 && q[1] + tht <= H - 2 && !taken.some(r => q[0] < r[2] && q[0] + tw > r[0] && q[1] < r[3] && q[1] + tht > r[1]);
+      const at = tries.filter(free)[0] || tries[0];
+      th.style.left = Math.max(2, Math.min(W - tw - 2, at[0])).toFixed(0) + 'px'; th.style.top = Math.max(2, Math.min(H - tht - 2, at[1])).toFixed(0) + 'px';
+    }
+  }
 }
 function t3PadSync() { const pd = document.querySelector('[data-3d-pad]'); if (pd && pd.sync) pd.sync(); }
 /* the steering pad: drag the knob to aim the scope (left/right and up/down); it stays where it is left */
@@ -613,6 +684,8 @@ function simFig() {
   const n = AN.TREE[treeAt];
   const SHORT3D = { rmb: 'R main', lmb: 'L main', bi: 'B. intermedius', rul: 'RUL', rml: 'RML', rll: 'RLL', lul: 'LUL', lud: 'Upper division', ling: 'Lingula', lll: 'LLL', trachea: 'Trachea' };
   const labelBox = h('div', { class: 'an-vlabels' }, n.kids.map(k => h('span', { class: 'an-vlabel', 'data-open': k, hidden: true, text: AN.TREE[k].b || SHORT3D[k] || AN.TREE[k].name, onclick: () => { T3.refocus = true; t3Enter(k, 4); } })));
+  T3.thumb = h('button', { type: 'button', class: 'an-ebus-thumb', 'data-ebus-thumb': '', hidden: true, title: 'The EBUS picture of the node behind the dark patch: tap for its card', onclick: () => { const s = T3.thumb.getAttribute('data-ebus-thumb'); if (s && typeof ebusPop === 'function') ebusPop(s); } });
+  labelBox.appendChild(T3.thumb);
   T3.labelBox = labelBox;
   const hud = h('div', { class: 'an-hud' }, [h('span', { class: 'an-hud-name', text: n.name }), h('span', { class: 'an-hud-hint', 'data-3d-hint': '1', hidden: !T3.hint, text: T3.hint || '' })]);
   const wrap = h('div', { class: 'an-3d-wrap scope' }, [T3.canvasIn, labelBox, hud]);
@@ -631,7 +704,7 @@ function simFig() {
     h('span', { class: 'an-3d-depth', 'data-3d-depth': '1', text: t3DepthText() })
   ]);
   const fig = h('figure', { class: 'an-fig an-fig-3d an-sim', 'data-sim': '1' }, [opts, wrap, nav,
-    h('figcaption', { text: 'Bronchoscope view from the ' + n.name.toLowerCase() + '. Steer with the pad, ← → (or A D) and Q E; drive with ▲ ▼ (or W S, ↑ ↓; hold to glide). At a carina the scope enters the opening it is aimed at — driven straight it meets the keel; tap a label or press 1–' + Math.max(1, n.kids.length) + ' to pick one; Backspace backs out; Home restarts. The overlay shows the vessels and nodes against the wall as you pass them; tap a node for its EBUS picture and pearls.' + (AN.REAL ? ' The airway is a real one, from a public CT (AeroPath case 7, CC BY 4.0): the same model as the printed phantom.' : ' Rings in front, the flat membrane behind. Lengths and calibres from standard adult dimensions.') })]);
+    h('figcaption', { text: 'Bronchoscope view from the ' + n.name.toLowerCase() + '. Steer with the pad, ← → (or A D) and Q E; drive with ▲ ▼ (or W S, ↑ ↓; hold to glide). At a carina the scope enters the opening it is aimed at — driven straight it meets the keel; tap a label or press 1–' + Math.max(1, n.kids.length) + ' to pick one; Backspace backs out; Home restarts. The overlay shows the vessels and nodes against the wall as you pass them; where a node lies against the wall the wall is darkened over it, and its EBUS picture sits beside it; tap the node, the patch or the picture for the card and its pearls.' + (AN.REAL ? ' The airway is a real one, from a public CT (AeroPath case 7, CC BY 4.0): the same model as the printed phantom.' : ' Rings in front, the flat membrane behind. Lengths and calibres from standard adult dimensions.') })]);
   if (!T3.raf) T3.raf = requestAnimationFrame(t3Frame);
   if (T3.refocus) { T3.refocus = false; setTimeout(() => { try { T3.canvasIn.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, 0); }
   return fig;
