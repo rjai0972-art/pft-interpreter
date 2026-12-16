@@ -7,9 +7,15 @@ const path = require('path'), fs = require('fs'), http = require('http');
 const DIST = path.resolve(__dirname, '..', 'dist');
 let fails = 0, passes = 0;
 const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m); } };
-const STUB = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rounds stub</title></head><body><h1>Inner page</h1><a href="#tools" id="go">tools</a> <button id="ask">ask</button><p id="out"></p><script>' +
-  'function applyTheme(){var t="auto";try{t=JSON.parse(localStorage.getItem("rounds2.theme")||"\\"auto\\"");}catch(e){}if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);}' +
-  'applyTheme();window.__born=String(Math.random());document.getElementById("ask").onclick=async function(){var s=(window.claude&&window.claude.use)?await window.claude.use("sample"):null;document.getElementById("out").textContent=s?"has sample":"no sample";};</script></body></html>';
+/* the stand-in keeps its colours the way Rounds does: variables on the root, a mode attribute, a palette written inline on the
+   root at start and at every route, all inside a closure the host cannot call into */
+const STUB = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rounds stub</title><style>:root{--bg:#EEE2D5;--surface:#FBF8F3;--surface2:#E6D9CB;--ink:#2E241D;--mut:#5F4C3E;--rule:#D8C7B8;--rule2:#E4D7C9;--acc:#4F6B50;--acc-soft:#DCE4D6;--acc-ink:#FFFFFF;--sage:#8DA28B;--tan:#C8B1A0;--t0:#D9E2D3;--t1:#E8D3C4;--t2:#DFD1C3;--t3:#CFDACB}:root[data-theme="dark"]{--bg:#1F1814;--ink:#F1E7DB}body{background:var(--bg);color:var(--ink)}</style></head><body><h1>Inner page</h1><a href="#tools" id="go">tools</a> <button id="ask">ask</button> <button id="mode-dark">dark</button> <button id="mode-light">light</button> <button id="pal-ut">ut</button> <button id="pal-ohsu">ohsu</button> <button id="pal-sage">sage</button><p id="out"></p><script>(function(){"use strict";' +
+  'var PALS={sage:["#4F6B50",null],ut:["#BF5700",{"--bg":"#FBFAF7","--ink":"#333F48","--sage":"#F8971F"}],ohsu:["#2F6FA8",{"--bg":"#F4F7FA","--ink":"#2B3033","--sage":"#56B146"}]},VARS=["--bg","--ink","--sage"];' +
+  'var store={get:function(k,d){try{var v=localStorage.getItem("rounds2."+k);if(v!==null)return JSON.parse(v);}catch(e){}return d;},set:function(k,v){try{localStorage.setItem("rounds2."+k,JSON.stringify(v));}catch(e){}}};' +
+  'function applyTheme(){var t=store.get("theme","auto"),r=document.documentElement,p=PALS[store.get("pal","sage")]||PALS.sage;if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);r.style.setProperty("--acc",p[0]);VARS.forEach(function(k){if(p[1]&&p[1][k])r.style.setProperty(k,p[1][k]);else r.style.removeProperty(k);});}' +
+  'window.addEventListener("hashchange",applyTheme);applyTheme();window.__born=String(Math.random());' +
+  '[["mode-dark","theme","dark"],["mode-light","theme","light"],["pal-ut","pal","ut"],["pal-ohsu","pal","ohsu"],["pal-sage","pal","sage"]].forEach(function(x){document.getElementById(x[0]).onclick=function(){store.set(x[1],x[2]);applyTheme();};});' +
+  'document.getElementById("ask").onclick=async function(){var s=(window.claude&&window.claude.use)?await window.claude.use("sample"):null;document.getElementById("out").textContent=s?"has sample":"no sample";};})();</script></body></html>';
 const inject = (html, js) => { const a = '<div class="app">'; if (html.indexOf(a) < 0) throw new Error('no app mark'); return html.replace(a, '<script>' + js + '</script>\n' + a); };
 const full = fs.readFileSync(path.join(DIST, 'PulmCritDaddy_standalone.html'), 'utf8'), shared = fs.readFileSync(path.join(DIST, 'PulmCritDaddy_shared.html'), 'utf8');
 const PAGES = {
@@ -54,8 +60,29 @@ srv.listen(0, '127.0.0.1', async () => {
     await D.click('#theme');
     { const top = await page.evaluate(() => document.documentElement.getAttribute('data-theme')); ok((top === 'dark' || top === 'light') && await inner.evaluate(() => localStorage.getItem('rounds2.theme')) === JSON.stringify(top) && await inner.evaluate(() => document.documentElement.getAttribute('data-theme')) === top, 'the guide\'s light or dark choice reaches Rounds at once (' + top + ')'); }
     await D.click('#theme');
+    /* ---- one colour scheme (v8.28) */
+    const same = () => page.evaluate(() => { const f = document.querySelector('.rounds-frame'), w = f.contentWindow, ic = w.getComputedStyle(w.document.documentElement), oc = getComputedStyle(document.documentElement), g = (c, k) => c.getPropertyValue(k).trim().toLowerCase();
+      const pairs = [['--bg', '--bg'], ['--surface', '--surface'], ['--surface2', '--surface-2'], ['--ink', '--ink'], ['--mut', '--ink-2'], ['--rule', '--line-strong'], ['--rule2', '--line'], ['--acc', '--accent'], ['--acc-ink', '--accent-ink'], ['--acc-soft', '--accent-soft'], ['--t0', '--tint-a'], ['--t1', '--tint-b']];
+      return { all: pairs.every(x => g(ic, x[0]) === g(oc, x[1]) && g(ic, x[0]) !== ''), body: w.getComputedStyle(w.document.body).backgroundColor === getComputedStyle(document.body).backgroundColor, sage: g(ic, '--sage'), brand2: g(oc, '--brand-2'), pal: w.localStorage.getItem('rounds2.pal'), theme: w.localStorage.getItem('rounds2.theme'), attr: w.document.documentElement.getAttribute('data-theme'), skin: f.getAttribute('data-rounds-skin'), sheet: !!w.document.getElementById('pcd-skin'), app: (document.documentElement.getAttribute('data-theme') || '') + '/' + (document.documentElement.getAttribute('data-palette') || 'orange') }; });
+    { const c = await same(); ok(c.sheet && c.all && c.body && c.pal === '"ut"' && c.sage === '#f8971f' && /^orange:/.test(c.skin), 'Rounds wears the guide\'s colours: its ground, surfaces, ink, rules, accent and tints are the guide\'s own values, on the matching palette of its own'); }
+    await D.click('#palette'); await page.waitForTimeout(150);
+    { const c = await same(); ok(c.app.split('/')[1] === 'blue' && c.all && c.body && c.pal === '"ohsu"' && c.sage === c.brand2 && c.brand2 !== '' && /^blue:/.test(c.skin), 'the guide\'s other palette reaches Rounds at once, second colour included'); }
+    await D.click('#theme'); await page.waitForTimeout(150);
+    { const c = await same(), t = c.app.split('/')[0]; ok((t === 'dark' || t === 'light') && c.all && c.body && c.theme === JSON.stringify(t) && c.attr === t, 'and so does light or dark, though Rounds\' own switch is private to it (' + t + ')'); }
+    await inner.click('#go'); await page.waitForTimeout(150);
+    { const c = await same(); ok(await inner.evaluate(() => location.hash) === '#tools' && await inner.evaluate(() => document.documentElement.style.getPropertyValue('--bg')) === '#F4F7FA' && c.all && c.body, 'a route inside Rounds rewrites its own palette on its root, and the guide\'s colours still hold'); }
+    // Rounds' own appearance controls drive the guide where they map onto it
+    await inner.click('#mode-light'); await page.waitForTimeout(200);
+    { const c = await same(); ok(c.app.split('/')[0] === 'light' && c.attr === 'light' && c.all, 'choosing light inside Rounds turns the whole guide light'); }
+    await inner.click('#mode-dark'); await page.waitForTimeout(200);
+    { const c = await same(); ok(c.app.split('/')[0] === 'dark' && c.all && await page.evaluate(() => { try { return JSON.stringify(localStorage.getItem('pft.theme.v1') || '').indexOf('dark') >= 0; } catch (e) { return true; } }), 'and dark turns it dark, and the guide remembers it'); }
+    await inner.click('#pal-ut'); await page.waitForTimeout(200);
+    { const c = await same(); ok(c.app.split('/')[1] === 'orange' && c.pal === '"ut"' && c.all && /^orange:dark/.test(c.skin), 'choosing the matching palette inside Rounds changes the guide\'s palette'); }
+    await inner.click('#pal-sage'); await page.waitForTimeout(200);
+    { const c = await same(); ok(c.app.split('/')[1] === 'orange' && c.pal === '"ut"' && c.all && c.body, 'a palette the guide does not have snaps back: the two stay the same'); }
+    await D.click('#theme'); await page.waitForTimeout(150);
     await inner.click('#ask'); await page.waitForTimeout(150); ok(await inner.evaluate(() => window.claude === window.parent.claude) && await inner.$eval('#out', e => e.textContent) === 'has sample', 'the inner page is handed the runtime its Ask needs');
-    await inner.click('#go'); await page.waitForTimeout(120); ok(await inner.evaluate(() => location.hash) === '#tools' && await page.evaluate(() => location.hash) === '', 'Rounds moves inside its frame; the guide\'s own address is untouched');
+    ok(await inner.evaluate(() => location.hash) === '#tools' && await page.evaluate(() => location.hash) === '', 'Rounds moves inside its frame; the guide\'s own address is untouched');
     const born = await inner.evaluate(() => window.__born);
     await D.click('header.top .vw[data-view="labs"]'); ok(await D.mode() === 'labs' && await D.disp('#rounds-host') === 'none' && await D.disp('main') !== 'none', 'another section hides it');
     ok(await D.attr('#back', 'title') === 'Back to Rounds', 'and Back names it');

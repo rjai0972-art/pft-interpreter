@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.27)
+## How the reading is built (version 8.28)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -812,3 +812,10 @@ read as an arterial estimate (the mean differences from paired-sample studies) w
 can be off. Up to a PCO₂ of 70 the chronic values are a range, from the classic rule (3.5 per 10 mm Hg) to what a
 prospective study of stable outpatients found (5 per 10). The tool uses the analyser's own rules, so the two never
 disagree; the Calculators list has a row that opens the page at the subsection.
+
+Version 8.28 gives Rounds and the guide **one colour scheme**. Where Rounds runs inside the guide it now wears the guide's
+colours: the same ground, surfaces, ink, rules, accent and tints, in both palettes and in light and dark, changing the
+moment the guide's palette or theme button is used. It works the other way too: light, dark or a matching palette chosen
+in Rounds' own Appearance sheet becomes the guide's; a palette the guide does not have snaps back. The build also writes
+a second copy of the Claude page under its own title, with none of the owner's private links, for a link that can be made
+public.

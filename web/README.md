@@ -1055,3 +1055,20 @@ bicarbonate implies, or, between the two with no baseline, `(HCO3 − 10 − 0.1
 optional `phC2`), `.at-rows`, `[data-at-notes]`. State lives in `CKS.at`. The analyser's own compensation step carries the
 outpatient caution too. `goSection(topic, title)` in ui_8c_library.js opens a page at a heading; the Calculators row
 `calc:acidtime` uses it. Tests: calc.test.js (now 1415), `tests/e2e29.js` (40); e2e27 follows the eleventh bedside row.
+
+v8.28, one colour scheme with Rounds; a public copy of the Claude page.
+ui_8e_rounds.js: `roundsWant()` is the guide's choice as Rounds spells it (`theme` auto|light|dark; `pal` from `ROUNDS_PAL`:
+orange → ut, blue → ohsu). `roundsTheme()` writes it to `rounds2.theme` and `rounds2.pal`, sets `data-theme` on the inner
+root itself (Rounds' own `applyTheme` is inside a closure; it is still called if a build exposes it) and calls
+`roundsSkin()`, which writes `<style id="pcd-skin">` into the inner head: `:root{…!important}` pinning `ROUNDS_PIN` (Rounds'
+variable ← the guide's token: bg, surface, surface2 ← surface-2, ink, mut ← ink-2, rule ← line-strong, rule2 ← line, acc ←
+accent, acc-ink, acc-soft, t0 ← tint-a, t1 ← tint-b, t2 ← surface-2, t3 ← accent-soft) and `ROUNDS_PAIR` (sage and tan: the
+guide's brand-2 and brand-3 in blue; two constants in orange). `!important` in a stylesheet outranks the inline values
+Rounds writes on its root at every route. It runs on load, on a short timer from the frame's creation (so the colours are
+in before the first paint where possible), when the guide's `data-theme` or `data-palette` changes and when the system
+scheme changes; the frame carries `data-rounds-skin="<palette>:<theme>"`. `roundsHeard()` (a MutationObserver on the inner
+root) notices when Rounds' own sheet changed the keys: a mode becomes the guide's theme (`prefSet(THEME_KEY)`,
+`applyTheme`), ut or ohsu becomes the guide's palette (`setPalette`), anything else is overwritten by `roundsTheme()`.
+build.js: `dist/pcd_public.artifact.html` is the Claude page titled "PulmCrit Daddy Public" with no `__PCD_LINKS`; it gets
+`__PCD_ROUNDS` only if `local.json` has `"public": { "rounds": true }`.
+Tests: `tests/e2e28.js` (41); its stand-in now keeps colours the way Rounds does.

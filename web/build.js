@@ -67,6 +67,13 @@ const withLinks = (html) => { const links = LOCAL.links && typeof LOCAL.links ==
   const emb = LOCAL.rounds && /^[a-z0-9_-]+(\/[a-z0-9_.-]+)*\.html$/.test(String(LOCAL.rounds.embed || '')) ? { embed: LOCAL.rounds.embed } : null;   // v8.25: a page among the artifact's own files to show as the Rounds section
   return html.replace(a, '<script>window.__PCD_LINKS=' + JSON.stringify(links) + ';' + (emb ? 'window.__PCD_ROUNDS=' + JSON.stringify(emb) + ';' : '') + '</script>\n' + a); };
 fs.writeFileSync(path.join(__dirname, 'dist/pft_interpreter.artifact.html'), withLinks(artifactOf(doc)));
+// v8.28: a second copy of the Claude page, for a link the owner can make public: the same document under its own title, with none
+// of the owner's private links. It looks for Rounds among its files only if local.json says the public copy carries it
+// ("public": { "rounds": true }); without that it is the public page and nothing more.
+const publicOf = (html) => { const t = '<title>PulmCrit Daddy</title>', a = '<div class="app">'; if (html.indexOf(t) < 0 || html.indexOf(a) < 0) throw new Error('the page no longer has the marks the public copy is cut at');
+  const emb = LOCAL.public && LOCAL.public.rounds && LOCAL.rounds && /^[a-z0-9_-]+(\/[a-z0-9_.-]+)*\.html$/.test(String(LOCAL.rounds.embed || '')) ? { embed: LOCAL.rounds.embed } : null;
+  return html.replace(t, '<title>PulmCrit Daddy Public</title>').replace(a, (emb ? '<script>window.__PCD_ROUNDS=' + JSON.stringify(emb) + ';</script>\n' : '') + a); };
+fs.writeFileSync(path.join(__dirname, 'dist/pcd_public.artifact.html'), publicOf(artifactOf(doc)));
 // v8.20: an edition is the same document with its id set before the app starts, its own title in the tab and its own description
 // (src/ui_8b_edition.js says what an edition holds). The shared edition is published at its own link without the pictures of the
 // echo, nodule and vascular ultrasound pages, which it does not have; the full page also takes ?edition=shared.
