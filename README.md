@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.29)
+## How the reading is built (version 8.30)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -832,3 +832,25 @@ darkened over each node that lies against the airway, and the schematic EBUS pic
 it; a tap on the node, the patch or the picture opens the EBUS card. The same centrelines and calibres were used for a
 set of printable vessel parts that fit around the printed airway (`extras/airway_real/vessel_parts.py`; not part of the
 app). Neither the vessel layout nor the node positions have been checked by a clinician.
+
+Version 8.30 **revisits the ECMO section** from a reader's page-by-page notes. The first group is called Introduction, and
+Physiology is read before At the bedside. A two-column table once more fills its width on a wide screen (a class it shared
+with an old layout rule had pushed its body to the right of its head, in every area of the guide), and the sources of
+every page start folded. **Where the evidence stands** is a list of nine trials: each name opens the paper, and pointing
+at a row (or tapping it on a phone) gives who was studied, the arms, the entry and exclusion criteria, the result, a
+caveat and the bottom line. **Cannulation**: the eight configurations are drawn on the body with the vessels, the pump
+and the membrane, in two even rows; a new page, *Cannulating, step by step*, walks through nine steps with what goes
+wrong at each, and has the cannula arithmetic (a flow to aim for from the weight and height, the width of each cannula,
+what a drainage cannula can give, what a measured vessel will take). **The bedside check** has smaller fields and takes
+three gases as one grid (before the membrane, after it, the patient's), with the base excess typed either as an excess or
+as a deficit. It works out the oxygen uptake across the membrane and, where the cardiac output is known, the body's
+uptake by Fick; it reads a base deficit that the sweep is hiding; it lists what a full read still needs; it says where
+the patient stands on the wean (VV: FdO2, then sweep, then a sweep-off trial; VA: readiness, then a flow-down trial read
+at minimal flow), with the next step and what to optimise first; and it sets the numbers out in the order they are
+presented on rounds. **The consoles** take each console's own order of tiles and a line on how it is driven, and the
+reader can keep a photograph of their own unit's console beside them, on the device only. The makers' screens are not
+redrawn. **The circuit lab opens on its cases**: thirty-four of them under seven themes (the ten gas rounds, the ten
+step-by-step cases and the fourteen calls, which now play inside the lab with the fix shown on the circuit). A control
+exists only once it has been chosen: interventions are picked from four groups and appear in a tray, the pump and the
+membrane in the drawing can be tapped, and the rule of the model that a case runs on is given when the case is done. The
+open circuit, with every dial, is still there for free play. Not reviewed by a clinician.

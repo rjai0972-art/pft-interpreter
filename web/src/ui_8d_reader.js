@@ -122,6 +122,8 @@ function readerSetup(article, topicId) {
   const head = article.querySelector(':scope > .step-head');
   if (head && head.nextSibling) article.insertBefore(tools, head.nextSibling); else article.insertBefore(tools, article.firstChild);
   if (PG.foldAll && many) PG.heads.forEach((x, i) => pgSet(i, false));
+  /* v8.30: the sources of a page start folded; the heading opens them, and so do Open all, a search hit and printing */
+  PG.heads.forEach((hd, i) => { if (hd.hasAttribute('data-pg-closed')) pgSet(i, false); });
   if (learnTerm) { const el = document.getElementById('term-' + learnTerm); if (el && article.contains(el)) { let top = el; while (top && top.parentElement !== article) top = top.parentElement; if (top && top.classList.contains('pg-folded')) pgReveal(el); } }
   pgWatchTools(tools);
   pgPaint();

@@ -192,34 +192,6 @@ function ecmoCircuitFig() {
 }
 
 /* ---- the configurations gallery ---- */
-function ecCfgSvg(id) {
-  const svg = sv('svg', { viewBox: '0 0 160 220', class: 'ec-cfg' });
-  svg.appendChild(sv('circle', { cx: 80, cy: 20, r: 12, class: 'ec-skin' }));
-  svg.appendChild(sv('path', { d: 'M52 40 L108 40 L112 130 L48 130 Z', class: 'ec-skin' }));
-  svg.appendChild(sv('path', { d: 'M56 130 L52 210 L74 210 L78 130 Z M82 130 L86 210 L108 210 L104 130 Z', class: 'ec-skin' }));
-  svg.appendChild(sv('ellipse', { cx: 80, cy: 78, rx: 12, ry: 16, class: 'ec-heartmini' }));
-  svg.appendChild(sv('path', { d: 'M74 38 L74 64 M74 92 L74 130 L66 140', class: 'ec-vmini' }));          // SVC/IVC
-  svg.appendChild(sv('path', { d: 'M86 62 C 86 50 96 48 100 56 L102 130 L94 140', class: 'ec-amini' }));   // aorta
-  const V = '#6a4fa0', A = '#d93a2f', G = '#2f7f5e';
-  const line = (d, col, dash) => svg.appendChild(sv('path', { d: d, stroke: col, class: 'ec-cfgline', 'stroke-dasharray': dash ? '4 3' : null }));
-  const dot = (x, y, col) => svg.appendChild(sv('circle', { cx: x, cy: y, r: 3.5, fill: col, class: 'ec-cfgdot' }));
-  if (id === 'fj') { line('M66 140 L74 128 L74 96', V); dot(66, 140, V); line('M86 40 L74 50 L74 66', A); dot(86, 40, A); }
-  if (id === 'dl') { line('M86 40 L74 52 L74 126', V); line('M74 78 L80 78', A, true); dot(86, 40, V); }
-  if (id === 'ff') { line('M66 140 L74 128 L74 100', V); dot(66, 140, V); line('M94 140 L80 126 L74 92', A); dot(94, 140, A); }
-  if (id === 'pf') { line('M66 140 L74 128 L74 92', V); dot(66, 140, V); line('M94 140 L100 126 L102 96', A); dot(94, 140, A); line('M94 140 L96 170', A, true); }
-  if (id === 'ax') { line('M66 140 L74 128 L74 92', V); dot(66, 140, V); line('M40 58 L60 56 L88 54', A); dot(40, 58, A); }
-  if (id === 'ce') { line('M74 76 L74 92', V); dot(74, 76, V); line('M98 46 L96 56', A); dot(98, 46, A); }
-  if (id === 'vav') { line('M66 140 L74 128 L74 92', V); dot(66, 140, V); line('M94 140 L100 126 L102 96', A); dot(94, 140, A); line('M86 40 L74 50 L74 66', A); dot(86, 40, A); }
-  if (id === 'vpa') { line('M86 40 L74 52 L74 84', V); dot(86, 40, V); line('M74 70 L62 64 L56 70', G, true); }
-  return svg;
-}
-function ecmoConfigsFig() {
-  const items = [['fj', 'V-V femoro-jugular', 'Drain IVC, return RA'], ['dl', 'V-V dual-lumen', 'One jugular cannula; jet to the tricuspid'], ['ff', 'V-V femoro-femoral', 'Drain IVC, return RA from the other groin'], ['pf', 'V-A peripheral', 'Drain RA, return femoral artery + distal perfusion'], ['ax', 'V-A axillary return', 'Antegrade into the arch'], ['ce', 'V-A central', 'RA to ascending aorta'], ['vav', 'V-AV hybrid', 'Arterial and jugular return'], ['vpa', 'V-PA (oxy-RVAD)', 'RA to pulmonary artery']];
-  return h('figure', { class: 'an-fig ec-fig', 'data-ecmoconfigs': '1' }, [
-    h('div', { class: 'ec-cfg-grid' }, items.map(it => h('div', { class: 'ec-cfg-item', 'data-cfg': it[0] }, [ecCfgSvg(it[0]), h('b', { text: it[1] }), h('span', { class: 'fine', text: it[2] })]))),
-    h('figcaption', { text: 'Purple: drainage. Red: oxygenated return. Dashed red: a distal perfusion catheter or the return jet of a dual-lumen cannula. Green dashed: pulmonary-artery return.' })
-  ]);
-}
 
 /* ---- the lab ---- */
 const EC_SLIDERS = {
@@ -281,60 +253,6 @@ function ecSlider(group, sl) {
   const lab = h('label', { class: 'odc-sl', for: id, 'data-ec-row': sl[0] }, [h('span', { class: 'nod-l', text: name }), val, h('input', { type: 'range', id: id, min: min, max: max, step: sl[4], value: src[sl[0]], 'data-ec': sl[0], oninput: (e) => { src[sl[0]] = +e.target.value; val.textContent = fmt(src[sl[0]]); ecRefresh(); } })]);
   return tip(lab, order ? order[3] : sl[6], (order ? order[1] : sl[1]) + (sl[5] ? ' (' + sl[5] + ')' : ''));
 }
-/* the bar above the lab: VV or VA, and one list for everything the lab can load — gas rounds, next-best-step cases, presets */
-function ecToolbar() {
-  const s = ECS.s, g = ECS.guide, R = ECS.rounds;
-  const modeSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Mode' }, [['vv', 'VV'], ['va', 'VA']].map(m => h('button', { type: 'button', class: 'ch', role: 'radio', 'data-ec-mode': m[0], 'aria-checked': String(s.mode === m[0]), text: m[1], onclick: () => { ecInit(m[0]); render(); } })));
-  const selId = uid('ec'), md = (x) => (x.mode === 'vv' ? 'VV · ' : 'VA · ');
-  const cur = R.id || g.id || ((EC.PRESETS.filter(pr => pr.title === ECS.title)[0] || {}).id || '');
-  const sel = h('select', { id: selId, 'data-ec-scenario': '1', 'data-ec-preset': '1', 'data-ec-guide': '1', 'data-ec-round': '1', onchange: (e) => {
-    const v = e.target.value;
-    if (!v) { ecGuideClear(); ecRoundClear(); }
-    else if (EC.round(v)) ecRoundLoad(v);
-    else if (EC.LABCASES.some(x => x.id === v)) { ecRoundClear(); ecGuideLoad(v); }
-    else ecLoad(v);
-    render();
-  } }, [
-    h('option', { value: '', selected: !cur, text: '— free play: turn the dials yourself —' }),
-    h('optgroup', { label: 'Gas rounds — read the gases, write the orders, send them again' }, EC.ROUNDS.map(x => h('option', { value: x.id, selected: x.id === cur, text: (R.results[x.id] && R.results[x.id].solved ? '✓ ' : '') + md(x) + x.title }))),
-    h('optgroup', { label: 'Next best step — choose the move, the lab turns the dials' }, EC.LABCASES.map(x => h('option', { value: x.id, selected: x.id === cur, text: (g.results[x.id] ? (g.results[x.id] === 'best' ? '✓ ' : '• ') : '') + md(x) + x.title }))),
-    h('optgroup', { label: 'Presets — load a situation' }, EC.PRESETS.map(pr => h('option', { value: pr.id, selected: pr.id === cur, text: pr.title })))
-  ]);
-  const solved = Object.keys(R.results).filter(k => R.results[k].solved).length, done = Object.keys(g.results).length, best = Object.keys(g.results).filter(k => g.results[k] === 'best').length;
-  const hint = !R.id && !g.id ? h('p', { class: 'ec-score', 'data-ec-guide-panel': 'free', 'data-ec-gscore': best + '/' + done, 'data-ec-rscore': String(solved), text: 'Gas rounds ' + solved + '/' + EC.ROUNDS.length + ' solved · next best step ' + done + '/' + EC.LABCASES.length + ' worked' + (done ? ', ' + best + ' all best' : '') }) : null;
-  return h('div', { class: 'ec-bar' }, [modeSeg, h('label', { class: 'nod-f ec-scen', for: selId }, [h('span', { class: 'nod-l', text: 'Scenario' }), sel]), hint,
-    h('button', { type: 'button', class: 'lnk', 'data-ec-reset': '1', text: 'Reset', onclick: () => { ecInit(s.mode); render(); } }),
-    tipI('Blood is coloured by its saturation; the dashes move with the flow and the impeller with the speed; a shaking drainage line is chatter; clots appear in the membrane as it fails; on VA the mixing zone is marked on the aorta and the ventricle swells with its filling pressure. Pressures and gases in mm Hg.', 'Reading the drawing')]);
-}
-/* the dials, in three even columns under the picture: the circuit, the patient, the drips */
-function ecDeck() {
-  const s = ECS.s, vv = s.mode === 'vv', R = ECS.rounds, rounds = !!R.id;
-  const cfgId = uid('ec');
-  const cfgNote = (EC.CONFIGS[s.mode].filter(c => c[0] === s.config)[0] || [])[2] || '';
-  const cfgSel = rounds ? null : tip(h('label', { class: 'nod-f', for: cfgId }, [h('span', { class: 'nod-l', text: 'Configuration' }), h('select', { id: cfgId, 'data-ec-config': '1', onchange: (e) => { s.config = e.target.value; if (!vv) s.ret = s.config === 'pf' ? 17 : 21; if (vv && s.config === 'dl') s.recirc = Math.min(s.recirc, 0.1); render(); } }, EC.CONFIGS[s.mode].map(c => h('option', { value: c[0], selected: c[0] === s.config, text: c[1] })))]), cfgNote, 'Configuration');
-  const drainId = uid('ec'), retId = uid('ec');
-  const drainSel = tip(h('label', { class: 'nod-f', for: drainId }, [h('span', { class: 'nod-l', text: 'Drainage cannula' }), h('select', { id: drainId, 'data-ec-drain': '1', onchange: (e) => { s.drain = +e.target.value; ecRefresh(); } }, Object.keys(EC.DRAIN).map(k => h('option', { value: k, selected: +k === s.drain, text: k + ' Fr (≈ ' + EC.DRAIN[k] + ' L/min)' })))]), 'The drainage cannula sets the most the circuit can flow: resistance falls with the fourth power of the radius.', 'Drainage cannula');
-  const retSizes = vv ? [19, 21, 23] : [15, 17, 19, 21];
-  const retSel = h('label', { class: 'nod-f', for: retId }, [h('span', { class: 'nod-l', text: (vv ? 'Return' : 'Arterial') + ' cannula' }), h('select', { id: retId, 'data-ec-ret': '1', onchange: (e) => { s.ret = +e.target.value; ecRefresh(); } }, retSizes.map(k => h('option', { value: k, selected: k === s.ret, text: k + ' Fr' })))]);
-  const kinkId = uid('ec');
-  const kink = rounds ? null : h('label', { class: 'chk-inline', for: kinkId }, [h('input', { type: 'checkbox', id: kinkId, checked: !!s.kink, 'data-ec-kink': '1', onchange: (e) => { s.kink = e.target.checked; ecRefresh(); } }), 'Drainage kinked or tip malpositioned']);
-  const circuitSliders = EC_SLIDERS.circuit.filter(sl => vv || sl[0] !== 'recirc').map(sl => ecSlider('circuit', sl));
-  const patientSliders = EC_SLIDERS.patient.filter(sl => (vv ? sl[0] !== 'contr' : sl[0] !== 'co' && sl[0] !== 'pvr')).map(sl => ecSlider('patient', sl));
-  const dripSliders = EC.DRIPS.map(ecDripSlider);
-  const vaExtras = [];
-  if (!vv) {
-    const unId = uid('ec');
-    vaExtras.push(h('label', { class: 'nod-f', for: unId }, [h('span', { class: 'nod-l', text: 'LV unloading' }), h('select', { id: unId, 'data-ec-unload': '1', onchange: (e) => { s.unload = e.target.value; ecRefresh(); } }, [['none', 'None'], ['iabp', 'IABP'], ['impella', 'Impella (ECPELLA)'], ['septostomy', 'Atrial septostomy / LA vent']].map(x => h('option', { value: x[0], selected: s.unload === x[0], text: x[1] })))]));
-    const dpcId = uid('ec');
-    vaExtras.push(h('label', { class: 'chk-inline', for: dpcId }, [h('input', { type: 'checkbox', id: dpcId, checked: !!s.dpc, 'data-ec-dpc': '1', onchange: (e) => { s.dpc = e.target.checked; ecRefresh(); } }), 'Distal perfusion catheter']));
-  }
-  const actions = rounds ? h('div', { class: 'ec-actions', 'data-ec-actions': '1' }, EC.R_ACTIONS.filter(a => a.modes.indexOf(s.mode) >= 0).map(a => tip(h('button', { type: 'button', class: 'btn sm', 'data-ec-action': a.id, text: a.label, onclick: () => { if (a.applies(ECS.p, ECS.s)) { a.apply(ECS.p, ECS.s); render(); } else toast(a.nothing); } }), a.tip, a.label))) : null;
-  return h('div', { class: 'ec-deck deck' + (rounds ? ' orders' : ''), 'data-ec-deck': '1' }, [
-    h('section', { class: 'ec-col' }, [h('h5', { text: rounds ? 'Orders: the circuit' : 'The circuit' }), h('div', { class: 'odc-ctrls' }, circuitSliders.concat(rounds ? [] : [cfgSel, drainSel, retSel, kink], vaExtras, [actions]))]),
-    h('section', { class: 'ec-col' }, [h('h5', { text: rounds ? 'Orders: the patient and the ventilator' : 'The patient' }), h('div', { class: 'odc-ctrls' }, patientSliders.concat(rounds ? [h('p', { class: 'fine ec-locked-note', text: 'The disease itself — the shunt, the ventricle, the resistances — is not an order: it is what the orders work around.' })] : []))]),
-    h('section', { class: 'ec-col' }, [h('h5', {}, [rounds ? 'Orders: vasoactive drips' : 'Vasoactive drips', h('button', { type: 'button', class: 'lnk', 'data-ec-dripsoff': '1', text: 'all off', onclick: () => { s.drugs = {}; render(); } })]), h('div', { class: 'odc-ctrls ec-drips', 'data-ec-drips': '1' }, dripSliders.concat([h('div', { 'data-ec-dripslot': '1' }, [ecDripReadout()])]))])
-  ]);
-}
 function ecCell(label, value, unit, cls) { return h('div', { class: 'vs-cell' + (cls ? ' ' + cls : ''), 'data-ec-cell': label }, [h('span', { class: 'lbl', text: label }), h('b', { text: value }), unit ? h('span', { class: 'ec-unit', text: unit }) : null]); }
 /* v8.23: the lab's monitor is a pump console. Flow and speed are the large numbers, with keys that turn the speed as the console's
    knob does; the pressures follow the blood path, each with its limit; what the venous sensor reads, what the blender is set to
@@ -344,8 +262,10 @@ function ecCell(label, value, unit, cls) { return h('div', { class: 'vs-cell' + 
 const EC_TILE_KEY = { 'Flow': 'flow', 'Speed': 'rpm', 'P drain': 'pven', 'P pre': 'pint', 'P post': 'part', 'ΔP': 'dp', 'SvO2 (drainage)': 'svo2', 'Sweep': 'sweep', 'FdO2': 'fdo2' };
 const EC_TILE_LIM = { 'P drain': 'limit −100', 'P pre': 'limit 300', 'P post': 'limit 300', 'ΔP': 'watch above 60' };
 function ecNudge(d) {
-  const inp = document.querySelector('[data-ecmolab] input[data-ec="rpm"]'); if (!inp || inp.disabled) return;
-  inp.value = String(Math.max(+inp.min, Math.min(+inp.max, +inp.value + d))); inp.dispatchEvent(new Event('input', { bubbles: true }));
+  if (ECS.rounds.id) return;
+  const def = EC_SLIDERS.circuit.filter(x => x[0] === 'rpm')[0];
+  ECS.s.rpm = Math.max(def[2], Math.min(def[3], ECS.s.rpm + d));
+  if (ecToolAdd('rpm')) { ecCompute(); render(); } else { const inp = document.querySelector('[data-ecmolab] input[data-ec="rpm"]'); if (inp) { inp.value = String(ECS.s.rpm); inp.dispatchEvent(new Event('input', { bubbles: true })); } else ecRefresh(); }
   const b = document.querySelector('[data-ec-console] [data-pc-nudge="' + d + '"]'); if (b) b.focus();
 }
 function ecConsole() {
@@ -402,7 +322,7 @@ function ecRefresh() {
   ecCompute();
   const fig = document.querySelector('[data-ecmolab]'); if (!fig) return;
   if (ECS.rounds.id) { const slot = fig.querySelector('[data-ec-pendslot]'); if (slot) { slot.textContent = ''; slot.appendChild(ecRoundPending()); } return; }
-  const draw = fig.querySelector('[data-ec-draw]'); if (draw) { draw.textContent = ''; draw.appendChild(ecSvg(ECS.out, ECS.s, ECS.p)); }
+  const draw = fig.querySelector('[data-ec-draw]'); if (draw) { draw.textContent = ''; draw.appendChild(ecDrawNow()); }
   const con = fig.querySelector('[data-ec-conslot]'); if (con) { con.textContent = ''; con.appendChild(ecConsole()); }
   const gas = fig.querySelector('[data-ec-gasslot]'); if (gas) { gas.textContent = ''; gas.appendChild(ecGases()); }
   const dr = fig.querySelector('[data-ec-dripslot]'); if (dr) { dr.textContent = ''; dr.appendChild(ecDripReadout()); }
@@ -445,9 +365,9 @@ function ecGuide() {
   });
   if (g.done) {
     kids.push(h('div', { class: 'ec-gdone', 'data-ec-gdone': '1' }, [h('p', {}, [h('b', { text: 'Done. ' }), c.done]), h('div', { class: 'ec-labbtns' }, [
-      h('button', { type: 'button', class: 'btn sm', 'data-ec-gnext': '1', text: 'Next scenario →', onclick: () => { const i = EC.LABCASES.indexOf(c); ecGuideLoad(EC.LABCASES[(i + 1) % EC.LABCASES.length].id); render(); } }),
-      h('button', { type: 'button', class: 'lnk', 'data-ec-grestart': '1', text: 'Start this one again', onclick: () => { ecGuideLoad(c.id); render(); } }),
-      h('span', { class: 'fine', text: 'The dials stay where the scenario left them: keep turning them.' })])]));
+      h('button', { type: 'button', class: 'btn sm', 'data-ec-gnext': '1', text: 'Next scenario →', onclick: () => { const i = EC.LABCASES.indexOf(c); ecPick(EC.LABCASES[(i + 1) % EC.LABCASES.length].id); render(); } }),
+      h('button', { type: 'button', class: 'lnk', 'data-ec-grestart': '1', text: 'Start this one again', onclick: () => { ecPick(c.id); render(); } }),
+      h('span', { class: 'fine', text: 'The circuit stays where the case left it: choose an intervention below and keep going.' })])]));
   } else {
     const st = c.steps[g.step], i = g.step;
     const rot = (EC.LABCASES.indexOf(c) + i) % st.options.length, opts = st.options.slice(rot).concat(st.options.slice(0, rot));
@@ -511,7 +431,7 @@ function ecRoundPending() {
   const R = ECS.rounds, prev = R.hist[R.hist.length - 1], orders = EC.roundOrders(prev, EC.roundDraw(ECS.p, ECS.s)), solved = ecRoundSolved();
   return h('div', { class: 'ec-pending' + (orders.length ? ' has' : ''), 'data-ec-pending': String(orders.length) }, [
     h('span', { class: 'lbl', text: orders.length ? 'Orders: ' : (solved ? 'Targets met. ' : 'No orders yet — ') }),
-    orders.length ? h('span', { class: 'ec-orders' }, orders.map(o => h('span', { class: 'ec-order', 'data-ec-order': o.k, text: o.label + ' ' + o.from + ' → ' + o.to + (o.unit ? ' ' + o.unit : '') }))) : h('span', { class: 'fine', text: solved ? 'Keep titrating if you like, or take the next case.' : 'write them on the dials below, then send the gases.' }),
+    orders.length ? h('span', { class: 'ec-orders' }, orders.map(o => h('span', { class: 'ec-order', 'data-ec-order': o.k, text: o.label + ' ' + o.from + ' → ' + o.to + (o.unit ? ' ' + o.unit : '') }))) : h('span', { class: 'fine', text: solved ? 'Keep titrating if you like, or take the next case.' : 'choose an intervention below, set it, then send the gases.' }),
     h('span', { class: 'ec-pend-btns' }, [
       orders.length ? h('button', { type: 'button', class: 'lnk', 'data-ec-undo': '1', text: 'Undo', onclick: ecRoundUndo }) : null,
       h('button', { type: 'button', class: 'btn sm primary', 'data-ec-send': '1', disabled: !orders.length, text: 'Send the gases again (30 min) →', onclick: ecRoundSend })])
@@ -540,9 +460,9 @@ function ecRoundPanel() {
   const kids = [
     h('div', { class: 'ec-round-head' }, [h('p', { class: 'ec-score', 'data-ec-rscore': String(solvedN), text: 'Gas rounds · ' + (c.mode === 'vv' ? 'VV' : 'VA') + ' · ' + '●'.repeat(c.level) + '○'.repeat(4 - c.level) + ' · ' + solvedN + ' of ' + EC.ROUNDS.length + ' solved' }),
       h('span', { class: 'ec-round-btns' }, [
-        h('button', { type: 'button', class: 'lnk', 'data-ec-rrestart': '1', text: 'Start again', onclick: () => { ecRoundLoad(c.id); render(); } }),
+        h('button', { type: 'button', class: 'lnk', 'data-ec-rrestart': '1', text: 'Start again', onclick: () => { ecPick(c.id); render(); } }),
         !R.revealed ? h('button', { type: 'button', class: 'lnk', 'data-ec-rreveal': '1', text: 'Show an expert’s orders', onclick: ecRoundReveal }) : null,
-        h('button', { type: 'button', class: 'lnk', 'data-ec-rnext': '1', text: 'Next case →', onclick: () => { const i = EC.ROUNDS.indexOf(c); ecRoundLoad(EC.ROUNDS[(i + 1) % EC.ROUNDS.length].id); render(); } })])]),
+        h('button', { type: 'button', class: 'lnk', 'data-ec-rnext': '1', text: 'Next case →', onclick: () => { const i = EC.ROUNDS.indexOf(c); ecPick(EC.ROUNDS[(i + 1) % EC.ROUNDS.length].id); render(); } })])]),
     h('p', { class: 'ec-who' }, [h('b', { text: c.title + '. ' }), c.who]),
     h('div', { class: 'ec-targets', 'data-ec-targets': checks.filter(t => t.ok).length + '/' + checks.length }, [h('span', { class: 'lbl', text: 'Targets' })].concat(checks.map(t => h('span', { class: 'ec-target ' + (t.ok ? 'ok' : 'no'), 'data-ec-target': t.ok ? 'ok' : 'no', text: (t.ok ? '✓ ' : '✗ ') + t.label + ' · now ' + t.now }))))
   ];
@@ -565,59 +485,13 @@ function ecRoundPanel() {
   }
   return h('div', { class: 'ec-round', 'data-ec-round-panel': c.id }, kids);
 }
-function ecmoLabFig() {
-  ecCompute();
-  const sh = ecShown(), rounds = !!ECS.rounds.id, guide = ecGuide();
-  const note = !rounds && !ECS.guide.id && ECS.note ? h('p', { class: 'fine ec-note', 'data-ec-note': '1', text: ECS.note }) : (ECS.guide.id ? h('p', { class: 'fine ec-note', 'data-ec-note': '1', hidden: true, text: ECS.note }) : null);
-  return h('figure', { class: 'an-fig ec-fig ec-lab' + (rounds ? ' rounds' : ''), 'data-ecmolab': '1' }, [
-    ecToolbar(), note, guide, rounds ? ecRoundPanel() : null,
-    rounds ? h('div', { class: 'ec-main' }, [
-      h('div', { class: 'ec-right' }, [h('div', { 'data-ec-conslot': '1' }, [ecConsole()]), h('div', { class: 'ec-draw', 'data-ec-draw': '1' }, [ecSvg(sh.out, sh.s, sh.p)])]),
-      h('div', { class: 'ec-right' }, [ecRoundSheet()])
-    ]) : h('div', { class: 'ec-main' }, [
-      h('div', { class: 'ec-draw', 'data-ec-draw': '1' }, [ecSvg(sh.out, sh.s, sh.p)]),
-      h('div', { class: 'ec-right' }, [h('div', { 'data-ec-conslot': '1' }, [ecConsole()]), h('div', { 'data-ec-gasslot': '1' }, [ecGases()])])
-    ]),
-    rounds ? h('div', { 'data-ec-pendslot': '1' }, [ecRoundPending()]) : null,
-    ecDeck()
-  ]);
-}
 
 /* ---- the scenarios ---- */
-function ecmoCasesFig() {
-  const list = EC.SCENARIOS;
-  if (!ECS.open) ECS.open = list[0].id;
-  const sc = list.filter(x => x.id === ECS.open)[0];
-  const answered = Object.keys(ECS.answers).length, best = list.filter(x => { const a = ECS.answers[x.id]; return a && x.options.filter(op => op[0] === a)[0][2] === 'best'; }).length;
-  const tabs = h('div', { class: 'seg stack ec-case-tabs', role: 'tablist', 'aria-label': 'Scenario' }, list.map((x, i) => { const a = ECS.answers[x.id]; const v = a ? x.options.filter(op => op[0] === a)[0][2] : ''; return h('button', { type: 'button', class: 'ch' + (v ? ' ec-done ' + v : ''), role: 'tab', 'data-ec-case': x.id, 'aria-selected': String(x.id === sc.id), onclick: () => { ECS.open = x.id; render(); } }, [h('span', { class: 'ec-case-n', text: String(i + 1) }), h('span', { text: x.title }), h('span', { class: 'ec-case-mode', text: x.mode.toUpperCase() })]); }));
-  const VERD = { best: 'Best', reasonable: 'Reasonable', poor: 'Poor', wrong: 'Wrong' };
-  const chosen = ECS.answers[sc.id];
-  // show the options in a rotated order so the best is not always first
-  const rot = list.indexOf(sc) % sc.options.length;
-  const opts = sc.options.slice(rot).concat(sc.options.slice(0, rot));
-  const optionsEl = h('div', { class: 'ec-options' }, opts.map(op => h('button', { type: 'button', class: 'ec-opt' + (chosen ? (op[0] === chosen ? ' chosen ' + op[2] : (op[2] === 'best' ? ' isbest' : ' dim')) : ''), 'data-ec-opt': op[0], 'data-verdict': chosen ? op[2] : null, disabled: !!chosen, onclick: () => { ECS.answers[sc.id] = op[0]; render(); } }, [h('span', { class: 'ec-opt-t', text: op[1] }), chosen ? h('span', { class: 'ec-opt-v', text: VERD[op[2]] }) : null])));
-  const verdictEl = chosen ? (() => { const op = sc.options.filter(x => x[0] === chosen)[0]; return h('div', { class: 'vs-verdict ' + op[2], 'data-ec-verdict': op[2] }, [h('b', { text: VERD[op[2]] + '. ' }), op[3], op[2] !== 'best' ? h('p', { class: 'ec-best' }, [h('b', { text: 'The best move: ' }), sc.options.filter(x => x[2] === 'best')[0][3]]) : null]); })() : h('p', { class: 'fine', text: 'Choose one; the verdict explains the physiology.' });
-  const fixEl = chosen ? h('div', { class: 'ec-fix' }, [h('h5', { text: 'The sequence' }), h('ol', { class: 'edu-ol' }, sc.fix.map(x => h('li', { text: x })))]) : null;
-  const labBtns = (sc.before || sc.after) ? h('div', { class: 'ec-labbtns' }, [
-    sc.before ? h('button', { type: 'button', class: 'btn sm', 'data-ec-showlab': sc.before, text: 'Show the problem in the lab →', onclick: () => { ecLoad(sc.before); setMode('learn', { topic: 'ecmo_lab' }); } }) : null,
-    sc.after ? h('button', { type: 'button', class: 'btn sm', 'data-ec-showlab': sc.after, text: (sc.before ? 'and the fix →' : 'Show it in the lab →'), onclick: () => { ecLoad(sc.after); setMode('learn', { topic: 'ecmo_lab' }); } }) : null,
-    sc.afterNote ? h('span', { class: 'fine', text: sc.afterNote }) : null]) : null;
-  const card = h('div', { class: 'ec-case', 'data-ec-open': sc.id }, [
-    h('p', { class: 'ec-who' }, [h('b', { text: sc.title + '. ' }), sc.who]),
-    h('p', { class: 'ec-q', text: sc.q }), optionsEl, verdictEl, fixEl, labBtns,
-    h('p', { class: 'fine ec-tags', text: 'Tags: ' + sc.tags.join(', ') })
-  ]);
-  return h('figure', { class: 'an-fig ec-fig', 'data-ecmocases': '1' }, [
-    h('p', { class: 'ec-score', 'data-ec-score': best + '/' + answered, text: answered ? answered + ' of ' + list.length + ' answered, ' + best + ' with the best move' : list.length + ' scenarios' }),
-    tabs, card,
-    h('figcaption', { text: 'Verdicts: best, reasonable (right but not first, or part of the answer), poor (costly or misdirected), wrong (harmful). The sequences are the ELSO guidelines’ and the sources’; your centre’s protocol decides at the bedside.' })
-  ]);
-}
 
 function ecmoWidget(kind) {
   if (kind === 'ecmocircuit') return ecmoCircuitFig();
-  if (kind === 'ecmoconfigs') return ecmoConfigsFig();
-  if (kind === 'ecmolab') return ecmoLabFig();
-  if (kind === 'ecmocases') return ecmoCasesFig();
+  if (kind === 'ecmoconfigs') return ecmoConfigsFig2();
+  if (kind === 'ecmolab') return ecmoLabFig2();
+  if (kind === 'ecmocases') return ecmoCasesFig2();
   return null;
 }

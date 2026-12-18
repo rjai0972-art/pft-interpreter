@@ -548,7 +548,8 @@
   ] };
 
   /* the area gains a group for the bedside, straight after the start */
-  E.groups.splice(1, 0, { title: 'At the bedside', ids: ['ecmo_check', 'ecmo_console', 'ecmo_labs'] });
+  /* v8.30: the physiology is read before the bedside pages, so the group goes in after it */
+  E.groups.splice(2, 0, { title: 'At the bedside', ids: ['ecmo_check', 'ecmo_console', 'ecmo_labs'] });
   const addGo = (id, links) => { const b = T[id].blocks, i = b.findIndex(x => x.src); b.splice(i < 0 ? b.length : i, 0, { go: links }); };
   addGo('ecmo_circuit', [['ecmo_console', 'The console, value by value'], ['ecmo_check', 'Bedside check']]);
   addGo('ecmo_daily', [['ecmo_labs', 'Labs to trend, and what moves them'], ['ecmo_check', 'Bedside check']]);

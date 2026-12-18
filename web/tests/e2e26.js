@@ -8,7 +8,8 @@ let fails = 0, passes = 0;
 const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m); } };
 const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (sel) => pg.locator(sel).count(), attr: (sel, a) => pg.getAttribute(sel, a),
   over: () => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  go: async (t) => { await pg.evaluate((x) => window.__pft.setMode('learn', { topic: x }), t); await pg.waitForSelector('.learn-body[data-topic="' + t + '"]'); await pg.waitForTimeout(200); },
+  /* v8.30: the lab opens on its cases; these checks are of the drawing and the console, so they start from the open circuit */
+  go: async (t) => { await pg.evaluate((x) => window.__pft.setMode('learn', { topic: x }), t); await pg.waitForSelector('.learn-body[data-topic="' + t + '"]'); if (t === 'ecmo_lab' && await pg.locator('[data-ecmolab][data-ec-view="shelf"]').count()) { await pg.locator('[data-ec-pick="sandbox"]').first().click(); await pg.waitForSelector('[data-ecmolab][data-ec-view="play"]'); } await pg.waitForTimeout(200); },
   click: async (sel) => { await pg.click(sel); await pg.waitForTimeout(140); },
   tile: (n) => pg.evaluate((n) => { const t = document.querySelector('[data-ecmolab] [data-tile="' + n + '"]'); return t ? { v: parseFloat(t.querySelector('.vsc-v').textContent.replace('−', '-')), label: t.getAttribute('data-pc-label'), k: t.querySelector('.vsc-k').textContent, state: t.getAttribute('data-pc-state'), alarm: t.classList.contains('alarm'), off: t.classList.contains('off'), text: t.textContent } : null; }, n),
   dur: (sel) => pg.$eval(sel, e => parseFloat(getComputedStyle(e).animationDuration)),
@@ -50,7 +51,7 @@ const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return 0.2126 * m
   ok((await D.tile('Speed')).v === s0 + 50 && +(await page.$eval('[data-ecmolab] input[data-ec="rpm"]', e => e.value)) === s0 + 50 && await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-pc-nudge')) === '50', 'the + key turns the speed up 50 rpm, the slider follows and the key keeps the focus');
   await D.click('[data-pc-nudge="-50"]'); await D.click('[data-pc-nudge="-50"]');
   ok((await D.tile('Speed')).v === s0 - 50, 'the − key turns it down');
-  ok((await D.tile('P drain')).label === 'P drain' && (await D.tile('P drain')).state === 'own' && await D.attr('[data-ec-console]', 'data-pc-devnow') === 'generic' && await D.count('[data-pc-dev] option') === 7, 'the labels start generic, with seven consoles to choose from');
+  ok((await D.tile('P drain')).label === 'P drain' && (await D.tile('P drain')).state === 'own' && await D.attr('[data-ec-console]', 'data-pc-devnow') === 'generic' && await D.count('[data-pc-dev] option') === 8, 'the labels start generic, with eight consoles to choose from');
   await page.selectOption('[data-pc-dev]', 'cardiohelp'); await page.waitForTimeout(150);
   let t = await D.tile('P drain');
   ok(t.label === 'pVen' && t.k === 'pVen' && (await D.tile('P pre')).k === 'pInt' && (await D.tile('P post')).k === 'pArt' && (await D.tile('Flow')).k === 'Flow (lpm)' && await D.count('[data-ecmolab] .vsc-tile.off') === 0 && await page.$eval('[data-pc-dev]', e => e.value) === 'cardiohelp' && /teaching layout, not the maker’s screen/.test(await D.txt('.pc-foot')), 'Cardiohelp: its labels in its own case, every value its own, and the foot says what this is');

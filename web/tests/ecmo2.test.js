@@ -1,5 +1,5 @@
 // ECMO at the bedside: the check (numbers in, findings out), the labs, the console and the equations, in node
-require('../src/physio.js'); const E = require('../src/ecmo.js'); require('../src/ecmo2.js');
+require('../src/physio.js'); const E = require('../src/ecmo.js'); require('../src/ecmo2.js'); require('../src/ecmo3.js');
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 const near = (a, b, t) => Math.abs(a - b) <= t;
@@ -9,8 +9,8 @@ const F = (r, id) => r.findings.filter(f => f.id === id)[0] || null;
 const D = (r, id) => (r.derived.filter(d => d.id === id)[0] || {}).v;
 
 // ---- content
-ok(Object.keys(E.topics).length === 14 && E.groups.length === 5 && E.groups.reduce((n, g) => n + g.ids.length, 0) === 14, 'fourteen topics in five groups');
-ok(E.groups[1].title === 'At the bedside' && E.groups[1].ids.join() === 'ecmo_check,ecmo_console,ecmo_labs', 'the bedside group comes second: check, console, labs');
+ok(Object.keys(E.topics).length === 15 && E.groups.length === 5 && E.groups.reduce((n, g) => n + g.ids.length, 0) === 15, 'fifteen topics in five groups (v8.30 adds cannulating, step by step)');
+ok(E.groups[0].title === 'Introduction' && E.groups[1].title === 'Physiology' && E.groups[2].title === 'At the bedside' && E.groups[2].ids.join() === 'ecmo_check,ecmo_console,ecmo_labs', 'v8.30: Introduction, then Physiology, then the bedside group: check, console, labs');
 ok(E.topics.ecmo_check.blocks.some(b => b.widget === 'ecmocheck') && E.topics.ecmo_labs.blocks.some(b => b.widget === 'ecmolabs') && E.topics.ecmo_console.blocks.some(b => b.widget === 'ecmoconsole'), 'each new page carries its widget');
 ok(['ecmo_check', 'ecmo_labs', 'ecmo_console'].every(id => E.topics[id].blocks.some(b => b.src && b.src.length >= 4) && E.topics[id].blocks.some(b => b.note) && E.topics[id].blocks.some(b => b.go)), 'each has sources, a caveat and onward links');
 ok(['ecmo_check', 'ecmo_labs', 'ecmo_console'].every(id => E.topics[id].blocks.filter(b => b.go).every(b => b.go.every(l => E.topics[l[0]]))), 'the onward links exist');
@@ -25,7 +25,7 @@ ok(JSON.stringify([E.topics.ecmo_circuit, E.topics.ecmo_vv]).indexOf('—') < 0,
 
 // ---- the check: its fields
 ok(new Set(E.CHECK_FIELDS.map(f => f.id)).size === E.CHECK_FIELDS.length && E.CHECK_FIELDS.every(f => f.lo < f.hi && f.l && E.CHECK_GROUPS.some(g => g[0] === f.g)), 'fields: unique ids, a range and a group each');
-ok(E.CHECK_GROUPS.length === 4 && E.CHECK_GROUPS.every(g => E.CHECK_FIELDS.filter(f => f.g === g[0]).length >= 6) && E.CHECK_TICKS.length === 3, 'four groups of six or more fields, three ticks');
+ok(E.CHECK_GROUPS.length === 5 && E.CHECK_GROUPS[4][0] === 'wean' && E.CHECK_GROUPS.every(g => E.CHECK_FIELDS.filter(f => f.g === g[0]).length >= 6) && E.CHECK_TICKS.length === 3, 'five groups of six or more fields (v8.30 adds the weaning group), three ticks');
 (function () {
   const r = B({});
   ok(r.n === 0 && r.findings.length === 0 && r.derived.length === 0 && r.fine.length === 0 && r.bad.length === 0, 'nothing entered: nothing said');
@@ -145,7 +145,7 @@ ok(E.CHECK_GROUPS.length === 4 && E.CHECK_GROUPS.every(g => E.CHECK_FIELDS.filte
 // ---- the console
 (function () {
   ok(E.CTILES.length === 10 && E.CTILES.concat(['sweep', 'fdo2']).every(k => { const c = E.CVALS[k]; return c && c.l && c.what && c.usual && c.up && c.down && c.first; }), 'ten tiles and two gas settings, each explained five ways');
-  ok(E.CONSOLES.length === 7 && E.CONSOLES[0].id === 'generic' && E.CONSOLES.every(c => c.name && c.line && E.CTILES.every(k => c.has[k] && ['own', 'opt', 'ext', 'unk'].indexOf(c.has[k][0]) >= 0 && (c.has[k][0] === 'ext' || c.has[k][0] === 'unk' || c.has[k][1]))), 'seven consoles; every tile has a state on each, and a label where the console shows it');
+  ok(E.CONSOLES.length === 8 && E.CONSOLES[0].id === 'generic' && E.CONSOLES.every(c => c.name && c.line && E.CTILES.every(k => c.has[k] && ['own', 'opt', 'ext', 'unk'].indexOf(c.has[k][0]) >= 0 && (c.has[k][0] === 'ext' || c.has[k][0] === 'unk' || c.has[k][1]))), 'eight consoles; every tile has a state on each, and a label where the console shows it');
   const C = E.consoleOf;
   ok(E.CTILES.every(k => C('cardiohelp').has[k][0] === 'own') && C('cardiohelp').has.pven[1] === 'pVen' && C('cardiohelp').has.pint[1] === 'pInt' && C('cardiohelp').has.part[1] === 'pArt', 'Cardiohelp: every tile its own, labelled pVen, pInt, pArt');
   ok(C('novalung').has.pven[1] === 'p1' && C('novalung').has.pint[1] === 'p2' && C('novalung').has.part[1] === 'p3', 'Novalung numbers the pressures along the blood path');

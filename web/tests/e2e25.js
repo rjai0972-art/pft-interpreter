@@ -14,7 +14,8 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   click: async (sel) => { await pg.click(sel); await pg.waitForTimeout(110); },
   topic: () => pg.evaluate(() => { const a = document.querySelector('.learn-body'), i = document.querySelector('[data-learn-index]'); return i ? 'index:' + i.getAttribute('data-learn-index') : a ? a.getAttribute('data-topic') : '?'; }),
   css: (sel, prop) => pg.$eval(sel, (e, p) => getComputedStyle(e)[p], prop),
-  folded: () => pg.$$eval('.learn-body > h3.pg-h', a => a.filter(h => h.getAttribute('data-pg-open') === '0').length) });
+  /* v8.30: the Sources heading starts folded on every page, so it is left out of the count of what the reader folded */
+  folded: () => pg.$$eval('.learn-body > h3.pg-h', a => a.filter(h => h.getAttribute('data-pg-open') === '0' && !h.classList.contains('srcs-h')).length) });
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
@@ -51,19 +52,19 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
 
   /* ---------------------------------------------------------------- desktop: a page that folds */
   await D.go('ecmo_circuit');
-  const nH = await D.count('.learn-body > h3');
-  ok(nH >= 5 && await D.count('.learn-body > h3.pg-h') === nH && await D.count('.learn-body > h3 > button.pg-chev[aria-expanded="true"]') === nH && await D.folded() === 0 && await D.count('.pg-folded') === 0, 'every heading of a page has a fold control and starts open (' + nH + ')');
+  const nH = await D.count('.learn-body > h3'), nS = await D.count('.learn-body > h3.srcs-h'), nSb = await D.count('.learn-body > ul.srcs.pg-folded');
+  ok(nH >= 5 && nS === 1 && nSb === 1 && await D.count('.learn-body > h3.pg-h') === nH && await D.count('.learn-body > h3 > button.pg-chev[aria-expanded="true"]') === nH - nS && await D.folded() === 0 && await D.count('.pg-folded') === nSb, 'every heading of a page has a fold control and starts open, the sources apart (' + nH + ')');
   ok(await D.attr('.pg-tools', 'data-pg-tools') === String(nH) && (await page.$$eval('.pg-tools [data-pg]', a => a.map(b => b.getAttribute('data-pg')).join())) === 'back,fwd,contents,find,fold,save' && await page.$eval('.learn-body', e => e.children[1].classList.contains('pg-tools')), 'the page’s tools sit under its title: back, forward, contents, find, fold all, save');
   const textBefore = await page.$eval('.learn-body', e => e.textContent);
   await D.click('.learn-body > h3[data-pg-sec="1"]');
   let st = await page.evaluate(() => { const h = document.querySelector('.learn-body > h3[data-pg-sec="1"]'); let el = h.nextElementSibling, n = 0, hid = 0; while (el && el.tagName !== 'H3' && !el.matches('.nav, .flow')) { n++; if (getComputedStyle(el).display === 'none') hid++; el = el.nextElementSibling; } return { n: n, hid: hid, open: h.getAttribute('data-pg-open'), aria: h.querySelector('.pg-chev').getAttribute('aria-expanded') }; });
   ok(st.n >= 1 && st.hid === st.n && st.open === '0' && st.aria === 'false' && await D.folded() === 1, 'a click on a heading folds its section, and the control says so');
   await page.focus('.learn-body > h3[data-pg-sec="1"] .pg-chev'); await page.keyboard.press('Enter'); await page.waitForTimeout(80);
-  ok(await D.folded() === 0 && await D.count('.pg-folded') === 0, 'the control works from the keyboard');
+  ok(await D.folded() === 0 && await D.count('.pg-folded') === nSb, 'the control works from the keyboard');
   await D.click('.pg-tools [data-pg="fold"]');
-  ok(await D.folded() === nH && await D.txt('.pg-tools [data-pg="fold"] span') === 'Open all' && await page.$eval('.learn-body', e => Array.from(e.children).filter(c => c.tagName === 'TABLE' || c.classList.contains('tbl-wrap')).every(c => getComputedStyle(c).display === 'none')) && await page.$eval('.learn-body .nav', e => getComputedStyle(e).display !== 'none'), 'Fold all leaves the page as its headings, with the way on still at the foot');
+  ok(await D.folded() === nH - nS && await D.txt('.pg-tools [data-pg="fold"] span') === 'Open all' && await page.$eval('.learn-body', e => Array.from(e.children).filter(c => c.tagName === 'TABLE' || c.classList.contains('tbl-wrap')).every(c => getComputedStyle(c).display === 'none')) && await page.$eval('.learn-body .nav', e => getComputedStyle(e).display !== 'none'), 'Fold all leaves the page as its headings, with the way on still at the foot');
   await D.go('ecmo_vv');
-  ok(await D.folded() === await D.count('.learn-body > h3') && await D.txt('.pg-tools [data-pg="fold"] span') === 'Open all', 'the next page opens folded: the choice is remembered');
+  ok(await D.folded() === await D.count('.learn-body > h3:not(.srcs-h)') && await D.txt('.pg-tools [data-pg="fold"] span') === 'Open all', 'the next page opens folded: the choice is remembered');
   await D.click('.pg-tools [data-pg="fold"]');
   ok(await D.folded() === 0 && await D.txt('.pg-tools [data-pg="fold"] span') === 'Fold all', 'Open all opens it');
   await D.go('ecmo_circuit');
@@ -73,7 +74,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   ok(await D.count('.pg-sheet [role="dialog"]') === 1 && await D.count('[data-pg-list="page"] .pg-li') === nH && await D.count('[data-pg-list="area"] .pg-li') === cats.ecmo && await D.attr('[data-pg-list="area"] .pg-li[aria-current="true"]', 'data-pg-page') === 'ecmo_circuit' && await D.attr('.pg-tools [data-pg="contents"]', 'aria-expanded') === 'true', 'Contents lists the page’s headings and every page of its area, this one marked');
   await D.click('[data-pg-all="fold"]'); await D.click('[data-pg-jump="2"]');
   st = await page.evaluate(() => { const h = document.querySelector('.learn-body > h3[data-pg-sec="2"]'), r = h.getBoundingClientRect(); return { open: h.getAttribute('data-pg-open'), top: r.top, vh: window.innerHeight }; });
-  ok(await D.count('.pg-sheet') === 0 && st.open === '1' && st.top >= -2 && st.top < st.vh * 0.6 && await D.folded() === nH - 1, 'a heading in the contents closes the sheet, opens that section alone and brings it to the top');
+  ok(await D.count('.pg-sheet') === 0 && st.open === '1' && st.top >= -2 && st.top < st.vh * 0.6 && await D.folded() === nH - nS - 1, 'a heading in the contents closes the sheet, opens that section alone and brings it to the top');
   ok(await D.count('.pg-rail [data-pg]') === 2 && await D.count('.pg-fab:visible') === 0 && await page.$eval('.pg-rail', e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'on a wide screen the rail beside the page keeps Contents and Find in view, and nothing floats over the page');
   await D.click('.pg-rail [data-pg="contents"]'); await page.keyboard.press('Escape'); await page.waitForTimeout(80);
   ok(await D.count('.pg-sheet') === 0, 'the rail’s Contents opens the same sheet; Escape closes it');
@@ -89,7 +90,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await page.keyboard.press('Enter'); await page.waitForTimeout(80);
   ok((await D.txt('[data-pg-count]')) === '2 of ' + nHit, 'Enter goes to the next');
   await D.click('.pg-tools [data-pg="fold"]'); await D.click('[data-pg-next]');
-  ok(await page.$eval('mark.pg-hit.cur', e => getComputedStyle(e.closest('.learn-body > *')).display !== 'none') && await D.folded() === nH - 1, 'a match inside a folded section opens that section');
+  ok(await page.$eval('mark.pg-hit.cur', e => getComputedStyle(e.closest('.learn-body > *')).display !== 'none') && await D.folded() === nH - nS - 1, 'a match inside a folded section opens that section');
   await page.fill('.pg-find-in', 'zzqx'); await page.waitForTimeout(320);
   ok(await D.count('mark.pg-hit') === 0 && (await D.txt('[data-pg-count]')) === 'No match', 'no match is said');
   await D.click('[data-pg-find-close]'); await D.click('.pg-tools [data-pg="fold"]'); if (await D.folded() !== 0) await D.click('.pg-tools [data-pg="fold"]');

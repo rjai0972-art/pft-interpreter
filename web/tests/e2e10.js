@@ -13,8 +13,10 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const home = async () => { await page.goto(FILE); await page.waitForSelector('[data-home]'); };
-  const boot = async (topic, sel) => { await home(); await page.evaluate((t) => window.__pft.setMode('learn', { topic: t }), topic); await page.waitForSelector(sel); await page.waitForTimeout(250); };
-  const go = async (topic, sel) => { await page.evaluate((t) => window.__pft.setMode('learn', { topic: t }), topic); await page.waitForSelector(sel); await page.waitForTimeout(250); };
+  /* v8.30: the ECMO lab opens on its cases; these checks start from the open circuit */
+  const labIn = async (topic) => { if (topic === 'ecmo_lab' && await page.locator('[data-ecmolab][data-ec-view="shelf"]').count()) { await page.locator('[data-ec-pick="sandbox"]').first().click(); await page.waitForSelector('[data-ecmolab][data-ec-view="play"]'); } };
+  const boot = async (topic, sel) => { await home(); await page.evaluate((t) => window.__pft.setMode('learn', { topic: t }), topic); await page.waitForSelector(sel); await labIn(topic); await page.waitForTimeout(250); };
+  const go = async (topic, sel) => { await page.evaluate((t) => window.__pft.setMode('learn', { topic: t }), topic); await page.waitForSelector(sel); await labIn(topic); await page.waitForTimeout(250); };
   const txt = async (sel) => page.$eval(sel, e => e.textContent);
   const attr = async (sel, a) => page.getAttribute(sel, a);
   const boxes = async (sel) => page.$$eval(sel, els => els.map(e => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }));
@@ -25,7 +27,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const popText = async () => page.evaluate(() => { const p = document.getElementById('pop'); return p && !p.hidden ? p.textContent : ''; });
   const waitPop = async () => { await page.waitForFunction(() => { const p = document.getElementById('pop'); return !!p && !p.hidden; }, null, { timeout: 10000 }).catch(() => {}); await page.waitForTimeout(120); };
   const away = async () => { await page.mouse.move(2, 2); await page.keyboard.press('Escape'); await page.waitForTimeout(350); };
-  const setEc = async (key, v) => { await page.locator('[data-ec-deck] [data-ec="' + key + '"]').evaluate((e, val) => { e.value = String(val); e.dispatchEvent(new Event('input', { bubbles: true })); }, v); await page.waitForTimeout(120); };
+  const setEc = async (key, v) => { if (!(await page.locator('[data-ec-deck] [data-ec="' + key + '"]').count())) { await page.locator('[data-ec-add="' + key + '"]').click(); await page.waitForTimeout(140); } await page.locator('[data-ec-deck] [data-ec="' + key + '"]').evaluate((e, val) => { e.value = String(val); e.dispatchEvent(new Event('input', { bubbles: true })); }, v); await page.waitForTimeout(120); };
 
   // ================================================================ the home page and a side's page: even tiles (v8.18: the tiles sit on each side's page, two to a row)
   const side = async (sid) => { await page.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await page.waitForSelector('.side[data-side="' + sid + '"]'); await page.waitForTimeout(120); };
@@ -84,12 +86,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the ECMO lab: a bar, a picture and a deck
   await boot('ecmo_lab', '[data-ecmolab]');
-  const cols = await boxes('[data-ec-deck] > .ec-col');
-  ok(cols.length === 3 && rows(cols).length === 1 && even(cols, 2), 'the dials sit in three even columns under the picture');
-  ok(await page.locator('.ec-bar [data-ec-mode]').count() === 2 && await page.locator('.ec-bar [data-ec-scenario] optgroup').count() === 3 && await page.locator('.ec-bar [data-ec-reset]').count() === 1, 'one bar: the mode, one list of scenarios, reset');
+  ok(await page.locator('[data-ec-deck] .ec-pg').count() === 5 && await page.locator('[data-ec-deck] [data-ec-ctlk]').count() === 3 && (await page.$$eval('[data-ec-deck] [data-ec-ctlk]', a => a.map(e => e.getAttribute('data-ec-ctlk')).join())) === 'rpm,sweep,fdo2', 'v8.30: what can be done is offered in five groups, and the open circuit starts with the three circuit dials in its tray');
+  ok(await page.locator('.ec-bar [data-ec-mode]').count() === 2 && await page.locator('.ec-bar [data-ec-scenario] optgroup').count() === 4 && await page.locator('.ec-bar [data-ec-reset]').count() === 1 && await page.locator('.ec-bar [data-ec-back]').count() === 1, 'one bar: back to the cases, the mode, one list of cases, reset');
   ok(await page.locator('[data-ec-gas]').count() === 3, 'VV: gases at three sites');
   const figH = await page.$eval('[data-ecmolab]', e => e.getBoundingClientRect().height);
-  ok(figH < 1300, 'the whole lab is about one screen (' + Math.round(figH) + ' px)');
+  ok(figH < 1500, 'the whole lab is about a screen and a half, now that the choices are listed under the picture (' + Math.round(figH) + ' px)');
   await page.hover('[data-ec-row="sweep"] .nod-l'); await waitPop();
   ok(await popOpen() && /CO2/.test(await popText()), 'every dial says what it does on hover');
   await away();
@@ -123,8 +124,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await setEc('sweep', 2); await page.click('[data-ec-send]'); await page.waitForSelector('[data-ec-solved]');
   ok(await attr('[data-ec-solved]', 'data-ec-solved') === '2' && await attr('[data-ec-targets]', 'data-ec-targets') === '3/3' && await attr('[data-ec-fb]', 'data-ec-fb') === '2', 'two steps solve it: three of three, in two sets of gases');
   ok(/pH/.test(await txt('[data-ec-solved]')), 'the teaching points close the case');
-  await page.selectOption('[data-ec-scenario]', ''); await page.waitForSelector('[data-ec-guide-panel="free"]');
-  ok(await attr('[data-ec-guide-panel="free"]', 'data-ec-rscore') === '1' && /^✓/.test(await txt('[data-ec-scenario] option[value="r_co2"]')), 'the score and the tick are kept');
+  await page.selectOption('[data-ec-scenario]', ''); await page.waitForSelector('[data-ecmolab][data-ec-kind="sandbox"]');
+  ok(/^✓/.test(await txt('[data-ec-scenario] option[value="r_co2"]')), 'the tick is kept');
 
   // ---- the bedside actions, the expert’s orders, the next case
   await page.selectOption('[data-ec-scenario]', 'r_recirc'); await page.waitForSelector('[data-ec-round-panel="r_recirc"]');
@@ -137,11 +138,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.selectOption('[data-ec-scenario]', 'r_membrane'); await page.waitForSelector('[data-ec-round-panel="r_membrane"]');
   await page.click('[data-ec-rreveal]'); await page.waitForSelector('[data-ec-solved="revealed"]');
   ok(await attr('[data-ec-sheet-table]', 'data-ec-sheet-table') === '3' && await page.locator('[data-ec-fb] .ec-fb-say').count() === 2 && /Bridge: sweep to 5/.test(await txt('[data-ec-fb="1"]')) && /Change the membrane lung/.test(await txt('[data-ec-fb="2"]')), 'the expert’s orders play out on the flowsheet, every step with its reason');
-  ok(await attr('[data-ec-guide-panel="free"]', 'data-ec-rscore').catch(() => null) === null, 'a revealed case is not scored as solved');
+  ok(!/^✓/.test(await txt('[data-ec-scenario] option[value="r_membrane"]')), 'a revealed case is not scored as solved');
   await page.click('[data-ec-rnext]'); await page.waitForSelector('[data-ec-round-panel="r_chatter"]');
   ok(/shakes/.test(await txt('[data-ec-round-panel]')), 'next case: the line shakes');
   await page.selectOption('[data-ec-scenario]', 'r_harlequin'); await page.waitForSelector('[data-ec-round-panel="r_harlequin"]');
-  ok(await page.locator('[data-ec-mode="va"][aria-checked="true"]').count() === 1 && await page.locator('[data-ec-sheet-table] tbody tr').count() >= 12, 'a VA case switches the lab to VA with its own flowsheet rows');
+  ok(/^V-A/.test(await txt('[data-ec-console] .vsc-mode')) && await page.locator('[data-ec-sheet-table] tbody tr').count() >= 12, 'a VA case switches the lab to VA with its own flowsheet rows');
   const main = await boxes('[data-ecmolab] .ec-main > *');
   ok(main.length === 2 && main[0].y === main[1].y, 'in rounds the picture and the flowsheet sit side by side');
 

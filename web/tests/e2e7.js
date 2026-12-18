@@ -474,13 +474,17 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
 
   // ---- ECMO: the pages, the circuit lab and the scenarios
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_intro' })); await page.waitForSelector('.learn-body[data-topic="ecmo_intro"]');
-  ok(await page.locator('#learn-cat').inputValue() === 'ecmo' && await page.locator('.ln-btn[data-topic]').count() === 14 && /ECLS-SHOCK/.test(await txt('.learn-body')), 'the ECMO area: fourteen topics, the trials on the first page');
+  ok(await page.locator('#learn-cat').inputValue() === 'ecmo' && await page.locator('.ln-btn[data-topic]').count() === 15 && /ECLS-SHOCK/.test(await txt('.learn-body')), 'the ECMO area: fifteen topics, the trials on the first page');
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_circuit' })); await page.waitForSelector('[data-ecmocircuit]');
   ok(await page.locator('[data-ecmocircuit] .ec-num').count() === 6 && await page.locator('[data-ecmocircuit] .ec-flow').count() >= 3 && await page.locator('[data-ecmocircuit] .ec-tag').count() >= 5, 'the circuit page: six numbered parts, animated flow on the tubing, the pressures tagged');
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_cannulation' })); await page.waitForSelector('[data-ecmoconfigs]');
-  ok(await page.locator('[data-cfg]').count() === 8 && await page.locator('[data-cfg="vpa"] .ec-cfgline').count() >= 2, 'eight cannulation configurations drawn');
-  // the lab: VV
+  ok(await page.locator('[data-cfg]').count() === 8 && await page.locator('[data-cfg="vpa"] .cf-can, [data-cfg="vpa"] .cf-jet').count() >= 2, 'eight cannulation configurations drawn');
+  // the lab: VV (v8.30: the lab opens on its cases; the open circuit is one click away, and a control exists once it is chosen)
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_lab' })); await page.waitForSelector('[data-ecmolab]');
+  ok(await page.getAttribute('[data-ecmolab]', 'data-ec-view') === 'shelf' && await page.locator('[data-ec-shelf] .ec-card').count() === 34, 'the lab opens on thirty-four cases');
+  await page.locator('[data-ec-pick="sandbox"]').click(); await page.waitForSelector('[data-ecmolab][data-ec-view="play"]');
+  const ecAdd = async (k) => { if (!(await page.locator('[data-ec-ctlk="' + k + '"]').count())) { await page.locator('[data-ec-add="' + k + '"]').click(); await page.waitForSelector('[data-ec-ctlk="' + k + '"]'); } };
+  const ecCfg = () => page.getAttribute('[data-ecmolab]', 'data-ec-config-now');
   const ecCell = (label) => page.evaluate((l) => { const c = Array.from(document.querySelectorAll('[data-ecmolab] [data-ec-cell]')).filter(x => x.getAttribute('data-ec-cell') === l)[0]; return c ? parseFloat(c.querySelector('b').textContent) : NaN; }, label);
   const ecTile = (n) => page.evaluate((n) => { const t = document.querySelector('[data-ecmolab] [data-tile="' + n + '"]'); return t ? { v: parseFloat(t.querySelector('.vsc-v').textContent), alarm: t.classList.contains('alarm') } : null; }, n);
   const postPO2 = () => page.evaluate(() => parseFloat(document.querySelector('[data-ec-gas="post"] [data-ec-cell="PO2"] b').textContent));
@@ -491,51 +495,53 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   await page.locator('[data-ec="rpm"]').fill('2200'); await page.waitForTimeout(150);
   ok((await ecTile('Flow')).v < 2.6 && (await ecCell('SaO2')) < sa0 - 8 && (await ecTile('Qeff / CO')).alarm, 'less speed: less flow, a smaller share of the output, the saturation falls and the ratio alarms');
   await page.selectOption('[data-ec-preset]', 'vv_recirc'); await page.waitForTimeout(250);
-  ok((await ecTile('SvO2 (drainage)')).v >= 75 && (await ecTile('SvO2 (drainage)')).alarm && (await ecCell('SaO2')) < sa0 - 4 && /Recirculation|recirculation/.test(await txt('[data-ec-note]')) && await page.locator('[data-ec-config] option:checked').evaluate(e => e.value) === 'ff', 'the recirculation preset: femoro-femoral, bright drainage blood with a falling patient');
+  ok((await ecTile('SvO2 (drainage)')).v >= 75 && (await ecTile('SvO2 (drainage)')).alarm && (await ecCell('SaO2')) < sa0 - 4 && /Recirculation|recirculation/.test(await txt('[data-ec-note]')) && await ecCfg() === 'ff', 'the recirculation preset: femoro-femoral, bright drainage blood with a falling patient');
   await page.selectOption('[data-ec-preset]', 'vv_chatter'); await page.waitForTimeout(250);
   ok(await page.locator('[data-ecmolab] .ec-chatter').count() === 1 && (await ecTile('P drain')).v < -70 && (await ecTile('Flow')).alarm && /Drainage insufficiency/.test(await txt('[data-ec-alarms]')), 'the chatter preset: the drainage line shakes, the pressure dives, the console alarms');
-  await page.locator('[data-ec="cvp"]').fill('12'); await page.waitForTimeout(150);
+  await ecAdd('cvp'); await page.locator('[data-ec="cvp"]').fill('12'); await page.waitForTimeout(150);
   ok(await page.locator('[data-ecmolab] .ec-chatter').count() === 0 && (await ecTile('Flow')).v > 4, 'volume restores the drainage');
   await page.selectOption('[data-ec-preset]', 'vv_oxyfail'); await page.waitForTimeout(250);
   ok((await postPO2()) < 200 && (await ecTile('ΔP')).alarm && await page.locator('[data-ecmolab] .ec-clot').count() >= 3 && /membrane failing/.test(await txt('[data-ec-alarms]')), 'the failing membrane: post-membrane PO2 under 200, ΔP alarm, clots drawn in the fibres');
   // the lab: VA
   await page.locator('[data-ec-mode="va"]').click(); await page.waitForSelector('[data-ec-mode="va"][aria-checked="true"]');
-  ok(await page.locator('[data-ec-unload]').count() === 1 && await page.locator('[data-ec="contr"]').count() === 1 && await page.locator('[data-ec="co"]').count() === 0 && await page.locator('[data-ecmolab] .ec-dpc').count() === 1 && await page.locator('[data-ecmolab] [data-mix]').count() === 1, 'VA: contractility and unloading controls, a distal perfusion catheter and the mixing zone drawn');
+  ok(await page.locator('[data-ec-add="unload"]').count() === 1 && await page.locator('[data-ec-add="contr"]').count() === 1 && await page.locator('[data-ec-add="co"]').count() === 0 && await page.locator('[data-ecmolab] .ec-dpc').count() === 1 && await page.locator('[data-ecmolab] [data-mix]').count() === 1, 'VA: contractility and unloading among the choices, a distal perfusion catheter and the mixing zone drawn');
   ok((await ecCell('Femoral PaO2')) > 300 && (await ecCell('Right radial PaO2')) > 60 && (await ecCell('Right radial PaO2')) < (await ecCell('Femoral PaO2')) && (await ecCell('MAP')) >= 65 && (await ecCell('Pulse pressure')) >= 10, 'cardiogenic shock on peripheral VA: the femoral gas is circuit blood, the right radial a native mixture, MAP restored');
   await page.selectOption('[data-ec-preset]', 'va_harlequin'); await page.waitForTimeout(250);
   const rr = await ecCell('Right radial PaO2'), fem = await ecCell('Femoral PaO2');
   ok(rr < 60 && fem > 150 && /Differential hypoxaemia/.test(await txt('[data-ec-alarms]')) && parseFloat(await page.locator('[data-ecmolab] [data-mix]').getAttribute('data-mix')) > 3, 'Harlequin: right radial PaO2 ' + rr + ', femoral ' + fem + ', the mixing zone in the arch');
-  await page.selectOption('[data-ec-config]', 'ce'); await page.waitForSelector('[data-ec-config] option[value="ce"]:checked', { state: 'attached' }); await page.waitForTimeout(250);
+  await ecAdd('cfg'); await page.selectOption('[data-ec-config]', 'ce'); await page.waitForSelector('[data-ecmolab][data-ec-config-now="ce"]'); await page.waitForTimeout(250);
   ok(Math.abs((await ecCell('Right radial PaO2')) - (await ecCell('Femoral PaO2'))) < 2 && await page.locator('[data-ecmolab] [data-mix]').count() === 0, 'central return: one blend for the whole aorta, no mixing zone');
   await page.selectOption('[data-ec-preset]', 'va_distension'); await page.waitForTimeout(250);
   ok((await ecCell('LVEDP')) > 20 && (await ecCell('Pulse pressure')) < 10 && /closed/.test(await page.locator('[data-ec-cell="Aortic valve"] b').innerText()) && /LV distension/.test(await txt('[data-ec-alarms]')) && await page.locator('[data-ecmolab] .ec-oedema').count() >= 3, 'the distended ventricle: LVEDP over 20, no pulse pressure, a closed valve, oedema drawn in the lungs');
   const lvedp0 = await ecCell('LVEDP');
-  await page.selectOption('[data-ec-unload]', 'impella'); await page.waitForTimeout(250);
+  await ecAdd('unload'); await page.selectOption('[data-ec-unload]', 'impella'); await page.waitForTimeout(250);
   ok((await ecCell('LVEDP')) < lvedp0 - 6 && await page.locator('[data-ecmolab] .ec-impella').count() === 1 && !/LV distension/.test(await txt('[data-ec-alarms]')), 'an Impella empties it: LVEDP down, the device drawn through the valve, the alarm gone');
   await page.selectOption('[data-ec-preset]', 'va_wean'); await page.waitForTimeout(250);
   ok((await ecTile('Flow')).v < 2.2 && (await ecCell('MAP')) >= 60 && (await ecCell('Pulse pressure')) > 20 && (await ecCell('Native output')) > 2, 'the flow-down trial: 1.9 L/min of support, the native heart holds the pressure');
-  // the scenarios
+  // the calls (v8.30): the page is an index of every case, and a call plays inside the lab
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_cases' })); await page.waitForSelector('[data-ecmocases]');
-  ok(await page.locator('[data-ec-case]').count() === 14 && await page.locator('[data-ec-opt]').count() === 4 && await page.locator('[data-ec-open="chatter"]').count() === 1, 'fourteen scenarios; the first open with four options');
+  ok(await page.locator('[data-ecmocases] .ec-card').count() === 34 && await page.locator('[data-ecmocases] .ec-card[data-ec-kind="call"]').count() === 14, 'the index lists thirty-four cases, fourteen of them calls');
+  await page.locator('[data-ecmocases] [data-ec-pick="call_chatter"]').click(); await page.waitForSelector('[data-ecmolab][data-ec-kind="call"]');
+  ok(await page.locator('[data-ec-opt]').count() === 4 && await page.locator('[data-ec-open="chatter"]').count() === 1 && await page.locator('[data-ecmolab] .ec-chatter').count() === 1, 'a call opens in the lab with four options and its problem on the circuit');
   await page.locator('[data-ec-opt="up"]').click(); await page.waitForSelector('[data-ec-verdict="wrong"]');
-  ok(await page.locator('.ec-best').count() === 1 && await page.locator('.ec-opt.isbest').count() === 1 && await page.locator('.ec-fix li').count() === 5 && await page.locator('[data-ec-score="0/1"]').count() === 1, 'a wrong answer: the verdict, the best move shown, the sequence, the score');
-  await page.locator('[data-ec-case="recirc"]').click(); await page.waitForSelector('[data-ec-open="recirc"]');
+  ok(await page.locator('.ec-best').count() === 1 && await page.locator('.ec-opt.isbest').count() === 1 && await page.locator('.ec-fix li').count() === 5 && await page.getAttribute('[data-ec-rules]', 'data-ec-rules') === 'pump press', 'a wrong answer: the verdict, the best move shown, the sequence, the rules it runs on');
+  await page.selectOption('[data-ec-scenario]', 'call_recirc'); await page.waitForSelector('[data-ec-open="recirc"]');
+  ok((await ecTile('SvO2 (drainage)')).v >= 75 && await ecCfg() === 'ff', 'the next call puts its own circuit on: femoro-femoral, a bright drainage');
   await page.locator('[data-ec-opt="reposition"]').click(); await page.waitForSelector('[data-ec-verdict="best"]');
-  ok(await page.locator('[data-ec-score="1/2"]').count() === 1 && await page.locator('[data-ec-case="recirc"].ec-done.best').count() === 1 && await page.locator('[data-ec-case="chatter"].ec-done.wrong').count() === 1, 'the tabs remember the verdicts');
-  await page.locator('[data-ec-showlab="vv_recirc"]').click(); await page.waitForSelector('[data-ecmolab]');
-  ok((await ecTile('SvO2 (drainage)')).v >= 75 && await page.locator('[data-ec-config] option:checked').evaluate(e => e.value) === 'ff', '“Show in the lab” opens the lab with the scenario’s circuit');
+  await page.locator('[data-ec-showlab="vv_run"]').click(); await page.waitForSelector('[data-ec-gafter="fix"]');
+  ok(await ecCfg() === 'fj' && (await ecTile('SvO2 (drainage)')).v < 75 && await page.locator('[data-ec-gafter="fix"] td.hm-moved').count() >= 2, 'the fix is shown on the circuit and tabled against the problem');
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_cases' })); await page.waitForSelector('[data-ecmocases]');
-  ok(await page.locator('[data-ec-score="1/2"]').count() === 1, 'the answers survive leaving and returning');
+  ok(await page.getAttribute('[data-ecmocases] [data-ec-pick="call_recirc"]', 'data-ec-done') === 'best' && await page.getAttribute('[data-ecmocases] [data-ec-pick="call_chatter"]', 'data-ec-done') === 'done' && await page.getAttribute('[data-ecmocases] [data-ec-progress]', 'data-ec-progress') === '2/34', 'the index remembers the verdicts');
   // the guided scenarios inside the lab
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_lab' })); await page.waitForSelector('[data-ecmolab] [data-ec-guide]');
-  ok(await page.locator('[data-ec-guide] option').count() === 39 && await page.locator('[data-ec-guide] optgroup').count() === 3 && await page.locator('[data-ec-guide-panel="free"]').count() === 1 && await page.locator('[data-ec-gopt]').count() === 0, 'the lab opens in free play; one list offers ten gas rounds, ten next-best-step cases and eighteen presets');
+  ok(await page.locator('[data-ec-guide] option').count() === 53 && await page.locator('[data-ec-guide] optgroup').count() === 4 && await page.getAttribute('[data-ecmolab]', 'data-ec-kind') === 'call' && await page.locator('[data-ec-gopt]').count() === 0, 'the lab comes back to the case it was left on; one list offers the open circuit, ten gas rounds, ten step-by-step cases, fourteen calls and eighteen situations');
   await page.selectOption('[data-ec-guide]', 'lab_recirc'); await page.waitForSelector('[data-ec-guide-panel="lab_recirc"]');
-  ok(await page.locator('[data-ec-gopt]').count() === 4 && (await ecCell('SO2')) >= 75 && await page.locator('[data-ec-config] option:checked').evaluate(e => e.value) === 'ff' && /Recirculation|recirculation/.test(await txt('[data-ec-alarms]')) && (await ecTile('Flow')).v > 4, 'the recirculation case loads its circuit: femoro-femoral, a bright drainage, the alarm, four moves');
+  ok(await page.locator('[data-ec-gopt]').count() === 4 && (await ecCell('SO2')) >= 75 && await ecCfg() === 'ff' && /Recirculation|recirculation/.test(await txt('[data-ec-alarms]')) && (await ecTile('Flow')).v > 4, 'the recirculation case loads its circuit: femoro-femoral, a bright drainage, the alarm, four moves');
   const spo2Before = await ecCell('SaO2');
   await page.locator('[data-ec-gopt="rpm"]').click(); await page.waitForSelector('[data-ec-gverdict="poor"]');
   ok((await ecTile('Speed')).v === 4000 && await page.locator('[data-ec-gafter="poor"] td.hm-moved').count() >= 2 && await page.locator('[data-ec-gbest]').count() === 1 && await page.locator('[data-ec-gopt]').count() === 0, 'a poor move turns the speed to 4,000 on the console, tabulates what moved, and offers the best move instead');
   await page.locator('[data-ec-gbest]').click(); await page.waitForSelector('[data-ec-gstep="1"]:not(.done)');
-  ok(await page.locator('[data-ec-config] option:checked').evaluate(e => e.value) === 'fj' && (await ecTile('Speed')).v === 3500 && (await ecCell('SaO2')) > spo2Before + 5 && await page.locator('[data-ec-gafter="best"]').count() === 1 && await page.locator('[data-ec-gopt]').count() === 4, 'undone and the best move applied: femoro-jugular, the speed back, the saturation up, the second step open');
+  ok(await ecCfg() === 'fj' && (await ecTile('Speed')).v === 3500 && (await ecCell('SaO2')) > spo2Before + 5 && await page.locator('[data-ec-gafter="best"]').count() === 1 && await page.locator('[data-ec-gopt]').count() === 4, 'undone and the best move applied: femoro-jugular, the speed back, the saturation up, the second step open');
   await page.locator('[data-ec-gopt="sweep2"]').click(); await page.waitForSelector('[data-ec-gdone]');
   ok((await ecTile('Sweep')).v > 2.5 && (await ecCell('PaCO2')) < 42 && await page.locator('[data-ec-gscore="0/1"]').count() === 1 && await page.locator('[data-ec-gnext]').count() === 1, 'the sweep clears the CO2, the case is done, the score counts it');
   await page.locator('[data-ec-gnext]').click(); await page.waitForSelector('[data-ec-guide-panel="lab_chatter"]');
@@ -543,11 +549,11 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   await page.locator('[data-ec-gopt="down"]').click(); await page.waitForSelector('[data-ec-gverdict="best"]');
   ok(await page.locator('[data-ecmolab] .ec-chatter').count() === 0 && (await ecTile('Speed')).v === 2700, 'speed down: the line is quiet on the drawing');
   await page.selectOption('[data-ec-guide]', 'lab_distension'); await page.waitForSelector('[data-ec-guide-panel="lab_distension"]');
-  ok(await page.locator('[data-ec-mode="va"][aria-checked="true"]').count() === 1 && (await ecCell('Pulse pressure')) < 5 && /LV distension/.test(await txt('[data-ec-alarms]')), 'a VA case switches the lab to VA: the distended ventricle');
+  ok(/^V-A/.test(await txt('[data-ec-console] .vsc-mode')) && (await ecCell('Pulse pressure')) < 5 && /LV distension/.test(await txt('[data-ec-alarms]')), 'a VA case switches the lab to VA: the distended ventricle');
   await page.locator('[data-ec-gopt="impella"]').click(); await page.waitForSelector('[data-ec-gverdict="best"]');
   ok(await page.locator('[data-ecmolab] .ec-impella').count() === 1 && !/LV distension/.test(await txt('[data-ec-alarms]')) && await page.locator('[data-ec-unload] option:checked').evaluate(e => e.value) === 'impella', 'the Impella move draws the device and clears the alarm');
-  await page.selectOption('[data-ec-guide]', ''); await page.waitForSelector('[data-ec-guide-panel="free"]');
-  ok(await page.locator('[data-ecmolab] .ec-impella').count() === 1, 'back to free play with the dials where the scenario left them');
+  await page.selectOption('[data-ec-guide]', ''); await page.waitForSelector('[data-ecmolab][data-ec-kind="sandbox"]');
+  ok(await page.locator('[data-ecmolab] .ec-impella').count() === 1, 'back to the open circuit with the dials where the case left them');
 
   // ---- haemodynamics: the catheterised heart, the monitor, the lab, the scenarios
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'hemo_intro' })); await page.waitForSelector('.learn-body[data-topic="hemo_intro"]');
@@ -752,17 +758,17 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   ok(/ventricular tachycardia/.test(await txt('[data-cd-line="Rhythm"]')) && /ventricular origin/.test(await txt('[data-cd-line="QRS"]')), 'VT: wide complexes of ventricular origin with AV dissociation');
   // ---- v8.4: drips on the circuit
   await page.evaluate(() => window.__pft.setMode('learn', { topic: 'ecmo_lab' })); await page.waitForSelector('[data-ecmolab]'); await page.waitForTimeout(300);
-  ok(await page.locator('[data-ec-drip]').count() === 10 && await page.locator('[data-ec-preset] optgroup:last-of-type option').count() === 18, 'ten drips with dials and eighteen presets');
+  ok(await page.locator('[data-ec-add^="drip:"]').count() === 10 && await page.locator('[data-ec-preset] optgroup:last-of-type option').count() === 18, 'ten drips to choose from and eighteen situations');
   await page.selectOption('[data-ec-preset]', 'va_pressor'); await page.waitForTimeout(500);
   const qn0 = parseFloat(await txt('[data-ec-cell="Native output"] b'));
   ok(/norepinephrine-equivalent 0\.40/.test(await txt('[data-ec-dripread]')) && /SVR ×1\.[4-7]/.test(await txt('[data-ec-dripread]')) && await page.locator('[data-ec-drip="ne"].on').count() === 1 && /MAP/.test(await txt('[data-tile="MAP"]')), 'the pressor preset: norepinephrine 0.4 shows its effects and the MAP on the console');
-  await page.$eval('[data-ec-dose="dobu"]', (e) => { e.value = '10'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(500);
+  await ecAdd('drip:dobu'); await page.$eval('[data-ec-dose="dobu"]', (e) => { e.value = '10'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(500);
   ok(parseFloat(await txt('[data-ec-cell="Native output"] b')) > qn0 + 0.3 && /contractility ×1\.[5-9]/.test(await txt('[data-ec-dripread]')), 'dobutamine on top raises the native ejection');
   await page.locator('[data-ec-dripsoff]').click(); await page.waitForSelector('[data-ecmolab]'); await page.waitForTimeout(300);
-  ok(/norepinephrine-equivalent 0\.00/.test(await txt('[data-ec-dripread]')) && await page.locator('[data-ec-drip].on').count() === 0, 'all drips off');
+  ok(await page.locator('[data-ec-dripread]').count() === 0 && await page.locator('[data-ec-drip]').count() === 0 && await page.locator('[data-ec-add^="drip:"][aria-pressed="true"]').count() === 0, 'all drips off: their dials leave the tray');
   await page.selectOption('[data-ec-preset]', 'vv_rv'); await page.waitForTimeout(500);
   const coRv = parseFloat(await txt('[data-ec-cell="Cardiac output"] b'));
-  await page.$eval('[data-ec-dose="ino"]', (e) => { e.value = '20'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(500);
+  await ecAdd('drip:ino'); await page.$eval('[data-ec-dose="ino"]', (e) => { e.value = '20'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(500);
   ok(coRv < 3.5 && parseFloat(await txt('[data-ec-cell="Cardiac output"] b')) > coRv + 0.8 && /PVR ×0\.[4-7]/.test(await txt('[data-ec-dripread]')), 'VV RV failure: inhaled NO lowers the PVR and the output recovers');
   // ---- v8.4: the home as the fellow's guide
   await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home-sides]');

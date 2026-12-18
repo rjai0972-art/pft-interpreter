@@ -1088,3 +1088,31 @@ the node's station; `t3ViewLabels` shows it (`.an-ebus-thumb`, `data-ebus-thumb=
 airway, its parent or a branch that is within 38 mm and in view, beside the node's outline on the side that covers no
 opening's label; a click calls `ebusPop`.
 Tests: `tests/airway.test.js` (30, seven of them on the layout), `tests/e2e30.js` (11).
+
+v8.30, ECMO revisited: trials with cards, three gases and a weaning read, cannulation drawn and stepped, consoles in their own order, the lab as cases.
+`src/ecmo3.js` (loaded after `ecmo2.js`; `build.js`) and `src/ui_4i3_ecmo.js` (after `ui_4i2_ecmo.js`; `build_ui.js`) are new.
+Structure: `E.groups` is Introduction (with the new `ecmo_cannulate`), Physiology, At the bedside, The patient, Practice. The table class
+`two` became `c2` (`eduTable`): the 2023 utility `.two { display: grid }` had been catching `table.edu-tbl.stk.two`. A page's Sources
+heading carries `data-pg-closed`, and `readerSetup` folds any such heading.
+Trials: `E.TRIALS` (nine; `id, name, year, n, tag, cite, url, tested, found, pop, arms, incl, excl, primary, caveat, line`), `E.trial(id)`,
+widget `ecmotrials` → `figure[data-ecx="trials"]`: rows `[data-tr]` with links `[data-tr-a]`, a pane `[data-tr-pane]` at 1000 px and up
+(hover or focus shows, a click chooses), and on narrower screens `[data-tr-more]` opening `[data-tr-card][data-tr-where="inline"]`.
+Bedside check: new fields (`phpre popre bepre phpost sopost bepost hco3 be`, and group `wean`: `vfio2 peep pplat vt rr` on VV,
+`ne ef vti tdsa cvp` on VA); `E.GAS_COLS/GAS_ROWS/GAS_ID` describe the grid; `E.bedside3(inp)` wraps `E.bedside` and adds the membrane
+V′O2 (`xfer`, from typed saturations where given), `vo2body` (Fick), the base excess (`inp.beAsDeficit` flips the sign; worked out by
+`E.sbe` when not typed) with findings `bd`, `bex`, `bespread`, then `need`, `wean` (`E.weanRead`: `stage, cls, big, items, next, opt,
+need`) and `say`; `E.bedsideText3` is the text that is copied. Screen: `.gg` grid with `.gg-in[data-ecx-in]`, `[data-ecx-be]`,
+`[data-ecx-need]`, `section[data-ecx-wean][data-wn-cls]` with `[data-wn-ok]`, `section[data-ecx-say]`.
+Cannulation: `ecCfgSvg2`/`ecmoConfigsFig2` (`figure[data-ecmoconfigs="2"]`, `.ec-cfg-grid.v2`, shapes in `EC_CF_SHAPES`);
+`E.cannula(inp)` and widget `ecmocannula` (`[data-cn-in]`, `[data-cn-drain]`, `[data-cn-ret]`, `[data-cn-out]`, `[data-cn-d]`).
+Consoles: each entry of `E.CONSOLES` may carry `order`, `cols` and `face`; VitalFlow is the eighth. `ecConsPhoto` keeps a picture chosen
+from the device in `localStorage` under `pcd.console.photo.<id>` (scaled to 1,100 px, JPEG).
+Lab: `E.CASES` (34: `id, src: round|guide|call, ref, mode, title, theme, rules`), `E.THEMES`, `E.LABRULES`, `E.caseOf`. `ecmoLabFig2`
+shows `ecShelf` (`[data-ec-view="shelf"]`, cards `[data-ec-pick]`) or the play view (`[data-ec-view="play"][data-ec-kind]`): `ecPlayBar`
+(back, the case select `[data-ec-scenario]`, VV/VA in the open circuit), the story (`ecRoundPanel`, `ecGuide` or the new `ecCallPanel`),
+the drawing with tappable pump and membrane (`ecDrawNow`, `[data-ec-hot]`), the console and gases, and `ecTray` (`[data-ec-deck]`
+`[data-ec-tray]`): chips `[data-ec-add]` and `[data-ec-action]`, controls `[data-ec-ctlk]` with `[data-ec-remove]`. `ecTrayFollow` puts
+a dial that a guided move turned into the tray. `ecRules` shows a finished case's rules. `ecToolbar`, `ecDeck`, `ecmoLabFig`,
+`ecmoCasesFig`, `ecCfgSvg` and `ecmoConfigsFig` are gone; `ecmo_cases` is an index (`ecmoCasesFig2`).
+Glossary: `flowdown`, `baseexcess`, `freehb`, `ratedflow`, `duallumen`.
+Tests: `tests/ecmo3.test.js` (71) and `tests/e2e31.js` are new; `ecmo2.test.js` and `v87.test.js` load the three ECMO files.

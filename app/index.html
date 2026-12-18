@@ -3367,7 +3367,7 @@ html[data-edition] #new-case, html[data-edition] #hu-chip { display: none !impor
   .edu-tbl.stk tbody th, .edu-tbl.stk td, .learn-body .pr-scroll .edu-tbl.stk th, .learn-body .pr-scroll .edu-tbl.stk td { display: block; padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; text-align: left; }
   .edu-tbl.stk tbody th { font-size: 15px; font-weight: 650; line-height: 1.3; color: var(--ink); }
   .edu-tbl.stk td::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
-  .edu-tbl.stk.two td::before { content: none; }
+  .edu-tbl.stk.c2 td::before { content: none; }
   .edu-tbl.stk td:empty { display: none; }
 }
 @media print { .edu-tbl.stk { display: table; } }
@@ -3739,6 +3739,155 @@ a.hq-way { text-decoration: none; }
 @media (max-width: 759px) { .at-seg .seg .ch { min-height: 36px; display: inline-flex; align-items: center; } }
 /* the narrowest phones: the page tools keep to one row by tightening, so Save stays on screen */
 @media (max-width: 345px) { .pg-tools { gap: 4px; } .pg-b { padding: 7px 8px; font-size: 12.5px; gap: 4px; } .pg-b[data-pg="fold"], .pg-b[data-pg="save"] { padding: 7px 7px; } }
+
+/* ------------------------------------------------------------------ v8.30: ECMO revisited. Trials with their cards; three gases in a grid; a weaning read;
+   cannulation drawn on the body; the lab as cases with interventions chosen one at a time. */
+/* the heading of a page's sources: quiet, since it starts folded */
+.learn-body h3.srcs-h { color: var(--muted); }
+/* where the evidence stands: the list, and the card of the trial under the pointer (wide) or under its row (narrow) */
+.tr-fig { padding: 0; border: 0; background: none; }
+.tr-wrap { display: grid; gap: 12px; min-width: 0; }
+.tr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.tr-list > li { min-width: 0; }
+.tr-row { display: grid; gap: 2px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; min-width: 0; }
+.tr-row:hover, .tr-row:focus-visible, .tr-row.on { border-color: var(--accent); }
+.tr-row.on { background: var(--accent-soft); }
+.tr-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.tr-name, .tr-card a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.tr-name { font-weight: 650; font-size: 14.5px; }
+.tr-tag { font-size: 11.5px; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
+.tr-more { margin-left: auto; font: inherit; font-size: 12px; color: var(--ink-2); background: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 10px; min-height: 26px; cursor: pointer; }
+.tr-more[aria-expanded="true"] { background: var(--surface-2); }
+.learn-body .tr-row p { margin: 0; max-width: none; font-size: 13px; line-height: 1.4; }
+.learn-body .tr-row .tr-tested { color: var(--ink-2); }
+.learn-body .tr-row .tr-found { color: var(--ink); font-weight: 550; }
+.tr-inline { margin: 6px 0 4px; }
+.tr-pane { display: none; }
+.tr-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; min-width: 0; }
+.tr-ch { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.learn-body .tr-card p { max-width: none; margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+.learn-body .tr-card .tr-cite { color: var(--muted); font-size: 12px; }
+.tr-dl { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 0; font-size: 13px; line-height: 1.45; }
+.tr-dl dt { font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.tr-dl dd { margin: 0; min-width: 0; }
+.learn-body .tr-dl ul { margin: 0; padding-left: 16px; } .learn-body .tr-dl li { font-size: 13px; line-height: 1.4; margin: 0 0 2px; }
+.learn-body .tr-card .tr-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); }
+@media (min-width: 1000px) {
+  .tr-wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+  .tr-pane { display: block; position: sticky; top: 76px; }
+  .tr-inline, .tr-more { display: none; }
+}
+/* the bedside check: smaller fields, and the three gases as one grid */
+.ecx-check .ecx-grp > summary { padding: 7px 12px; font-size: 13.5px; }
+.ecx-check .ecx-grp > .ck-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr)); gap: 6px 8px; padding: 0 12px 10px; }
+.ecx-check .ck-f { gap: 2px; }
+.ecx-check .ck-f > label { font-size: 11.5px; line-height: 1.25; }
+.ecx-check .ck-in { border-radius: 8px; padding: 0 7px; gap: 4px; }
+.ecx-check .ck-in input { padding: 4px 0; font-size: 15px; }
+.ecx-check .ck-u { font-size: 10.5px; }
+.gg-wrap { padding: 0 12px 10px; display: grid; gap: 8px; min-width: 0; }
+.gg { display: grid; gap: 4px; min-width: 0; max-width: 520px; }
+.gg-r { display: grid; grid-template-columns: minmax(74px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; min-width: 0; }
+.gg-h .gg-c { font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: var(--muted); line-height: 1.2; text-align: center; }
+.gg-l { font-size: 12.5px; color: var(--ink-2); line-height: 1.2; } .gg-l small { display: block; font-size: 10.5px; color: var(--muted); }
+.gg-in { min-width: 0; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; padding: 4px 6px; text-align: center; }
+.gg-in:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.gg-x { display: block; height: 1px; }
+.gg-be { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .gg-be .seg .ch { font-size: 12.5px; padding: 3px 10px; min-height: 28px; }
+@media (max-width: 759px) { .ecx-check .ck-in input, .gg-in { font-size: 16px; } .ecx-check .ecx-grp > .ck-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .ecx-check .ecx-grp > .ck-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.learn-body .ecx-need { margin: 0; max-width: none; font-size: 12.5px; color: var(--ink-2); } .ecx-need.ok { color: var(--muted); }
+/* the weaning read */
+.wn { border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 12px; background: var(--surface); padding: 12px 14px; display: grid; gap: 10px; min-width: 0; }
+.wn.go { border-left-color: var(--c-wnl); } .wn.step { border-left-color: var(--accent); } .wn.hold { border-left-color: var(--c-sev); }
+.wn-h { display: grid; gap: 2px; } .wn-k { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); } .wn-big { font-size: 15.5px; line-height: 1.3; color: var(--ink); }
+.learn-body .wn-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.learn-body .wn-i { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; font-size: 13px; line-height: 1.35; margin: 0; }
+.wn-m { font-weight: 700; text-align: center; } .wn-i.y .wn-m { color: var(--c-wnl); } .wn-i.n .wn-m { color: var(--c-sev); } .wn-i.u .wn-m { color: var(--muted); } .wn-i.u .wn-t { color: var(--ink-2); }
+.wn-t small { display: block; font-size: 11.5px; color: var(--muted); }
+.wn-cols { display: grid; gap: 10px 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.wn-cols h5 { margin: 0 0 3px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.learn-body .wn-cols ul { margin: 0; padding-left: 16px; } .learn-body .wn-cols li { font-size: 13px; line-height: 1.45; margin: 0 0 3px; max-width: none; }
+.learn-body .wn-need { margin: 0; max-width: none; font-size: 12.5px; color: var(--ink-2); }
+.wn-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.say { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 10px 14px; display: grid; gap: 6px; min-width: 0; }
+.say-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.say-dl { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 3px 10px; margin: 0; font-size: 13px; line-height: 1.4; }
+.say-dl dt { font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding-top: 2px; } .say-dl dd { margin: 0; min-width: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .say-dl { grid-template-columns: 1fr; gap: 0; } .say-dl dt { padding-top: 5px; } }
+.ecx-check .ck-list { display: flex; flex-wrap: wrap; gap: 6px; } .ecx-check .ck-list .ck-b { width: auto; padding: 5px 12px 5px 8px; min-height: 32px; font-size: 13px; border-radius: 999px; }
+/* cannulation configurations: an even grid, the vessels and the circuit drawn on the body */
+.ec-cfg-grid.v2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) { .ec-cfg-grid.v2 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ec-cfg-grid.v2 .ec-cfg-item { padding: 8px 8px 10px; gap: 1px; align-content: start; position: relative; }
+.ec-cfg-grid.v2 .ec-cfg-item b { font-size: 13px; line-height: 1.25; } .ec-cfg-grid.v2 .ec-cfg-item .fine { font-size: 11.5px; line-height: 1.35; }
+.an-fig svg.ec-cfg.cf2 { max-width: 190px; width: 100%; height: auto; }
+.cf-tag { position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+.cf-nv, .cf-na { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.3; } .cf-nv { stroke: #4f7fd0; } .cf-na { stroke: #e0564c; }
+.cf-can { fill: none; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.cf-jet { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 3.5 3; }
+.cf-case { fill: none; stroke: var(--surface); stroke-width: 6; stroke-linecap: round; } .cf-tube { fill: none; stroke-width: 2.8; stroke-linecap: round; }
+.cf-tip { stroke: var(--surface); stroke-width: 1; }
+.cf-open { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.cf-mem { fill: #7d5aa6; stroke: var(--surface); stroke-width: 1.5; } .cf-memline { stroke: #ffffff; stroke-width: 1.2; opacity: 0.8; fill: none; }
+.cf-pump { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.8; } .cf-imp { fill: var(--ink-2); }
+.cf-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--ink-2); }
+.cf-ki { display: inline-flex; align-items: center; gap: 5px; } .cf-k { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+.cf-k.v { background: #2c4a9a; } .cf-k.a { background: #c1272d; } .cf-k.d { background: #5b3f99; } .cf-k.m { width: 10px; height: 10px; background: #7d5aa6; transform: rotate(45deg); border-radius: 1px; } .cf-k.p { width: 11px; height: 11px; border-radius: 50%; background: var(--surface-2); border: 1.5px solid var(--ink-2); }
+/* the cannula arithmetic */
+.cn-fig { display: grid; gap: 10px; } .cn-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); max-width: 560px; }
+.cn-sz { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .cn-sz .seg .ch { font-size: 12.5px; padding: 3px 10px; min-height: 30px; }
+.learn-body .cn-notes { margin: 0; padding-left: 18px; } .learn-body .cn-notes li { font-size: 13px; line-height: 1.45; margin: 0 0 3px; max-width: none; }
+/* the consoles: how each is driven, its own order of tiles, and the reader's photograph of it */
+.learn-body .ecx-face { margin: 0; max-width: none; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.ecx-tiles[data-ecx-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; }
+.ecx-tiles[data-ecx-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
+.ecx-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ecx-photo.has { display: grid; gap: 6px; } .ecx-photo img { display: block; max-width: min(100%, 520px); max-height: 420px; border-radius: 10px; border: 1px solid var(--line); }
+.ecx-photo-b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cn-fig .ck-in { border-radius: 8px; padding: 0 7px; } .cn-fig .ck-in input { padding: 4px 0; font-size: 15px; } .cn-fig .ck-f > label { font-size: 11.5px; }
+@media (max-width: 759px) { .cn-fig .ck-in input { font-size: 16px; } }
+@media (max-width: 480px) { .ecx-check .ck-in { padding: 0 5px; gap: 2px; } .ecx-check .ck-u { font-size: 10px; } }
+/* the circuit lab as cases: the shelf, the play bar, the interventions chosen one at a time, the rule a case runs on */
+.ec-lab.shelf { border: 0; background: none; padding: 0; }
+.ec-shelf { display: grid; gap: 16px; min-width: 0; }
+.ec-shelf-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.learn-body .ec-shelf-h .ec-score { flex: 1 1 auto; margin: 0; }
+.ec-theme { display: grid; gap: 4px; min-width: 0; }
+.ec-theme h5 { margin: 0; font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.learn-body .ec-theme > .fine { margin: 0 0 4px; max-width: none; }
+.ec-cards { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 228px), 1fr)); }
+.ec-card { text-align: left; display: grid; gap: 6px; align-content: space-between; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; color: var(--ink); cursor: pointer; min-height: 66px; min-width: 0; }
+.ec-card:hover, .ec-card:focus-visible { border-color: var(--accent); }
+.ec-card-t { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.ec-card-m { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.ec-card-mode { font-weight: 700; letter-spacing: 0.06em; font-size: 10px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 6px; color: var(--ink-2); }
+.ec-card.done { background: var(--surface-2); } .ec-card-ok { margin-left: auto; color: var(--ink-2); font-weight: 600; }
+.ec-bar.play { align-items: center; } .ec-bar.play .ec-scen { flex: 1 1 220px; max-width: 420px; } .ec-bar.play .ec-scen select { width: 100%; }
+.ec-left { align-content: start; }
+.ec-tray { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 10px 12px 12px; display: grid; gap: 10px; min-width: 0; }
+.ec-tray-h { display: grid; gap: 2px; } .ec-tray-h h5 { margin: 0; font-size: 14.5px; font-weight: 650; color: var(--ink); } .learn-body .ec-tray-h .fine { margin: 0; max-width: none; }
+.ec-picker { display: grid; gap: 7px; min-width: 0; }
+.ec-pg { display: grid; gap: 3px; min-width: 0; }
+.ec-pg-l { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ec-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.ec-chip { font: inherit; font-size: 12.5px; line-height: 1.2; padding: 4px 10px; min-height: 30px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); cursor: pointer; }
+.ec-chip:hover { border-color: var(--accent); }
+.ec-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ec-chip.act { border-style: dashed; }
+.ec-tray-ctl { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); align-items: start; }
+.ec-ctl { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 8px 30px 8px 10px; min-width: 0; }
+.ec-ctl-x { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; border: 0; background: none; color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer; border-radius: 6px; }
+.ec-ctl-x:hover { color: var(--ink); background: var(--surface-2); }
+.learn-body .ec-tray-empty { margin: 0; }
+.ec-tray-drips { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.ec-hot { cursor: pointer; } .ec-hot:hover, .ec-hot:focus-visible { filter: brightness(1.15) drop-shadow(0 0 3px var(--accent)); outline: none; }
+.ec-rules { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--accent-soft); border-radius: 0 10px 10px 0; display: grid; gap: 5px; min-width: 0; }
+.ec-rules .lbl { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.learn-body .ec-rule { margin: 0; font-size: 13px; line-height: 1.45; max-width: none; }
+.ec-model > summary { cursor: pointer; font-size: 13px; color: var(--ink-2); padding: 4px 0; } .ec-model .ec-rules { margin-top: 6px; }
+.ec-call { background: var(--surface-2); }
+@media (max-width: 480px) { .ec-chip { font-size: 13px; min-height: 34px; } }
 
 </style>
 </head>
@@ -8172,7 +8321,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.29.0',
+  version: '8.30.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -8528,6 +8677,11 @@ const T = {
   dpc: { n: 'Distal perfusion catheter', f: 'Reperfusion cannula', w: 'A small cannula placed antegrade in the superficial femoral artery, fed from the arterial line, to perfuse the leg below a femoral arterial cannula.', t: 'ecmo_cannulation', m: ['distal perfusion catheter', 'distal perfusion cannula'], c: ['ecmo'] },
   lungrest: { n: 'Lung rest', f: 'Ultra-protective ventilation on ECMO', w: 'Once the membrane exchanges the gas, the ventilator is turned down to stop injuring the lung: plateau ≤ 25, driving pressure ≤ 15, rate 10 or less, moderate PEEP, lowest FiO2.', t: 'ecmo_daily', m: ['lung rest', 'rest settings'], c: ['ecmo', 'vent'] },
   sweepoff: { n: 'Sweep-off trial', f: 'VV weaning trial', w: 'With the ventilator on acceptable settings, the sweep gas is stopped (blood flow continues): if gases and work of breathing hold for hours, the patient no longer needs the membrane.', t: 'ecmo_wean', m: ['sweep-off trial', 'sweep off'], c: ['ecmo'] },
+  flowdown: { n: 'Flow-down trial', f: 'Weaning VA ECMO', w: 'The flow is reduced in steps to 1 to 1.5 L/min with the sweep left on, and the heart is judged on the echo and the haemodynamics at the lowest flow. The sweep is never turned off while blood goes to an artery.', t: 'ecmo_wean', m: ['flow-down trial'], c: ['ecmo'] },
+  baseexcess: { n: 'Base excess', f: 'The metabolic part of the acid-base state', w: 'How far the buffer base is from normal, in mmol/L; a negative value is a base deficit. On ECMO the sweep sets the PaCO2 and can hold the pH normal, so the base excess is where a metabolic acidosis shows.', t: 'ecmo_check', m: ['base excess', 'base deficit'], c: ['ecmo'] },
+  freehb: { n: 'Plasma free haemoglobin', f: 'The marker of haemolysis in the circuit', w: 'Haemoglobin released from red cells broken by suction, clot or shear. Normal is below 10 mg/dL; above 50 mg/dL on the circuit means something is breaking cells and is looked for at once.', t: 'ecmo_labs', m: ['plasma free haemoglobin', 'plasma free Hb'], c: ['ecmo'] },
+  ratedflow: { n: 'Rated flow', f: 'Of a membrane lung', w: 'The blood flow at which a membrane raises blood that enters 75% saturated to 95%. Past it the blood leaves less than fully saturated, however much oxygen is in the sweep.', t: 'ecmo_circuit', m: ['rated flow'], c: ['ecmo'] },
+  duallumen: { n: 'Dual-lumen cannula', f: 'One cannula, two channels', w: 'A single jugular cannula that drains from both caval veins and returns through a port aimed at the tricuspid valve. It frees the groins, limits the flow to about 4 to 5 L/min, and recirculates when it turns or migrates.', t: 'ecmo_cannulation', m: ['dual-lumen'], c: ['ecmo'] },
   fr: { n: 'French size', f: 'Fr = outer diameter in mm × 3', w: 'Cannula size. Flow rises with the fourth power of the radius: the drainage cannula sets the circuit’s maximum flow.', t: 'ecmo_cannulation', m: ['Fr'], c: ['ecmo'] },
   /* ------------------------------------------------------------------ haemodynamics */
   cvp: { n: 'CVP', f: 'Central venous pressure', w: 'Right atrial pressure, normally 2–8 mm Hg. It is where venous return and cardiac function meet, so the same value can come from a full patient with a strong heart or an empty one with a weak heart: read it with the output.', t: 'mon_cvp', m: ['CVP', 'central venous pressure'] },
@@ -12471,7 +12625,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   ] };
 
   const GROUPS = [
-    { title: 'Start', ids: ['ecmo_intro', 'ecmo_circuit', 'ecmo_cannulation'] },
+    { title: 'Introduction', ids: ['ecmo_intro', 'ecmo_circuit', 'ecmo_cannulation'] },
     { title: 'Physiology', ids: ['ecmo_vv', 'ecmo_va'] },
     { title: 'The patient', ids: ['ecmo_select', 'ecmo_daily', 'ecmo_complications', 'ecmo_wean'] },
     { title: 'Practice', ids: ['ecmo_lab', 'ecmo_cases'] }
@@ -13324,7 +13478,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   ] };
 
   /* the area gains a group for the bedside, straight after the start */
-  E.groups.splice(1, 0, { title: 'At the bedside', ids: ['ecmo_check', 'ecmo_console', 'ecmo_labs'] });
+  /* v8.30: the physiology is read before the bedside pages, so the group goes in after it */
+  E.groups.splice(2, 0, { title: 'At the bedside', ids: ['ecmo_check', 'ecmo_console', 'ecmo_labs'] });
   const addGo = (id, links) => { const b = T[id].blocks, i = b.findIndex(x => x.src); b.splice(i < 0 ? b.length : i, 0, { go: links }); };
   addGo('ecmo_circuit', [['ecmo_console', 'The console, value by value'], ['ecmo_check', 'Bedside check']]);
   addGo('ecmo_daily', [['ecmo_labs', 'Labs to trend, and what moves them'], ['ecmo_check', 'Bedside check']]);
@@ -13332,6 +13487,515 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   E.bedside = bedside; E.bedsideText = bedsideText; E.CHECK_FIELDS = CHECK_FIELDS; E.CHECK_GROUPS = CHECK_GROUPS; E.CHECK_TICKS = CHECK_TICKS; E.CHECK_EX = CHECK_EX;
   E.LABS = LABS; E.LAB_GROUPS = LAB_GROUPS; E.LAB_PATTERNS = LAB_PATTERNS;
   E.CVALS = CVALS; E.CTILES = CTILES; E.CONSOLES = CONSOLES; E.CSCEN = CSCEN; E.consoleOf = consoleOf; E.EQS = EQS;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ECMO, part three (v8.30): the trials behind the evidence table, the three gases and the weaning read of the bedside check,
+   cannulating step by step with the cannula arithmetic, what each family of console shows, and the lab's cases as one list.
+   Loaded after ecmo.js and ecmo2.js; adds to window.PFT_ECMO. Teaching material: thresholds differ between units. */
+(function (root) {
+  'use strict';
+  const E = root.PFT_ECMO, T = E.topics, PH = root.PFT_PHYS;
+  const P50 = 26.8;
+  const satOf = (po2) => PH.sat(Math.max(0, po2), P50);
+  const po2Of = (s) => { s = Math.max(0.0005, Math.min(0.9995, s)); return P50 * Math.pow(s / (1 - s), 1 / 2.7); };
+  const r1 = (x) => Math.round(x * 10) / 10, r0 = (x) => Math.round(x);
+  const sgn = (x) => (x < 0 ? '−' + Math.abs(x) : (x > 0 ? '+' + x : '0'));
+
+  /* ================================================================== the trials ================================================================== */
+  /* one entry per trial: the short row the page shows, and the card behind it (who was studied, the arms, entry and exclusion, the result, how to read it).
+     Each was checked against its abstract or the journal page in December 2026; the link opens the paper or its record. */
+  const TRIALS = [
+    { id: 'cesar', name: 'CESAR', year: 2009, n: 180, tag: 'VV', cite: 'Peek GJ, et al. Lancet 2009;374:1351–63', url: 'https://doi.org/10.1016/S0140-6736(09)61069-2',
+      tested: 'Referral to one ECMO centre against conventional care in severe respiratory failure',
+      found: 'Survival without severe disability at 6 months 63% against 47%',
+      pop: 'Adults aged 18 to 65 in the United Kingdom, 2001 to 2006, with severe but potentially reversible respiratory failure; 766 screened, 180 randomised.',
+      arms: ['Transfer to a single ECMO centre to be considered for ECMO (90); 68 of them (75%) received it', 'Continued conventional management at the referring hospital (90); ventilation was not protocolised'],
+      incl: ['Murray score above 3.0, or pH below 7.20 from hypercapnia, on optimal conventional management'],
+      excl: ['Peak inspiratory pressure above 30 cm H2O or FiO2 above 0.8 for more than 7 days', 'Intracranial bleeding', 'Any contraindication to limited heparin', 'Any contraindication to continuing active treatment'],
+      primary: 'Death or severe disability at 6 months: survival without disability 57 of 90 (63%) against 41 of 87 (47%), relative risk 0.69 (95% CI 0.05 to 0.97), P = 0.03.',
+      caveat: 'It tested a referral strategy, not the device: a quarter of the ECMO arm never went on the circuit, and the control arm was not held to lung-protective ventilation.',
+      line: 'Transfer severe, potentially reversible respiratory failure to a centre that can offer ECMO early, before a week of injurious ventilation.' },
+    { id: 'eolia', name: 'EOLIA', year: 2018, n: 249, tag: 'VV', cite: 'Combes A, et al. N Engl J Med 2018;378:1965–75', url: 'https://pubmed.ncbi.nlm.nih.gov/29791822/',
+      tested: 'Immediate VV ECMO against conventional care, with rescue crossover, in very severe ARDS',
+      found: '60-day mortality 35% against 46%, relative risk 0.76 (0.55 to 1.04), P = 0.09',
+      pop: 'Adults with very severe ARDS, intubated for less than 7 days, in 64 centres (most in France), after optimised ventilation with paralysis and proning encouraged.',
+      arms: ['Immediate VV ECMO (124)', 'Continued conventional treatment (125), with crossover to ECMO allowed for refractory hypoxaemia: 35 patients (28%) crossed over at a mean of 6.5 days, and 57% of them died'],
+      incl: ['PaO2 : FiO2 below 50 mm Hg for more than 3 hours, or', 'PaO2 : FiO2 below 80 mm Hg for more than 6 hours, or', 'pH below 7.25 with a PaCO2 of 60 mm Hg or more for more than 6 hours, at a respiratory rate raised to 35 and a plateau pressure held at 32 cm H2O or less'],
+      excl: ['Mechanical ventilation for more than 7 days', 'Age under 18, pregnancy', 'Weight above 1 kg per cm of height, or a body mass index above 45', 'A contraindication to heparin or to vascular access; moribund or with an irreversible neurological injury'],
+      primary: 'Death at 60 days: 35% against 46%, relative risk 0.76 (95% CI 0.55 to 1.04), P = 0.09. Stopped early at the planned futility boundary.',
+      caveat: 'The crossover makes the comparison ECMO first against ECMO as rescue. The as-treated and the Bayesian re-analyses favour ECMO.',
+      line: 'In very severe ARDS that meets these thresholds despite proning, VV ECMO at an experienced centre is reasonable; the EOLIA criteria are now the working indication.' },
+    { id: 'pronecmo', name: 'PRONECMO', year: 2023, n: 170, tag: 'VV', cite: 'Schmidt M, et al. JAMA 2023;330:2343–53', url: 'https://jamanetwork.com/journals/jama/fullarticle/2812529',
+      tested: 'Routine early prone positioning on VV ECMO',
+      found: 'Weaned from ECMO by day 60: 44% against 44%',
+      pop: 'Adults with severe ARDS, most with COVID-19, on VV ECMO for less than 48 hours in 14 French intensive care units, March to December 2021; 96% had been proned before ECMO.',
+      arms: ['Prone positioning, at least 4 sessions of 16 hours (86)', 'Supine positioning (84)'],
+      incl: ['Severe ARDS refractory to conventional therapy, on VV ECMO within the preceding 48 hours'],
+      excl: ['Age under 18 or over 75; pregnancy', 'More than 10 minutes of resuscitation before ECMO', 'Irreversible neurological injury, end-stage chronic lung disease, a contraindication to proning', 'Moribund on the day of randomisation'],
+      primary: 'Time to successful weaning within 60 days: 38 of 86 (44%) against 37 of 84 (44%); risk difference 0.1% (95% CI −14.9 to 15.2).',
+      caveat: 'A COVID-19 population late in the pandemic, with long runs; nearly all had already been proned.',
+      line: 'Proning before ECMO stays core practice. Proning on ECMO is not routine: keep it for the patient it is expected to help.' },
+    { id: 'rest', name: 'REST', year: 2021, n: 412, tag: 'ECCO2R', cite: 'McNamee JJ, et al. JAMA 2021;326:1013–23', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8408762',
+      tested: 'Extracorporeal CO2 removal to allow lower tidal volumes in hypoxaemic respiratory failure',
+      found: '90-day mortality 41.5% against 39.5%; more serious adverse events',
+      pop: 'Adults ventilated for acute hypoxaemic respiratory failure in 51 United Kingdom intensive care units, 2016 to 2019; 412 of a planned 1,120.',
+      arms: ['Lower tidal volume ventilation made possible by extracorporeal CO2 removal', 'Standard care with conventional low tidal volume ventilation'],
+      incl: ['Invasive ventilation for acute hypoxaemic respiratory failure'],
+      excl: ['See the paper'],
+      primary: 'Death at 90 days: 41.5% against 39.5%, risk ratio 1.05 (95% CI 0.83 to 1.33), P = 0.68. Stopped early for futility and feasibility.',
+      caveat: 'Fewer ventilator-free days with the device (7.1 against 9.2). Serious adverse events 31% against 9%, with intracranial haemorrhage in 4.5% against none.',
+      line: 'No routine extracorporeal CO2 removal to chase ultra-low tidal volumes: harm without benefit outside a trial.' },
+    { id: 'eclsshock', name: 'ECLS-SHOCK', year: 2023, n: 420, tag: 'VA', cite: 'Thiele H, et al. N Engl J Med 2023;389:1286–97', url: 'https://pubmed.ncbi.nlm.nih.gov/37634145/',
+      tested: 'Routine early VA ECMO in infarct-related cardiogenic shock',
+      found: '30-day mortality 47.8% against 49.0%; more bleeding',
+      pop: 'Adults with acute myocardial infarction and cardiogenic shock, early revascularisation planned, in 44 centres in Germany and Slovenia.',
+      arms: ['Early VA ECMO with usual treatment (209 analysed)', 'Usual treatment alone (208 analysed); ECMO was started as escalation in 12.5%'],
+      incl: ['Systolic pressure below 90 mm Hg for more than 30 minutes, or vasoactive drugs to hold it', 'Impaired organ perfusion: altered mental state, cold clammy skin or urine output below 30 mL per hour', 'Arterial lactate above 3 mmol/L'],
+      excl: ['Resuscitation for more than 45 minutes', 'A mechanical cause of the shock'],
+      primary: 'Death at 30 days: 100 of 209 (47.8%) against 102 of 208 (49.0%), relative risk 0.98 (95% CI 0.80 to 1.19), P = 0.81.',
+      caveat: 'Moderate or severe bleeding 23.4% against 9.6%, and more vascular complications. Ventilated for a median of 7 days against 5.',
+      line: 'No routine early VA ECMO for infarct shock. It says nothing about rescue use, myocarditis, intoxication or right ventricular failure.' },
+    { id: 'arrest', name: 'ARREST', year: 2020, n: 30, tag: 'ECPR', cite: 'Yannopoulos D, et al. Lancet 2020;396:1807–16', url: 'https://pubmed.ncbi.nlm.nih.gov/33197396/',
+      tested: 'ECMO-facilitated resuscitation against standard ACLS in refractory ventricular fibrillation',
+      found: 'Survival to discharge 43% against 7%',
+      pop: 'Adults aged 18 to 75 brought to one centre (University of Minnesota) with out-of-hospital arrest and refractory ventricular fibrillation, 2019 to 2020. Stopped after 30 of a planned 150, for superiority.',
+      arms: ['Early ECMO in the catheterisation laboratory with coronary angiography (15)', 'Standard advanced cardiac life support (15)'],
+      incl: ['Initial ventricular fibrillation or pulseless ventricular tachycardia', 'No return of circulation after three shocks', 'Mechanical chest compression in progress', 'Estimated transfer time under 30 minutes'],
+      excl: ['See the paper: six of 36 assessed were excluded before randomisation'],
+      primary: 'Survival to hospital discharge: 6 of 14 (43%) against 1 of 15 (7%); posterior probability of superiority 0.99. Survival at 6 months 43% against none.',
+      caveat: 'One expert centre with a rehearsed pathway; thirty patients.',
+      line: 'What an ECPR system can do at its best. The result belongs to the system, not to the pump.' },
+    { id: 'inception', name: 'INCEPTION', year: 2023, n: 160, tag: 'ECPR', cite: 'Suverein MM, et al. N Engl J Med 2023;388:299–309', url: 'https://doi.org/10.1056/NEJMoa2204511',
+      tested: 'ECPR against conventional CPR in refractory out-of-hospital arrest, across ten centres',
+      found: 'Good neurological survival at 30 days 20% against 16%, not significant',
+      pop: 'Adults aged 18 to 70 in ten Dutch centres with an out-of-hospital arrest; 160 randomised, 134 analysed after exclusions at hospital arrival.',
+      arms: ['Extracorporeal CPR (70)', 'Conventional CPR (64)'],
+      incl: ['Bystander CPR', 'An initial ventricular arrhythmia', 'No return of circulation within 15 minutes of CPR'],
+      excl: ['Not meeting the criteria on arrival at hospital'],
+      primary: 'Survival with a Cerebral Performance Category of 1 or 2 at 30 days: 14 (20%) against 10 (16%), odds ratio 1.4 (95% CI 0.5 to 3.5), P = 0.52.',
+      caveat: 'Pragmatic: ten centres, with cannulation in the emergency department or the catheterisation laboratory.',
+      line: 'ECPR is a system, not a device: selection, time to flow and volume decide. A pooled analysis of ARREST and the Prague trial favoured the invasive approach in organised, experienced centres.' },
+    { id: 'levoecmo', name: 'LEVOECMO', year: 2026, n: 205, tag: 'VA', cite: 'Combes A, et al. JAMA 2026;335:60–9', url: 'https://jamanetwork.com/journals/jama/fullarticle/2842189',
+      tested: 'Early levosimendan to speed weaning from VA ECMO',
+      found: 'Weaned by day 30: 68.3% against 68.3%; more ventricular arrhythmia',
+      pop: 'Adults with severe but potentially reversible cardiogenic shock on VA ECMO for less than 48 hours, in 11 French intensive care units, 2021 to 2024: after cardiotomy 39%, myocardial infarction 27%, myocarditis 14%.',
+      arms: ['Levosimendan 0.15 µg/kg/min, raised to 0.20 after 2 hours, for 24 hours', 'Placebo, double-blind'],
+      incl: ['Acute cardiogenic shock refractory to conventional treatment', 'VA ECMO started within the preceding 48 hours'],
+      excl: ['See the paper'],
+      primary: 'Time to successful weaning within 30 days: weaned in 68.3% of each group. No difference in the length of stay or in 60-day mortality.',
+      caveat: 'More ventricular arrhythmia with levosimendan.',
+      line: 'No routine levosimendan to help the heart off VA ECMO.' },
+    { id: 'rate', name: 'RATE', year: 2026, n: 330, tag: 'VV and VA', cite: 'van Minnen O, et al. Lancet 2026 (online 7 July)', url: 'https://clinicaltrials.gov/study/NCT04536272',
+      tested: 'Standard heparin against lower-dose heparin and against therapeutic low-molecular-weight heparin on ECMO',
+      found: 'Severe bleeding, severe thromboembolism or death at 6 months: 81%, 72% and 75%; both alternatives non-inferior',
+      pop: 'Adults on VV or VA ECMO in seven Dutch intensive care units, 2020 to 2024, with no separate vital indication for full anticoagulation.',
+      arms: ['Unfractionated heparin to an aPTT of 2.0 to 2.5 times baseline (110)', 'Unfractionated heparin to an aPTT of 1.5 to 2.0 times baseline (110)', 'Therapeutic subcutaneous low-molecular-weight heparin, by weight and kidney function (110)'],
+      incl: ['Age 18 or older, supported with VV or VA ECMO in the intensive care unit'],
+      excl: ['A compelling reason for full anticoagulation: a mechanical mitral valve, proven pulmonary embolism, intracardiac thrombus', 'Heparin-induced thrombocytopenia', 'ECMO for a procedure only'],
+      primary: 'Composite of severe bleeding or severe thromboembolism on ECMO, or death at 6 months: 87 of 107 (81%), 78 of 108 (72%; difference −9.1 points, 95% CI −20.3 to 2.1) and 79 of 105 (75%).',
+      caveat: 'Open label. Severe bleeding 65%, 58% and 59%; severe thromboembolism 10% and 9% in the two alternative groups, with no excess.',
+      line: 'A lower heparin target, or low-molecular-weight heparin, is defensible. It is not a licence for no anticoagulation.' }
+  ];
+  E.TRIALS = TRIALS;
+  E.trial = (id) => TRIALS.filter(t => t.id === id)[0] || null;
+  /* the page: the table gives way to the list with its cards */
+  (function () {
+    const b = T.ecmo_intro.blocks, i = b.findIndex(x => x.h === 'Where the evidence stands');
+    if (i >= 0) b.splice(i, 1, { h: 'Where the evidence stands', p: 'Nine trials carry most of the argument. Each name opens the paper. Point at a row, or tap it, for who was studied, the arms, the entry and exclusion criteria, the result and the bottom line.' }, { widget: 'ecmotrials' });
+    const s = T.ecmo_intro.blocks.filter(x => x.src)[0];
+    if (s) ['Schmidt M, et al. PRONECMO. JAMA 2023;330:2343–53.', 'McNamee JJ, et al. REST. JAMA 2021;326:1013–23.', 'Yannopoulos D, et al. ARREST. Lancet 2020;396:1807–16.', 'Suverein MM, et al. INCEPTION. N Engl J Med 2023;388:299–309.', 'Combes A, et al. LEVOECMO. JAMA 2026;335:60–9.', 'van Minnen O, et al. RATE. Lancet 2026.'].forEach(x => s.src.push(x));
+    /* the liberation page named the wrong first author for LEVOECMO */
+    const w = T.ecmo_wean.blocks.filter(x => x.src)[0];
+    if (w) w.src = w.src.map(x => (/LEVOECMO/.test(x) ? 'Combes A, et al. Levosimendan to facilitate weaning from ECMO in severe cardiogenic shock (LEVOECMO). JAMA 2026;335:60–9.' : x));
+  })();
+
+  /* ================================================================== the bedside check: three gases, the base excess, the oxygen uptake, weaning ================================================================== */
+  /* the gases are entered as a grid: one row per value, one column per sample. The ids of the first version are kept. */
+  const GAS_COLS = [['pre', 'Pre-membrane'], ['post', 'Post-membrane'], ['art', 'Patient (arterial)']];
+  const GAS_ROWS = [['ph', 'pH', ''], ['pco2', 'PCO2', 'mm Hg'], ['po2', 'PO2', 'mm Hg'], ['so2', 'SO2', '%'], ['hco3', 'HCO3', 'mmol/L'], ['be', 'Base excess', 'mmol/L']];
+  const GAS_ID = { pre: { ph: 'phpre', pco2: 'pcpre', po2: 'popre', so2: 'spre', be: 'bepre' }, post: { ph: 'phpost', pco2: 'pcpost', po2: 'popost', so2: 'sopost', be: 'bepost' }, art: { ph: 'ph', pco2: 'paco2', po2: 'pao2', so2: 'sao2', hco3: 'hco3', be: 'be' } };
+  [ { g: 'gas', id: 'phpre', l: 'Pre-membrane pH', u: '', lo: 6.5, hi: 8 }, { g: 'gas', id: 'popre', l: 'Pre-membrane PO2', u: 'mm Hg', lo: 10, hi: 300 }, { g: 'gas', id: 'bepre', l: 'Pre-membrane base excess', u: 'mmol/L', lo: -30, hi: 30, be: true },
+    { g: 'gas', id: 'phpost', l: 'Post-membrane pH', u: '', lo: 6.5, hi: 8 }, { g: 'gas', id: 'sopost', l: 'Post-membrane SO2', u: '%', lo: 20, hi: 100, pct: true }, { g: 'gas', id: 'bepost', l: 'Post-membrane base excess', u: 'mmol/L', lo: -30, hi: 30, be: true },
+    { g: 'gas', id: 'hco3', l: 'Bicarbonate', u: 'mmol/L', lo: 2, hi: 60 }, { g: 'gas', id: 'be', l: 'Base excess', u: 'mmol/L', lo: -30, hi: 30, be: true },
+    { g: 'wean', id: 'vfio2', l: 'Ventilator FiO2', u: '%', lo: 21, hi: 100, pct: true, only: 'vv' }, { g: 'wean', id: 'peep', l: 'PEEP', u: 'cm H2O', lo: 0, hi: 30, only: 'vv' },
+    { g: 'wean', id: 'pplat', l: 'Plateau pressure', u: 'cm H2O', lo: 5, hi: 60, only: 'vv' }, { g: 'wean', id: 'vt', l: 'Tidal volume', u: 'mL/kg', lo: 1, hi: 15, only: 'vv' }, { g: 'wean', id: 'rr', l: 'Respiratory rate', u: '/min', lo: 4, hi: 60, only: 'vv' },
+    { g: 'wean', id: 'ne', l: 'Norepinephrine', u: 'µg/kg/min', lo: 0, hi: 3, only: 'va' }, { g: 'wean', id: 'ef', l: 'LVEF', u: '%', lo: 5, hi: 80, only: 'va' }, { g: 'wean', id: 'vti', l: 'LVOT VTI', u: 'cm', lo: 2, hi: 40, only: 'va' },
+    { g: 'wean', id: 'tdsa', l: 'Lateral mitral S′', u: 'cm/s', lo: 1, hi: 25, only: 'va' }, { g: 'wean', id: 'cvp', l: 'CVP', u: 'mm Hg', lo: 0, hi: 40, only: 'va' } ].forEach(f => E.CHECK_FIELDS.push(f));
+  E.CHECK_GROUPS.push(['wean', 'For weaning']);
+  Object.assign(E.CHECK_EX.vv, { phpre: '7.27', popre: '44', bepre: '-2', phpost: '7.44', sopost: '100', bepost: '-2', hco3: '26', be: '-2', vfio2: '50', peep: '12', pplat: '24', vt: '4', rr: '14' });
+  Object.assign(E.CHECK_EX.va, { phpre: '7.34', popre: '38', bepre: '-1', phpost: '7.41', sopost: '99', bepost: '-1', hco3: '24', be: '-1', ne: '0.08', ef: '25', vti: '9', tdsa: '5', cvp: '11' });
+  /* what a full read needs, by mode: shown as "still needed" until it is typed */
+  const NEED = [['flow', 'blood flow'], ['sweep', 'sweep'], ['fdo2', 'FdO2'], ['hb', 'haemoglobin'], ['spre', 'pre-membrane SO2'], ['pcpre', 'pre-membrane PCO2'], ['popost', 'post-membrane PO2'], ['pcpost', 'post-membrane PCO2'],
+    ['ph', 'arterial pH'], ['paco2', 'PaCO2'], ['pao2', 'PaO2'], ['sao2', 'SaO2'], ['be', 'base excess']];
+  function parse3(inp) {
+    inp = inp || {}; const vv = inp.mode !== 'va', v = {};
+    E.CHECK_FIELDS.forEach(f => { const raw = inp[f.id]; v[f.id] = null;
+      if (raw === undefined || raw === null || String(raw).trim() === '') return; if (f.only && f.only !== (vv ? 'vv' : 'va')) return;
+      let x = parseFloat(String(raw).replace(',', '.').replace('−', '-')); if (!isFinite(x)) return;
+      if (f.pct && x > 0 && x <= 1) x = x * 100; if (f.id === 'pven' && inp.pvenAbs) x = -Math.abs(x);
+      if (f.be && inp.beAsDeficit) x = -x;                                  // typed as a base deficit: a deficit of 6 is an excess of −6
+      if (x < f.lo || x > f.hi) return; v[f.id] = x; });
+    return v;
+  }
+  /* standard base excess from the pH and the bicarbonate (Van Slyke, as the analysers print it) */
+  const sbe = (ph, hco3) => 0.9287 * (hco3 - 24.4 + 14.83 * (ph - 7.4));
+  const hco3Of = (ph, pco2) => 0.03 * pco2 * Math.pow(10, ph - 6.1);
+
+  const lowFirst = (t) => (/^[A-Z][a-z]+[\s:,]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  function weanRead(v, vv, r) {
+    const has = (k) => v[k] !== null && v[k] !== undefined, items = [], next = [], opt = [], need = [];
+    const it = (ok, t, d) => items.push({ ok: ok, t: t, d: d || '' });
+    const fid = (id) => r.findings.filter(f => f.id === id)[0];
+    const fd = has('fdo2') ? v.fdo2 / 100 : null, lactUp = has('lact') && has('lact0') && v.lact > v.lact0 + 0.3;
+    let stage = 'need', big = '', cls = 'need';
+    if (vv) {
+      const oxy = has('sao2') ? v.sao2 >= 88 : (has('pao2') ? v.pao2 >= 55 : null), ph = has('ph') ? v.ph >= 7.3 : null;
+      it(oxy, 'Oxygenation holds on the present support', has('sao2') ? 'SaO2 ' + r0(v.sao2) + '%' : (has('pao2') ? 'PaO2 ' + r0(v.pao2) : 'enter the arterial gas'));
+      it(ph, 'pH 7.30 or more', has('ph') ? 'pH ' + v.ph.toFixed(2) : 'enter the arterial pH');
+      it(has('vfio2') ? v.vfio2 <= 60 : null, 'Ventilator FiO2 0.6 or less', has('vfio2') ? 'FiO2 ' + (v.vfio2 / 100).toFixed(2) : '');
+      it(has('peep') ? v.peep <= 10 : null, 'PEEP 10 cm H2O or less', has('peep') ? 'PEEP ' + r0(v.peep) : '');
+      it(has('pplat') ? v.pplat <= 28 : null, 'Plateau pressure 28 or less', has('pplat') ? 'plateau ' + r0(v.pplat) : '');
+      it(has('vt') ? v.vt <= 6 : null, 'Tidal volume 6 mL/kg or less', has('vt') ? r1(v.vt) + ' mL/kg' : '');
+      it(has('rr') ? v.rr <= 28 : null, 'Respiratory rate 28 or less', has('rr') ? r0(v.rr) + '/min' : '');
+      const vent = ['vfio2', 'peep', 'pplat', 'vt', 'rr'], ventKnown = vent.filter(has).length, ventBad = items.slice(2).filter(x => x.ok === false).length;
+      const sev2 = (id) => { const f = fid(id); return f && f.sev === 2 ? f : null; }, circuit = fid('membrane') || fid('noflow') || sev2('drain') || sev2('dp');
+      if (!has('sweep') && fd === null) { stage = 'need'; big = 'Enter the sweep and the FdO2 to place this patient on the wean'; }
+      else if (circuit) { stage = 'fix'; cls = 'hold'; big = 'Fix the circuit before weaning'; next.push('A wean judged on a failing circuit tests the circuit, not the lung: ' + lowFirst(circuit.t) + '.'); }
+      else if (oxy === false || ph === false) { stage = 'hold'; cls = 'hold'; big = 'Not yet: the patient is not holding on the present support';
+        next.push(oxy === false ? 'Hypoxaemic on the circuit: work through the oxygenation finding above (membrane, recirculation, flow against cardiac output, demand, haemoglobin) before taking any gas away.' : 'Acidaemic on the circuit: correct the pH (sweep for the respiratory part, the cause for the metabolic part) before weaning.'); }
+      else if (has('sweep') && v.sweep === 0) { stage = 'off'; const pass = (has('pao2') ? v.pao2 >= 70 : null);
+        if (pass === false || ventBad) { cls = 'hold'; big = 'Sweep is off and the trial is failing'; next.push('Sweep back on. Find why (fluid, secretions, effort, infection) and try again in a day.'); }
+        else { cls = 'go'; big = 'Sweep is off: this is the trial'; next.push('Hold for 2 to 3 hours or longer, with a gas at 1 to 2 hours. The ventilator stays at settings you would accept after decannulation; it is not escalated to pass.');
+          next.push('Pass: PaO2 70 or more on FiO2 0.6 or less, pH 7.30 or more, respiratory rate and plateau 28 or less, no distress, haemodynamics unchanged. Then heparin off for an hour and decannulate.'); } }
+      else if (fd !== null && fd > 0.3) { stage = 'fdo2'; cls = 'step'; big = 'Wean the FdO2 first';
+        const hold = has('sao2') && v.sao2 < 92 && !(has('pao2') && v.pao2 >= 70);
+        next.push(hold ? 'SaO2 ' + r0(v.sao2) + '% leaves no room yet: hold the FdO2 at ' + fd.toFixed(2) + ' and look for what would raise the saturation (haemoglobin, recirculation, demand, the native lung).'
+          : 'FdO2 from ' + fd.toFixed(2) + ' towards 0.21 in steps of about 0.2, keeping SpO2 above 92% (PaO2 70 or more), with a gas after each step.');
+        next.push('The sweep comes next, once the FdO2 is near 0.21 to 0.3.'); }
+      else if (has('sweep') && v.sweep >= 2) { stage = 'sweep'; cls = 'step'; big = 'Wean the sweep';
+        const to = Math.max(1, v.sweep - 1);
+        next.push('Sweep from ' + r1(v.sweep) + ' down by 0.5 to 1 L/min at a time towards 1 L/min, with a gas at each step. Hold if the pH falls below 7.30 or the work of breathing climbs.');
+        if (has('paco2')) next.push('At a sweep of ' + r1(to) + ' the PaCO2 would be at most about ' + r0(v.paco2 * v.sweep / to) + ' mm Hg, and less as the native lung takes its share: that gap is what the step measures.'); }
+      else if (has('sweep')) { stage = 'trial';
+        if (ventKnown === vent.length && !ventBad) { cls = 'go'; big = 'Ready for a sweep-off trial'; next.push('Sweep to zero with the gas line capped; the blood keeps circulating. Gas at 1 to 2 hours; watch for 2 to 3 hours or longer.'); }
+        else if (ventBad) { cls = 'step'; big = 'Close: the ventilator is not yet at settings to decannulate on'; next.push('Tolerating a sweep below 2 L/min is the gate. Bring the ventilator to FiO2 0.6 or less, PEEP 10 or less, plateau 28 or less and 6 mL/kg or less first, then try the sweep off.'); }
+        else { cls = 'need'; big = 'Tolerating a sweep below 2: enter the ventilator settings to judge a sweep-off trial'; } }
+      else { stage = 'need'; big = 'Enter the sweep to place this patient on the wean'; }
+      if (stage !== 'need') next.push('Blood flow stays where it is (above 2 to 3 L/min) throughout: on VV the wean is the gas, never the flow.');
+      if (has('hb') && v.hb < 7) opt.push('Haemoglobin ' + r1(v.hb) + ' g/dL: oxygen content is the cheapest delivery to add before a trial.');
+      if (fid('recirc') || (has('spre') && v.spre >= 75 && has('sao2') && v.sao2 < 90)) opt.push('Recirculation: a bright drainage line with a low arterial saturation is a cannula problem. Fix it before judging the lung.');
+      if (lactUp) opt.push('Lactate is rising (' + r1(v.lact0) + ' → ' + r1(v.lact) + '): find the cause before taking support away.');
+      if (has('be') && v.be <= -5) opt.push('Base deficit ' + r1(-v.be) + ': a metabolic acidosis raises the drive and the CO2 the lung must clear once the sweep is off. Treat it first.');
+      if (has('be') && v.be >= 5) opt.push('Base excess ' + sgn(r1(v.be)) + ': the bicarbonate is retained, so the patient’s own PaCO2 is above 40. Wean the sweep to the pH.');
+      if (has('peep') && v.peep > 10) opt.push('PEEP ' + r0(v.peep) + ': a negative fluid balance and a recruited, drier lung are what bring it down.');
+      opt.push('What makes a sweep-off trial pass: a negative fluid balance, cleared secretions, a settled patient (low demand and drive), and a treated infection.');
+      [['sweep', 'sweep'], ['fdo2', 'FdO2'], ['sao2', 'SaO2'], ['ph', 'arterial pH'], ['paco2', 'PaCO2'], ['vfio2', 'ventilator FiO2'], ['peep', 'PEEP'], ['pplat', 'plateau pressure'], ['vt', 'tidal volume'], ['rr', 'respiratory rate']].forEach(x => { if (!has(x[0])) need.push(x[1]); });
+    } else {
+      const low = has('flow') && v.flow <= 1.5;
+      it(has('ne') ? v.ne <= 0.1 : null, 'Norepinephrine 0.1 µg/kg/min or less, no high-dose inotrope', has('ne') ? r1(v.ne * 100) / 100 + ' µg/kg/min' : '');
+      it(has('lact') ? (v.lact < 2 && !lactUp) : null, 'Lactate normal and not rising', has('lact') ? r1(v.lact) + ' mmol/L' + (has('lact0') ? ' (was ' + r1(v.lact0) + ')' : '') : '');
+      it(has('pp') ? v.pp >= 20 : null, 'Pulsatile trace: pulse pressure above 20', has('pp') ? 'pulse pressure ' + r0(v.pp) : '');
+      it(has('map') ? v.map >= 65 : null, 'MAP 65 or more without new pressor', has('map') ? 'MAP ' + r0(v.map) : '');
+      it(has('ef') ? v.ef >= 20 : null, 'LVEF 20 to 25% or more, and rising', has('ef') ? 'LVEF ' + r0(v.ef) + '%' : '');
+      it(has('sao2') ? v.sao2 >= 92 : null, 'The lungs can oxygenate: right-arm SaO2 92% or more', has('sao2') ? 'SaO2 ' + r0(v.sao2) + '%' : '');
+      const ready = items.slice(), rBad = ready.filter(x => x.ok === false), rUnknown = ready.filter(x => x.ok === null);
+      if (low) {
+        it(has('vti') ? v.vti >= 10 : null, 'LVOT VTI 10 cm or more (12 per ELSO)', has('vti') ? r1(v.vti) + ' cm' : '');
+        it(has('tdsa') ? v.tdsa >= 6 : null, 'Lateral mitral annular S′ 6 cm/s or more', has('tdsa') ? r1(v.tdsa) + ' cm/s' : '');
+        it(has('cvp') ? v.cvp <= 10 : null, 'CVP 10 or less, no LV dilation', has('cvp') ? 'CVP ' + r0(v.cvp) : '');
+        it(has('spre') ? v.spre > 65 : null, 'SvO2 above 65%', has('spre') ? r0(v.spre) + '%' : '');
+      }
+      const bad = items.filter(x => x.ok === false), unknown = items.filter(x => x.ok === null);
+      if (!has('flow')) { stage = 'need'; big = 'Enter the flow to place this patient on the wean'; }
+      else if (has('pp') && v.pp < 10 && !low) { stage = 'hold'; cls = 'hold'; big = 'Not yet: the ventricle is not ejecting'; next.push('A pulse pressure of ' + r0(v.pp) + ' means the aortic valve barely opens. Unload and treat the distension first; a heart that cannot open its valve against the circuit will not carry the circulation.'); }
+      else if (!low) { stage = 'ready';
+        if (rBad.length) { cls = 'hold'; big = 'Not yet ready for a flow-down trial'; next.push('Not met: ' + rBad.map(x => lowFirst(x.t)).join('; ') + '.'); next.push('Most hearts are tried between day 3 and day 7, once the cause is treated or recovering.'); }
+        else if (rUnknown.length > 2) { cls = 'need'; big = 'Enter the pressor dose, the lactate, the pulse pressure and the echo to judge readiness'; }
+        else { cls = 'go'; big = 'Ready for a flow-down trial';
+          next.push('Heparin bolus (or an ACT above 200) first: low flow is when the circuit clots.');
+          next.push('Flow down from ' + r1(v.flow) + ' in 0.5 L/min steps every 5 to 10 minutes to 1 to 1.5 L/min, with echo and haemodynamics at each step. Hold 30 to 60 minutes at the minimum; never lower for long.');
+          next.push('The sweep stays on: with the gas off, the circuit returns venous blood straight into the artery.'); } }
+      else { stage = 'trial';
+        if (bad.length) { cls = 'hold'; big = 'At minimal flow, and not passing'; next.push('Not met: ' + bad.map(x => lowFirst(x.t)).join('; ') + '.'); next.push('Back to the last flow that was tolerated. Look for the cause (volume, ischaemia, rhythm, a valve). Without recovery by 5 to 7 days, the next device or the limit of the trial is the conversation.'); }
+        else if (unknown.length > 2) { cls = 'need'; big = 'At minimal flow: enter the echo (VTI, S′, LVEF) and the CVP to read the trial'; }
+        else { cls = 'go'; big = 'Passing at minimal flow'; next.push('Decannulate promptly after a pass: a circuit at 1 L/min is a clot waiting to form.'); next.push('Watch the leg and the groin afterwards.'); } }
+      if (has('ne') && v.ne > 0.1) opt.push('Norepinephrine ' + r1(v.ne * 100) / 100 + ' µg/kg/min: bring the pressors down before the trial. Adding pressor to pass it is a fail.');
+      if (has('cvp') && v.cvp > 12) opt.push('CVP ' + r0(v.cvp) + ': offload volume. A full right heart fails a flow-down trial, and the flow you take away returns to it.');
+      if (lactUp) opt.push('Lactate is rising (' + r1(v.lact0) + ' → ' + r1(v.lact) + '): the present support is not enough; this is not the day.');
+      if (has('popost') && v.popost > 300) opt.push('Post-membrane PO2 ' + r0(v.popost) + ': blend the FdO2 down. Hyperoxic blood goes straight into the aorta on VA.');
+      if (has('sao2') && v.sao2 < 92) opt.push('If the heart recovers and the lungs do not, the answer is conversion to VV, not a forced decannulation.');
+      if (has('be') && v.be <= -5) opt.push('Base deficit ' + r1(-v.be) + ': an unexplained metabolic acidosis is a perfusion question (flow, limb, gut) before it is a weaning question.');
+      opt.push('What makes a flow-down trial pass: a treated cause, a dry patient, a stable rhythm, and an echo that improves as the flow falls.');
+      [['flow', 'flow'], ['ne', 'norepinephrine dose'], ['lact', 'lactate'], ['pp', 'pulse pressure'], ['map', 'MAP'], ['ef', 'LVEF'], ['vti', 'LVOT VTI'], ['tdsa', 'lateral S′'], ['cvp', 'CVP']].forEach(x => { if (!has(x[0])) need.push(x[1]); });
+    }
+    return { mode: vv ? 'vv' : 'va', stage: stage, cls: cls, big: big, items: items, next: next, opt: opt, need: need };
+  }
+
+  /* the numbers in the order they are said on rounds */
+  function sayLines(v, vv, r, x) {
+    const has = (k) => v[k] !== null && v[k] !== undefined, L = [], P = (a) => a.filter(Boolean).join(', ');
+    const fm = (n) => (n < 0 ? '−' + Math.abs(r0(n)) : String(r0(n)));
+    if (has('flow') || has('rpm')) L.push(['Flow', P([has('flow') ? r1(v.flow) + ' L/min' : '', has('rpm') ? 'at ' + r0(v.rpm).toLocaleString('en-US') + ' rpm' : '', has('flow') && has('wt') ? r0(v.flow * 1000 / v.wt) + ' mL/kg/min' : ''])]);
+    if (has('pven') || has('pint') || has('part')) L.push(['Pressures', P([has('pven') ? 'drainage ' + fm(v.pven) : '', has('pint') ? 'pre-membrane ' + fm(v.pint) : '', has('part') ? 'post-membrane ' + fm(v.part) : '', x.dP !== null ? 'ΔP ' + fm(x.dP) : ''])]);
+    if (has('sweep') || has('fdo2')) L.push(['Gas', P([has('sweep') ? 'sweep ' + r1(v.sweep) + ' L/min' : '', has('fdo2') ? 'FdO2 ' + (v.fdo2 / 100).toFixed(2) : ''])]);
+    const g = (c) => { const m = GAS_ID[c]; return P([has(m.ph) ? 'pH ' + v[m.ph].toFixed(2) : '', has(m.pco2) ? 'PCO2 ' + r0(v[m.pco2]) : '', has(m.po2) ? 'PO2 ' + r0(v[m.po2]) : '', has(m.so2) ? 'SO2 ' + r0(v[m.so2]) + '%' : '', m.hco3 && has(m.hco3) ? 'HCO3 ' + r0(v[m.hco3]) : '', has(m.be) ? 'base excess ' + sgn(r1(v[m.be])) : '']); };
+    if (g('post')) L.push(['Post-membrane', g('post')]);
+    if (g('pre')) L.push(['Pre-membrane', g('pre')]);
+    if (g('art')) L.push([vv ? 'Patient' : 'Patient, right arm', g('art')]);
+    if (x.vo2m !== null) L.push(['Oxygen', 'V′O2 across the membrane ' + r0(Math.max(0, x.vo2m)) + ' mL/min' + (has('wt') ? ' (' + r1(Math.max(0, x.vo2m) / v.wt) + ' mL/kg/min)' : '')]);
+    if (has('hb') || has('lact')) L.push(['Blood', P([has('hb') ? 'haemoglobin ' + r1(v.hb) : '', has('lact') ? 'lactate ' + r1(v.lact) + (has('lact0') ? ' (was ' + r1(v.lact0) + ')' : '') : '', has('map') ? 'MAP ' + r0(v.map) : ''])]);
+    if (r.findings.length) L.push(['Concern', r.findings.slice(0, 2).map(f => f.t).join('; ')]);
+    else if (L.length) L.push(['Concern', 'none in what was entered']);
+    return L;
+  }
+
+  function bedside3(inp) {
+    const r = E.bedside(inp), v = parse3(inp), vv = r.mode === 'vv', has = (k) => v[k] !== null && v[k] !== undefined;
+    const D = r.derived, add = (sev, id, t, why, check, act, read) => r.findings.push({ sev: sev, id: id, t: t, why: why, check: check || [], act: act || [], read: read || null });
+    const dP = has('dp') ? v.dp : (has('pint') && has('part') ? v.pint - v.part : null);
+    /* the oxygen uptake across the membrane, from the measured saturations where they were typed */
+    const sPre = has('spre') ? v.spre / 100 : (has('popre') ? satOf(v.popre) : null), pPre = has('popre') ? v.popre : (sPre !== null ? po2Of(sPre) : null);
+    const sPost = has('sopost') ? v.sopost / 100 : (has('popost') ? satOf(v.popost) : null), pPost = has('popost') ? v.popost : (sPost !== null ? Math.min(150, po2Of(sPost)) : null);
+    let vo2m = null;
+    if (has('flow') && v.flow > 0 && has('hb') && sPre !== null && sPost !== null) {
+      vo2m = v.flow * 10 * (1.34 * v.hb * (sPost - sPre) + 0.003 * (pPost - pPre));
+      const i = D.findIndex(d => d.id === 'xfer'), row = { id: 'xfer', l: 'V′O2 across the membrane', v: String(r0(Math.max(0, vo2m))), u: 'mL/min', note: 'flow × (post − pre oxygen content) × 10' + (has('wt') ? '; ' + r1(Math.max(0, vo2m) / v.wt) + ' mL/kg/min' : ''), cls: '' };
+      if (i >= 0) D[i] = row; else D.push(row);
+    }
+    /* the body's uptake by Fick, where the cardiac output is known and the drainage blood is truly venous */
+    if (vv && has('co') && has('hb') && has('sao2') && has('spre') && v.spre < 75 && v.sao2 > v.spre) {
+      const body = v.co * 10 * 1.34 * v.hb * (v.sao2 - v.spre) / 100;
+      D.push({ id: 'vo2body', l: 'V′O2 of the body (Fick)', v: String(r0(body)), u: 'mL/min', note: 'cardiac output × (arterial − venous content) × 10' + (vo2m !== null && body > 0 ? '; the membrane supplies ' + r0(Math.min(100, Math.max(0, vo2m) / body * 100)) + '% of it' : ''), cls: '' });
+    }
+    /* the base excess: typed, or worked out from the pH with the bicarbonate or the PCO2 */
+    let be = has('be') ? v.be : null, beFrom = 'typed';
+    if (be === null && has('ph') && (has('hco3') || has('paco2'))) { be = sbe(v.ph, has('hco3') ? v.hco3 : hco3Of(v.ph, v.paco2)); beFrom = 'calc';
+      D.push({ id: 'be', l: 'Base excess, worked out', v: sgn(r1(be)), u: 'mmol/L', note: 'from the pH and the ' + (has('hco3') ? 'bicarbonate' : 'PaCO2') + ': the metabolic part of the acid-base state', cls: be <= -5 ? 'warn' : '' }); }
+    if (be !== null && be <= -5) add(be <= -10 ? 2 : 1, 'bd', 'Base deficit ' + r1(-be) + ': a metabolic acidosis' + (has('ph') && v.ph >= 7.35 ? ' behind a normal pH' : ''),
+      'Base excess ' + sgn(r1(be)) + ' mmol/L' + (has('ph') ? ', pH ' + v.ph.toFixed(2) : '') + (has('paco2') ? ', PaCO2 ' + r0(v.paco2) : '') + '. The sweep sets the PaCO2, so it can hold the pH normal while acid accumulates; the base excess is the part the sweep cannot change.',
+      ['Lactate and its trend; perfusion: flow, MAP, the limb, the gut', 'Kidney function, chloride load, ketones', vv ? 'Whether the sweep has been turned up to cover it' : 'Whether the flow meets the demand: SvO2, urine output'],
+      ['Treat the cause; do not chase it with the sweep', 'Trend it with the lactate on every gas'], 'ecmo_daily');
+    else if (be !== null && be >= 5 && vv) add(0, 'bex', 'Base excess ' + sgn(r1(be)) + ': retained bicarbonate',
+      'Chronic hypercapnia before ECMO, diuretics or citrate. This patient’s own PaCO2 is above 40.', ['The PaCO2 before the illness, if known'], ['Titrate the sweep to the pH, not to a PaCO2 of 40'], 'ecmo_vv');
+    const bes = [['bepre', 'pre-membrane'], ['bepost', 'post-membrane'], ['be', 'arterial']].filter(k => has(k[0]));
+    if (bes.length >= 2) { const xs = bes.map(k => v[k[0]]), spread = Math.max.apply(null, xs) - Math.min.apply(null, xs);
+      if (spread > 4) add(0, 'bespread', 'The base excess differs between the samples', bes.map(k => k[1] + ' ' + sgn(r1(v[k[0]]))).join(', ') + '. The membrane changes the PCO2, not the base excess: samples drawn together should agree within a few mmol/L.', ['Labels, timing, and an air bubble or a delay in one sample'], [], null); }
+    /* the first check has put its findings in order (severity, then what leads); the new ones join by severity, behind their equals */
+    r.findings.sort((a, b) => b.sev - a.sev);
+    const need = NEED.filter(k => !has(k[0])).map(k => k[1]);
+    const any = r.n > 0;
+    return Object.assign(r, { v: v, need: any ? need : [], wean: any ? weanRead(v, vv, r) : null, say: any ? sayLines(v, vv, r, { dP: dP, vo2m: vo2m }) : [], vo2m: vo2m, be: be, beFrom: beFrom });
+  }
+  function bedsideText3(inp) {
+    const r = bedside3(inp), L = ['ECMO bedside check (' + (r.mode === 'vv' ? 'VV' : 'VA') + ')'];
+    r.say.forEach(x => L.push(x[0] + ': ' + x[1]));
+    if (r.derived.length) L.push('Derived: ' + r.derived.map(d => d.l + ' ' + d.v + (d.u ? ' ' + d.u : '')).join('; '));
+    r.findings.forEach(f => { L.push((f.sev === 2 ? 'ACT ON: ' : (f.sev === 1 ? 'Look at: ' : 'Note: ')) + f.t + '. ' + f.why); if (f.act.length) L.push('  Do: ' + f.act.join('; ')); });
+    if (r.wean && r.wean.big) { L.push('Weaning: ' + r.wean.big + '.'); r.wean.next.forEach(x => L.push('  ' + x)); }
+    L.push('A teaching aid; thresholds vary by unit.');
+    return L.join('\n');
+  }
+  E.GAS_COLS = GAS_COLS; E.GAS_ROWS = GAS_ROWS; E.GAS_ID = GAS_ID; E.bedside3 = bedside3; E.bedsideText3 = bedsideText3; E.weanRead = weanRead; E.sbe = sbe;
+
+  /* the page around the check */
+  (function () {
+    const t = T.ecmo_check, b = t.blocks;
+    t.kicker = 'The console and three gases in; what to look at first, where the wean stands, and how to say it';
+    b[0] = { p: 'Standing at the pump with a console full of numbers and three gases in your hand, the question is which of them matters. Enter the console values and the three gases: before the membrane, after it, and the patient’s. The check works out what the console does not show (ΔP and its quotient, flow per kilogram, the oxygen uptake across the membrane, DO2 : VO2, the base excess if it was not typed, a sweep to aim for), lists what is outside the usual range with the most urgent first, says where the patient stands on the wean, and sets the numbers out in the order they are presented.' };
+    const i = b.findIndex(x => x.h === 'How it reads the numbers'), old = i >= 0 ? b[i].ul : [];
+    const fresh = [
+      { h: 'Presenting the circuit', ol: [
+        'The day of the run, why it was started, the configuration and the cannula sizes.',
+        'Flow and pump speed, and whether the same speed still gives the same flow: a flow that falls at a fixed speed is the earliest sign of a drainage problem or of clot.',
+        'The three pressures and ΔP, each against yesterday’s. The trend at the same flow matters more than the number.',
+        'The gas you give: sweep and FdO2.',
+        'What the membrane does with it: the post-membrane gas (on an FdO2 of 1.0 if the membrane is in question), then the pre-membrane saturation.',
+        'What the patient does with it: the arterial gas with its base excess, the haemoglobin, the lactate and its direction.',
+        'Anticoagulation and the circuit labs: anti-Xa or aPTT, platelets, fibrinogen, plasma free haemoglobin, D-dimer.',
+        'One concern and one plan: what is being watched, and the wean step of the day.'] },
+      { h: 'What does not wait for rounds', ul: [
+        'No flow, or a flow that has fallen at the same speed.',
+        'A drainage pressure past −100 mm Hg, or a chattering line.',
+        'A ΔP above 100 mm Hg, or one that climbs while the post-membrane PO2 falls.',
+        'Air anywhere in the circuit.',
+        'On VA: a new desaturation in the right arm, a pulse pressure under 10, a cold leg.',
+        'Bleeding, dark urine, or a sudden change in the neurological examination.'] },
+      { h: 'Why the base excess is asked for', p: 'On ECMO the sweep sets the PaCO2, so the pH can be held normal while acid accumulates. The base excess (charted in some records as its mirror, the base deficit) is the metabolic part of the acid-base state: the part the sweep cannot change. A deficit that grows beside a rising lactate is a perfusion problem until proved otherwise; a deficit with a normal lactate points at the kidney, the chloride load or ketones. The three samples should agree, because the membrane changes the PCO2 and the pH but not the base excess: a difference of more than a few mmol/L between samples drawn together is a labelling or handling error.' },
+      { h: 'How the check reads the rest', ul: old.slice(0, 4).concat([
+        'The oxygen uptake across the membrane is flow × (post-membrane − pre-membrane oxygen content) × 10, with content = 1.34 × haemoglobin × saturation + 0.003 × PO2. It is what the membrane hands to the blood, not the whole of the patient’s consumption: the native lung adds its share, and where the cardiac output is known the check gives the body’s uptake by Fick beside it.',
+        'The weaning read applies the criteria of the Liberation page to what was typed. On VV: the FdO2 first, then the sweep, then a sweep-off trial at ventilator settings you would accept afterwards. On VA: readiness, then a flow-down trial read on the echo at minimal flow. It names the step and what stands in its way; it does not make the decision.'], old.slice(4)) }];
+    if (i >= 0) b.splice.apply(b, [i, 1].concat(fresh));
+    const g = b.filter(x => x.go)[0]; if (g) g.go = [['ecmo_wean', 'Liberation'], ['ecmo_console', 'The console, value by value'], ['ecmo_labs', 'Labs to trend']];
+    const s = b.filter(x => x.src)[0]; if (s) s.src.push('Aissaoui N, et al. Predictors of successful VA ECMO weaning after assistance for refractory cardiogenic shock. Intensive Care Med 2011;37:1738–45.', 'Siggaard-Andersen O. The Van Slyke equation. Scand J Clin Lab Invest Suppl 1977;146:15–20 (standard base excess).');
+  })();
+
+  /* ================================================================== cannulating: the steps, and the arithmetic of a cannula ================================================================== */
+  /* sizes the lab already uses: what a drainage cannula can give with a filled vein, and the pressure a return cannula costs per litre. Teaching figures,
+     not a maker's chart: the pressure-flow chart of the cannula in the hand is the real answer. */
+  const VESSEL_FR = 3;                                      // French gauge is three times the outer diameter in millimetres
+  function cannula(inp) {
+    inp = inp || {}; const vv = inp.mode !== 'va', num = (x) => { const n = parseFloat(String(x === undefined || x === null ? '' : x).replace(',', '.')); return isFinite(n) ? n : null; };
+    const wt = num(inp.wt), ht = num(inp.ht), ves = num(inp.vessel), drain = +inp.drain || 25, ret = +inp.ret || (vv ? 21 : 17);
+    const okW = wt !== null && wt >= 30 && wt <= 250, okH = ht !== null && ht >= 120 && ht <= 220;
+    const bsa = okW && okH ? Math.sqrt(wt * ht / 3600) : null;
+    const target = vv ? (okW ? [wt * 0.06, wt * 0.08] : null) : (bsa !== null ? [bsa * 2.2, bsa * 2.4] : null);
+    const cap = E.DRAIN[drain] || null, mid = target ? (target[0] + target[1]) / 2 : null;
+    const out = { mode: vv ? 'vv' : 'va', bsa: bsa, target: target, drain: drain, ret: ret, drainOD: drain / VESSEL_FR, retOD: ret / VESSEL_FR, cap: cap, rows: [], notes: [] };
+    if (target) out.rows.push({ id: 'target', l: 'Flow to aim for', v: r1(target[0]) + ' to ' + r1(target[1]), u: 'L/min', note: vv ? '60 to 80 mL/kg/min' : '2.2 to 2.4 L/min per m² (body surface ' + r1(bsa * 10) / 10 + ' m²)' });
+    out.rows.push({ id: 'drainod', l: 'Drainage cannula, ' + drain + ' Fr', v: r1(out.drainOD), u: 'mm across', note: 'French size ÷ 3; the vein must be wider than this' });
+    out.rows.push({ id: 'retod', l: (vv ? 'Return' : 'Arterial') + ' cannula, ' + ret + ' Fr', v: r1(out.retOD), u: 'mm across', note: vv ? 'the vein must be wider than this' : 'the artery must be wider than this, with room for blood to pass' });
+    if (cap) out.rows.push({ id: 'cap', l: 'Most this drainage gives', v: 'about ' + r1(cap), u: 'L/min', note: 'with a filled vein and a well-placed tip', cls: mid !== null && cap < target[0] ? 'bad' : (mid !== null && cap < target[1] ? 'warn' : '') });
+    const sizes = Object.keys(E.DRAIN).map(Number), i = sizes.indexOf(drain);
+    if (i > 0) out.rows.push({ id: 'pois', l: 'Against a ' + sizes[i - 1] + ' Fr', v: '×' + r1(Math.pow(drain / sizes[i - 1], 4)), u: 'the flow for the same suction', note: 'Poiseuille: the fourth power of the radius, for the same length' });
+    if (ves !== null && ves >= 3 && ves <= 30) { const maxFr = Math.floor(ves * VESSEL_FR); out.maxFr = maxFr;
+      out.rows.push({ id: 'vessel', l: 'A ' + r1(ves) + ' mm vessel takes', v: 'up to ' + maxFr, u: 'Fr', note: 'three times the diameter measured by ultrasound is the ceiling', cls: '' }); }
+    /* what to say about this choice */
+    if (mid !== null && cap && cap < target[0]) out.notes.push('This drainage cannula is short of the target: a larger one, or a second drainage cannula, is the answer. More pump speed gives suction, not flow.');
+    else if (mid !== null && cap && cap < target[1]) out.notes.push('This drainage cannula reaches the lower end of the target only when the vein is full and the tip well placed.');
+    if (!vv) out.notes.push(ret <= 17 ? 'A 15 to 17 Fr arterial cannula gives more than 4 L/min in most adults.' : 'A 19 to 21 Fr arterial cannula is for a large patient or for septic vasoplegia, where more than 5 L/min is wanted.');
+    if (vv) out.notes.push('The return cannula sets the post-membrane pressure: if it runs above 250 to 300 mm Hg at the flow you need, the cannula is a size too small.');
+    if (!vv && ret >= 19) out.notes.push('A 19 Fr or larger arterial cannula fills most femoral arteries: the leg depends entirely on the distal perfusion catheter.');
+    if (!vv) out.notes.push('Any femoral arterial cannula gets a distal perfusion catheter, placed at cannulation and checked for flow.');
+    if (vv && drain >= 29) out.notes.push('A 29 to 31 Fr cannula is a dual-lumen jugular size: flows are limited to about 4 to 5 L/min by its lumens, and it is placed with fluoroscopy or echo.');
+    if (out.maxFr !== undefined) { if (drain > out.maxFr && ret > out.maxFr) out.notes.push('Neither cannula fits a vessel of this size.'); else if (drain > out.maxFr) out.notes.push('The drainage cannula is too large for a vessel of this size.'); else if (ret > out.maxFr) out.notes.push('The ' + (vv ? 'return' : 'arterial') + ' cannula is too large for a vessel of this size.'); }
+    return out;
+  }
+  E.cannula = cannula;
+  T.ecmo_cannulate = { title: 'Cannulating, step by step', kicker: 'Percutaneous femoral and jugular cannulation: what is done, in what order, and why', blocks: [
+    { p: 'Cannulation is the most dangerous hour of the run: a wire or a dilator in the wrong place cannot be taken back. The sequence below is the percutaneous approach that the ELSO guidance and the intensivist position paper describe: ultrasound for every puncture, imaging for every wire, and a cannula sized to the vessel that was measured. It is a map for the trainee who assists and learns; the cannulation itself belongs to those trained and credentialed for it, by your unit’s protocol.' },
+    { widget: 'ecmocannula' },
+    { secctl: true },
+    { sec: 'c1', title: 'Decide, brief, prepare', sub: 'Before anyone scrubs', blocks: [{ ul: [
+      'Agree the configuration and the reason out loud: lungs only (venous return) or heart as well (arterial return).',
+      'Echo first on the way to VA: moderate to severe aortic regurgitation rules it out (the circuit would fill the ventricle through the valve). Look at both ventricles and for an effusion.',
+      'Roles: one cannulator, one assistant, the ECMO specialist or perfusionist with a primed circuit, a nurse for drugs, one person for the airway and the echo probe, one for the clock.',
+      'On the table: micropuncture kit, a long stiff wire for each cannula, serial dilators, two sizes of each cannula, clamps, saline for a wet connection, sutures. Blood available.',
+      'Lines: on VA the arterial line goes in the right radial, where the blood of the native heart is sampled.'] }, { go: [['ecmo_select', 'Who is offered ECMO'], ['ecmo_cannulation', 'The configurations']] }] },
+    { sec: 'c2', title: 'Scan the vessels and choose the size', sub: 'Ultrasound, both groins and the neck', blocks: [{ ul: [
+      'Patency, depth, diameter, calcification, and where the femoral artery divides. A vein with thrombus or an artery with heavy plaque changes the plan.',
+      'The diameter picks the cannula: French size is three times the outer diameter in millimetres, so three times the vessel’s diameter is the ceiling. An 8 mm vein takes at most 24 Fr; a 6 mm artery at most 18 Fr.',
+      'Drainage: the largest that fits. It is the bottleneck of every circuit, and flow goes with the fourth power of the radius.',
+      'Arterial: the smallest that gives the flow, because the cannula shares the artery with the blood to the leg.'] }] },
+    { sec: 'c3', title: 'Position, prepare, drape', sub: 'As for surgery', blocks: [{ ul: [
+      'Full barrier precautions and a wide preparation that leaves both groins and the neck in the field: the second site is ready when the first fails.',
+      'Head down for the jugular if the patient tolerates it: an open vein above the heart entrains air.',
+      'Ultrasound probe in a sterile cover; echo or fluoroscopy in place before the first puncture.'] }] },
+    { sec: 'c4', title: 'Puncture under ultrasound, and prove the wire', sub: 'One wall, one pass, the right vessel', blocks: [{ ul: [
+      'Real-time ultrasound for every puncture: the common femoral vessel over the femoral head, below the inguinal ligament and above the division of the artery. The needle tip is followed into the lumen.',
+      'Before any dilator: see the wire in the vessel. Venous wire in the IVC and right atrium on a subcostal view; arterial wire in the descending aorta. A wire not proved is a wire in the wrong place.',
+      'For a jugular return or a dual-lumen cannula the wire is followed into the IVC, not left curled in the atrium or across the tricuspid valve.'] }] },
+    { sec: 'c5', title: 'Heparin', sub: 'After the wires, before the dilators', blocks: [{ ul: [
+      'Unfractionated heparin once the wires are in place and before the vessel is dilated: commonly 50 to 100 units/kg, and many adult units give a fixed 5,000 units.',
+      'Less, or none, with active bleeding, recent surgery or a long resuscitation: the team decides before the needle, not at the dilator.'] }, { go: [['ecmo_daily', 'Anticoagulation on the run']] }] },
+    { sec: 'c6', title: 'Dilate over a stiff wire', sub: 'Serial, gentle, watched', blocks: [{ ul: [
+      'Serial dilators up to the size of the cannula. A small skin nick or none: a track that grips the cannula bleeds less around it.',
+      'The wire must slide freely inside each dilator. Resistance, or a wire that will not move, means a kink: stop, withdraw to the wire, look.',
+      'The injuries of this step are the ones that kill: a torn iliac vein or artery and a retroperitoneal bleed, the back wall of the atrium, the right ventricle.'] }] },
+    { sec: 'c7', title: 'Place the cannula', sub: 'Tip position under imaging', blocks: [{ ul: [
+      'The cannula goes in over the wire with its introducer, the tip followed to its place by echo or fluoroscopy.',
+      'Femoral drainage: the tip at the junction of the IVC and the right atrium. Jugular return: the tip in the right atrium, 10 to 15 cm from the drainage tip.',
+      'Dual-lumen: the distal tip in the IVC below the hepatic veins, the return port facing the tricuspid valve.',
+      'Femoral arterial: the tip in the iliac artery. Then the distal perfusion catheter, antegrade into the superficial femoral artery under ultrasound, before the drapes come down.'] }, { go: [['ecmo_cannulation', 'Positions worth knowing by heart']] }] },
+    { sec: 'c8', title: 'Connect without air, and start', sub: 'Wet to wet', blocks: [{ ul: [
+      'Clamp, remove the introducer and the wire, let the cannula back-bleed, and join it to the circuit under a stream of saline. Look along every centimetre for a bubble before a clamp is released.',
+      'Bring the pump up before the clamps come off, so that blood cannot run backwards through it on VA (commonly taught as about 1,500 rpm; use your unit’s figure). Then raise the flow to the target over a few minutes.',
+      'Start the sweep low and titrate to the gas: a PaCO2 that falls fast constricts the cerebral vessels.'] }, { go: [['ecmo_lab', 'Practise the first settings in the lab']] }] },
+    { sec: 'c9', title: 'Secure, confirm, record', sub: 'The first hour', blocks: [{ ul: [
+      'Sutures at several points and a dressing that shows the site; the depth at the skin written down, so that migration can be seen tomorrow.',
+      'A chest radiograph after every cannulation, and an echo for the tips.',
+      'Gases before the membrane, after it and from the patient; a baseline plasma free haemoglobin; the anticoagulation plan.',
+      'On VA: the right-hand saturation, the pulse pressure, and the leg (Doppler or near-infrared) every hour.',
+      'The ventilator to rest settings once the flow is stable.'] }, { go: [['ecmo_check', 'Bedside check'], ['ecmo_daily', 'The daily round']] }] },
+    { h: 'What goes wrong, and where', table: { head: ['Step', 'Complication', 'How it shows', 'What prevents it'], rows: [
+      ['Puncture', 'Artery entered for a vein, back wall, a puncture above the ligament', 'Pulsatile bright blood, a groin or flank haematoma, falling haemoglobin', 'Real-time ultrasound, one wall, the common femoral over the femoral head'],
+      ['Wire', 'Wire in the wrong vessel, curled in the heart, lost or kinked', 'Ectopy, a wire that will not slide, a wire not seen where it should be', 'See the wire on echo before dilating; never let go of it'],
+      ['Dilation', 'Vessel tear, retroperitoneal bleed, cardiac perforation', 'Sudden hypotension, tamponade on echo, a flow that never comes', 'A stiff wire, gentle serial dilators, stop at resistance'],
+      ['Connection', 'Air in the circuit', 'Bubbles in the line, an air-locked pump, a sudden neurological change on VA', 'Wet-to-wet connection, clamps, inspection before the pump runs'],
+      ['Position', 'Tip in a hepatic vein, across the tricuspid, too close to the return', 'Poor flow and chatter, recirculation, arrhythmia', 'Imaging at placement, the depth marked, a radiograph'],
+      ['Leg', 'Limb ischaemia below a femoral arterial cannula', 'A cold, pale or mottled foot, falling near-infrared saturation', 'The smallest arterial cannula that gives the flow, a distal perfusion catheter with proven flow']] } },
+    { note: 'A teaching outline, not a protocol. Sizes, doses and the order of steps differ between units, and cannulation is done by those credentialed to do it.' },
+    { src: ['Nanjayya VB, Murphy D. Ultrasound guidance for extracorporeal membrane oxygenation: general, veno-venous and veno-arterial guidelines. Extracorporeal Life Support Organization, 2015.',
+      'DellaVolpe J, et al. Joint Society of Critical Care Medicine and Extracorporeal Life Support Organization task force position paper on the role of the intensivist in the initiation and management of ECMO. Crit Care Med 2020;48:838–46.',
+      'Burrell AJC, et al. Cannulation technique: femoro-femoral. J Thorac Dis 2018;10(Suppl 5):S616–23.',
+      'Tonna JE, et al. ELSO adult VV guideline. ASAIO J 2021;67:601–10. Lorusso R, et al. ELSO interim VA guideline. ASAIO J 2021;67:827–44.',
+      'McMichael ABV, et al. 2021 ELSO adult and pediatric anticoagulation guidelines. ASAIO J 2022;68:303–10.',
+      'Banfi C, et al. Veno-venous ECMO: cannulation techniques. J Thorac Dis 2016;8:3762–73.'] }
+  ] };
+  E.groups[0].ids.push('ecmo_cannulate');
+  (function () { const b = T.ecmo_cannulation.blocks, i = b.findIndex(x => x.src); b.splice(i < 0 ? b.length : i, 0, { go: [['ecmo_cannulate', 'Cannulating, step by step', 'the sequence, and the cannula arithmetic']] }); })();
+
+  /* ================================================================== the consoles: how each is laid out and driven ================================================================== */
+  /* order = the tiles in the order one common screen of that console gives them; face = what is on the front of it and how it is driven. Taken from the makers'
+     published documents and brochures; a console's screens are configurable, so the unit's own set-up decides. Nothing here copies a maker's screen design. */
+  (function () {
+    const C = E.CONSOLES, by = (id) => C.filter(c => c.id === id)[0];
+    by('generic').face = 'The same values under their anatomical names. Learn the sites here; then pick your console to see what it calls them, which of them it measures itself, and how it is driven.';
+    Object.assign(by('cardiohelp'), { order: ['flow', 'rpm', 'pven', 'part', 'pint', 'tart', 'dp', 'svo2'], cols: 2,
+      face: 'A touch screen of value tiles in two columns, with tabs for its other screens along the bottom. One rotary knob sets the speed. Keys beside the screen lock it against an accidental touch and bring the pump to zero flow. Unlock before you turn the knob, and lock again after.' });
+    Object.assign(by('rotaflow'), { order: ['flow', 'rpm'], face: 'Two numbers on the console, the flow and the speed, and a control for the speed. Everything else on this page is read from other monitors at the bedside: find where your unit keeps the pressures before you need them.' });
+    Object.assign(by('centrimag'), { order: ['rpm', 'flow', 'pven', 'pint', 'part'], face: 'Each pump has its own console: a small display of speed and flow with keys beneath it. A separate monitor can stand above and show two pumps side by side, each with its speed, its flow and any pressure channel that has been switched on.' });
+    Object.assign(by('novalung'), { order: ['flow', 'rpm', 'pven', 'pint', 'part', 'dp'], cols: 3, face: 'One screen: the flow and the speed, the three pressures p1, p2 and p3 in the order of the blood with Δp beside them, and a trend graph beneath. A rotary knob and a row of keys under the screen drive it.' });
+    Object.assign(by('bioconsole'), { order: ['flow', 'rpm', 'pven', 'part'], face: 'A touch screen with a colour-coded status line: the flow with a bar and a cardiac-index target, the speed with a bar, three timers and two pressures. One large knob under the screen sets the speed. The maker lists selectable responses to a pump stop and an arterial-line clamp against backflow.' });
+    by('lifesparc').order = ['rpm', 'flow'];
+    C.push({ id: 'vitalflow', name: 'VitalFlow', maker: 'MC3 (Medtronic)', line: 'A console with a touch screen that shows data from sensors integrated in its circuit, with bubble detection and a battery that reports its run time in minutes. Which pressure and saturation channels are shown was not confirmed for this guide: check your unit’s set-up.',
+      order: ['flow', 'rpm'], face: 'A touch screen with hard keys under it and a knob that sets the speed in coarse or fine steps; a second speed indicator sits beside the screen, and a light bar shows alarms from any side of the bed.',
+      has: { flow: ['own', 'Flow (L/min)'], rpm: ['own', 'RPM'], pven: ['unk', ''], pint: ['unk', ''], part: ['unk', ''], dp: ['unk', ''], svo2: ['unk', ''], hb: ['unk', ''], tven: ['unk', ''], tart: ['unk', ''] } });
+    const t = T.ecmo_console, b = t.blocks;
+    b[0] = { p: 'Every console shows the same few things in its own words. Pick yours: the tiles take its names and its order, the ones it does not measure itself are marked, and a line says how it is driven. Tap any number for what it is, its usual range, what a rise or a fall means and the first move. You can keep a photograph of your own unit’s console beside it; it stays on this device.' };
+  })();
+
+  /* ================================================================== the lab's cases, as one list ================================================================== */
+  /* three kinds of case share the lab: a round (the gases arrive, you write the orders and send them again), a guided case (a question at each step, and the
+     chosen move is made on the circuit), and a call (one decision, then the fix shown on the circuit). The rules of the model are taught inside the cases. */
+  const LABRULES = {
+    pump: ['The speed asks, the vein answers', 'The pump is set by its speed (in this model about 1.9 L/min for each 1,000 rpm above 1,000). The drainage gives what the cannula and the venous reservoir allow: a 25 Fr cannula about 6 L/min at a CVP of 8. Ask for more and the vein collapses on the cannula: the flow falls and swings (chatter) and the drainage pressure dives.'],
+    press: ['Three pressures, three places', 'Drainage pressure is the suction before the pump. Return pressure is the return cannula’s resistance times the flow, plus the arterial pressure on VA. ΔP across the membrane rises with flow and with clot.'],
+    memo2: ['What a membrane can add', 'A new membrane on 100% oxygen returns blood at a PO2 near 480. That falls as the membrane clots or as the flow passes its rated 7 L/min, and its oxygen transfer is capped near 65 mL/min for each litre of flow.'],
+    memco2: ['Carbon dioxide leaves with the sweep', 'CO2 leaves in proportion to the ratio of sweep to blood flow: post-membrane PCO2 ≈ pre-membrane × e^(−0.4 × sweep ÷ flow). The sweep moves the PaCO2 and the pH, and almost nothing else.'],
+    vvmix: ['On VV the arterial blood is a mixture', 'Effective flow = flow × (1 − recirculation). The blood that reaches the lungs is the flow-weighted mix of circuit blood and venous blood, and the native lung lifts only the part that is not shunted. The saturation follows the share of the cardiac output that the circuit captures.'],
+    vvco2: ['Who carries the carbon dioxide', 'The PaCO2 settles where what the body makes equals what the membrane and the native alveolar ventilation remove together. The pH follows from the bicarbonate.'],
+    vaload: ['On VA, flow is afterload', 'The native ventricle ejects what its contractility allows, less what the pressure of the circuit takes away. MAP = (circuit flow + native flow) × resistance. As the ventricle fails to eject, or as flow and venous pressure rise, its filling pressure climbs: above 20 mm Hg with a closed valve it is distended and the lung floods. A vent brings it down.'],
+    vamix: ['Two streams meet in the aorta', 'Blood from the native heart takes the branches nearest the root in order: coronaries, innominate, left carotid, left subclavian, then the descending aorta. Circuit blood from a femoral cannula supplies whatever is left. A central or an axillary return mixes at the root instead.'],
+    drips: ['A drip acts on the patient before the circuit', 'Each vasoactive works through its receptors on resistance, contractility, heart rate, venous tone and pulmonary resistance. On VA resistance is pressure, and also the afterload of the ventricle. On VV a higher native output means a smaller share for the circuit: the saturation falls while the delivery rises.'],
+    model: ['A model, not a patient', 'The directions and the orders of magnitude are right; the exact numbers are a teaching fiction.']
+  };
+  const THEMES = [
+    ['dials', 'Start here: which dial does what', 'Blood flow and FdO2 are the oxygen dials. The sweep is the carbon dioxide dial.'],
+    ['drain', 'Drainage and flow', 'The speed asks for a flow; the vein decides what it gets.'],
+    ['hypox', 'Hypoxaemia on VV', 'The saturation is a mixture of circuit blood and of blood that went past it.'],
+    ['mem', 'The membrane lung', 'A membrane is judged by what it adds: the PO2 after it, the pressure across it, the CO2 it removes.'],
+    ['va', 'VA: the ventricle, the aorta, the leg', 'The circuit gives flow, the ventricle pays for it in afterload, and the two streams meet somewhere in the aorta.'],
+    ['wean', 'Coming off', 'VV: take the gas away. VA: take the flow away.'],
+    ['calls', 'Decided at the bedside', 'Some calls are not answered on a dial.']];
+  const PLAN = { r_alk: ['dials', ['memco2']], r_co2: ['dials', ['memco2', 'vvco2']], r_fdo2: ['dials', ['memo2', 'memco2']], lab_co2: ['dials', ['memco2', 'vvco2']],
+    r_chatter: ['drain', ['pump', 'press']], lab_chatter: ['drain', ['pump', 'press']], call_chatter: ['drain', ['pump', 'press']], call_air: ['drain', ['press']],
+    r_recirc: ['hypox', ['vvmix']], lab_recirc: ['hypox', ['vvmix']], call_recirc: ['hypox', ['vvmix']], r_demand: ['hypox', ['vvmix']], lab_highco: ['hypox', ['vvmix', 'drips']], call_highco: ['hypox', ['vvmix']],
+    r_membrane: ['mem', ['memo2', 'press']], lab_oxyfail: ['mem', ['memo2', 'press']], call_oxyfail: ['mem', ['memo2', 'press']], call_hemolysis: ['mem', ['pump', 'press']],
+    r_harlequin: ['va', ['vamix']], lab_harlequin: ['va', ['vamix']], call_harlequin: ['va', ['vamix']], r_distension: ['va', ['vaload', 'drips']], lab_distension: ['va', ['vaload']], call_distension: ['va', ['vaload']],
+    lab_limb: ['va', []], call_limb: ['va', []], call_pumpstop: ['va', []],
+    r_wean: ['wean', ['vvco2', 'memco2']], lab_vvwean: ['wean', ['vvco2', 'memco2']], call_vvwean: ['wean', ['vvco2']], lab_vawean: ['wean', ['vaload']], call_vawean: ['wean', ['vaload']],
+    call_bleed: ['calls', []], call_referral: ['calls', []] };
+  const KIND_ORDER = { guide: 0, round: 1, call: 2 };
+  const ko = (c) => (c.theme === 'dials' ? { round: 0, guide: 1, call: 2 } : KIND_ORDER)[c.src];   // the first theme starts with the simplest round
+  const CASES = [].concat(
+    E.ROUNDS.map(c => ({ id: c.id, src: 'round', ref: c, mode: c.mode, title: c.title, level: c.level })),
+    E.LABCASES.map(c => ({ id: c.id, src: 'guide', ref: c, mode: c.mode, title: c.title })),
+    E.SCENARIOS.map(c => ({ id: 'call_' + c.id, src: 'call', ref: c, mode: c.mode, title: c.title })));
+  CASES.forEach(c => { const pl = PLAN[c.id] || ['calls', []]; c.theme = pl[0]; c.rules = pl[1]; });
+  CASES.sort((a, b) => (THEMES.findIndex(t => t[0] === a.theme) - THEMES.findIndex(t => t[0] === b.theme)) || (ko(a) - ko(b)));
+  E.CASES = CASES; E.THEMES = THEMES; E.LABRULES = LABRULES; E.caseOf = (id) => CASES.filter(c => c.id === id)[0] || null;
+  /* the pages: the lab opens on its cases; the rules are met inside them; the old list of calls becomes an index into the lab */
+  (function () {
+    const t = T.ecmo_lab, b = t.blocks;
+    t.kicker = 'Thirty-four cases on a working circuit: read the numbers, choose what to do, see what it does';
+    b[0] = { p: 'A model of an adult on VV or VA ECMO, played as cases. Each gives you a patient, the console and the gases. Some ask a question at every step and make your move on the circuit; some hand you the orders, and you choose an intervention, set it, and send the gases again; some are one decision, and then the fix is shown. The circuit is live throughout: the pump and the membrane in the drawing can be tapped, and whatever you choose to do appears as a control you can turn. The rule each case runs on is given when the case is done.' };
+    const i = b.findIndex(x => x.h === 'The rules the lab plays by'); if (i >= 0) b.splice(i, 1);
+    const c = T.ecmo_cases; c.title = 'The cases, by problem'; c.kicker = 'Every case of the circuit lab in one list';
+    c.blocks = [{ p: 'The calls from the nurse, the perfusionist and the monitor now play inside the circuit lab, beside the step-by-step cases and the gas rounds. Pick one: it opens in the lab with its patient on the circuit.' }, { widget: 'ecmocases' },
+      { note: 'The verdicts follow the ELSO guidelines and the sources on the other pages. The sequence at a given centre is its own protocol’s, and the ECMO specialist at the bedside outranks any card.' }];
+  })();
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = E;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* The pressure waveforms of invasive monitoring (v8.8): one engine for the arterial line, the CVP, the right ventricle, the pulmonary artery and the
@@ -27899,34 +28563,6 @@ function ecmoCircuitFig() {
 }
 
 /* ---- the configurations gallery ---- */
-function ecCfgSvg(id) {
-  const svg = sv('svg', { viewBox: '0 0 160 220', class: 'ec-cfg' });
-  svg.appendChild(sv('circle', { cx: 80, cy: 20, r: 12, class: 'ec-skin' }));
-  svg.appendChild(sv('path', { d: 'M52 40 L108 40 L112 130 L48 130 Z', class: 'ec-skin' }));
-  svg.appendChild(sv('path', { d: 'M56 130 L52 210 L74 210 L78 130 Z M82 130 L86 210 L108 210 L104 130 Z', class: 'ec-skin' }));
-  svg.appendChild(sv('ellipse', { cx: 80, cy: 78, rx: 12, ry: 16, class: 'ec-heartmini' }));
-  svg.appendChild(sv('path', { d: 'M74 38 L74 64 M74 92 L74 130 L66 140', class: 'ec-vmini' }));          // SVC/IVC
-  svg.appendChild(sv('path', { d: 'M86 62 C 86 50 96 48 100 56 L102 130 L94 140', class: 'ec-amini' }));   // aorta
-  const V = '#6a4fa0', A = '#d93a2f', G = '#2f7f5e';
-  const line = (d, col, dash) => svg.appendChild(sv('path', { d: d, stroke: col, class: 'ec-cfgline', 'stroke-dasharray': dash ? '4 3' : null }));
-  const dot = (x, y, col) => svg.appendChild(sv('circle', { cx: x, cy: y, r: 3.5, fill: col, class: 'ec-cfgdot' }));
-  if (id === 'fj') { line('M66 140 L74 128 L74 96', V); dot(66, 140, V); line('M86 40 L74 50 L74 66', A); dot(86, 40, A); }
-  if (id === 'dl') { line('M86 40 L74 52 L74 126', V); line('M74 78 L80 78', A, true); dot(86, 40, V); }
-  if (id === 'ff') { line('M66 140 L74 128 L74 100', V); dot(66, 140, V); line('M94 140 L80 126 L74 92', A); dot(94, 140, A); }
-  if (id === 'pf') { line('M66 140 L74 128 L74 92', V); dot(66, 140, V); line('M94 140 L100 126 L102 96', A); dot(94, 140, A); line('M94 140 L96 170', A, true); }
-  if (id === 'ax') { line('M66 140 L74 128 L74 92', V); dot(66, 140, V); line('M40 58 L60 56 L88 54', A); dot(40, 58, A); }
-  if (id === 'ce') { line('M74 76 L74 92', V); dot(74, 76, V); line('M98 46 L96 56', A); dot(98, 46, A); }
-  if (id === 'vav') { line('M66 140 L74 128 L74 92', V); dot(66, 140, V); line('M94 140 L100 126 L102 96', A); dot(94, 140, A); line('M86 40 L74 50 L74 66', A); dot(86, 40, A); }
-  if (id === 'vpa') { line('M86 40 L74 52 L74 84', V); dot(86, 40, V); line('M74 70 L62 64 L56 70', G, true); }
-  return svg;
-}
-function ecmoConfigsFig() {
-  const items = [['fj', 'V-V femoro-jugular', 'Drain IVC, return RA'], ['dl', 'V-V dual-lumen', 'One jugular cannula; jet to the tricuspid'], ['ff', 'V-V femoro-femoral', 'Drain IVC, return RA from the other groin'], ['pf', 'V-A peripheral', 'Drain RA, return femoral artery + distal perfusion'], ['ax', 'V-A axillary return', 'Antegrade into the arch'], ['ce', 'V-A central', 'RA to ascending aorta'], ['vav', 'V-AV hybrid', 'Arterial and jugular return'], ['vpa', 'V-PA (oxy-RVAD)', 'RA to pulmonary artery']];
-  return h('figure', { class: 'an-fig ec-fig', 'data-ecmoconfigs': '1' }, [
-    h('div', { class: 'ec-cfg-grid' }, items.map(it => h('div', { class: 'ec-cfg-item', 'data-cfg': it[0] }, [ecCfgSvg(it[0]), h('b', { text: it[1] }), h('span', { class: 'fine', text: it[2] })]))),
-    h('figcaption', { text: 'Purple: drainage. Red: oxygenated return. Dashed red: a distal perfusion catheter or the return jet of a dual-lumen cannula. Green dashed: pulmonary-artery return.' })
-  ]);
-}
 
 /* ---- the lab ---- */
 const EC_SLIDERS = {
@@ -27988,60 +28624,6 @@ function ecSlider(group, sl) {
   const lab = h('label', { class: 'odc-sl', for: id, 'data-ec-row': sl[0] }, [h('span', { class: 'nod-l', text: name }), val, h('input', { type: 'range', id: id, min: min, max: max, step: sl[4], value: src[sl[0]], 'data-ec': sl[0], oninput: (e) => { src[sl[0]] = +e.target.value; val.textContent = fmt(src[sl[0]]); ecRefresh(); } })]);
   return tip(lab, order ? order[3] : sl[6], (order ? order[1] : sl[1]) + (sl[5] ? ' (' + sl[5] + ')' : ''));
 }
-/* the bar above the lab: VV or VA, and one list for everything the lab can load — gas rounds, next-best-step cases, presets */
-function ecToolbar() {
-  const s = ECS.s, g = ECS.guide, R = ECS.rounds;
-  const modeSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Mode' }, [['vv', 'VV'], ['va', 'VA']].map(m => h('button', { type: 'button', class: 'ch', role: 'radio', 'data-ec-mode': m[0], 'aria-checked': String(s.mode === m[0]), text: m[1], onclick: () => { ecInit(m[0]); render(); } })));
-  const selId = uid('ec'), md = (x) => (x.mode === 'vv' ? 'VV · ' : 'VA · ');
-  const cur = R.id || g.id || ((EC.PRESETS.filter(pr => pr.title === ECS.title)[0] || {}).id || '');
-  const sel = h('select', { id: selId, 'data-ec-scenario': '1', 'data-ec-preset': '1', 'data-ec-guide': '1', 'data-ec-round': '1', onchange: (e) => {
-    const v = e.target.value;
-    if (!v) { ecGuideClear(); ecRoundClear(); }
-    else if (EC.round(v)) ecRoundLoad(v);
-    else if (EC.LABCASES.some(x => x.id === v)) { ecRoundClear(); ecGuideLoad(v); }
-    else ecLoad(v);
-    render();
-  } }, [
-    h('option', { value: '', selected: !cur, text: '— free play: turn the dials yourself —' }),
-    h('optgroup', { label: 'Gas rounds — read the gases, write the orders, send them again' }, EC.ROUNDS.map(x => h('option', { value: x.id, selected: x.id === cur, text: (R.results[x.id] && R.results[x.id].solved ? '✓ ' : '') + md(x) + x.title }))),
-    h('optgroup', { label: 'Next best step — choose the move, the lab turns the dials' }, EC.LABCASES.map(x => h('option', { value: x.id, selected: x.id === cur, text: (g.results[x.id] ? (g.results[x.id] === 'best' ? '✓ ' : '• ') : '') + md(x) + x.title }))),
-    h('optgroup', { label: 'Presets — load a situation' }, EC.PRESETS.map(pr => h('option', { value: pr.id, selected: pr.id === cur, text: pr.title })))
-  ]);
-  const solved = Object.keys(R.results).filter(k => R.results[k].solved).length, done = Object.keys(g.results).length, best = Object.keys(g.results).filter(k => g.results[k] === 'best').length;
-  const hint = !R.id && !g.id ? h('p', { class: 'ec-score', 'data-ec-guide-panel': 'free', 'data-ec-gscore': best + '/' + done, 'data-ec-rscore': String(solved), text: 'Gas rounds ' + solved + '/' + EC.ROUNDS.length + ' solved · next best step ' + done + '/' + EC.LABCASES.length + ' worked' + (done ? ', ' + best + ' all best' : '') }) : null;
-  return h('div', { class: 'ec-bar' }, [modeSeg, h('label', { class: 'nod-f ec-scen', for: selId }, [h('span', { class: 'nod-l', text: 'Scenario' }), sel]), hint,
-    h('button', { type: 'button', class: 'lnk', 'data-ec-reset': '1', text: 'Reset', onclick: () => { ecInit(s.mode); render(); } }),
-    tipI('Blood is coloured by its saturation; the dashes move with the flow and the impeller with the speed; a shaking drainage line is chatter; clots appear in the membrane as it fails; on VA the mixing zone is marked on the aorta and the ventricle swells with its filling pressure. Pressures and gases in mm Hg.', 'Reading the drawing')]);
-}
-/* the dials, in three even columns under the picture: the circuit, the patient, the drips */
-function ecDeck() {
-  const s = ECS.s, vv = s.mode === 'vv', R = ECS.rounds, rounds = !!R.id;
-  const cfgId = uid('ec');
-  const cfgNote = (EC.CONFIGS[s.mode].filter(c => c[0] === s.config)[0] || [])[2] || '';
-  const cfgSel = rounds ? null : tip(h('label', { class: 'nod-f', for: cfgId }, [h('span', { class: 'nod-l', text: 'Configuration' }), h('select', { id: cfgId, 'data-ec-config': '1', onchange: (e) => { s.config = e.target.value; if (!vv) s.ret = s.config === 'pf' ? 17 : 21; if (vv && s.config === 'dl') s.recirc = Math.min(s.recirc, 0.1); render(); } }, EC.CONFIGS[s.mode].map(c => h('option', { value: c[0], selected: c[0] === s.config, text: c[1] })))]), cfgNote, 'Configuration');
-  const drainId = uid('ec'), retId = uid('ec');
-  const drainSel = tip(h('label', { class: 'nod-f', for: drainId }, [h('span', { class: 'nod-l', text: 'Drainage cannula' }), h('select', { id: drainId, 'data-ec-drain': '1', onchange: (e) => { s.drain = +e.target.value; ecRefresh(); } }, Object.keys(EC.DRAIN).map(k => h('option', { value: k, selected: +k === s.drain, text: k + ' Fr (≈ ' + EC.DRAIN[k] + ' L/min)' })))]), 'The drainage cannula sets the most the circuit can flow: resistance falls with the fourth power of the radius.', 'Drainage cannula');
-  const retSizes = vv ? [19, 21, 23] : [15, 17, 19, 21];
-  const retSel = h('label', { class: 'nod-f', for: retId }, [h('span', { class: 'nod-l', text: (vv ? 'Return' : 'Arterial') + ' cannula' }), h('select', { id: retId, 'data-ec-ret': '1', onchange: (e) => { s.ret = +e.target.value; ecRefresh(); } }, retSizes.map(k => h('option', { value: k, selected: k === s.ret, text: k + ' Fr' })))]);
-  const kinkId = uid('ec');
-  const kink = rounds ? null : h('label', { class: 'chk-inline', for: kinkId }, [h('input', { type: 'checkbox', id: kinkId, checked: !!s.kink, 'data-ec-kink': '1', onchange: (e) => { s.kink = e.target.checked; ecRefresh(); } }), 'Drainage kinked or tip malpositioned']);
-  const circuitSliders = EC_SLIDERS.circuit.filter(sl => vv || sl[0] !== 'recirc').map(sl => ecSlider('circuit', sl));
-  const patientSliders = EC_SLIDERS.patient.filter(sl => (vv ? sl[0] !== 'contr' : sl[0] !== 'co' && sl[0] !== 'pvr')).map(sl => ecSlider('patient', sl));
-  const dripSliders = EC.DRIPS.map(ecDripSlider);
-  const vaExtras = [];
-  if (!vv) {
-    const unId = uid('ec');
-    vaExtras.push(h('label', { class: 'nod-f', for: unId }, [h('span', { class: 'nod-l', text: 'LV unloading' }), h('select', { id: unId, 'data-ec-unload': '1', onchange: (e) => { s.unload = e.target.value; ecRefresh(); } }, [['none', 'None'], ['iabp', 'IABP'], ['impella', 'Impella (ECPELLA)'], ['septostomy', 'Atrial septostomy / LA vent']].map(x => h('option', { value: x[0], selected: s.unload === x[0], text: x[1] })))]));
-    const dpcId = uid('ec');
-    vaExtras.push(h('label', { class: 'chk-inline', for: dpcId }, [h('input', { type: 'checkbox', id: dpcId, checked: !!s.dpc, 'data-ec-dpc': '1', onchange: (e) => { s.dpc = e.target.checked; ecRefresh(); } }), 'Distal perfusion catheter']));
-  }
-  const actions = rounds ? h('div', { class: 'ec-actions', 'data-ec-actions': '1' }, EC.R_ACTIONS.filter(a => a.modes.indexOf(s.mode) >= 0).map(a => tip(h('button', { type: 'button', class: 'btn sm', 'data-ec-action': a.id, text: a.label, onclick: () => { if (a.applies(ECS.p, ECS.s)) { a.apply(ECS.p, ECS.s); render(); } else toast(a.nothing); } }), a.tip, a.label))) : null;
-  return h('div', { class: 'ec-deck deck' + (rounds ? ' orders' : ''), 'data-ec-deck': '1' }, [
-    h('section', { class: 'ec-col' }, [h('h5', { text: rounds ? 'Orders: the circuit' : 'The circuit' }), h('div', { class: 'odc-ctrls' }, circuitSliders.concat(rounds ? [] : [cfgSel, drainSel, retSel, kink], vaExtras, [actions]))]),
-    h('section', { class: 'ec-col' }, [h('h5', { text: rounds ? 'Orders: the patient and the ventilator' : 'The patient' }), h('div', { class: 'odc-ctrls' }, patientSliders.concat(rounds ? [h('p', { class: 'fine ec-locked-note', text: 'The disease itself — the shunt, the ventricle, the resistances — is not an order: it is what the orders work around.' })] : []))]),
-    h('section', { class: 'ec-col' }, [h('h5', {}, [rounds ? 'Orders: vasoactive drips' : 'Vasoactive drips', h('button', { type: 'button', class: 'lnk', 'data-ec-dripsoff': '1', text: 'all off', onclick: () => { s.drugs = {}; render(); } })]), h('div', { class: 'odc-ctrls ec-drips', 'data-ec-drips': '1' }, dripSliders.concat([h('div', { 'data-ec-dripslot': '1' }, [ecDripReadout()])]))])
-  ]);
-}
 function ecCell(label, value, unit, cls) { return h('div', { class: 'vs-cell' + (cls ? ' ' + cls : ''), 'data-ec-cell': label }, [h('span', { class: 'lbl', text: label }), h('b', { text: value }), unit ? h('span', { class: 'ec-unit', text: unit }) : null]); }
 /* v8.23: the lab's monitor is a pump console. Flow and speed are the large numbers, with keys that turn the speed as the console's
    knob does; the pressures follow the blood path, each with its limit; what the venous sensor reads, what the blender is set to
@@ -28051,8 +28633,10 @@ function ecCell(label, value, unit, cls) { return h('div', { class: 'vs-cell' + 
 const EC_TILE_KEY = { 'Flow': 'flow', 'Speed': 'rpm', 'P drain': 'pven', 'P pre': 'pint', 'P post': 'part', 'ΔP': 'dp', 'SvO2 (drainage)': 'svo2', 'Sweep': 'sweep', 'FdO2': 'fdo2' };
 const EC_TILE_LIM = { 'P drain': 'limit −100', 'P pre': 'limit 300', 'P post': 'limit 300', 'ΔP': 'watch above 60' };
 function ecNudge(d) {
-  const inp = document.querySelector('[data-ecmolab] input[data-ec="rpm"]'); if (!inp || inp.disabled) return;
-  inp.value = String(Math.max(+inp.min, Math.min(+inp.max, +inp.value + d))); inp.dispatchEvent(new Event('input', { bubbles: true }));
+  if (ECS.rounds.id) return;
+  const def = EC_SLIDERS.circuit.filter(x => x[0] === 'rpm')[0];
+  ECS.s.rpm = Math.max(def[2], Math.min(def[3], ECS.s.rpm + d));
+  if (ecToolAdd('rpm')) { ecCompute(); render(); } else { const inp = document.querySelector('[data-ecmolab] input[data-ec="rpm"]'); if (inp) { inp.value = String(ECS.s.rpm); inp.dispatchEvent(new Event('input', { bubbles: true })); } else ecRefresh(); }
   const b = document.querySelector('[data-ec-console] [data-pc-nudge="' + d + '"]'); if (b) b.focus();
 }
 function ecConsole() {
@@ -28109,7 +28693,7 @@ function ecRefresh() {
   ecCompute();
   const fig = document.querySelector('[data-ecmolab]'); if (!fig) return;
   if (ECS.rounds.id) { const slot = fig.querySelector('[data-ec-pendslot]'); if (slot) { slot.textContent = ''; slot.appendChild(ecRoundPending()); } return; }
-  const draw = fig.querySelector('[data-ec-draw]'); if (draw) { draw.textContent = ''; draw.appendChild(ecSvg(ECS.out, ECS.s, ECS.p)); }
+  const draw = fig.querySelector('[data-ec-draw]'); if (draw) { draw.textContent = ''; draw.appendChild(ecDrawNow()); }
   const con = fig.querySelector('[data-ec-conslot]'); if (con) { con.textContent = ''; con.appendChild(ecConsole()); }
   const gas = fig.querySelector('[data-ec-gasslot]'); if (gas) { gas.textContent = ''; gas.appendChild(ecGases()); }
   const dr = fig.querySelector('[data-ec-dripslot]'); if (dr) { dr.textContent = ''; dr.appendChild(ecDripReadout()); }
@@ -28152,9 +28736,9 @@ function ecGuide() {
   });
   if (g.done) {
     kids.push(h('div', { class: 'ec-gdone', 'data-ec-gdone': '1' }, [h('p', {}, [h('b', { text: 'Done. ' }), c.done]), h('div', { class: 'ec-labbtns' }, [
-      h('button', { type: 'button', class: 'btn sm', 'data-ec-gnext': '1', text: 'Next scenario →', onclick: () => { const i = EC.LABCASES.indexOf(c); ecGuideLoad(EC.LABCASES[(i + 1) % EC.LABCASES.length].id); render(); } }),
-      h('button', { type: 'button', class: 'lnk', 'data-ec-grestart': '1', text: 'Start this one again', onclick: () => { ecGuideLoad(c.id); render(); } }),
-      h('span', { class: 'fine', text: 'The dials stay where the scenario left them: keep turning them.' })])]));
+      h('button', { type: 'button', class: 'btn sm', 'data-ec-gnext': '1', text: 'Next scenario →', onclick: () => { const i = EC.LABCASES.indexOf(c); ecPick(EC.LABCASES[(i + 1) % EC.LABCASES.length].id); render(); } }),
+      h('button', { type: 'button', class: 'lnk', 'data-ec-grestart': '1', text: 'Start this one again', onclick: () => { ecPick(c.id); render(); } }),
+      h('span', { class: 'fine', text: 'The circuit stays where the case left it: choose an intervention below and keep going.' })])]));
   } else {
     const st = c.steps[g.step], i = g.step;
     const rot = (EC.LABCASES.indexOf(c) + i) % st.options.length, opts = st.options.slice(rot).concat(st.options.slice(0, rot));
@@ -28218,7 +28802,7 @@ function ecRoundPending() {
   const R = ECS.rounds, prev = R.hist[R.hist.length - 1], orders = EC.roundOrders(prev, EC.roundDraw(ECS.p, ECS.s)), solved = ecRoundSolved();
   return h('div', { class: 'ec-pending' + (orders.length ? ' has' : ''), 'data-ec-pending': String(orders.length) }, [
     h('span', { class: 'lbl', text: orders.length ? 'Orders: ' : (solved ? 'Targets met. ' : 'No orders yet — ') }),
-    orders.length ? h('span', { class: 'ec-orders' }, orders.map(o => h('span', { class: 'ec-order', 'data-ec-order': o.k, text: o.label + ' ' + o.from + ' → ' + o.to + (o.unit ? ' ' + o.unit : '') }))) : h('span', { class: 'fine', text: solved ? 'Keep titrating if you like, or take the next case.' : 'write them on the dials below, then send the gases.' }),
+    orders.length ? h('span', { class: 'ec-orders' }, orders.map(o => h('span', { class: 'ec-order', 'data-ec-order': o.k, text: o.label + ' ' + o.from + ' → ' + o.to + (o.unit ? ' ' + o.unit : '') }))) : h('span', { class: 'fine', text: solved ? 'Keep titrating if you like, or take the next case.' : 'choose an intervention below, set it, then send the gases.' }),
     h('span', { class: 'ec-pend-btns' }, [
       orders.length ? h('button', { type: 'button', class: 'lnk', 'data-ec-undo': '1', text: 'Undo', onclick: ecRoundUndo }) : null,
       h('button', { type: 'button', class: 'btn sm primary', 'data-ec-send': '1', disabled: !orders.length, text: 'Send the gases again (30 min) →', onclick: ecRoundSend })])
@@ -28247,9 +28831,9 @@ function ecRoundPanel() {
   const kids = [
     h('div', { class: 'ec-round-head' }, [h('p', { class: 'ec-score', 'data-ec-rscore': String(solvedN), text: 'Gas rounds · ' + (c.mode === 'vv' ? 'VV' : 'VA') + ' · ' + '●'.repeat(c.level) + '○'.repeat(4 - c.level) + ' · ' + solvedN + ' of ' + EC.ROUNDS.length + ' solved' }),
       h('span', { class: 'ec-round-btns' }, [
-        h('button', { type: 'button', class: 'lnk', 'data-ec-rrestart': '1', text: 'Start again', onclick: () => { ecRoundLoad(c.id); render(); } }),
+        h('button', { type: 'button', class: 'lnk', 'data-ec-rrestart': '1', text: 'Start again', onclick: () => { ecPick(c.id); render(); } }),
         !R.revealed ? h('button', { type: 'button', class: 'lnk', 'data-ec-rreveal': '1', text: 'Show an expert’s orders', onclick: ecRoundReveal }) : null,
-        h('button', { type: 'button', class: 'lnk', 'data-ec-rnext': '1', text: 'Next case →', onclick: () => { const i = EC.ROUNDS.indexOf(c); ecRoundLoad(EC.ROUNDS[(i + 1) % EC.ROUNDS.length].id); render(); } })])]),
+        h('button', { type: 'button', class: 'lnk', 'data-ec-rnext': '1', text: 'Next case →', onclick: () => { const i = EC.ROUNDS.indexOf(c); ecPick(EC.ROUNDS[(i + 1) % EC.ROUNDS.length].id); render(); } })])]),
     h('p', { class: 'ec-who' }, [h('b', { text: c.title + '. ' }), c.who]),
     h('div', { class: 'ec-targets', 'data-ec-targets': checks.filter(t => t.ok).length + '/' + checks.length }, [h('span', { class: 'lbl', text: 'Targets' })].concat(checks.map(t => h('span', { class: 'ec-target ' + (t.ok ? 'ok' : 'no'), 'data-ec-target': t.ok ? 'ok' : 'no', text: (t.ok ? '✓ ' : '✗ ') + t.label + ' · now ' + t.now }))))
   ];
@@ -28272,66 +28856,20 @@ function ecRoundPanel() {
   }
   return h('div', { class: 'ec-round', 'data-ec-round-panel': c.id }, kids);
 }
-function ecmoLabFig() {
-  ecCompute();
-  const sh = ecShown(), rounds = !!ECS.rounds.id, guide = ecGuide();
-  const note = !rounds && !ECS.guide.id && ECS.note ? h('p', { class: 'fine ec-note', 'data-ec-note': '1', text: ECS.note }) : (ECS.guide.id ? h('p', { class: 'fine ec-note', 'data-ec-note': '1', hidden: true, text: ECS.note }) : null);
-  return h('figure', { class: 'an-fig ec-fig ec-lab' + (rounds ? ' rounds' : ''), 'data-ecmolab': '1' }, [
-    ecToolbar(), note, guide, rounds ? ecRoundPanel() : null,
-    rounds ? h('div', { class: 'ec-main' }, [
-      h('div', { class: 'ec-right' }, [h('div', { 'data-ec-conslot': '1' }, [ecConsole()]), h('div', { class: 'ec-draw', 'data-ec-draw': '1' }, [ecSvg(sh.out, sh.s, sh.p)])]),
-      h('div', { class: 'ec-right' }, [ecRoundSheet()])
-    ]) : h('div', { class: 'ec-main' }, [
-      h('div', { class: 'ec-draw', 'data-ec-draw': '1' }, [ecSvg(sh.out, sh.s, sh.p)]),
-      h('div', { class: 'ec-right' }, [h('div', { 'data-ec-conslot': '1' }, [ecConsole()]), h('div', { 'data-ec-gasslot': '1' }, [ecGases()])])
-    ]),
-    rounds ? h('div', { 'data-ec-pendslot': '1' }, [ecRoundPending()]) : null,
-    ecDeck()
-  ]);
-}
 
 /* ---- the scenarios ---- */
-function ecmoCasesFig() {
-  const list = EC.SCENARIOS;
-  if (!ECS.open) ECS.open = list[0].id;
-  const sc = list.filter(x => x.id === ECS.open)[0];
-  const answered = Object.keys(ECS.answers).length, best = list.filter(x => { const a = ECS.answers[x.id]; return a && x.options.filter(op => op[0] === a)[0][2] === 'best'; }).length;
-  const tabs = h('div', { class: 'seg stack ec-case-tabs', role: 'tablist', 'aria-label': 'Scenario' }, list.map((x, i) => { const a = ECS.answers[x.id]; const v = a ? x.options.filter(op => op[0] === a)[0][2] : ''; return h('button', { type: 'button', class: 'ch' + (v ? ' ec-done ' + v : ''), role: 'tab', 'data-ec-case': x.id, 'aria-selected': String(x.id === sc.id), onclick: () => { ECS.open = x.id; render(); } }, [h('span', { class: 'ec-case-n', text: String(i + 1) }), h('span', { text: x.title }), h('span', { class: 'ec-case-mode', text: x.mode.toUpperCase() })]); }));
-  const VERD = { best: 'Best', reasonable: 'Reasonable', poor: 'Poor', wrong: 'Wrong' };
-  const chosen = ECS.answers[sc.id];
-  // show the options in a rotated order so the best is not always first
-  const rot = list.indexOf(sc) % sc.options.length;
-  const opts = sc.options.slice(rot).concat(sc.options.slice(0, rot));
-  const optionsEl = h('div', { class: 'ec-options' }, opts.map(op => h('button', { type: 'button', class: 'ec-opt' + (chosen ? (op[0] === chosen ? ' chosen ' + op[2] : (op[2] === 'best' ? ' isbest' : ' dim')) : ''), 'data-ec-opt': op[0], 'data-verdict': chosen ? op[2] : null, disabled: !!chosen, onclick: () => { ECS.answers[sc.id] = op[0]; render(); } }, [h('span', { class: 'ec-opt-t', text: op[1] }), chosen ? h('span', { class: 'ec-opt-v', text: VERD[op[2]] }) : null])));
-  const verdictEl = chosen ? (() => { const op = sc.options.filter(x => x[0] === chosen)[0]; return h('div', { class: 'vs-verdict ' + op[2], 'data-ec-verdict': op[2] }, [h('b', { text: VERD[op[2]] + '. ' }), op[3], op[2] !== 'best' ? h('p', { class: 'ec-best' }, [h('b', { text: 'The best move: ' }), sc.options.filter(x => x[2] === 'best')[0][3]]) : null]); })() : h('p', { class: 'fine', text: 'Choose one; the verdict explains the physiology.' });
-  const fixEl = chosen ? h('div', { class: 'ec-fix' }, [h('h5', { text: 'The sequence' }), h('ol', { class: 'edu-ol' }, sc.fix.map(x => h('li', { text: x })))]) : null;
-  const labBtns = (sc.before || sc.after) ? h('div', { class: 'ec-labbtns' }, [
-    sc.before ? h('button', { type: 'button', class: 'btn sm', 'data-ec-showlab': sc.before, text: 'Show the problem in the lab →', onclick: () => { ecLoad(sc.before); setMode('learn', { topic: 'ecmo_lab' }); } }) : null,
-    sc.after ? h('button', { type: 'button', class: 'btn sm', 'data-ec-showlab': sc.after, text: (sc.before ? 'and the fix →' : 'Show it in the lab →'), onclick: () => { ecLoad(sc.after); setMode('learn', { topic: 'ecmo_lab' }); } }) : null,
-    sc.afterNote ? h('span', { class: 'fine', text: sc.afterNote }) : null]) : null;
-  const card = h('div', { class: 'ec-case', 'data-ec-open': sc.id }, [
-    h('p', { class: 'ec-who' }, [h('b', { text: sc.title + '. ' }), sc.who]),
-    h('p', { class: 'ec-q', text: sc.q }), optionsEl, verdictEl, fixEl, labBtns,
-    h('p', { class: 'fine ec-tags', text: 'Tags: ' + sc.tags.join(', ') })
-  ]);
-  return h('figure', { class: 'an-fig ec-fig', 'data-ecmocases': '1' }, [
-    h('p', { class: 'ec-score', 'data-ec-score': best + '/' + answered, text: answered ? answered + ' of ' + list.length + ' answered, ' + best + ' with the best move' : list.length + ' scenarios' }),
-    tabs, card,
-    h('figcaption', { text: 'Verdicts: best, reasonable (right but not first, or part of the answer), poor (costly or misdirected), wrong (harmful). The sequences are the ELSO guidelines’ and the sources’; your centre’s protocol decides at the bedside.' })
-  ]);
-}
 
 function ecmoWidget(kind) {
   if (kind === 'ecmocircuit') return ecmoCircuitFig();
-  if (kind === 'ecmoconfigs') return ecmoConfigsFig();
-  if (kind === 'ecmolab') return ecmoLabFig();
-  if (kind === 'ecmocases') return ecmoCasesFig();
+  if (kind === 'ecmoconfigs') return ecmoConfigsFig2();
+  if (kind === 'ecmolab') return ecmoLabFig2();
+  if (kind === 'ecmocases') return ecmoCasesFig2();
   return null;
 }
 
 /* ------------------------------------------------------------------ ECMO at the bedside: the check, the labs, the console (see ecmo2.js)
    Nothing typed into the check is stored: it lives in this object and goes when the page closes. */
-const ECX = { check: { mode: 'vv' }, fopen: {}, open: { circuit: true, gas: true, patient: true, labs: false }, lab: 'all', cons: { dev: 'generic', scen: 'stable', sel: 'flow' } };
+const ECX = { check: { mode: 'vv' }, fopen: {}, open: { circuit: true, gas: true, patient: true, labs: false, wean: false }, lab: 'all', cons: { dev: 'generic', scen: 'stable', sel: 'flow' } };
 const ecxSevWord = ['Note', 'Look at', 'Act now'];
 const ecxTopic = (id) => (LEARN_CATS.filter(c => c.topics[id])[0] || { topics: {} }).topics[id] || null;
 
@@ -28347,7 +28885,7 @@ function ecmoCheckFig() {
     if (counts[g[0]]) counts[g[0]].textContent = n ? n + ' entered' : ''; }); };
   const paint = () => {
     paintCounts();
-    const r = EC.bedside(inputOf());
+    const r = EC.bedside3(inputOf());
     out.setAttribute('data-ecx-n', String(r.n)); out.setAttribute('data-ecx-finds', r.findings.map(f => f.id).join(' ')); out.setAttribute('data-ecx-top', r.findings.length ? String(r.findings[0].sev) : '');
     if (!r.n && !r.bad.length) { out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', text: 'Enter what you have. Every field is optional, and the reading sharpens with each one.' })]); return; }
     out.setAttribute('data-state', 'ok');
@@ -28365,10 +28903,12 @@ function ecmoCheckFig() {
         f.check.length ? h('div', {}, [h('h5', { text: 'Check' }), h('ul', {}, f.check.map(x => h('li', { text: x })))]) : null,
         f.act.length ? h('div', {}, [h('h5', { text: 'Do' }), h('ul', {}, f.act.map(x => h('li', { text: x })))]) : null]) : null,
       f.read && ecxTopic(f.read) ? h('button', { type: 'button', class: 'btn sm quiet ecx-read', 'data-ecx-read': f.read, text: 'Read: ' + ecxTopic(f.read).title + ' →', onclick: () => setMode('learn', { topic: f.read }) }) : null]) : null]); });
-    evFill(out, [sum, derived,
+    const needEl = h('p', { class: 'ecx-need' + (r.need.length ? '' : ' ok'), 'data-ecx-need': String(r.need.length) }, r.need.length ? [h('b', { text: 'Still needed for a full read: ' }), r.need.join(', ') + '.'] : ['Every value a full read needs is in.']);
+    evFill(out, [sum, needEl, derived,
       r.findings.length ? h('div', { class: 'ecx-finds' }, finds) : h('p', { class: 'ecx-clear', 'data-ecx-clear': '1', text: 'Nothing outside the usual ranges in what you entered.' }),
       r.fine.length ? h('p', { class: 'ecx-fine', 'data-ecx-fine': '1' }, [h('b', { text: 'In range: ' }), r.fine.join(', ') + '.']) : null,
-      r.bad.length ? h('p', { class: 'pr-err', 'data-ecx-bad': '1', text: 'Not read, check the entry: ' + r.bad.join(', ') + '.' }) : null]);
+      r.bad.length ? h('p', { class: 'pr-err', 'data-ecx-bad': '1', text: 'Not read, check the entry: ' + r.bad.join(', ') + '.' }) : null,
+      r.wean ? ecWeanCard(r.wean) : null, r.say.length ? ecSayCard(r.say, () => copyText(EC.bedsideText3(inputOf()), 'Reading copied')) : null]);
   };
   const field = (f) => {
     if (f.only && f.only !== st.mode) return null;
@@ -28377,9 +28917,20 @@ function ecmoCheckFig() {
       h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f.id] === undefined ? '' : String(st[f.id]).replace(/^[-−]/, neg ? '' : '-'), 'data-ecx-in': f.id, autocomplete: 'off', 'aria-label': neg ? f.l + ', as a positive number: the minus sign is added' : null,
         oninput: (e) => { st[f.id] = e.target.value; paint(); } }), f.u ? h('span', { class: 'ck-u', text: f.u }) : null])]);
   };
+  /* v8.30: the gases as a grid, one row per value and one column per sample; a base deficit can be typed as it is charted */
+  const gasCell = (c, row) => { const id = (EC.GAS_ID[c[0]] || {})[row[0]]; if (!id) return h('span', { class: 'gg-x', 'aria-hidden': 'true' });
+    const isBe = row[0] === 'be';
+    return h('input', { type: 'text', inputmode: isBe && !st.beAsDeficit ? null : 'decimal', class: 'gg-in', value: st[id] === undefined ? '' : String(st[id]), 'data-ecx-in': id, autocomplete: 'off',
+      'aria-label': (c[0] === 'art' && !vv ? 'Patient, right arm' : c[1]) + ' ' + (isBe && st.beAsDeficit ? 'base deficit' : row[1]), oninput: (e) => { st[id] = e.target.value; paint(); } }); };
+  const gasGrid = () => h('div', { class: 'gg-wrap' }, [
+    h('div', { class: 'gg', 'data-ecx-gg': '1', role: 'group', 'aria-label': 'Blood gases: pre-membrane, post-membrane and the patient' }, [
+      h('div', { class: 'gg-r gg-h', 'aria-hidden': 'true' }, [h('span')].concat(EC.GAS_COLS.map(c => h('span', { class: 'gg-c', text: c[0] === 'art' && !vv ? 'Patient (right arm)' : c[1] }))))]
+      .concat(EC.GAS_ROWS.map(row => h('div', { class: 'gg-r', 'data-ecx-gr': row[0] }, [h('span', { class: 'gg-l' }, [row[0] === 'be' && st.beAsDeficit ? 'Base deficit' : row[1], row[2] ? h('small', { text: row[2] }) : null])].concat(EC.GAS_COLS.map(c => gasCell(c, row))))))),
+    h('div', { class: 'gg-be' }, [h('span', { class: 'rs-lab', text: 'Typed as' }), rsSeg('Base excess or deficit', 'data-ecx-be', [['be', 'Base excess'], ['bd', 'Base deficit']], st.beAsDeficit ? 'bd' : 'be', (x) => { st.beAsDeficit = x === 'bd'; again(st); }),
+      h('span', { class: 'fine', text: 'A deficit of 6 is an excess of −6.' })])]);
   const group = (g) => { const cnt = counts[g[0]] = h('span', { class: 'ecx-cnt', 'data-ecx-cnt': g[0] });
     return h('details', { class: 'ecx-grp', 'data-ecx-grp': g[0], open: ECX.open[g[0]] ? true : null, ontoggle: (e) => { ECX.open[g[0]] = e.currentTarget.open; } }, [
-      h('summary', {}, [h('span', { class: 'ecx-gt', text: g[1] }), cnt]), h('div', { class: 'ck-grid' }, EC.CHECK_FIELDS.filter(f => f.g === g[0]).map(field))]); };
+      h('summary', {}, [h('span', { class: 'ecx-gt', text: g[1] }), cnt]), g[0] === 'gas' ? gasGrid() : h('div', { class: 'ck-grid' }, EC.CHECK_FIELDS.filter(f => f.g === g[0]).map(field))]); };
   const tickB = (t) => h('button', { type: 'button', class: 'ck-b', 'aria-pressed': String(!!st[t[0]]), 'data-ecx-tick': t[0], onclick: (e) => { st[t[0]] = !st[t[0]]; e.currentTarget.setAttribute('aria-pressed', String(st[t[0]])); paint(); } },
     [h('span', { class: 'ck-box', 'aria-hidden': 'true' }), h('span', { class: 'ck-bl', text: t[1] })]);
   evFill(fig, [
@@ -28387,9 +28938,9 @@ function ecmoCheckFig() {
     h('div', { class: 'ecx-grps' }, EC.CHECK_GROUPS.map(group)),
     h('div', { class: 'ck-list' }, EC.CHECK_TICKS.map(tickB)),
     h('div', { class: 'ck-acts' }, [
-      h('button', { type: 'button', class: 'btn sm', 'data-ecx-ex': '1', text: 'Example', onclick: () => { ECX.open = { circuit: true, gas: true, patient: true, labs: true }; again(Object.assign({}, EC.CHECK_EX[st.mode])); } }),
+      h('button', { type: 'button', class: 'btn sm', 'data-ecx-ex': '1', text: 'Example', onclick: () => { ECX.open = { circuit: true, gas: true, patient: true, labs: true, wean: true }; again(Object.assign({}, EC.CHECK_EX[st.mode])); } }),
       h('button', { type: 'button', class: 'btn sm quiet', 'data-ecx-clearall': '1', text: 'Clear', onclick: () => again({ mode: st.mode }) }),
-      h('button', { type: 'button', class: 'btn sm quiet', 'data-ecx-copy': '1', text: 'Copy the reading', onclick: () => copyText(EC.bedsideText(inputOf()), 'Reading copied') })]),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-ecx-copy': '1', text: 'Copy the reading', onclick: () => copyText(EC.bedsideText3(inputOf()), 'Reading copied') })]),
     out]);
   paint();
   return fig;
@@ -28437,6 +28988,8 @@ function ecmoConsoleFig() {
         h('span', { class: 'ecx-tk' }, [h('span', { text: lab }), h('span', { class: 'ecx-i', 'aria-hidden': 'true', text: 'i' })]),
         h('span', { class: 'ecx-tv' }, [h('b', { text: fmt(k, sc.v[k]) }), cv.u ? h('span', { text: cv.u }) : null]),
         h('span', { class: 'ecx-ts', text: stt !== 'own' ? STATE[stt] : (gas ? 'on the blender' : SITE[k]) })]); };
+    /* v8.30: the tiles in the order this console gives them, then the ones it leaves to other monitors */
+    const order = (dev.order || EC.CTILES).concat(EC.CTILES.filter(k => (dev.order || EC.CTILES).indexOf(k) < 0));
     const cv = EC.CVALS[C.sel], gasSel = C.sel === 'sweep' || C.sel === 'fdo2', hs = gasSel ? ['own', cv.l] : (dev.has[C.sel] || ['ext', '']);
     const onThis = gasSel ? 'Set on the gas blender and flowmeter beside the pump, whatever the console.'
       : (dev.id === 'generic' ? null : hs[0] === 'own' ? 'On the ' + dev.name + ': shown as “' + hs[1] + '”.' : hs[0] === 'opt' ? 'On the ' + dev.name + ': an optional channel (' + hs[1] + '). Ask where your unit places it.'
@@ -28444,9 +28997,11 @@ function ecmoConsoleFig() {
     const row = (k, t) => h('div', { class: 'ecx-ir' }, [h('dt', { text: k }), h('dd', { text: t })]);
     evFill(body, [
       h('p', { class: 'ecx-devline', 'data-ecx-devline': dev.id }, [h('b', { text: dev.name + (dev.maker ? ' · ' + dev.maker : '') + '. ' }), dev.line]),
+      dev.face ? h('p', { class: 'ecx-face', 'data-ecx-face': dev.id }, [h('b', { text: dev.id === 'generic' ? 'Start here. ' : 'How it is driven. ' }), dev.face]) : null,
+      dev.id !== 'generic' ? ecConsPhoto(dev, draw) : null,
       h('div', { class: 'ecx-panel', 'data-ecx-panel': '1' }, [
         h('div', { class: 'ecx-bar' + (sc.alarm ? ' on' : ''), 'data-ecx-alarm': sc.alarm ? '1' : '0' }, [h('span', { class: 'ecx-al', text: sc.alarm ? '⚠ ' + sc.alarm : 'No alarms' }), h('span', { class: 'ecx-st', text: 'Mains · battery full · bubble sensor on' })]),
-        h('div', { class: 'ecx-tiles' }, EC.CTILES.map(k => tile(k, false))),
+        h('div', { class: 'ecx-tiles', 'data-ecx-cols': dev.cols ? String(dev.cols) : null, 'data-ecx-order': order.join(' ') }, order.map(k => tile(k, false))),
         h('div', { class: 'ecx-gasrow' }, [h('span', { class: 'ecx-gl', text: 'Gas blender, beside the pump' }), h('div', { class: 'ecx-tiles two' }, [tile('sweep', true), tile('fdo2', true)])])]),
       h('p', { class: 'ecx-say', 'data-ecx-say': sc.id }, [h('b', { text: sc.name + '. ' }), sc.say]),
       h('section', { class: 'ecx-info', 'data-ecx-info': C.sel, 'aria-live': 'polite' }, [
@@ -28467,6 +29022,369 @@ function ecmoWidget2(kind) {
   if (kind === 'ecmocheck') return ecmoCheckFig();
   if (kind === 'ecmolabs') return ecmoLabsFig();
   if (kind === 'ecmoconsole') return ecmoConsoleFig();
+  return null;
+}
+
+/* ------------------------------------------------------------------ ECMO, v8.30 (see ecmo3.js): the trials with their cards, the cannulation
+   drawings and the cannula arithmetic, the weaning read of the bedside check, the console families. */
+const EC3 = { tr: { sel: 'eolia', open: {} }, cn: { mode: 'vv', wt: '80', ht: '175', drain: 25, ret: 21, vessel: '' }, step: {} };
+
+/* ---------------------------------------------------------------- where the evidence stands */
+function ecTrialCard(t, where) {
+  const list = (xs) => h('ul', {}, xs.map(x => h('li', { text: x })));
+  return h('div', { class: 'tr-card', 'data-tr-card': t.id, 'data-tr-where': where }, [
+    h('div', { class: 'tr-ch' }, [h('b', { text: t.name + ' ' + t.year }), h('span', { class: 'tr-tag', text: t.tag + ' · n = ' + t.n })]),
+    h('p', { class: 'tr-cite' }, [t.cite + '. ', h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer', 'data-tr-link': t.id, text: 'Open the paper' })]),
+    h('dl', { class: 'tr-dl' }, [
+      h('dt', { text: 'Who' }), h('dd', { text: t.pop }),
+      h('dt', { text: 'Arms' }), h('dd', {}, [list(t.arms)]),
+      h('dt', { text: 'Entry' }), h('dd', {}, [list(t.incl)]),
+      h('dt', { text: 'Excluded' }), h('dd', {}, [list(t.excl)]),
+      h('dt', { text: 'Result' }), h('dd', { text: t.primary }),
+      h('dt', { text: 'Caveat' }), h('dd', { text: t.caveat })]),
+    h('p', { class: 'tr-line' }, [h('b', { text: 'Bottom line. ' }), t.line])]);
+}
+function ecmoTrialsFig() {
+  const st = EC3.tr, fig = h('figure', { class: 'an-fig tr-fig', 'data-ecx': 'trials', 'data-noterms': '1' });
+  const pane = h('aside', { class: 'tr-pane', 'data-tr-pane': st.sel, 'aria-live': 'polite' });
+  const show = (id) => { const t = EC.trial(id); if (!t) return; pane.setAttribute('data-tr-pane', id); evFill(pane, [ecTrialCard(t, 'pane')]); fig.querySelectorAll('[data-tr]').forEach(r => r.classList.toggle('on', r.getAttribute('data-tr') === id)); };
+  const rows = EC.TRIALS.map(t => {
+    const inline = h('div', { class: 'tr-inline', hidden: !st.open[t.id] }, [ecTrialCard(t, 'inline')]);
+    const more = h('button', { type: 'button', class: 'tr-more', 'aria-expanded': String(!!st.open[t.id]), 'data-tr-more': t.id, 'aria-label': 'Details of ' + t.name, text: 'Details' });
+    const pick = () => { st.sel = t.id; st.open[t.id] = !st.open[t.id]; inline.hidden = !st.open[t.id]; more.setAttribute('aria-expanded', String(!!st.open[t.id])); show(t.id); };
+    more.addEventListener('click', (e) => { e.stopPropagation(); pick(); });
+    const row = h('div', { class: 'tr-row' + (t.id === st.sel ? ' on' : ''), 'data-tr': t.id, tabindex: '0', onmouseenter: () => show(t.id), onfocus: () => show(t.id), onmouseleave: () => show(st.sel),
+      onclick: (e) => { if (e.target.closest('a')) return; pick(); }, onkeydown: (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); pick(); } } }, [
+      h('div', { class: 'tr-top' }, [h('a', { class: 'tr-name', href: t.url, target: '_blank', rel: 'noopener noreferrer', 'data-tr-a': t.id, title: t.cite, text: t.name + ' ' + t.year }), h('span', { class: 'tr-tag', text: t.tag + ' · n = ' + t.n }), more]),
+      h('p', { class: 'tr-tested', text: t.tested }), h('p', { class: 'tr-found', text: t.found })]);
+    return h('li', {}, [row, inline]);
+  });
+  evFill(fig, [h('div', { class: 'tr-wrap' }, [h('ul', { class: 'tr-list' }, rows), pane]),
+    h('figcaption', { text: 'Each trial name opens the paper or its record in a new tab. Numbers are those of the published reports; read the paper before quoting one.' })]);
+  show(st.sel);
+  return fig;
+}
+
+/* ---------------------------------------------------------------- the bedside check: the weaning read, and the numbers in the order they are said */
+function ecWeanCard(w) {
+  const MARK = { y: '✓', n: '✕', u: '?' }, WORD = { go: 'Go', step: 'Next step', hold: 'Hold', need: 'More needed' };
+  const item = (x) => { const k = x.ok === null ? 'u' : (x.ok ? 'y' : 'n'); return h('li', { class: 'wn-i ' + k, 'data-wn-ok': k }, [h('span', { class: 'wn-m', 'aria-hidden': 'true', text: MARK[k] }), h('span', { class: 'wn-t' }, [x.t, x.d ? h('small', { text: x.d }) : null]),
+    h('span', { class: 'visually-hidden', text: k === 'y' ? ' met' : (k === 'n' ? ' not met' : ' not entered') })]); };
+  return h('section', { class: 'wn ' + w.cls, 'data-ecx-wean': w.stage, 'data-wn-cls': w.cls, 'aria-label': 'Weaning' }, [
+    h('div', { class: 'wn-h' }, [h('span', { class: 'wn-k', text: (w.mode === 'vv' ? 'Weaning VV' : 'Weaning VA') + ' · ' + WORD[w.cls] }), h('b', { class: 'wn-big', 'data-wn-big': '1', role: 'heading', 'aria-level': '4', text: w.big })]),
+    w.items.length ? h('ul', { class: 'wn-items', 'data-wn-items': String(w.items.length) }, w.items.map(item)) : null,
+    (w.next.length || w.opt.length) ? h('div', { class: 'wn-cols' }, [
+      w.next.length ? h('div', { 'data-wn-next': String(w.next.length) }, [h('h5', { text: 'Next step' }), h('ul', {}, w.next.map(x => h('li', { text: x })))]) : null,
+      w.opt.length ? h('div', { 'data-wn-opt': String(w.opt.length) }, [h('h5', { text: 'To optimise first' }), h('ul', {}, w.opt.map(x => h('li', { text: x })))]) : null]) : null,
+    w.need.length ? h('p', { class: 'wn-need', 'data-wn-need': String(w.need.length) }, [h('b', { text: 'To sharpen this, enter: ' }), w.need.join(', ') + '.']) : null,
+    h('div', { class: 'wn-foot' }, [h('button', { type: 'button', class: 'btn sm quiet', 'data-ecx-read': 'ecmo_wean', text: 'Read: Liberation →', onclick: () => setMode('learn', { topic: 'ecmo_wean' }) }),
+      h('span', { class: 'fine', text: 'Criteria are those of the Liberation page (ELSO; Aissaoui 2011). The decision is the ECMO team’s.' })])]);
+}
+function ecSayCard(lines, copy) {
+  return h('section', { class: 'say', 'data-ecx-say': String(lines.length), 'aria-label': 'How to present these numbers' }, [
+    h('div', { class: 'say-h' }, [h('b', { role: 'heading', 'aria-level': '4', text: 'Said on rounds, in this order' }), h('button', { type: 'button', class: 'btn sm quiet', 'data-ecx-saycopy': '1', text: 'Copy', onclick: copy })]),
+    h('dl', { class: 'say-dl' }, lines.reduce((a, x) => a.concat([h('dt', { text: x[0] }), h('dd', { text: x[1] })]), []))]);
+}
+
+/* ---------------------------------------------------------------- cannulation: each configuration drawn on the body, with its pump and membrane */
+const EC_CF = { V: '#2c4a9a', A: '#c1272d', D: '#5b3f99' };
+const EC_CF_SHAPES = {
+  /* [kind, path]: v = drainage cannula, a = return cannula, d = dual-lumen body, j = a jet or a small catheter (dashed), tv/ta = tubing outside the body, o = an open chest */
+  fj: { pump: [26, 206], mem: [26, 160], p: [['v', 'M92 226 L98 186 Q106 168 106 152 L105 112'], ['a', 'M102 36 L102 62 Q102 74 103 84'], ['tv', 'M92 228 C86 258 40 258 28 215'], ['tv', 'M26 197 L26 171'], ['ta', 'M26 149 C22 70 70 12 102 34']] },
+  dl: { pump: [26, 206], mem: [26, 160], p: [['d', 'M102 36 L102 62 Q102 80 104 96 L105 124'], ['j', 'M104 93 L113 97'], ['tv', 'M100 33 C60 4 6 60 10 150 C10 182 16 196 22 199'], ['tv', 'M26 197 L26 171'], ['ta', 'M26 149 C26 76 72 22 104 33']] },
+  ff: { pump: [26, 206], mem: [188, 214], p: [['v', 'M92 226 L98 186 Q106 168 106 152 L106 140'], ['a', 'M126 226 L120 190 Q112 174 109 158 L107 102'], ['tv', 'M92 228 C86 252 44 250 30 214'], ['tv', 'M26 215 C34 266 164 268 184 224'], ['ta', 'M179 212 C160 204 142 242 126 228']] },
+  pf: { pump: [26, 206], mem: [188, 214], p: [['v', 'M92 226 L98 186 Q106 168 106 152 L104 100'], ['a', 'M138 226 L136 198 Q134 186 128 176'], ['j', 'M139 228 L143 250'], ['tv', 'M92 228 C86 252 44 250 30 214'], ['tv', 'M26 215 C34 266 164 268 184 224'], ['ta', 'M179 212 C166 204 152 240 138 228']] },
+  ax: { pump: [26, 206], mem: [26, 160], p: [['v', 'M92 226 L98 186 Q106 168 106 152 L104 100'], ['a', 'M66 64 L88 58 Q104 54 118 63'], ['tv', 'M92 228 C86 258 40 258 28 215'], ['tv', 'M26 197 L26 171'], ['ta', 'M26 149 C24 104 40 74 66 64']] },
+  ce: { pump: [26, 206], mem: [26, 160], p: [['o', 'M110 56 L110 124'], ['v', 'M76 112 L101 96'], ['a', 'M148 60 L124 71'], ['tv', 'M76 112 C50 122 30 162 27 197'], ['tv', 'M26 197 L26 171'], ['ta', 'M26 149 C30 26 152 16 148 60']] },
+  vav: { pump: [26, 206], mem: [26, 160], p: [['v', 'M92 226 L98 186 Q106 168 106 152 L104 100'], ['a', 'M82 226 L86 198 Q98 182 116 173'], ['a', 'M102 36 L102 62 Q102 74 103 84'], ['tv', 'M92 228 C88 262 40 262 28 215'], ['tv', 'M26 197 L26 171'], ['ta', 'M26 149 C22 70 70 12 102 34'], ['ta', 'M33 160 C54 164 62 236 82 228']] },
+  vpa: { pump: [26, 206], mem: [26, 160], p: [['v', 'M102 36 L102 62 Q102 78 104 94'], ['j', 'M104 94 Q108 106 114 99 Q119 90 117 75'], ['tv', 'M100 33 C60 4 6 60 10 150 C10 182 16 196 22 199'], ['tv', 'M26 197 L26 171'], ['ta', 'M26 149 C26 76 72 22 104 33']] }
+};
+function ecCfgSvg2(id) {
+  const c = EC_CF_SHAPES[id], svg = sv('svg', { viewBox: '0 0 220 270', class: 'ec-cfg cf2', role: 'img', 'aria-hidden': 'true' });
+  const add = (tag, a) => svg.appendChild(sv(tag, a));
+  add('circle', { cx: 110, cy: 20, r: 14, class: 'ec-skin' });
+  add('path', { d: 'M98 32 L98 44 Q98 50 88 52 L64 58 Q50 62 48 78 L44 128 L58 130 L62 94 L66 150 Q66 176 70 198 L68 252 L104 252 L108 206 L112 206 L116 252 L152 252 L150 198 Q154 176 154 150 L158 94 L162 130 L176 128 L172 78 Q170 62 156 58 L132 52 Q122 50 122 44 L122 32 Z', class: 'ec-skin' });
+  /* the native vessels, pale: the caval veins and the femoral veins; the aorta, its arch branch to the right arm and the femoral arteries */
+  ['M102 38 L102 62 Q102 76 104 86', 'M104 100 L106 152 Q106 168 98 186 L92 226', 'M106 160 Q112 176 120 190 L126 226'].forEach(d => add('path', { d: d, class: 'cf-nv' }));
+  ['M116 86 C116 58 136 60 134 84 L130 150 Q128 164 124 168', 'M124 168 Q100 178 86 198 L82 226', 'M124 168 Q134 180 136 198 L138 226', 'M122 63 Q106 54 88 58 L66 64'].forEach(d => add('path', { d: d, class: 'cf-na' }));
+  if (id === 'vpa') add('path', { d: 'M112 98 Q119 88 117 73', class: 'cf-nv' });
+  add('path', { d: 'M108 112 C88 100 92 78 104 80 C108 80 110 84 111 87 C112 82 118 78 124 82 C133 90 122 104 108 112 Z', class: 'ec-heartmini' });
+  const COL = { v: EC_CF.V, a: EC_CF.A, d: EC_CF.D, j: EC_CF.A, tv: EC_CF.V, ta: EC_CF.A };
+  c.p.forEach(s => { const k = s[0];
+    if (k === 'o') { add('path', { d: s[1], class: 'cf-open' }); return; }
+    if (k === 'tv' || k === 'ta') add('path', { d: s[1], class: 'cf-case' });
+    add('path', { d: s[1], stroke: COL[k], class: 'cf-' + (k === 'tv' || k === 'ta' ? 'tube' : (k === 'j' ? 'jet' : 'can')) });
+    if (k === 'v' || k === 'a' || k === 'd') { const m = /([\d.]+) ([\d.]+)$/.exec(s[1]); if (m) add('circle', { cx: +m[1], cy: +m[2], r: 2.6, fill: COL[k], class: 'cf-tip' }); } });
+  /* the membrane lung (a diamond) and the pump (a disc with its impeller) */
+  const m = c.mem, p = c.pump;
+  add('path', { d: 'M' + m[0] + ' ' + (m[1] - 12) + ' L' + (m[0] + 11) + ' ' + m[1] + ' L' + m[0] + ' ' + (m[1] + 12) + ' L' + (m[0] - 11) + ' ' + m[1] + ' Z', class: 'cf-mem' });
+  add('path', { d: 'M' + (m[0] - 6) + ' ' + (m[1] - 2) + ' L' + (m[0] + 6) + ' ' + (m[1] - 2) + ' M' + (m[0] - 6) + ' ' + (m[1] + 3) + ' L' + (m[0] + 6) + ' ' + (m[1] + 3), class: 'cf-memline' });
+  add('circle', { cx: p[0], cy: p[1], r: 10, class: 'cf-pump' });
+  add('path', { d: 'M' + p[0] + ' ' + (p[1] - 6) + ' L' + (p[0] + 5) + ' ' + (p[1] + 4) + ' L' + (p[0] - 5) + ' ' + (p[1] + 4) + ' Z', class: 'cf-imp' });
+  return svg;
+}
+function ecmoConfigsFig2() {
+  const items = [['fj', 'V-V femoro-jugular', 'Drains the IVC, returns to the right atrium', 'VV'], ['dl', 'V-V dual-lumen', 'One jugular cannula; the jet faces the tricuspid valve', 'VV'], ['ff', 'V-V femoro-femoral', 'Drains the IVC, returns to the right atrium from the other groin', 'VV'], ['vpa', 'V-PA (oxy-RVAD)', 'Right atrium to pulmonary artery', 'RV'],
+    ['pf', 'V-A peripheral', 'Drains the right atrium, returns up the femoral artery; a catheter feeds the leg', 'VA'], ['ax', 'V-A axillary return', 'Antegrade into the arch through a graft', 'VA'], ['ce', 'V-A central', 'Right atrium to ascending aorta, chest open', 'VA'], ['vav', 'V-AV hybrid', 'Returns to an artery and to a vein', 'VA']];
+  return h('figure', { class: 'an-fig ec-fig', 'data-ecmoconfigs': '2' }, [
+    h('div', { class: 'ec-cfg-grid v2' }, items.map(it => h('div', { class: 'ec-cfg-item', 'data-cfg': it[0] }, [ecCfgSvg2(it[0]), h('span', { class: 'cf-tag', text: it[3] }), h('b', { text: it[1] }), h('span', { class: 'fine', text: it[2] })]))),
+    h('div', { class: 'cf-key', 'aria-hidden': 'true' }, [['cf-k v', 'Drainage'], ['cf-k a', 'Return, oxygenated'], ['cf-k d', 'Dual-lumen cannula'], ['cf-k m', 'Membrane lung'], ['cf-k p', 'Pump']].map(k => h('span', { class: 'cf-ki' }, [h('i', { class: k[0] }), k[1]]))),
+    h('figcaption', { text: 'Drawn from the front: the patient’s right is on the left. Blue is drainage, red is the oxygenated return; the diamond is the membrane lung and the disc the pump. Dashed red is a return jet or the catheter that feeds the leg.' })
+  ]);
+}
+
+/* ---------------------------------------------------------------- the cannula arithmetic */
+function ecmoCannulaFig() {
+  const st = EC3.cn, fig = h('figure', { class: 'an-fig ecx-fig cn-fig', 'data-ecx': 'cannula' });
+  const out = h('div', { class: 'cn-out', 'data-cn-out': '1', 'aria-live': 'polite' });
+  const again = () => fig.replaceWith(ecmoCannulaFig());
+  const paint = () => { const r = EC.cannula(st);
+    out.setAttribute('data-cn-rows', r.rows.map(x => x.id).join(' ')); out.setAttribute('data-cn-target', r.target ? r1x(r.target[0]) + '-' + r1x(r.target[1]) : '');
+    evFill(out, [h('div', { class: 'ecx-derived' }, r.rows.map(d => h('div', { class: 'ecx-d' + (d.cls ? ' ' + d.cls : ''), 'data-cn-d': d.id }, [h('span', { class: 'ecx-dk', text: d.l }), h('span', { class: 'ecx-dv' }, [h('b', { text: d.v }), h('span', { text: d.u })]), h('span', { class: 'ecx-dn', text: d.note })]))),
+      r.notes.length ? h('ul', { class: 'cn-notes', 'data-cn-notes': String(r.notes.length) }, r.notes.map(x => h('li', { text: x }))) : null,
+      !r.target ? h('p', { class: 'ck-need', text: st.mode === 'va' ? 'Enter the weight and the height for a flow to aim for.' : 'Enter the weight for a flow to aim for.' }) : null]); };
+  const r1x = (x) => (Math.round(x * 10) / 10).toFixed(1);
+  const num = (id, label, unit) => { const iid = uid('cn'); return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: label }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[id] || '', 'data-cn-in': id, autocomplete: 'off', oninput: (e) => { st[id] = e.target.value; paint(); } }), h('span', { class: 'ck-u', text: unit })])]); };
+  const sizes = (key, list, label) => h('div', { class: 'cn-sz' }, [h('span', { class: 'rs-lab', text: label }), rsSeg(label, 'data-cn-' + key, list.map(x => [x, x + ' Fr']), st[key], (x) => { st[key] = +x; paint(); })]);
+  const vv = st.mode !== 'va', retList = vv ? [19, 21, 23] : [15, 17, 19, 21];
+  if (retList.indexOf(st.ret) < 0) st.ret = vv ? 21 : 17;
+  evFill(fig, [
+    h('div', { class: 'ecx-top' }, [h('span', { class: 'rs-lab', text: 'Support' }), rsSeg('Support', 'data-cn-mode', [['vv', 'VV'], ['va', 'VA']], st.mode, (x) => { st.mode = x; again(); })]),
+    h('div', { class: 'ck-grid cn-grid' }, [num('wt', 'Weight', 'kg'), num('ht', 'Height', 'cm'), num('vessel', 'Vessel diameter, if measured', 'mm')]),
+    sizes('drain', Object.keys(EC.DRAIN).map(Number), 'Drainage cannula'), sizes('ret', retList, vv ? 'Return cannula' : 'Arterial cannula'),
+    out,
+    h('figcaption', { text: 'Teaching figures: the drainage ceilings are those the circuit lab uses. The pressure–flow chart of the cannula in your hand, and the vessel on the ultrasound screen, decide.' })]);
+  paint();
+  return fig;
+}
+
+/* ---------------------------------------------------------------- the consoles: a photograph of the reader's own console, kept on the device */
+const EC_PHOTO_KEY = 'pcd.console.photo.';
+function ecConsPhoto(dev, redraw) {
+  const key = EC_PHOTO_KEY + dev.id, src = prefGet(key), iid = uid('cph');
+  const pick = (file) => { if (!file || !/^image\//.test(file.type)) { toast('Choose a picture file'); return; }
+    const rd = new FileReader(); rd.onload = () => { const img = new Image(); img.onload = () => { try {
+      const k = Math.min(1, 1100 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); prefSet(key, cv.toDataURL('image/jpeg', 0.82));
+      if (prefGet(key)) { toast('Photo kept on this device'); redraw(); } else toast('This browser would not keep the photo');
+    } catch (e) { toast('That picture could not be read'); } }; img.onerror = () => toast('That picture could not be read'); img.src = rd.result; }; rd.readAsDataURL(file); };
+  if (src && typeof src === 'string' && src.indexOf('data:image/') === 0) return h('div', { class: 'ecx-photo has', 'data-ecx-photo': '1' }, [
+    h('img', { src: src, alt: 'Your photograph of the ' + dev.name + ' console' }),
+    h('div', { class: 'ecx-photo-b' }, [h('span', { class: 'fine', text: 'Your photo of this console. It is kept on this device only.' }),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-ecx-photo-del': dev.id, text: 'Remove', onclick: () => { try { window.localStorage.removeItem(key); } catch (e) { /* nothing to remove */ } redraw(); } })])]);
+  return h('div', { class: 'ecx-photo', 'data-ecx-photo': '0' }, [
+    h('label', { class: 'btn sm quiet', for: iid, text: 'Add a photo of your unit’s ' + dev.name }),
+    h('input', { type: 'file', id: iid, accept: 'image/*', class: 'visually-hidden', 'data-ecx-photo-in': dev.id, onchange: (e) => pick(e.target.files && e.target.files[0]) }),
+    h('span', { class: 'fine', text: 'It stays on this device, beside the tiles, so the real screen and the meanings sit together.' })]);
+}
+
+/* ---------------------------------------------------------------- the circuit lab, v8.30: cases first, and interventions chosen one at a time
+   The model, the drawing, the console, the gas panels, the guided steps and the gas rounds are those of ui_4i_ecmo.js. What is new is the way in:
+   the lab opens on its cases; a case is played beside a live circuit; and a control exists only once it has been chosen. */
+Object.assign(ECS, { view: 'shelf', kind: '', caseId: '', tray: [], filter: 'all', call: { id: '', table: null, fixed: false }, base: null });
+const EC_KIND = { round: 'You write the orders', guide: 'Step by step', call: 'One decision' };
+function ecCaseDone(c) {
+  if (c.src === 'round') return ECS.rounds.results[c.ref.id] && ECS.rounds.results[c.ref.id].solved ? 'best' : '';
+  if (c.src === 'guide') return ECS.guide.results[c.ref.id] || '';
+  const a = ECS.answers[c.ref.id]; if (!a) return ''; return c.ref.options.filter(o => o[0] === a)[0][2] === 'best' ? 'best' : 'done';
+}
+function ecSnapBase() { ECS.base = { p: Object.assign({}, ECS.p), s: Object.assign({}, ECS.s, { drugs: Object.assign({}, ECS.s.drugs || {}) }) }; }
+function ecPick(id) {
+  ECS.tray = []; ECS.call = { id: '', table: null, fixed: false };
+  if (id === 'sandbox') { ecInit(ECS.s && ECS.kind === 'sandbox' ? ECS.s.mode : 'vv'); ECS.kind = 'sandbox'; ECS.caseId = 'sandbox'; ECS.tray = ['rpm', 'sweep', 'fdo2']; }
+  else if (EC.preset(id)) { ecLoad(id); ECS.kind = 'sandbox'; ECS.caseId = 'sandbox'; ECS.tray = ['rpm', 'sweep', 'fdo2']; }
+  else { const c = EC.caseOf(id); if (!c) return false; ECS.kind = c.src; ECS.caseId = c.id;
+    if (c.src === 'round') ecRoundLoad(c.ref.id);
+    else if (c.src === 'guide') { ecRoundClear(); ecGuideLoad(c.ref.id); }
+    else { if (c.ref.before) ecLoad(c.ref.before); else ecInit(c.mode); ECS.call = { id: c.ref.id, table: null, fixed: false }; ECS.title = c.title;
+      ECS.note = c.ref.before ? '' : 'This call is decided at the bedside, not on a dial: the circuit below is a quiet run, for reference.'; } }
+  /* what is already running when the case opens has its control in the tray from the start */
+  Object.keys(ECS.s.drugs || {}).forEach(k => { if (ECS.s.drugs[k] > 0 && ECS.tray.indexOf('drip:' + k) < 0) ECS.tray.push('drip:' + k); });
+  if (ECS.s.mode === 'va' && ECS.s.unload && ECS.s.unload !== 'none') ECS.tray.push('unload');
+  ecCompute(); ecSnapBase(); ECS.view = 'play'; return true;
+}
+/* leaving a case for the open circuit keeps the circuit as the case left it */
+function ecFree() {
+  ecGuideClear(); ecRoundClear(); ECS.kind = 'sandbox'; ECS.caseId = 'sandbox'; ECS.call = { id: '', table: null, fixed: false }; ECS.note = ''; ECS.title = '';
+  ecCompute(); ['rpm', 'sweep', 'fdo2'].forEach(k => { if (ECS.tray.indexOf(k) < 0) ECS.tray.push(k); }); ecTrayFollow(); ecSnapBase(); ECS.view = 'play';
+}
+function ecToShelf() { ecGuideClear(); ecRoundClear(); ECS.view = 'shelf'; ECS.kind = ''; ECS.caseId = ''; ECS.tray = []; ECS.call = { id: '', table: null, fixed: false }; }
+
+/* the cases, grouped by what they teach; only = one kind of case (the index page lists them all) */
+function ecShelf(here) {
+  const f = ECS.filter, all = EC.CASES, list = all.filter(c => f === 'all' || c.mode === f), done = all.filter(c => ecCaseDone(c)).length;
+  const open = (id) => { ecPick(id); if (here) render(); else setMode('learn', { topic: 'ecmo_lab' }); };
+  const card = (c) => { const d = ecCaseDone(c);
+    return h('button', { type: 'button', class: 'ec-card' + (d ? ' done ' + d : ''), 'data-ec-pick': c.id, 'data-ec-kind': c.src, 'data-ec-done': d || null, onclick: () => open(c.id) }, [
+      h('span', { class: 'ec-card-t', text: c.title }),
+      h('span', { class: 'ec-card-m' }, [h('span', { class: 'ec-card-mode', text: c.mode.toUpperCase() }), h('span', { text: EC_KIND[c.src] }), d ? h('span', { class: 'ec-card-ok', text: d === 'best' ? '✓ done' : '• worked' }) : null])]); };
+  const themes = EC.THEMES.map(t => { const cs = list.filter(c => c.theme === t[0]); if (!cs.length) return null;
+    return h('section', { class: 'ec-theme', 'data-ec-theme': t[0] }, [h('h5', { text: t[1] }), h('p', { class: 'fine', text: t[2] }), h('div', { class: 'ec-cards' }, cs.map(card))]); });
+  return h('div', { class: 'ec-shelf', 'data-ec-shelf': String(list.length) }, [
+    h('div', { class: 'ec-shelf-h' }, [rsSeg('Show cases for', 'data-ec-filter', [['all', 'All'], ['vv', 'VV'], ['va', 'VA']], f, (x) => { ECS.filter = x; render(); }),
+      h('span', { class: 'ec-score', 'data-ec-progress': done + '/' + all.length, text: done ? done + ' of ' + all.length + ' worked' : all.length + ' cases' }),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-ec-pick': 'sandbox', text: 'Open the circuit with no case →', onclick: () => open('sandbox') })])]
+    .concat(themes));
+}
+
+/* what can be done, in this mode and this kind of case. t: sl = a slider of the model, drip, act = done at once, and the selects and boxes of the circuit */
+function ecTools() {
+  const s = ECS.s, vv = s.mode === 'vv', sandbox = ECS.kind === 'sandbox', sl = (grp, k, l) => ({ k: k, l: l, t: 'sl', grp: grp });
+  const g = [['Circuit', [sl('circuit', 'rpm', 'Pump speed'), sl('circuit', 'sweep', 'Sweep gas'), sl('circuit', 'fdo2', 'FdO2')]],
+    ['At the bedside', EC.R_ACTIONS.filter(a => a.modes.indexOf(s.mode) >= 0).map(a => ({ k: 'act:' + a.id, l: a.label, t: 'act', a: a })).concat(vv ? [] : [{ k: 'unload', l: 'Unload the left ventricle', t: 'unload' }, { k: 'dpc', l: 'Distal perfusion catheter', t: 'dpc' }])],
+    ['Patient and ventilator', [sl('patient', 'cvp', 'Give or remove volume'), sl('patient', 'hb', 'Transfuse'), sl('patient', 'vo2', 'Lower the oxygen demand'), sl('patient', 'fio2', 'Ventilator FiO2'), sl('patient', 'va', 'Ventilator: ventilation')]],
+    ['Drips', EC.DRIPS.map(D => ({ k: 'drip:' + D.id, l: D.name, t: 'drip', D: D }))]];
+  if (sandbox) g.push(['Set up a problem', [sl('circuit', 'oxy', 'Membrane condition')].concat(vv ? [sl('circuit', 'recirc', 'Recirculation')] : [], [{ k: 'kink', l: 'Kink the drainage', t: 'kink' }, { k: 'cfg', l: 'Configuration', t: 'cfg' }, { k: 'drain', l: 'Drainage cannula', t: 'drain' }, { k: 'ret', l: (vv ? 'Return' : 'Arterial') + ' cannula', t: 'ret' },
+    vv ? sl('patient', 'co', 'Cardiac output') : sl('patient', 'contr', 'LV contractility'), sl('patient', 'shunt', 'Lung shunt'), sl('patient', 'hco3', 'Bicarbonate'), sl('patient', 'svr', 'Vascular resistance'), sl('patient', 'hr', 'Heart rate')], vv ? [sl('patient', 'pvr', 'Pulmonary resistance')] : [])]);
+  return g;
+}
+function ecToolAll() { return [].concat.apply([], ecTools().map(g => g[1])); }
+function ecToolAdd(k) { if (ECS.tray.indexOf(k) < 0 && ecToolAll().some(t => t.k === k && t.t !== 'act')) { ECS.tray.push(k); return true; } return false; }
+/* choosing a control again takes the intervention back: its value returns to where the case (or the last set of gases) had it */
+function ecToolToggle(t) {
+  const i = ECS.tray.indexOf(t.k);
+  if (i < 0) { ECS.tray.push(t.k); render(); return; }
+  ECS.tray.splice(i, 1);
+  const R = ECS.rounds, b = R.id && R.hist.length ? R.hist[R.hist.length - 1] : ECS.base;
+  if (b) {
+    if (t.t === 'sl') (t.grp === 'circuit' ? ECS.s : ECS.p)[t.k] = (t.grp === 'circuit' ? b.s : b.p)[t.k];
+    else if (t.t === 'drip') { const d = Object.assign({}, ECS.s.drugs || {}), v0 = (b.s.drugs || {})[t.D.id] || 0; if (v0) d[t.D.id] = v0; else delete d[t.D.id]; ECS.s.drugs = d; }
+    else if (t.t === 'unload') ECS.s.unload = b.s.unload; else if (t.t === 'dpc') ECS.s.dpc = b.s.dpc; else if (t.t === 'kink') ECS.s.kink = b.s.kink;
+    else if (t.t === 'cfg') ECS.s.config = b.s.config; else if (t.t === 'drain') ECS.s.drain = b.s.drain; else if (t.t === 'ret') ECS.s.ret = b.s.ret;
+  }
+  ecCompute(); render();
+}
+/* what a guided move or a fix changed is put in the tray, so the dial that was turned can be seen and turned further */
+function ecTrayFollow() {
+  const b = ECS.base; if (!b || ECS.rounds.id) return;
+  ecToolAll().forEach(t => { let ch = false;
+    if (t.t === 'sl') ch = (t.grp === 'circuit' ? ECS.s : ECS.p)[t.k] !== (t.grp === 'circuit' ? b.s : b.p)[t.k];
+    else if (t.t === 'drip') ch = ((ECS.s.drugs || {})[t.D.id] || 0) !== ((b.s.drugs || {})[t.D.id] || 0);
+    else if (t.t === 'unload') ch = ECS.s.unload !== b.s.unload; else if (t.t === 'dpc') ch = !!ECS.s.dpc !== !!b.s.dpc;
+    if (ch && ECS.tray.indexOf(t.k) < 0) ECS.tray.push(t.k); });
+}
+function ecToolCtl(t) {
+  const s = ECS.s, vv = s.mode === 'vv'; let el = null;
+  const sel = (attr, label, opts, cur, set) => { const id = uid('ec'); return h('label', { class: 'nod-f', for: id }, [h('span', { class: 'nod-l', text: label }), h('select', { id: id, [attr]: '1', onchange: (e) => { set(e.target.value); } }, opts.map(o => h('option', { value: o[0], selected: String(o[0]) === String(cur), text: o[1] })))]); };
+  const box = (attr, label, cur, set) => { const id = uid('ec'); return h('label', { class: 'chk-inline', for: id }, [h('input', { type: 'checkbox', id: id, checked: !!cur, [attr]: '1', onchange: (e) => { set(e.target.checked); ecRefresh(); } }), label]); };
+  if (t.t === 'sl') { const d = EC_SLIDERS[t.grp].filter(x => x[0] === t.k)[0]; el = d ? ecSlider(t.grp, d) : null; }
+  else if (t.t === 'drip') el = ecDripSlider(t.D);
+  else if (t.t === 'unload') el = sel('data-ec-unload', 'LV unloading', [['none', 'None'], ['iabp', 'IABP'], ['impella', 'Impella (ECPELLA)'], ['septostomy', 'Atrial septostomy / LA vent']], s.unload, (v) => { s.unload = v; ecRefresh(); });
+  else if (t.t === 'dpc') el = box('data-ec-dpc', 'Distal perfusion catheter in place', s.dpc, (v) => { s.dpc = v; });
+  else if (t.t === 'kink') el = box('data-ec-kink', 'Drainage kinked or tip malpositioned', s.kink, (v) => { s.kink = v; });
+  else if (t.t === 'cfg') el = sel('data-ec-config', 'Configuration', EC.CONFIGS[s.mode].map(c => [c[0], c[1]]), s.config, (v) => { s.config = v; if (!vv) s.ret = s.config === 'pf' ? 17 : 21; if (vv && s.config === 'dl') s.recirc = Math.min(s.recirc, 0.1); ecCompute(); render(); });
+  else if (t.t === 'drain') el = sel('data-ec-drain', 'Drainage cannula', Object.keys(EC.DRAIN).map(k => [k, k + ' Fr (about ' + EC.DRAIN[k] + ' L/min)']), s.drain, (v) => { s.drain = +v; ecRefresh(); });
+  else if (t.t === 'ret') el = sel('data-ec-ret', (vv ? 'Return' : 'Arterial') + ' cannula', (vv ? [19, 21, 23] : [15, 17, 19, 21]).map(k => [k, k + ' Fr']), s.ret, (v) => { s.ret = +v; ecRefresh(); });
+  if (!el) return null;
+  return h('div', { class: 'ec-ctl', 'data-ec-ctlk': t.k }, [el, h('button', { type: 'button', class: 'ec-ctl-x', 'data-ec-remove': t.k, 'aria-label': 'Take back: ' + t.l, title: 'Take it back', text: '×', onclick: () => ecToolToggle(t) })]);
+}
+function ecTray() {
+  const rounds = !!ECS.rounds.id, groups = ecTools(), all = [].concat.apply([], groups.map(g => g[1]));
+  ECS.tray = ECS.tray.filter(k => all.some(t => t.k === k && t.t !== 'act'));
+  const on = ECS.tray, drips = Object.keys(ECS.s.drugs || {}).some(k => ECS.s.drugs[k] > 0) || on.some(k => k.indexOf('drip:') === 0);
+  const chip = (t) => t.t === 'act'
+    ? tip(h('button', { type: 'button', class: 'ec-chip act', 'data-ec-action': t.a.id, text: t.l, onclick: () => { if (t.a.applies(ECS.p, ECS.s)) { t.a.apply(ECS.p, ECS.s); ecCompute(); render(); toast(t.a.why); } else toast(t.a.nothing); } }), t.a.tip, t.l)
+    : h('button', { type: 'button', class: 'ec-chip', 'data-ec-add': t.k, 'aria-pressed': String(on.indexOf(t.k) >= 0), text: t.l, onclick: () => ecToolToggle(t) });
+  const ctl = on.map(k => ecToolCtl(all.filter(t => t.k === k)[0])).filter(Boolean);
+  return h('div', { class: 'ec-tray' + (rounds ? ' orders' : ''), 'data-ec-deck': '1', 'data-ec-tray': String(ctl.length) }, [
+    h('div', { class: 'ec-tray-h' }, [h('h5', { text: rounds ? 'Your orders' : 'What will you do?' }), h('span', { class: 'fine', text: 'Choose an intervention: its control appears below. Choose it again, or press ×, to take it back.' })]),
+    h('div', { class: 'ec-picker' }, groups.map(g => h('div', { class: 'ec-pg', 'data-ec-pg': g[0] }, [h('span', { class: 'ec-pg-l', text: g[0] }), h('div', { class: 'ec-chips' }, g[1].map(chip))]))),
+    ctl.length ? h('div', { class: 'ec-tray-ctl', 'data-ec-ctl': String(ctl.length) }, ctl) : h('p', { class: 'fine ec-tray-empty', 'data-ec-ctl': '0', text: 'Nothing chosen yet.' }),
+    drips ? h('div', { class: 'ec-tray-drips' }, [h('div', { 'data-ec-dripslot': '1' }, [ecDripReadout()]), h('button', { type: 'button', class: 'lnk', 'data-ec-dripsoff': '1', text: 'All drips off', onclick: () => { ECS.s.drugs = {}; ECS.tray = ECS.tray.filter(k => k.indexOf('drip:') !== 0); ecCompute(); render(); } })]) : null]);
+}
+/* the drawing: the pump and the membrane can be tapped, which brings their controls into the tray */
+function ecDrawNow() {
+  const sh = ecShown(), svg = ecSvg(sh.out, sh.s, sh.p);
+  const hot = (el, label, keys) => { if (!el) return; el.classList.add('ec-hot'); el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); el.setAttribute('aria-label', label); el.setAttribute('data-ec-hot', keys.join(' '));
+    const go = () => { let n = 0; keys.forEach(k => { if (ecToolAdd(k)) n++; }); if (n) render(); else toast(label.split(':')[0] + ': its controls are already below'); };
+    el.addEventListener('click', go); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    const tt = sv('title', {}); tt.textContent = label; el.appendChild(tt); };
+  const pb = svg.querySelector('.ec-pumpbody');
+  hot(pb ? pb.parentNode : null, 'Pump: bring the speed control into your interventions', ['rpm']);
+  hot(svg.querySelector('.ec-oxy'), 'Membrane lung: bring the sweep and the FdO2 into your interventions', ['sweep', 'fdo2']);
+  return svg;
+}
+/* one decision: the call, the choice, the verdict, the sequence, and then the fix shown on the circuit */
+function ecCallPanel() {
+  const c = EC.caseOf(ECS.caseId); if (!c || c.src !== 'call') return null;
+  const sc = c.ref, list = EC.SCENARIOS, chosen = ECS.answers[sc.id], VERD = { best: 'Best', reasonable: 'Reasonable', poor: 'Poor', wrong: 'Wrong' };
+  const rot = list.indexOf(sc) % sc.options.length, opts = sc.options.slice(rot).concat(sc.options.slice(0, rot));
+  const optionsEl = h('div', { class: 'ec-options' }, opts.map(op => h('button', { type: 'button', class: 'ec-opt' + (chosen ? (op[0] === chosen ? ' chosen ' + op[2] : (op[2] === 'best' ? ' isbest' : ' dim')) : ''), 'data-ec-opt': op[0], 'data-verdict': chosen ? op[2] : null, disabled: !!chosen,
+    onclick: () => { ECS.answers[sc.id] = op[0]; render(); } }, [h('span', { class: 'ec-opt-t', text: op[1] }), chosen ? h('span', { class: 'ec-opt-v', text: VERD[op[2]] }) : null])));
+  const kids = [h('p', { class: 'ec-who' }, [h('b', { text: sc.title + '. ' }), sc.who]), h('p', { class: 'ec-q', text: sc.q }), optionsEl];
+  if (!chosen) kids.push(h('p', { class: 'fine', text: 'Choose one. The circuit below is this patient: look at the console and the gases first.' }));
+  else { const op = sc.options.filter(x => x[0] === chosen)[0];
+    kids.push(h('div', { class: 'vs-verdict ' + op[2], 'data-ec-verdict': op[2] }, [h('b', { text: VERD[op[2]] + '. ' }), op[3], op[2] !== 'best' ? h('p', { class: 'ec-best' }, [h('b', { text: 'The best move: ' }), sc.options.filter(x => x[2] === 'best')[0][3]]) : null]));
+    kids.push(h('div', { class: 'ec-fix' }, [h('h5', { text: 'The sequence' }), h('ol', { class: 'edu-ol' }, sc.fix.map(x => h('li', { text: x })))]));
+    const btns = [];
+    if (sc.after && !ECS.call.fixed) btns.push(h('button', { type: 'button', class: 'btn sm primary', 'data-ec-showlab': sc.after, text: 'Show the fix on the circuit →', onclick: () => {
+      const before = ecSnap(), keys = ecGuideKeys(sc.mode === 'vv'); ecLoad(sc.after); ECS.title = c.title; ECS.note = ''; ecCompute(); const after = ECS.out;
+      ECS.call.table = h('div', { class: 'tbl-wrap' }, [h('table', { class: 'edu-tbl hm-after', 'data-ec-gafter': 'fix' }, [h('thead', {}, [h('tr', {}, [h('th', { text: '' }), h('th', { text: 'The problem' }), h('th', { text: 'After the fix' })])]),
+        h('tbody', {}, keys.map(k => { const a = k[1](before.out), b = k[1](after); return h('tr', {}, [h('th', { scope: 'row', text: k[0] }), h('td', { text: a }), h('td', { class: a !== b ? 'hm-moved' : '', text: b })]); }))])]);
+      ECS.call.fixed = true; render(); } }));
+    btns.push(h('button', { type: 'button', class: 'lnk', 'data-ec-again': '1', text: 'Answer it again', onclick: () => { delete ECS.answers[sc.id]; ecPick(c.id); render(); } }));
+    const i = EC.CASES.indexOf(c), nx = EC.CASES[(i + 1) % EC.CASES.length];
+    btns.push(h('button', { type: 'button', class: 'lnk', 'data-ec-next': nx.id, text: 'Next case →', onclick: () => { ecPick(nx.id); render(); } }));
+    kids.push(h('div', { class: 'ec-labbtns' }, btns.concat(sc.afterNote && ECS.call.fixed ? [h('span', { class: 'fine', text: sc.afterNote })] : [])));
+    if (ECS.call.table) kids.push(ECS.call.table);
+  }
+  return h('div', { class: 'ec-case ec-call', 'data-ec-open': sc.id, 'data-ec-call': chosen ? 'answered' : 'open' }, kids);
+}
+function ecRules(c, open) {
+  if (!c || !c.rules || !c.rules.length) return null;
+  return h('div', { class: 'ec-rules', 'data-ec-rules': c.rules.join(' ') }, [h('span', { class: 'lbl', text: c.rules.length > 1 ? 'The rules this case runs on' : 'The rule this case runs on' })]
+    .concat(c.rules.map(id => h('p', { class: 'ec-rule', 'data-ec-rule': id }, [h('b', { text: EC.LABRULES[id][0] + '. ' }), EC.LABRULES[id][1]]))));
+}
+function ecPlayBar() {
+  const s = ECS.s, c = EC.caseOf(ECS.caseId), sandbox = ECS.kind === 'sandbox', selId = uid('ec');
+  const md = (x) => (x.mode === 'vv' ? 'VV · ' : 'VA · '), tick = (x) => { const d = ecCaseDone(x); return d ? (d === 'best' ? '✓ ' : '• ') : ''; };
+  const cur = sandbox ? ((EC.PRESETS.filter(pr => pr.title === ECS.title)[0] || {}).id || 'sandbox') : (c ? (c.src === 'call' ? c.id : c.ref.id) : '');
+  const grp = (label, src) => h('optgroup', { label: label }, EC.CASES.filter(x => x.src === src).map(x => h('option', { value: src === 'call' ? x.id : x.ref.id, selected: (src === 'call' ? x.id : x.ref.id) === cur, text: tick(x) + md(x) + x.title })));
+  const sel = h('select', { id: selId, 'data-ec-scenario': '1', 'data-ec-preset': '1', 'data-ec-guide': '1', 'data-ec-round': '1', onchange: (e) => { const v = e.target.value; if (v) ecPick(v); else if (ECS.kind === 'sandbox') ecPick('sandbox'); else ecFree(); render(); } }, [
+    h('option', { value: '', selected: cur === 'sandbox', text: 'No case: the open circuit' }),
+    grp('Gas rounds: read the gases, write the orders, send them again', 'round'), grp('Step by step: choose the move, the lab makes it', 'guide'), grp('One decision: the calls', 'call'),
+    h('optgroup', { label: 'Situations for the open circuit' }, EC.PRESETS.map(pr => h('option', { value: pr.id, selected: pr.id === cur, text: pr.title })))]);
+  return h('div', { class: 'ec-bar play' }, [
+    h('button', { type: 'button', class: 'btn sm quiet', 'data-ec-back': '1', text: '← All cases', onclick: () => { ecToShelf(); render(); } }),
+    sandbox ? h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Mode' }, [['vv', 'VV'], ['va', 'VA']].map(m => h('button', { type: 'button', class: 'ch', role: 'radio', 'data-ec-mode': m[0], 'aria-checked': String(s.mode === m[0]), text: m[1], onclick: () => { ecInit(m[0]); ECS.kind = 'sandbox'; ECS.caseId = 'sandbox'; ECS.tray = ['rpm', 'sweep', 'fdo2']; ecCompute(); ecSnapBase(); render(); } }))) : null,
+    h('label', { class: 'nod-f ec-scen', for: selId }, [h('span', { class: 'nod-l', text: 'Case' }), sel]),
+    ECS.rounds.id ? null : h('button', { type: 'button', class: 'lnk', 'data-ec-reset': '1', text: sandbox ? 'Reset' : 'Start again', onclick: () => { if (sandbox) { const m = s.mode; ecInit(m); ECS.tray = ['rpm', 'sweep', 'fdo2']; ecCompute(); ecSnapBase(); } else ecPick(ECS.caseId); render(); } }),
+    tipI('Blood is coloured by its saturation; the dashes move with the flow and the impeller with the speed; a shaking drainage line is chatter; clots appear in the membrane as it fails; on VA the mixing zone is marked on the aorta and the ventricle swells with its filling pressure. Tap the pump or the membrane to bring their controls up. Pressures and gases in mm Hg.', 'Reading the drawing')]);
+}
+function ecmoLabFig2() {
+  if (ECS.view !== 'play' || !ECS.s) {
+    if (!ECS.s) { ecInit('vv'); ecCompute(); }
+    return h('figure', { class: 'an-fig ec-fig ec-lab shelf', 'data-ecmolab': '1', 'data-ec-view': 'shelf' }, [ecShelf(true)]);
+  }
+  ecCompute();
+  const rounds = !!ECS.rounds.id, c = EC.caseOf(ECS.caseId), kind = ECS.kind;
+  if (kind === 'guide' || kind === 'call') ecTrayFollow();   // a move the case made; in the open circuit the reader's own choices stand
+  const story = rounds ? ecRoundPanel() : (kind === 'guide' ? ecGuide() : (kind === 'call' ? ecCallPanel() : null));
+  const note = ECS.note && (kind === 'sandbox' || kind === 'call') ? h('p', { class: 'fine ec-note', 'data-ec-note': '1', text: ECS.note }) : (kind === 'guide' ? h('p', { class: 'fine ec-note', 'data-ec-note': '1', hidden: true, text: ECS.note }) : null);
+  const finished = c && (rounds ? (ecRoundSolved() || ECS.rounds.revealed) : (kind === 'guide' ? ECS.guide.done : !!ECS.answers[c.ref.id]));
+  const model = kind === 'sandbox' ? h('details', { class: 'ec-model', 'data-ec-model': '1' }, [h('summary', { text: 'How the model behaves' }), h('div', { class: 'ec-rules' }, Object.keys(EC.LABRULES).map(id => h('p', { class: 'ec-rule', 'data-ec-rule': id }, [h('b', { text: EC.LABRULES[id][0] + '. ' }), EC.LABRULES[id][1]])))]) : null;
+  return h('figure', { class: 'an-fig ec-fig ec-lab' + (rounds ? ' rounds' : ''), 'data-ecmolab': '1', 'data-ec-view': 'play', 'data-ec-kind': kind, 'data-ec-case': ECS.caseId, 'data-ec-config-now': ECS.s.config }, [
+    ecPlayBar(), story, note,
+    finished ? ecRules(c) : null,
+    rounds ? h('div', { class: 'ec-main' }, [
+      h('div', { class: 'ec-right' }, [h('div', { 'data-ec-conslot': '1' }, [ecConsole()]), h('div', { class: 'ec-draw', 'data-ec-draw': '1' }, [ecDrawNow()])]),
+      h('div', { class: 'ec-right' }, [ecRoundSheet(), h('div', { 'data-ec-pendslot': '1' }, [ecRoundPending()]), ecTray()])
+    ]) : h('div', { class: 'ec-main' }, [
+      h('div', { class: 'ec-right ec-left' }, [h('div', { class: 'ec-draw', 'data-ec-draw': '1' }, [ecDrawNow()]), ecTray()]),
+      h('div', { class: 'ec-right' }, [h('div', { 'data-ec-conslot': '1' }, [ecConsole()]), h('div', { 'data-ec-gasslot': '1' }, [ecGases()])])
+    ]),
+    model
+  ]);
+}
+/* the index page: every case, opening in the lab */
+function ecmoCasesFig2() {
+  if (!ECS.s) { ecInit('vv'); ecCompute(); }
+  return h('figure', { class: 'an-fig ec-fig ec-lab shelf', 'data-ecmocases': '1' }, [ecShelf(false)]);
+}
+
+function ecmoWidget3(kind) {
+  if (kind === 'ecmotrials') return ecmoTrialsFig();
+  if (kind === 'ecmocannula') return ecmoCannulaFig();
   return null;
 }
 
@@ -34384,7 +35302,7 @@ function eduFig(kind) {
 /* a table on a wide screen; on a phone each row becomes a card, its cells labelled by their column heads, so nothing runs off the edge */
 function eduTable(t) {
   const n = t.head.length;
-  return h('div', { class: 'tbl-wrap stk-wrap' }, [h('table', { class: 'edu-tbl stk' + (n <= 2 ? ' two' : ''), 'data-cols': String(n) }, [
+  return h('div', { class: 'tbl-wrap stk-wrap' }, [h('table', { class: 'edu-tbl stk' + (n <= 2 ? ' c2' : ''), 'data-cols': String(n) }, [
     h('thead', {}, [h('tr', {}, t.head.map(x => h('th', { text: x })))]),
     h('tbody', {}, t.rows.map(r => h('tr', {}, r.map((c, i) => h(i === 0 ? 'th' : 'td', { scope: i === 0 ? 'row' : null, 'data-label': i === 0 ? null : (t.head[i] || null), text: c })))))])]);
 }
@@ -34518,7 +35436,7 @@ function eduBlocks(id, topic, opt) {
       onclick: () => { const st = X.buildExample(P, e); if (!st.ctx.date) st.ctx.date = todayISO(); loadState(st, 'report', 'Loaded example: ' + e.name); } },
       [h('b', { text: e.name }), h('span', { text: e.desc })])))); return; }
     if (b.fold) { out.push(eduFold(id + '-' + bi, b.fold, eduBlocks(id + '-' + bi, { blocks: b.blocks || [] }))); return; }
-    if (b.src) { out.push(h('h3', { text: 'Sources' })); out.push(h('ul', { class: 'srcs' }, b.src.map(x => h('li', { text: x })))); return; }
+    if (b.src) { out.push(h('h3', { class: 'srcs-h', 'data-pg-closed': '1', text: 'Sources' })); out.push(h('ul', { class: 'srcs' }, b.src.map(x => h('li', { text: x })))); return; }
     if (b.h) out.push(h('h3', { text: b.h }));
     if (b.p) out.push(h('p', { text: b.p }));
     if (b.ol) out.push(h('ol', { class: 'edu-ol' }, b.ol.map(x => h('li', { text: x }))));
@@ -34527,7 +35445,7 @@ function eduBlocks(id, topic, opt) {
     if (b.eqs) out.push(eduEqs(b.eqs));
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || ecmoWidget2(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || ecmoWidget2(b.widget) || ecmoWidget3(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });
@@ -35445,6 +36363,8 @@ function readerSetup(article, topicId) {
   const head = article.querySelector(':scope > .step-head');
   if (head && head.nextSibling) article.insertBefore(tools, head.nextSibling); else article.insertBefore(tools, article.firstChild);
   if (PG.foldAll && many) PG.heads.forEach((x, i) => pgSet(i, false));
+  /* v8.30: the sources of a page start folded; the heading opens them, and so do Open all, a search hit and printing */
+  PG.heads.forEach((hd, i) => { if (hd.hasAttribute('data-pg-closed')) pgSet(i, false); });
   if (learnTerm) { const el = document.getElementById('term-' + learnTerm); if (el && article.contains(el)) { let top = el; while (top && top.parentElement !== article) top = top.parentElement; if (top && top.classList.contains('pg-folded')) pgReveal(el); } }
   pgWatchTools(tools);
   pgPaint();

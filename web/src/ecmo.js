@@ -784,7 +784,7 @@
   ] };
 
   const GROUPS = [
-    { title: 'Start', ids: ['ecmo_intro', 'ecmo_circuit', 'ecmo_cannulation'] },
+    { title: 'Introduction', ids: ['ecmo_intro', 'ecmo_circuit', 'ecmo_cannulation'] },
     { title: 'Physiology', ids: ['ecmo_vv', 'ecmo_va'] },
     { title: 'The patient', ids: ['ecmo_select', 'ecmo_daily', 'ecmo_complications', 'ecmo_wean'] },
     { title: 'Practice', ids: ['ecmo_lab', 'ecmo_cases'] }

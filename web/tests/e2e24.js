@@ -24,13 +24,13 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   /* ---------------------------------------------------------------- desktop */
   const D = await open(FULL, 1280, 900), page = D.pg;
   await D.go('ecmo_intro');
-  ok(await D.count('.ln-btn[data-topic]') === 14 && await D.count('.ln-btn[data-topic="ecmo_check"]') === 1 && await D.count('.ln-btn[data-topic="ecmo_console"]') === 1 && await D.count('.ln-btn[data-topic="ecmo_labs"]') === 1, 'the ECMO area lists fourteen pages, the three new ones among them');
+  ok(await D.count('.ln-btn[data-topic]') === 15 && await D.count('.ln-btn[data-topic="ecmo_check"]') === 1 && await D.count('.ln-btn[data-topic="ecmo_console"]') === 1 && await D.count('.ln-btn[data-topic="ecmo_labs"]') === 1, 'the ECMO area lists fifteen pages, the three bedside ones among them');
   ok(/At the bedside/.test(await D.txt('.learn-nav, nav.ln, .ln')), 'the list has an At the bedside group');
 
   // ---- the check
   await D.go('ecmo_check');
   ok(await D.count('[data-ecx="check"]') === 1 && await D.attr('[data-ecx-out]', 'data-state') === 'need' && /Every field is optional/.test(await D.txt('[data-ecx-out]')), 'the check opens empty and says every field is optional');
-  ok(await D.count('[data-ecx-grp]') === 4 && await D.count('[data-ecx-grp][open]') === 3 && await D.count('[data-ecx-in]') === 30 && await D.count('[data-ecx-tick]') === 3, 'four groups (the labs folded), thirty fields on VV, three ticks');
+  ok(await D.count('[data-ecx-grp]') === 5 && await D.count('[data-ecx-grp][open]') === 3 && await D.count('[data-ecx-in]') === 43 && await D.count('[data-ecx-tick]') === 3, 'five groups (the labs and the weaning fields folded), forty-three fields on VV, three ticks');
   ok(await D.count('[data-ecx-in="co"]') === 1 && await D.count('[data-ecx-in="pp"]') === 0 && await D.count('.ecx-minus') === 1, 'VV shows cardiac output, not pulse pressure; the drainage field carries its minus sign');
   await D.type('pven', '118');
   ok((await D.finds()).join() === 'drain' && await D.attr('[data-ecx-out]', 'data-ecx-top') === '2' && /−118/.test(await D.txt('[data-ecx-find="drain"]')) && /1 to act on/.test(await D.txt('.ecx-sum')), 'typing 118 in the drainage field is read as −118 and acted on');
@@ -48,7 +48,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await D.click('[data-ecx-ex]');
   let f = await D.finds();
   ok(f[0] === 'drain' && f.indexOf('hypox') > 0 && f.indexOf('lact') > 0 && f.indexOf('co2hi') > 0 && f.indexOf('pfhb') > 0 && /2 to act on/.test(await D.txt('.ecx-sum')) && /3 to look at/.test(await D.txt('.ecx-sum')), 'the VV example: drainage first, then lactate, hypoxaemia, the sweep and haemolysis');
-  ok(await D.count('[data-ecx-derived] .ecx-d') === 9 && /not readable/.test(await D.txt('[data-ecx-d="dv"]')) && await D.txt('[data-ecx-d="sweep"] b') === '5.4' && await D.count('[data-ecx-grp][open]') === 4, 'nine derived values; DO2:VO2 is withheld under recirculation; the labs group opens with the example');
+  ok(await D.count('[data-ecx-derived] .ecx-d') === 9 && /not readable/.test(await D.txt('[data-ecx-d="dv"]')) && await D.txt('[data-ecx-d="sweep"] b') === '5.4' && await D.count('[data-ecx-grp][open]') === 5, 'nine derived values; DO2:VO2 is withheld under recirculation; the labs and weaning groups open with the example');
   ok(await D.count('.ecx-find.s2[open]') === 2 && await D.count('.ecx-find.s1[open]') === 0 && await D.count('.ecx-badge') === f.length, 'the two to act on are open, the rest folded; every finding says its urgency in words');
   ok(await page.$eval('[data-ecx-in="pven"]', e => e.value) === '118', 'the example fills the drainage field without a second minus');
   await D.click('[data-ecx-tick="chatter"]');
@@ -81,7 +81,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
 
   // ---- the console
   await D.go('ecmo_console');
-  ok(await D.count('[data-ecx="console"]') === 1 && await D.count('.ecx-tiles:not(.two) [data-ecx-tile]') === 10 && await D.count('.ecx-tiles.two [data-ecx-tile]') === 2 && await D.count('[data-ecx-devb]') === 7 && await D.count('[data-ecx-scenb]') === 6, 'the console: ten tiles and two gas settings, seven consoles, six scenarios');
+  ok(await D.count('[data-ecx="console"]') === 1 && await D.count('.ecx-tiles:not(.two) [data-ecx-tile]') === 10 && await D.count('.ecx-tiles.two [data-ecx-tile]') === 2 && await D.count('[data-ecx-devb]') === 8 && await D.count('[data-ecx-scenb]') === 6, 'the console: ten tiles and two gas settings, eight consoles, six scenarios');
   ok(await D.count('[data-ecx-tile] .ecx-i') === 12 && await page.$$eval('[data-ecx-tile]', a => a.every(e => e.tagName === 'BUTTON' && /What this value means/.test(e.getAttribute('aria-label')))), 'every value is a button with an info mark and a spoken label');
   ok(await D.attr('[data-ecx-info]', 'data-ecx-info') === 'flow' && await D.count('[data-ecx-info] .ecx-ir') === 5 && /ultrasonic sensor/.test(await D.txt('[data-ecx-info]')), 'it opens on flow: what it is, usual, if it rises, if it falls, first move');
   await D.click('[data-ecx-tile="pven"]');
@@ -146,7 +146,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await P.go('ecmo_check'); await P.click('[data-ecx-ex]');
   const chk = await pp.evaluate(() => { const vw = document.documentElement.clientWidth; const g = document.querySelector('[data-ecx-grp="circuit"] .ck-grid'); const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
     return { over: document.documentElement.scrollWidth - vw, cols: cols, wide: Array.from(document.querySelectorAll('.ecx-check *')).filter(e => e.getBoundingClientRect().right > vw + 0.5).length, font: parseFloat(getComputedStyle(document.querySelector('[data-ecx-in="flow"]')).fontSize), mode: document.querySelector('[data-ecx-in="flow"]').getAttribute('inputmode') }; });
-  ok(chk.over <= 0 && chk.wide === 0 && chk.cols === 2 && chk.font >= 16 && chk.mode === 'decimal', 'the check on a phone: two fields to a row, a number pad, 16 px type so the page does not zoom, nothing off the edge');
+  ok(chk.over <= 0 && chk.wide === 0 && chk.cols === 3 && chk.font >= 16 && chk.mode === 'decimal', 'the check on a phone: three compact fields to a row (v8.30), a number pad, 16 px type so the page does not zoom, nothing off the edge');
   ok(await P.count('.ecx-find') >= 5 && await P.count('.ecx-derived .ecx-d') === 9, 'the example reads the same on a phone');
   await P.go('ecmo_console');
   const con = await pp.evaluate(() => { const vw = document.documentElement.clientWidth; const g = document.querySelector('.ecx-tiles:not(.two)'); return { over: document.documentElement.scrollWidth - vw, cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, wide: Array.from(document.querySelectorAll('.ecx-cons *')).filter(e => e.getBoundingClientRect().right > vw + 0.5).length, h: Math.min.apply(null, Array.from(g.querySelectorAll('.ecx-tile')).map(e => e.getBoundingClientRect().height)) }; });

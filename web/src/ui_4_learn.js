@@ -31,7 +31,7 @@ function eduFig(kind) {
 /* a table on a wide screen; on a phone each row becomes a card, its cells labelled by their column heads, so nothing runs off the edge */
 function eduTable(t) {
   const n = t.head.length;
-  return h('div', { class: 'tbl-wrap stk-wrap' }, [h('table', { class: 'edu-tbl stk' + (n <= 2 ? ' two' : ''), 'data-cols': String(n) }, [
+  return h('div', { class: 'tbl-wrap stk-wrap' }, [h('table', { class: 'edu-tbl stk' + (n <= 2 ? ' c2' : ''), 'data-cols': String(n) }, [
     h('thead', {}, [h('tr', {}, t.head.map(x => h('th', { text: x })))]),
     h('tbody', {}, t.rows.map(r => h('tr', {}, r.map((c, i) => h(i === 0 ? 'th' : 'td', { scope: i === 0 ? 'row' : null, 'data-label': i === 0 ? null : (t.head[i] || null), text: c })))))])]);
 }
@@ -165,7 +165,7 @@ function eduBlocks(id, topic, opt) {
       onclick: () => { const st = X.buildExample(P, e); if (!st.ctx.date) st.ctx.date = todayISO(); loadState(st, 'report', 'Loaded example: ' + e.name); } },
       [h('b', { text: e.name }), h('span', { text: e.desc })])))); return; }
     if (b.fold) { out.push(eduFold(id + '-' + bi, b.fold, eduBlocks(id + '-' + bi, { blocks: b.blocks || [] }))); return; }
-    if (b.src) { out.push(h('h3', { text: 'Sources' })); out.push(h('ul', { class: 'srcs' }, b.src.map(x => h('li', { text: x })))); return; }
+    if (b.src) { out.push(h('h3', { class: 'srcs-h', 'data-pg-closed': '1', text: 'Sources' })); out.push(h('ul', { class: 'srcs' }, b.src.map(x => h('li', { text: x })))); return; }
     if (b.h) out.push(h('h3', { text: b.h }));
     if (b.p) out.push(h('p', { text: b.p }));
     if (b.ol) out.push(h('ol', { class: 'edu-ol' }, b.ol.map(x => h('li', { text: x }))));
@@ -174,7 +174,7 @@ function eduBlocks(id, topic, opt) {
     if (b.eqs) out.push(eduEqs(b.eqs));
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || ecmoWidget2(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || ecmoWidget2(b.widget) || ecmoWidget3(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });

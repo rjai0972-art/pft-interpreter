@@ -1,7 +1,7 @@
 // v8.7: the gas rounds of the ECMO lab, the hover terms, and what the echo model gained (valve timing, the arch vessels, the branch
 // pulmonary arteries, the closure under the chest wall, the 3-D decor and leaflets) — in node
 global.window = global;
-require('../src/physio.js'); const E = require('../src/ecmo.js'); const EH = require('../src/echo.js'); const TM = require('../src/terms.js');
+require('../src/physio.js'); const E = require('../src/ecmo.js'); require('../src/ecmo2.js'); require('../src/ecmo3.js'); const EH = require('../src/echo.js'); const TM = require('../src/terms.js');
 ['education.js', 'anatomy.js', 'vent.js', 'hemo.js', 'drips.js', 'monitor.js', 'ecg.js', 'conduction.js', 'leads.js', 'nodules.js', 'heartlung.js'].forEach(f => require('../src/' + f));
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
