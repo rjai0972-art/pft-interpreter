@@ -1,7 +1,7 @@
 /* ========================================================================== Rounds inside the guide (v8.25)
    Rounds is a reference of its own, a whole page with its own code, look and navigation, and it is being rewritten. So it is
-   not ported: when its page is among this page's files (rounds/index.html, which only the owner's private page is built to
-   look for) it runs in a frame that fills the guide under the header. The frame is made once and kept while other sections
+   not ported: when its page is among this page's files (rounds/index.html, which the owner's Claude pages and, from v8.31, the
+   website's page are built to look for) it runs in a frame that fills the guide under the header. The frame is made once and kept while other sections
    are shown, so Rounds stays where it was left. Two things cross the boundary, each only if the inner page still has the
    hook for it: the guide's colours (below) and the runtime that answers Rounds' Ask. Where the page is
    not there, the entries fall back to the link that opens Rounds on its own. */

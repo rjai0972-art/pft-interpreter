@@ -8,6 +8,12 @@ const before = html.length;
 html = html.replace(/<link\b[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/g, '');
 html = html.replace('<title>PulmCrit Daddy</title>', '<title>PulmCrit Daddy</title>\n<link rel="icon" type="image/png" href="icon.png">');
 if (/fonts\.(googleapis|gstatic)\.com/.test(html)) throw new Error('a Google Fonts reference is still in the page');
+// v8.31: Rounds on the website. The page is told to look for rounds/index.html beside it (app/rounds/index.html in the repository, which the
+// chat that writes Rounds puts there). Where that file is absent, and in the desktop app (which opens this page from a file), nothing changes.
+// No link to anyone's private page is written here.
+{ const mark = '<div class="app">'; if (html.indexOf(mark) < 0) throw new Error('the page no longer has the mark the Rounds setting goes before');
+  html = html.replace(mark, '<script>window.__PCD_ROUNDS={"embed":"rounds/index.html"};</script>\n' + mark); }
+if (/__PCD_LINKS\s*=|claude\.ai\/artifact\//.test(html)) throw new Error('a private link is in the public page');
 fs.writeFileSync(path.join(dst, 'index.html'), html);
 console.log('app/index.html', html.length, 'bytes (removed ' + (before - html.length) + ' bytes of font links)');
 // v8.20: the shared edition's own address. It is the same page told which edition to be, so this file only sends the visitor on:

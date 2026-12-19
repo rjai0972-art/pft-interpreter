@@ -1116,3 +1116,10 @@ a dial that a guided move turned into the tray. `ecRules` shows a finished case'
 `ecmoCasesFig`, `ecCfgSvg` and `ecmoConfigsFig` are gone; `ecmo_cases` is an index (`ecmoCasesFig2`).
 Glossary: `flowdown`, `baseexcess`, `freehb`, `ratedflow`, `duallumen`.
 Tests: `tests/ecmo3.test.js` (71) and `tests/e2e31.js` are new; `ecmo2.test.js` and `v87.test.js` load the three ECMO files.
+
+v8.31, Rounds on the website. `build_desktop.js` writes `window.__PCD_ROUNDS={"embed":"rounds/index.html"}` into `app/index.html` (and
+refuses to write a page that carries `__PCD_LINKS` or a claude.ai artifact link). `roundsProbe` then finds `app/rounds/index.html` (http and
+https only, so the desktop app is unchanged; `package.json` also leaves `app/rounds/**` out of the desktop package). The standalone file in
+`dist` is as before. `app/rounds/index.html` is not built here: it is the finished page of the separate Rounds project, copied in whole
+(one self-contained file, no pictures, fonts from Google Fonts), and it is replaced whole when Rounds changes. Do not edit it in place.
+`e2e28.js` serves `app/index.html` with and without a stand-in Rounds beside it, and checks the real file for private links.

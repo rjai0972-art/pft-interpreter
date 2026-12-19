@@ -25,6 +25,9 @@ const PAGES = {
   '/missing-link.html': inject(full, 'window.__PCD_ROUNDS={"embed":"nothere/index.html"};window.__PCD_LINKS={"rounds":"https://claude.ai/artifact/example"};'),
   '/shared.html': inject(shared, 'window.__PCD_ROUNDS={"embed":"rounds/index.html"};'),
   '/rounds/index.html': STUB };
+/* v8.31: the page built for the website (app/index.html), once with Rounds beside it and once without */
+const site = fs.readFileSync(path.resolve(__dirname, '..', '..', 'app', 'index.html'), 'utf8');
+PAGES['/site/'] = site; PAGES['/site/rounds/index.html'] = STUB; PAGES['/bare/'] = site;
 const seen = [];
 const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].split('#')[0]; seen.push(p); if (PAGES[p] == null) { r.writeHead(404, { 'content-type': 'text/plain' }); r.end('not found'); return; } r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(PAGES[p]); });
 const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (sel) => pg.locator(sel).count(), attr: (sel, a) => pg.getAttribute(sel, a),
@@ -116,12 +119,30 @@ srv.listen(0, '127.0.0.1', async () => {
     await L.set('lib'); ok(await L.pg.$eval('[data-lib-row="ext:rounds"]', e => e.tagName) === 'A' && await L.count('[data-lib-row="rounds:open"]') === 0, 'and so does the library row'); await L.ctx.close();
     const before = seen.length;
     const C = await open('/plain.html', 1280, 900);
-    ok(seen.slice(before).every(p => p === '/plain.html' || !/rounds|nothere/.test(p)) && await C.count('[data-home-way="rounds"], [data-home-rounds], header.top .vw[data-view="rounds"]') === 0 && await C.all('[data-home-way]', 'data-home-way') === 'lib,labs,calcs', 'the public build does not look for Rounds and offers none');
+    ok(seen.slice(before).every(p => p === '/plain.html' || !/rounds|nothere/.test(p)) && await C.count('[data-home-way="rounds"], [data-home-rounds], header.top .vw[data-view="rounds"]') === 0 && await C.all('[data-home-way]', 'data-home-way') === 'lib,labs,calcs', 'a page without the setting does not look for Rounds and offers none');
     await C.set('rounds'); ok(/not part of this copy/.test(await C.txt('[data-rounds-off]')), 'sent there anyway, it says Rounds is not in this copy'); await C.ctx.close();
     const b2 = seen.length;
     const S = await open('/shared.html', 1280, 900);
     ok(seen.slice(b2).every(p => !/rounds/.test(p)) && await S.count('[data-home-way], header.top .vw[data-view="rounds"], #rounds-host') === 0, 'the shared edition never looks for it');
     await S.set('rounds'); ok(await S.mode() === 'home', 'and cannot be sent there'); await S.ctx.close();
+    /* v8.31: the website's page looks for Rounds beside it */
+    ok(/window\.__PCD_ROUNDS=\{"embed":"rounds\/index\.html"\}/.test(site) && !/__PCD_LINKS\s*=|claude\.ai\/artifact\//.test(site), 'the page built for the website looks for rounds/index.html beside it, and carries no private link');
+    const b3 = seen.length, W = await open('/site/', 1280, 900);
+    await W.pg.waitForSelector('[data-home-way="rounds"]');
+    ok(seen.slice(b3).indexOf('/site/rounds/index.html') >= 0 && await W.all('[data-home-way]', 'data-home-way') === 'lib,labs,calcs,rounds' && await W.count('header.top .vw[data-view="rounds"]') === 1, 'on the website, with Rounds beside the page: a fourth tile and a view in the header');
+    await W.click('[data-home-way="rounds"]'); await W.pg.waitForSelector('[data-rounds-loaded]');
+    ok(await W.mode() === 'rounds' && /Rounds stub/.test(await W.inner().title()) && await W.inner().evaluate(() => typeof window.claude) === 'undefined' && await W.over() <= 0, 'it opens as a section; outside Claude there is no runtime to hand in, and Rounds is left to say so itself');
+    await W.ctx.close();
+    /* the Rounds page itself is written elsewhere and placed whole at app/rounds/index.html; where it is there, it is checked for what must not go out with it */
+    { const rf = path.resolve(__dirname, '..', '..', 'app', 'rounds', 'index.html'), pk = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', '..', 'package.json'), 'utf8'));
+      ok((pk.build.files || []).indexOf('!app/rounds/**') >= 0, 'the desktop app is packed without the Rounds page, which it does not show');
+      if (fs.existsSync(rf)) { const r = fs.readFileSync(rf, 'utf8');
+        ok(/<title>Rounds<\/title>/.test(r.slice(0, 4000)) && r.length > 100000 && r.length < 40e6, 'the Rounds page on the website is a Rounds page of a size the site can serve (' + (r.length / 1e6).toFixed(1) + ' MB)');
+        ok(!/claude\.ai\/artifact\/|anthropic\.com|\/home\/claude|\/mnt\/user-data/.test(r) && !/data:image\//.test(r), 'and carries no private link, no workspace path and no embedded picture'); } }
+    const b4 = seen.length, N = await open('/bare/', 1280, 900);
+    await N.pg.waitForTimeout(600);
+    ok(seen.slice(b4).indexOf('/bare/rounds/index.html') >= 0 && await N.count('[data-home-way="rounds"], header.top .vw[data-view="rounds"]') === 0 && await N.all('[data-home-way]', 'data-home-way') === 'lib,labs,calcs', 'on the website with no Rounds beside the page, it looks once and nothing changes');
+    await N.ctx.close();
     ok(errs.length === 0, 'no console errors: ' + errs.slice(0, 3).join(' | '));
   } catch (e) { fails++; console.error(e); }
   await browser.close(); srv.close();

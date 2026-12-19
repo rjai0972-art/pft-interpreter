@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.30)
+## How the reading is built (version 8.31)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -854,3 +854,12 @@ step-by-step cases and the fourteen calls, which now play inside the lab with th
 exists only once it has been chosen: interventions are picked from four groups and appear in a tray, the pump and the
 membrane in the drawing can be tapped, and the rule of the model that a case runs on is given when the case is done. The
 open circuit, with every dial, is still there for free play. Not reviewed by a clinician.
+
+Version 8.31 puts **Rounds on the website**. Rounds is the owner's second reference (a library of topic pages with its own
+tools, flashcards and search), written in a separate project and placed here whole as `app/rounds/index.html`. The page
+that GitHub Pages serves (`app/index.html`) now looks for that file beside it, as the owner's Claude pages already did, and
+when it is there the website gains the Rounds section: a tile on the home page, a view in the header, and the page itself
+in a frame that follows the guide's colours. Take the file away and the page looks once and nothing changes. The desktop
+app does not show Rounds and is packed without it (`!app/rounds/**`). Rounds' own *Ask* needs Claude's runtime and says so
+itself on the website, where there is none. Rounds' pages were written by an AI system from guidelines, trials and drug
+labels and have not yet had clinician or pharmacy review; pages still marked Draft have had only a quick check.
