@@ -83,7 +83,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.31)
+## How the reading is built (version 8.32)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -863,3 +863,15 @@ in a frame that follows the guide's colours. Take the file away and the page loo
 app does not show Rounds and is packed without it (`!app/rounds/**`). Rounds' own *Ask* needs Claude's runtime and says so
 itself on the website, where there is none. Rounds' pages were written by an AI system from guidelines, trials and drug
 labels and have not yet had clinician or pharmacy review; pages still marked Draft have had only a quick check.
+
+Version 8.32 gives the scope view of the bronchial tree navigator a **drive joystick** and an **EBUS button**. The Advance
+and Withdraw buttons are a joystick now, beside the steering pad: push and hold it to glide (up advances, down withdraws;
+the further it is pushed, the faster), and tilt it to a side to aim the tip there for as long as it is held, so
+up-and-right goes into the opening on the right; let go and it springs back and the view straightens. The two arrows on
+it give single steps when tapped, as the buttons did. "Invert drive" swaps the joystick's up and down; "Invert steering"
+makes the pad work like the lever of a bronchoscope (down looks up); both are remembered on the device. The ultrasound
+picture of a node no longer sits in the view by itself: where a node lies against the wall within about 2.5 cm of the tip
+and in view, the EBUS button lights; pressed, that node's picture comes up over a lower corner of the view (tap it for
+the card), and it goes down when the button is pressed again or the scope moves on. The button does not depend on the
+overlay, so with the overlay off it is the only sign that a node is there. Where the button lights has not been reviewed
+by a clinician.

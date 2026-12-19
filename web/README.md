@@ -1123,3 +1123,26 @@ https only, so the desktop app is unchanged; `package.json` also leaves `app/rou
 `dist` is as before. `app/rounds/index.html` is not built here: it is the finished page of the separate Rounds project, copied in whole
 (one self-contained file, no pictures, fonts from Google Fonts), and it is replaced whole when Rounds changes. Do not edit it in place.
 `e2e28.js` serves `app/index.html` with and without a stand-in Rounds beside it, and checks the real file for private links.
+
+v8.32, a drive joystick in place of the Advance and Withdraw buttons; the EBUS picture behind a button.
+ui_4c_tree3d.js, the joystick: `t3Stick()` makes one element (`.an-stick[data-3d-stick]`: two arrow buttons and a knob) that is
+kept in `T3.stickEl` and moved into each redrawn page, as the canvas is; its state is `T3.stick`, the drag is followed on
+the window, so a glide goes on through the redraw at a new airway. `t3StickTick(now)`, called from `t3Frame`, moves the
+scope through `t3Advance(mm)` / `t3Move(-mm)` (36 mm/s at a full push, dead zone 0.2, the step capped at a quarter second
+of travel, a 0.55 s pause after entering an airway) and, once the joystick has been off its vertical, brings `T3.yaw` to
+`x` × 1.0 rad at 2.4 rad/s and back to 0 when it is let go. The arrows are buttons: a click is one step (`T3_STEP`); a
+press on an arrow that moves more than 8 px becomes a push of the joystick (`t3StickPre`), and the click that may follow
+is dropped. Tap or slide is told by movement, not by time, so slow frames cannot turn a tap into a push. The arrow that
+advances carries `data-3d-fwd`, the other `data-3d-back` (they swap with "Invert drive", `T3.stickInv`, stored as
+`pft.nav.stickInvert`). No `title` on the joystick: the page turns titles into hover notes, which opened over it.
+`t3Pad`: `T3.padInv` ("Invert steering", `pft.nav.padInvert`) flips the pad's vertical axis, both ways (drag and knob).
+The EBUS button: `t3ViewLabels` finds once a frame the nearest node whose place on the wall is in view and within
+`T3_EBUS_REACH` (24 mm; 29 mm for the one in hand) of the tip, in this airway, its parent or a branch, whatever the overlay
+switch says: `T3.ebusNear`. `T3.ebusBtn` (`[data-3d-ebus]`, class `lit` when a node is in reach) toggles `T3.ebusShown`;
+`t3EbusSync` shows `T3.sono` (`.an-ebus-screen[data-ebus-screen="<node>"]`, the svg of `sonoFig`, a ✕, and a button to
+`ebusPop`) in the lower corner away from the node, and `T3.ebusShown` is cleared when that node is no longer the one in
+reach. `.an-ebus-thumb` and `t3SonoThumb` are gone.
+`window.__pft.t3Aim()` gives yaw, pitch, the arrows' step count and the two EBUS ids, for the tests.
+The browser tests of the scope view wait by frames drawn, not by seconds: the test browser has no graphics chip and draws
+this page at one to three frames a second.
+Tests: `tests/e2e30.js` (rewritten for the button), `tests/e2e32.js` (new: the joystick and the two inversions, mouse and touch).

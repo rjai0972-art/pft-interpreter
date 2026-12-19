@@ -1214,11 +1214,21 @@ table.ct .ix-c.txt { width: 64px; }
 .an-vlabel::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 8px; background: rgba(255, 255, 255, 0.7); }
 .an-vlabel:hover { background: rgba(63, 111, 158, 0.85); }
 /* v8.29: the small EBUS picture beside a node's dark patch in the scope view */
-.an-ebus-thumb { position: absolute; width: 92px; opacity: 0.95; padding: 2px 2px 1px; pointer-events: auto; cursor: pointer; background: #08090b; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); z-index: 2; font: inherit; color: #fff; text-align: center; }
-.an-ebus-thumb[hidden] { display: none; }
-.an-ebus-thumb-in { display: block; }
-.an-ebus-thumb svg.an-sono { display: block; width: 100%; height: auto; border-radius: 6px; }
-.an-ebus-thumb-t { display: block; font-size: 10.5px; font-weight: 600; line-height: 1.5; }
+.an-ebus-screen { position: absolute; right: 8px; bottom: 8px; width: min(46%, 210px); padding: 3px 5px 5px; pointer-events: auto; background: #08090b; color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); z-index: 3; }
+.an-ebus-screen.left { right: auto; left: 8px; }
+.an-ebus-screen[hidden] { display: none; }
+.an-ebus-screen-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; line-height: 1.6; letter-spacing: 0.02em; }
+.an-ebus-screen-x { flex: none; padding: 0 5px; border: 0; background: none; color: #fff; font-size: 13px; line-height: 1.5; cursor: pointer; opacity: 0.8; }
+.an-ebus-screen-x:hover, .an-ebus-screen-x:focus-visible { opacity: 1; }
+.an-ebus-screen-pic { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.an-ebus-screen svg.an-sono { display: block; width: 100%; height: auto; border-radius: 6px; }
+.an-ebus-screen-t { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.35; opacity: 0.85; }
+.an-ebus-btn { min-width: 62px; }
+.an-ebus-btn:disabled { opacity: 0.45; cursor: default; }
+.an-ebus-btn.lit { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); font-weight: 600; animation: an-ebus-lit 1.5s ease-in-out infinite; }
+.an-ebus-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+@keyframes an-ebus-lit { 0%, 100% { box-shadow: 0 0 0 0 var(--accent); } 50% { box-shadow: 0 0 0 4px var(--accent-soft, transparent); } }
+@media (prefers-reduced-motion: reduce) { .an-ebus-btn.lit { animation: none; } }
 .an-hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 2; }
 .an-hud-name { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .an-hud-hint { font-size: 12px; color: #fff; background: rgba(224, 138, 42, 0.85); border-radius: 999px; padding: 2px 10px; }
@@ -1228,6 +1238,17 @@ table.ct .ix-c.txt { width: 64px; }
 .an-pad::before { left: 50%; top: 10%; bottom: 10%; width: 1px; } .an-pad::after { top: 50%; left: 10%; right: 10%; height: 1px; }
 .an-pad-knob { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 .an-pad.on { cursor: grabbing; }
+.an-ctl { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.an-ctl-t { font-size: 11.5px; line-height: 1.3; color: var(--ink-2); }
+.an-stick { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line-strong); touch-action: none; cursor: grab; flex: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.an-stick.on { cursor: grabbing; }
+.an-stick-knob { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); pointer-events: none; transition: left 0.14s ease-out, top 0.14s ease-out; }
+.an-stick.on .an-stick-knob { transition: none; }
+.an-stick-nub { position: absolute; left: 50%; width: 30px; height: 20px; margin-left: -15px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 11px; line-height: 20px; cursor: pointer; touch-action: none; }
+.an-stick-nub.up { top: 1px; }
+.an-stick-nub.down { bottom: 1px; }
+.an-stick-nub:hover, .an-stick-nub:focus-visible { color: var(--accent); }
+.an-stick-nub[data-3d-fwd] { color: var(--ink); }
 
 /* ---- v7.6: the nodule calculators and advisor */
 .nod-calc { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }

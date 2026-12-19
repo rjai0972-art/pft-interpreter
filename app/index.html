@@ -1224,11 +1224,21 @@ table.ct .ix-c.txt { width: 64px; }
 .an-vlabel::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 8px; background: rgba(255, 255, 255, 0.7); }
 .an-vlabel:hover { background: rgba(63, 111, 158, 0.85); }
 /* v8.29: the small EBUS picture beside a node's dark patch in the scope view */
-.an-ebus-thumb { position: absolute; width: 92px; opacity: 0.95; padding: 2px 2px 1px; pointer-events: auto; cursor: pointer; background: #08090b; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); z-index: 2; font: inherit; color: #fff; text-align: center; }
-.an-ebus-thumb[hidden] { display: none; }
-.an-ebus-thumb-in { display: block; }
-.an-ebus-thumb svg.an-sono { display: block; width: 100%; height: auto; border-radius: 6px; }
-.an-ebus-thumb-t { display: block; font-size: 10.5px; font-weight: 600; line-height: 1.5; }
+.an-ebus-screen { position: absolute; right: 8px; bottom: 8px; width: min(46%, 210px); padding: 3px 5px 5px; pointer-events: auto; background: #08090b; color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); z-index: 3; }
+.an-ebus-screen.left { right: auto; left: 8px; }
+.an-ebus-screen[hidden] { display: none; }
+.an-ebus-screen-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; line-height: 1.6; letter-spacing: 0.02em; }
+.an-ebus-screen-x { flex: none; padding: 0 5px; border: 0; background: none; color: #fff; font-size: 13px; line-height: 1.5; cursor: pointer; opacity: 0.8; }
+.an-ebus-screen-x:hover, .an-ebus-screen-x:focus-visible { opacity: 1; }
+.an-ebus-screen-pic { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.an-ebus-screen svg.an-sono { display: block; width: 100%; height: auto; border-radius: 6px; }
+.an-ebus-screen-t { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.35; opacity: 0.85; }
+.an-ebus-btn { min-width: 62px; }
+.an-ebus-btn:disabled { opacity: 0.45; cursor: default; }
+.an-ebus-btn.lit { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); font-weight: 600; animation: an-ebus-lit 1.5s ease-in-out infinite; }
+.an-ebus-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+@keyframes an-ebus-lit { 0%, 100% { box-shadow: 0 0 0 0 var(--accent); } 50% { box-shadow: 0 0 0 4px var(--accent-soft, transparent); } }
+@media (prefers-reduced-motion: reduce) { .an-ebus-btn.lit { animation: none; } }
 .an-hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 2; }
 .an-hud-name { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .an-hud-hint { font-size: 12px; color: #fff; background: rgba(224, 138, 42, 0.85); border-radius: 999px; padding: 2px 10px; }
@@ -1238,6 +1248,17 @@ table.ct .ix-c.txt { width: 64px; }
 .an-pad::before { left: 50%; top: 10%; bottom: 10%; width: 1px; } .an-pad::after { top: 50%; left: 10%; right: 10%; height: 1px; }
 .an-pad-knob { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 .an-pad.on { cursor: grabbing; }
+.an-ctl { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.an-ctl-t { font-size: 11.5px; line-height: 1.3; color: var(--ink-2); }
+.an-stick { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line-strong); touch-action: none; cursor: grab; flex: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.an-stick.on { cursor: grabbing; }
+.an-stick-knob { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); pointer-events: none; transition: left 0.14s ease-out, top 0.14s ease-out; }
+.an-stick.on .an-stick-knob { transition: none; }
+.an-stick-nub { position: absolute; left: 50%; width: 30px; height: 20px; margin-left: -15px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 11px; line-height: 20px; cursor: pointer; touch-action: none; }
+.an-stick-nub.up { top: 1px; }
+.an-stick-nub.down { bottom: 1px; }
+.an-stick-nub:hover, .an-stick-nub:focus-visible { color: var(--accent); }
+.an-stick-nub[data-3d-fwd] { color: var(--ink); }
 
 /* ---- v7.6: the nodule calculators and advisor */
 .nod-calc { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
@@ -8322,7 +8343,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.31.0',
+  version: '8.32.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -26083,11 +26104,43 @@ function t3NodePatches() {
   });
   return T3.patches;
 }
-/* the schematic EBUS picture of a node, small, for the scope view: the drawing of its EBUS card without the card */
-function t3SonoThumb(id) {
-  let svg = null;
-  try { const st = typeof stationOf === 'function' ? stationOf(id) : null, fig = st && typeof sonoFig === 'function' ? sonoFig(st, id) : null; svg = fig && fig.querySelector ? fig.querySelector('svg.an-sono') : null; } catch (x) { svg = null; }
-  return h('span', { class: 'an-ebus-thumb-in' }, [svg, h('span', { class: 'an-ebus-thumb-t', text: (svg ? 'EBUS · ' : 'Station ') + id })]);
+/* v8.32: the EBUS screen of the scope view. The ultrasound picture no longer sits in the view by itself: where a node lies
+   against the wall in view, the EBUS button beside the joystick lights; pressed, the picture comes up over a lower corner
+   of the view (the drawing of the node's EBUS card without the card: tap it for the card), and it goes down when the
+   button is pressed again, when it is closed, or when the scope has moved on from that node.
+   T3.ebusNear: the node in reach (found once a frame in t3ViewLabels); T3.ebusShown: the node whose picture is up. */
+const T3_EBUS_REACH = 24;   // mm from the scope's tip to the node's place on the wall
+function t3SonoScreen(id) {
+  let svg = null, st = null;
+  try { st = typeof stationOf === 'function' ? stationOf(id) : null; const fig = st && typeof sonoFig === 'function' ? sonoFig(st, id) : null; svg = fig && fig.querySelector ? fig.querySelector('svg.an-sono') : null; } catch (x) { svg = null; }
+  return [
+    h('div', { class: 'an-ebus-screen-h' }, [h('b', { text: (svg ? 'EBUS · station ' : 'Station ') + id }),
+      h('button', { type: 'button', class: 'an-ebus-screen-x', 'data-ebus-hide': '1', 'aria-label': 'Hide the ultrasound picture', text: '✕', onclick: () => { T3.ebusShown = null; t3EbusSync(); } })]),
+    h('button', { type: 'button', class: 'an-ebus-screen-pic', 'data-ebus-card': id, 'aria-label': 'Station ' + id + (st ? ', ' + st.name : '') + ': open its card', onclick: () => { if (typeof ebusPop === 'function') ebusPop(id); } },
+      [svg, h('span', { class: 'an-ebus-screen-t', text: (st ? st.name + ' · ' : '') + 'tap for the card' })])];
+}
+function t3EbusSync() {
+  const near = T3.ebusNear || null, shown = T3.ebusShown || null, b = T3.ebusBtn, sc = T3.sono;
+  if (b && b.isConnected) {
+    const key = (near || '') + '|' + (shown || '');
+    if (b.getAttribute('data-ebus-state') !== key) {
+      b.setAttribute('data-ebus-state', key); b.setAttribute('data-3d-ebus', near || '');
+      b.disabled = !near && !shown; b.classList.toggle('lit', !!near && !shown); b.setAttribute('aria-pressed', shown ? 'true' : 'false');
+      b.textContent = shown ? 'Hide EBUS' : 'EBUS';
+      b.setAttribute('aria-label', shown ? 'Hide the ultrasound picture' : near ? 'A node lies against the wall here: show its ultrasound picture' : 'EBUS: lights where a node lies against the wall');
+    }
+  }
+  if (sc && sc.isConnected) {
+    if (!shown) { if (!sc.hidden) sc.hidden = true; if (sc.getAttribute('data-ebus-screen')) { sc.setAttribute('data-ebus-screen', ''); sc.replaceChildren(); } }
+    else {
+      if (sc.getAttribute('data-ebus-screen') !== shown) { sc.setAttribute('data-ebus-screen', shown); sc.replaceChildren.apply(sc, t3SonoScreen(shown)); }
+      sc.classList.toggle('left', T3.ebusSide === 'left'); sc.hidden = false;
+    }
+  }
+}
+function t3EbusToggle() {
+  if (T3.ebusShown) T3.ebusShown = null; else if (T3.ebusNear) T3.ebusShown = T3.ebusNear;
+  t3EbusSync();
 }
 function t3OutMats() {
   if (!T3.mats) T3.mats = { n: new THREE.MeshStandardMaterial({ color: 0xd9a49c, roughness: 0.55, side: THREE.DoubleSide }), on: new THREE.MeshStandardMaterial({ color: 0xa7c1d6, roughness: 0.55, side: THREE.DoubleSide }), cur: new THREE.MeshStandardMaterial({ color: 0x6f93b3, roughness: 0.5, emissive: 0x203040, side: THREE.DoubleSide }) };
@@ -26343,16 +26396,16 @@ function t3SideKid() {
   return best ? best.id : null;
 }
 /* drive: along the airway, and into whichever opening the scope is aimed at when it reaches a carina */
-function t3Advance() {
+function t3Advance(mm) {
   const n = AN.TREE[treeAt], d = t3Depth();
   const side = t3SideKid(); if (side) { T3.refocus = true; T3.yaw *= 0.3; T3.pitch *= 0.3; t3Enter(side, 4); return; }
   if (d >= t3MaxDepth(treeAt) - 0.5) {
     if (!n.kids.length) { t3Hint('End of the navigable airway — pull back.'); return; }
     const k = n.kids.length === 1 ? n.kids[0] : t3AimedKid();
     if (k) { T3.refocus = true; T3.yaw *= 0.3; T3.pitch *= 0.3; t3Enter(k, 4); return; }
-    t3Hint('Steer into an opening (← → or the pad), then advance.'); return;
+    t3Hint('Steer into an opening (tilt the joystick to its side, ← → or the pad), then advance.'); return;
   }
-  t3Move(T3_STEP);
+  t3Move(mm || T3_STEP);
 }
 function t3Hint(text) { T3.hint = text; const el = document.querySelector('[data-3d-hint]'); if (el) { el.textContent = text; el.hidden = !text; } clearTimeout(T3.hintTimer); T3.hintTimer = setTimeout(() => { T3.hint = ''; const e2 = document.querySelector('[data-3d-hint]'); if (e2) e2.hidden = true; }, 2200); }
 /* ---- the canvas, shared by both views */
@@ -26489,6 +26542,7 @@ function t3Frame() {
   if (T3.canvasIn && T3.canvasIn.isConnected && T3.inn) {
     any = true;
     t3Resize(T3.rendererIn, T3.canvasIn, [T3.inn], T3.sizeIn, (w) => Math.round(Math.max(220, Math.min(420, w * 0.82))));
+    t3StickTick(performance.now());
     const pose = t3PoseIn(treeAt);
     if (T3.tween) { const k = Math.min(1, (performance.now() - T3.tween.t0) / (T3.tween.dur || 650)); const e = k * k * (3 - 2 * k); pose.eye = T3.tween.from.clone().lerp(pose.eye, e); if (k >= 1) T3.tween = null; }
     t3LookIn(T3.inn, pose); t3Overlay(T3.inn, pose.eye, T3.inn.look); T3.rendererIn.render(T3.inn.scene, T3.inn.camera); t3ViewLabels();
@@ -26546,41 +26600,30 @@ function t3ViewLabels() {
     el.hidden = !vis;
     if (vis) { el.style.left = ((p.x + 1) / 2 * W).toFixed(0) + 'px'; el.style.top = ((1 - p.y) / 2 * H).toFixed(0) + 'px'; }
   });
-  // v8.29: the EBUS picture of the nearest node whose wall patch is in view (this airway's, its parent's or a branch's)
-  const th = T3.thumb;
-  if (th && th.isConnected) {
-    let best = null;
-    if (T3.overlay) (T3.inn.patches || []).forEach(q => {
-      const host = q.p.host, near = host === treeAt || AN.TREE[treeAt].parent === host || AN.TREE[host].parent === treeAt; if (!near) return;
-      const d = q.p.at.distanceTo(cam.position); if (d > 38 || d < 2) return;
-      const pr = q.p.at.clone().project(cam); if (pr.z >= 1 || Math.abs(pr.x) > 0.9 || Math.abs(pr.y) > 0.9) return;
-      const score = d + 18 * (Math.abs(pr.x) + Math.abs(pr.y)) - (th.getAttribute('data-ebus-thumb') === q.p.id ? 6 : 0);   // the one shown stays unless another is clearly nearer
-      if (!best || score < best.score) best = { score: score, pr: pr, id: q.p.id, c: q.p.c };
-    });
-    if (!best) th.hidden = true;
-    else {
-      if (th.getAttribute('data-ebus-thumb') !== best.id) { th.setAttribute('data-ebus-thumb', best.id); th.setAttribute('aria-label', 'EBUS picture of station ' + best.id + ': open its card'); th.replaceChildren(t3SonoThumb(best.id)); }
-      th.hidden = false;
-      // beside the node's own outline, on the side where it covers no opening's label and stays inside the view
-      const pc = best.c.clone().project(cam), pe = best.c.clone().add(new THREE.Vector3(0, 4, 0).applyQuaternion(cam.quaternion)).project(cam);
-      const ax = (pc.x + 1) / 2 * W, ay = (1 - pc.y) / 2 * H, rp = Math.min(60, Math.abs(pe.y - pc.y) / 2 * H), tw = th.offsetWidth || 92, tht = th.offsetHeight || 86, taken = [];
-      box.querySelectorAll('.an-vlabel').forEach(el => { if (el.hidden) return; const x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0, w = el.offsetWidth || 60, hh = el.offsetHeight || 22; taken.push([x - w / 2 - 4, y - 1.4 * hh - 4, x + w / 2 + 4, y + 4]); });
-      const right = [ax + rp + 8, ay - tht / 2], left = [ax - rp - 8 - tw, ay - tht / 2], below = [ax - tw / 2, ay + rp + 8], above = [ax - tw / 2, ay - rp - 8 - tht];
-      const tries = pc.x > 0.1 ? [left, right, below, above] : [right, left, below, above];
-      const free = (q) => q[0] >= 2 && q[1] >= 2 && q[0] + tw <= W - 2 && q[1] + tht <= H - 2 && !taken.some(r => q[0] < r[2] && q[0] + tw > r[0] && q[1] < r[3] && q[1] + tht > r[1]);
-      const at = tries.filter(free)[0] || tries[0];
-      th.style.left = Math.max(2, Math.min(W - tw - 2, at[0])).toFixed(0) + 'px'; th.style.top = Math.max(2, Math.min(H - tht - 2, at[1])).toFixed(0) + 'px';
-    }
-  }
+  // the nearest node whose place on the wall is in view (this airway's, its parent's or a branch's): the one the EBUS button
+  // answers for. Not tied to the overlay: with the overlay off the button is the only sign of the node.
+  let best = null; const cur = T3.ebusShown || T3.ebusNear;
+  (T3.inn.patches || []).forEach(q => {
+    const host = q.p.host, near = host === treeAt || AN.TREE[treeAt].parent === host || AN.TREE[host].parent === treeAt; if (!near) return;
+    const d = q.p.at.distanceTo(cam.position); if (d > (cur === q.p.id ? T3_EBUS_REACH + 5 : T3_EBUS_REACH) || d < 2) return;   // at the node, not from far up the airway
+    const pr = q.p.at.clone().project(cam); if (pr.z >= 1 || Math.abs(pr.x) > 0.9 || Math.abs(pr.y) > 0.9) return;
+    const score = d + 18 * (Math.abs(pr.x) + Math.abs(pr.y)) - (cur === q.p.id ? 6 : 0);   // the one in hand stays unless another is clearly nearer
+    if (!best || score < best.score) best = { score: score, pr: pr, id: q.p.id };
+  });
+  T3.ebusNear = best ? best.id : null;
+  if (T3.ebusShown && T3.ebusShown !== T3.ebusNear) T3.ebusShown = null;   // moved on: the picture goes down
+  if (best && !T3.ebusShown) T3.ebusSide = best.pr.x > 0 ? 'left' : 'right';   // it will come up in the lower corner away from the node, and stay there
+  t3EbusSync();
 }
 function t3PadSync() { const pd = document.querySelector('[data-3d-pad]'); if (pd && pd.sync) pd.sync(); }
 /* the steering pad: drag the knob to aim the scope (left/right and up/down); it stays where it is left */
 function t3Pad() {
   const pad = h('div', { class: 'an-pad', 'data-3d-pad': '1', title: 'Steer: drag the knob' }), knob = h('div', { class: 'an-pad-knob' });
   pad.appendChild(knob);
-  const place = () => { knob.style.left = (50 + T3.yaw / 1.3 * 42) + '%'; knob.style.top = (50 - T3.pitch / 1.0 * 42) + '%'; };
+  const up = () => T3.padInv ? -1 : 1;   // v8.32: "Invert steering": the knob goes down to look up, as the lever of a bronchoscope does
+  const place = () => { knob.style.left = (50 + T3.yaw / 1.3 * 42) + '%'; knob.style.top = (50 - up() * T3.pitch / 1.0 * 42) + '%'; pad.setAttribute('data-inverted', T3.padInv ? '1' : '0'); };
   place();
-  const move = (e) => { const r = pad.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; T3.yaw = Math.max(-1.3, Math.min(1.3, x / 0.42 * 1.3)); T3.pitch = Math.max(-1, Math.min(1, -y / 0.42)); place(); };
+  const move = (e) => { const r = pad.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; T3.yaw = Math.max(-1.3, Math.min(1.3, x / 0.42 * 1.3)); T3.pitch = Math.max(-1, Math.min(1, -up() * y / 0.42)); place(); };
   pad.addEventListener('pointerdown', (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); pad.classList.add('on'); move(e); });
   pad.addEventListener('pointermove', (e) => { if (pad.classList.contains('on')) move(e); });
   const end = () => pad.classList.remove('on');
@@ -26588,11 +26631,112 @@ function t3Pad() {
   pad.sync = place;
   return pad;
 }
+/* v8.32: the drive joystick, in place of the Advance and Withdraw buttons. Push and hold it to glide: up advances, down
+   withdraws (the other way round with "Invert drive"); the further it is pushed, the faster. Sideways aims the tip to that
+   side for as long as it is held there, and the view straightens when it is let go: push up and to the right and the
+   scope goes into the opening on the right. It springs back when let go. The two arrows on it give one step each when
+   tapped, as the buttons did; a finger that lands on an arrow and slides takes the joystick from there. (Tap or slide is
+   told by movement, not by time, so a slow machine cannot turn a tap into a push.)
+   Entering another airway redraws the page, so the element is kept and moved into each new page (as the canvas is), the
+   drag is followed on the window, and its state lives in T3.stick: the glide goes on through the redraw. */
+const T3_STICK_KEY = 'pft.nav.stickInvert', T3_PAD_KEY = 'pft.nav.padInvert';
+function t3StickState() { return T3.stick || (T3.stick = { x: 0, y: 0, on: false, cx: 0, cy: 0, r: 30, id: null, wait: 0, t: 0, steer: false, back: false, pre: null, slid: false, held: 0, steps: 0 }); }
+function t3StickPlace() {
+  const S = t3StickState(), el = T3.stickEl; if (!el) return;
+  const knob = el.querySelector('.an-stick-knob'); knob.style.left = (50 + S.x * 34) + '%'; knob.style.top = (50 - S.y * 34) + '%';
+  el.classList.toggle('on', S.on);
+  // which arrow advances follows the invert switch
+  const inv = !!T3.stickInv, up = el.querySelector('.an-stick-nub.up'), dn = el.querySelector('.an-stick-nub.down');
+  const set = (b, fwd) => { b.toggleAttribute('data-3d-fwd', fwd); b.toggleAttribute('data-3d-back', !fwd); b.setAttribute('aria-label', fwd ? 'Advance one step (↑ or W)' : 'Withdraw one step (↓ or S)'); };   // no title: the page turns a title into a hover note, which would open over the joystick
+  set(up, !inv); set(dn, inv);
+  el.setAttribute('data-inverted', inv ? '1' : '0');
+  el.setAttribute('aria-label', 'Drive joystick: push and hold. ' + (inv ? 'Down advances, up withdraws' : 'Up advances, down withdraws') + '; sideways aims the tip. Tap an arrow for a single step.');
+}
+function t3StickAt(e) {
+  const S = t3StickState(); let x = (e.clientX - S.cx) / S.r, y = -(e.clientY - S.cy) / S.r; const m = Math.hypot(x, y);
+  if (m > 1) { x /= m; y /= m; }
+  S.x = x; S.y = y; t3StickPlace();
+}
+function t3StickMove(e) {
+  const S = t3StickState(); if (!S.on || e.pointerId !== S.id) return;
+  if (e.pointerType === 'mouse' && e.buttons === 0) { t3StickEnd(e); return; }   // the button was let go outside the window
+  if (e.cancelable) e.preventDefault();
+  t3StickAt(e);
+}
+function t3StickEnd(e) {
+  const S = t3StickState(); if (e && e.pointerId !== undefined && S.id !== null && e.pointerId !== S.id) return;
+  if (S.slid) { S.held = performance.now(); S.slid = false; }   // the push began on an arrow: the click that may follow there is not a step
+  S.on = false; S.x = 0; S.y = 0; S.id = null; S.t = 0; S.back = !!S.steer; t3StickPlace();
+  window.removeEventListener('pointermove', t3StickMove); window.removeEventListener('pointerup', t3StickEnd); window.removeEventListener('pointercancel', t3StickEnd); window.removeEventListener('blur', t3StickEnd);
+}
+function t3StickBegin(e) {
+  const S = t3StickState(), r = T3.stickEl.getBoundingClientRect();
+  S.on = true; S.id = e.pointerId; S.cx = r.left + r.width / 2; S.cy = r.top + r.height / 2; S.r = Math.max(16, r.width * 0.34); S.t = 0; S.wait = 0;
+  S.steer = !!S.back; S.back = false;   // a view still on its way back to straight keeps going there
+  t3StickAt(e);
+  window.addEventListener('pointermove', t3StickMove, { passive: false }); window.addEventListener('pointerup', t3StickEnd); window.addEventListener('pointercancel', t3StickEnd); window.addEventListener('blur', t3StickEnd);
+}
+/* a press that began on an arrow: nothing until it either ends (the arrow's click is one step) or slides (the joystick) */
+function t3StickPreEnd() {
+  t3StickState().pre = null;
+  window.removeEventListener('pointermove', t3StickPre); window.removeEventListener('pointerup', t3StickPreEnd); window.removeEventListener('pointercancel', t3StickPreEnd); window.removeEventListener('blur', t3StickPreEnd);
+}
+function t3StickPre(e) {
+  const S = t3StickState(), q = S.pre; if (!q || e.pointerId !== q.id) return;
+  if (e.pointerType === 'mouse' && e.buttons === 0) { t3StickPreEnd(); return; }
+  if (Math.hypot(e.clientX - q.x, e.clientY - q.y) <= 8) return;
+  t3StickPreEnd(); if (e.cancelable) e.preventDefault(); S.slid = true; t3StickBegin(e);
+}
+function t3Stick() {
+  if (T3.stickInv === undefined) T3.stickInv = !!prefGet(T3_STICK_KEY);
+  if (!T3.stickEl) {
+    const step = (top) => () => { const S = t3StickState(); if (S.held && performance.now() - S.held < 500) { S.held = 0; return; } const fwd = top !== !!T3.stickInv; S.steps = (S.steps || 0) + 1; if (fwd) t3Advance(); else t3Move(-T3_STEP); };
+    const el = h('div', { class: 'an-stick', 'data-3d-stick': '1', role: 'group' }, [
+      h('button', { type: 'button', class: 'an-stick-nub up', text: '▲', onclick: step(true) }),
+      h('div', { class: 'an-stick-knob' }),
+      h('button', { type: 'button', class: 'an-stick-nub down', text: '▼', onclick: step(false) })]);
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const S = t3StickState(); if (S.on || S.pre) return;   // a second finger
+      if (e.target.closest && e.target.closest('.an-stick-nub')) {
+        S.pre = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        window.addEventListener('pointermove', t3StickPre, { passive: false }); window.addEventListener('pointerup', t3StickPreEnd); window.addEventListener('pointercancel', t3StickPreEnd); window.addEventListener('blur', t3StickPreEnd);
+        return;
+      }
+      e.preventDefault(); t3StickBegin(e);
+    });
+    T3.stickEl = el;
+  }
+  t3StickPlace();
+  return T3.stickEl;
+}
+/* once a frame while the joystick is held: aim, and glide along the airway (through t3Advance and t3Move, so openings,
+   side branches and backing out into the parent work as with the keys) */
+function t3StickTick(now) {
+  const S = T3.stick; if (!S || (!S.on && !S.back)) return;
+  const dt = Math.min(0.25, S.t ? (now - S.t) / 1000 : 0.016); S.t = now;
+  const dead = 0.2, f = (v) => Math.abs(v) <= dead ? 0 : Math.sign(v) * (Math.abs(v) - dead) / (1 - dead);
+  const aim = S.on ? f(S.x) : 0;
+  if (aim) S.steer = true;
+  if (S.steer) {   // the tip follows the joystick to the side (a full push is about 57 degrees) and comes back with it
+    const to = aim * 1.0, d = to - T3.yaw, lim = 2.4 * dt;
+    T3.yaw = Math.max(-1.3, Math.min(1.3, Math.abs(d) <= lim ? to : T3.yaw + Math.sign(d) * lim)); t3PadSync();
+    if (!S.on && T3.yaw === 0) { S.steer = false; S.back = false; S.t = 0; }
+  }
+  if (!S.on) return;
+  const go = f(T3.stickInv ? -S.y : S.y);
+  if (!go || now < S.wait) return;
+  const here = treeAt, mm = Math.max(0.3, Math.abs(go) * 36 * dt);
+  if (go > 0) t3Advance(mm); else t3Move(-mm);
+  if (treeAt !== here) S.wait = now + 550;   // another airway: let the picture settle before going on
+}
 /* the scope simulator: beside the tree map on the navigator */
 function simFig() {
   if (!t3EnsureIn()) return h('figure', { class: 'an-fig' }, [h('div', { class: 'an-3d-none', text: 'The scope simulator needs WebGL, which this browser or view does not provide.' }), h('figcaption', { text: 'Bronchoscope view' })]);
   const ovId = uid('ov'), lvId = uid('lv'), vlId = uid('vl');
-  const chk = (id, key, text, attr, title) => h('label', { class: 'chk-inline', for: id, title: title || null }, [h('input', { type: 'checkbox', id: id, checked: !!T3[key], [attr]: '1', onchange: (e) => { T3[key] = e.target.checked; if (key === 'level') { T3.roll = 0; } } }), text]);
+  if (T3.stickInv === undefined) T3.stickInv = !!prefGet(T3_STICK_KEY);   // before the switches are drawn
+  if (T3.padInv === undefined) T3.padInv = !!prefGet(T3_PAD_KEY);
+  const chk = (id, key, text, attr, title) => h('label', { class: 'chk-inline', for: id, title: title || null }, [h('input', { type: 'checkbox', id: id, checked: !!T3[key], [attr]: '1', onchange: (e) => { T3[key] = e.target.checked; if (key === 'level') { T3.roll = 0; } if (key === 'stickInv') { prefSet(T3_STICK_KEY, !!T3.stickInv); t3StickPlace(); } if (key === 'padInv') { prefSet(T3_PAD_KEY, !!T3.padInv); t3PadSync(); } } }), text]);
   if (!T3.inn || T3.inn.id !== treeAt) {
     const prevEye = T3.inn ? T3.inn.camera.position.clone() : null;
     T3.inn = t3BuildIn(treeAt);
@@ -26602,8 +26746,9 @@ function simFig() {
   const n = AN.TREE[treeAt];
   const SHORT3D = { rmb: 'R main', lmb: 'L main', bi: 'B. intermedius', rul: 'RUL', rml: 'RML', rll: 'RLL', lul: 'LUL', lud: 'Upper division', ling: 'Lingula', lll: 'LLL', trachea: 'Trachea' };
   const labelBox = h('div', { class: 'an-vlabels' }, n.kids.map(k => h('span', { class: 'an-vlabel', 'data-open': k, hidden: true, text: AN.TREE[k].b || SHORT3D[k] || AN.TREE[k].name, onclick: () => { T3.refocus = true; t3Enter(k, 4); } })));
-  T3.thumb = h('button', { type: 'button', class: 'an-ebus-thumb', 'data-ebus-thumb': '', hidden: true, title: 'The EBUS picture of the node behind the dark patch: tap for its card', onclick: () => { const s = T3.thumb.getAttribute('data-ebus-thumb'); if (s && typeof ebusPop === 'function') ebusPop(s); } });
-  labelBox.appendChild(T3.thumb);
+  T3.sono = h('div', { class: 'an-ebus-screen', 'data-ebus-screen': '', hidden: true });   // the EBUS screen: up only while the EBUS button is pressed at a node
+  labelBox.appendChild(T3.sono);
+  T3.ebusBtn = h('button', { type: 'button', class: 'btn sm an-ebus-btn', 'data-3d-ebus': '', disabled: true, 'aria-pressed': 'false', text: 'EBUS', onclick: t3EbusToggle });
   T3.labelBox = labelBox;
   const hud = h('div', { class: 'an-hud' }, [h('span', { class: 'an-hud-name', text: n.name }), h('span', { class: 'an-hud-hint', 'data-3d-hint': '1', hidden: !T3.hint, text: T3.hint || '' })]);
   const wrap = h('div', { class: 'an-3d-wrap scope' }, [T3.canvasIn, labelBox, hud]);
@@ -26611,18 +26756,20 @@ function simFig() {
     chk(ovId, 'overlay', 'Overlay vessels & nodes', 'data-3d-overlay', 'See the structures against the wall through it, as in an EBUS atlas; tap a node for its EBUS card'),
     chk(vlId, 'vlabels', 'Labels', 'data-3d-vlabels'),
     chk(lvId, 'level', 'Keep anterior up', 'data-3d-level', 'Off: R and F turn the scope on its axis and the picture rolls, as on a real monitor'),
+    chk(uid('ji'), 'stickInv', 'Invert drive', 'data-3d-invert', 'On: pull the drive joystick down to advance and push it up to withdraw. Kept for next time.'),
+    chk(uid('pi'), 'padInv', 'Invert steering', 'data-3d-invert-steer', 'On: move the steering knob down to look up and up to look down, as the lever of a bronchoscope works. Kept for next time.'),
     h('button', { type: 'button', class: 'lnk', text: 'Centre the view', onclick: () => { T3.yaw = 0; T3.pitch = 0; T3.roll = 0; t3PadSync(); } })]);
   const nav = h('div', { class: 'an-3d-nav' }, [
-    t3Pad(),
+    h('div', { class: 'an-ctl' }, [t3Pad(), h('span', { class: 'an-ctl-t', text: 'Steer' })]),
+    h('div', { class: 'an-ctl' }, [t3Stick(), h('span', { class: 'an-ctl-t', text: 'Drive' })]),
     h('div', { class: 'an-drive' }, [
-      h('button', { type: 'button', class: 'btn sm', 'data-3d-fwd': '1', title: 'Advance (↑ or W; hold to glide). At a carina the scope enters the opening it is aimed at.', text: '▲ Advance', onclick: () => t3Advance() }),
-      h('button', { type: 'button', class: 'btn sm quiet', 'data-3d-back': '1', title: 'Withdraw (↓ or S; hold to glide)', text: '▼ Withdraw', onclick: () => t3Move(-T3_STEP) }),
+      T3.ebusBtn,
       h('button', { type: 'button', class: 'btn sm quiet', 'data-3d-restart': '1', title: 'Home', text: 'Restart at the trachea', onclick: () => { T3.yaw = 0; T3.pitch = 0; T3.roll = 0; T3.refocus = true; t3Enter('trachea', 4); } })
     ]),
     h('span', { class: 'an-3d-depth', 'data-3d-depth': '1', text: t3DepthText() })
   ]);
   const fig = h('figure', { class: 'an-fig an-fig-3d an-sim', 'data-sim': '1' }, [opts, wrap, nav,
-    h('figcaption', { text: 'Bronchoscope view from the ' + n.name.toLowerCase() + '. Steer with the pad, ← → (or A D) and Q E; drive with ▲ ▼ (or W S, ↑ ↓; hold to glide). At a carina the scope enters the opening it is aimed at — driven straight it meets the keel; tap a label or press 1–' + Math.max(1, n.kids.length) + ' to pick one; Backspace backs out; Home restarts. The overlay shows the vessels and nodes against the wall as you pass them; where a node lies against the wall the wall is darkened over it, and its EBUS picture sits beside it; tap the node, the patch or the picture for the card and its pearls.' + (AN.REAL ? ' The airway is a real one, from a public CT (AeroPath case 7, CC BY 4.0): the same model as the printed phantom.' : ' Rings in front, the flat membrane behind. Lengths and calibres from standard adult dimensions.') })]);
+    h('figcaption', { text: 'Bronchoscope view from the ' + n.name.toLowerCase() + '. Steer with the pad, ← → (or A D) and Q E. Drive with the joystick: push and hold it to glide (up advances, down withdraws; tilted to a side it aims the tip there until let go), or tap its arrows, W S or ↑ ↓ for single steps. “Invert drive” swaps its up and down; “Invert steering” makes the pad work like the lever of a bronchoscope (down looks up). At a carina the scope enters the opening it is aimed at — driven straight it meets the keel; tap a label or press 1–' + Math.max(1, n.kids.length) + ' to pick one; Backspace backs out; Home restarts. The overlay shows the vessels and nodes against the wall as you pass them; where a node lies against the wall the wall is darkened over it and the EBUS button lights: press it and the ultrasound picture of that node comes up over the view (tap the picture, the node or the patch for the card and its pearls); it goes down again when you move on.' + (AN.REAL ? ' The airway is a real one, from a public CT (AeroPath case 7, CC BY 4.0): the same model as the printed phantom.' : ' Rings in front, the flat membrane behind. Lengths and calibres from standard adult dimensions.') })]);
   if (!T3.raf) T3.raf = requestAnimationFrame(t3Frame);
   if (T3.refocus) { T3.refocus = false; setTimeout(() => { try { T3.canvasIn.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, 0); }
   return fig;
@@ -36598,7 +36745,7 @@ wireHeader();
 wirePreview();
 render();
 sedWatchInit();
-window.__pft = { get sed() { return SD; }, get edition() { return ED ? { id: ED.id, name: ED.name, topics: Object.keys(ED.topics), steps: ED.steps.map(st => ({ key: st.key, ids: st.ids.slice() })) } : null; }, nav: { back: () => navGo(-1), forward: () => navGo(1), get list() { return NAV.stack.map(e => e.key); }, get ys() { return NAV.stack.map(e => Math.round(e.y || 0)); }, get at() { return NAV.idx; }, get history() { return NAV.hist; } }, get side() { return sideNow(); }, get state() { return S; }, get result() { return R; }, goto: goto, setMode: setMode, openLearn: openLearn, bank: bankLoad, signature: signature, load: loadState, t3CtZ: () => T3.ctZ, anatHl: () => anatHl, ctShapes: () => CT.shapes, get EHR() { return EHR; } };
+window.__pft = { get sed() { return SD; }, get edition() { return ED ? { id: ED.id, name: ED.name, topics: Object.keys(ED.topics), steps: ED.steps.map(st => ({ key: st.key, ids: st.ids.slice() })) } : null; }, nav: { back: () => navGo(-1), forward: () => navGo(1), get list() { return NAV.stack.map(e => e.key); }, get ys() { return NAV.stack.map(e => Math.round(e.y || 0)); }, get at() { return NAV.idx; }, get history() { return NAV.hist; } }, get side() { return sideNow(); }, get state() { return S; }, get result() { return R; }, goto: goto, setMode: setMode, openLearn: openLearn, bank: bankLoad, signature: signature, load: loadState, t3CtZ: () => T3.ctZ, t3Aim: () => ({ yaw: T3.yaw, pitch: T3.pitch, steps: (T3.stick && T3.stick.steps) || 0, ebusNear: T3.ebusNear || null, ebusShown: T3.ebusShown || null }), anatHl: () => anatHl, ctShapes: () => CT.shapes, get EHR() { return EHR; } };
 })();
 
 </script>
