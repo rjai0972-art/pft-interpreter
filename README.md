@@ -862,7 +862,8 @@ when it is there the website gains the Rounds section: a tile on the home page, 
 in a frame that follows the guide's colours. Take the file away and the page looks once and nothing changes. The desktop
 app does not show Rounds and is packed without it (`!app/rounds/**`). Rounds' own *Ask* needs Claude's runtime and says so
 itself on the website, where there is none. Rounds' pages were written by an AI system from guidelines, trials and drug
-labels and have not yet had clinician or pharmacy review; pages still marked Draft have had only a quick check.
+labels and have not yet had clinician or pharmacy review. The copy here was refreshed on 23 December 2026 to Rounds
+release 91: all 211 pages have now had a full source check by an independent AI checker and none is marked Draft.
 
 Version 8.32 gives the scope view of the bronchial tree navigator a **drive joystick** and an **EBUS button**. The Advance
 and Withdraw buttons are a joystick now, beside the steering pad: push and hold it to glide (up advances, down withdraws;
