@@ -3950,3 +3950,45 @@ a.door.part { text-decoration: none; color: inherit; }
 .calc-hint { padding: 0 4px; }
 /* the phone's tabs are the four parts and the way back */
 @media (max-width: 759px) { html:not([data-edition]) .tabbar { grid-template-columns: repeat(6, minmax(0, 1fr)); } html:not([data-edition]) .tb { font-size: 10px; letter-spacing: -0.01em; } }
+
+/* ========================================================================== v8.34: Ask */
+.home-also .home-ask .ht-icon { color: var(--accent); }
+.ask { max-width: 860px; }
+.ask-warn { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 6px; border: 1px solid var(--line-strong); border-left: 4px solid var(--c-mod, var(--accent)); border-radius: 8px; background: var(--surface); font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.ask-warn b { color: var(--ink); }
+.ask-engine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.ask-sum { margin: 0; font-size: 13.5px; color: var(--ink-2); min-width: 0; }
+.ask-engine[data-ask-ready="false"] .ask-sum { color: var(--ink); font-weight: 600; }
+.ask-set { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
+.ask-f { display: grid; gap: 4px; min-width: 0; }
+.ask-fl { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ask-set input[type="text"], .ask-set input[type="url"], .ask-set input[type="password"], .ask-set select, .ask-box { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
+.ask-set input:focus-visible, .ask-set select:focus-visible, .ask-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ask-row > input { flex: 1 1 200px; }
+.ask-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.ask-check input { margin-top: 2px; }
+.ask-note:empty { display: none; }
+.ask-set-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ask-log { display: grid; gap: 14px; min-width: 0; }
+.ask-log:empty { display: none; }
+.ask-turn { display: grid; gap: 8px; min-width: 0; }
+.ask-q { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.ask-by { display: block; margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ask-a { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; overflow-wrap: anywhere; }
+.ask-a.bad { border-color: var(--c-sev, var(--line-strong)); }
+.ask-a p { margin: 0 0 8px; font-size: 15px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; }
+.ask-a p:last-child { margin-bottom: 0; }
+.ask-a .ask-h { font-weight: 700; }
+.ask-a .ask-ul { margin: 0 0 8px; padding-left: 20px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.ask-a .ask-err { color: var(--c-sev, var(--ink)); font-size: 14px; }
+.ask-a .ask-wait { color: var(--muted); }
+.ask-under { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.ask-flag { margin: 0; }
+.ask-hits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ask-phi { padding: 12px 14px; border: 1px solid var(--c-sev, var(--line-strong)); border-radius: 10px; background: var(--surface); display: grid; gap: 8px; }
+.ask-phi p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.ask-form { display: grid; gap: 8px; min-width: 0; }
+.ask-box { resize: vertical; min-height: 84px; line-height: 1.45; }
+.ask-ex .home-chip { text-align: left; white-space: normal; height: auto; line-height: 1.3; padding-top: 6px; padding-bottom: 6px; }
+@media print { .ask-form, .ask-set, .ask-engine { display: none; } }

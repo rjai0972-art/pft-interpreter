@@ -1157,3 +1157,11 @@ and `stepCalcs` in `ui_8c_library.js` are rewritten (`labDomains`, `calcItems`, 
 `roundsGo`, `roundsChips`, `pgRoundsTags` in `ui_8e_rounds.js`; Rounds routes by `#a_<topic>`, and `e2e33.js` checks every tagged id and
 title against `app/rounds/index.html`. When Rounds renames a topic, that test fails and `ROUNDS_TOPICS` needs the new title.
 
+v8.34, Ask. `src/ui_8g_ask.js` (new): `ASK_ENGINES` (kinds `anthropic`, `openai`, `gemini`; every engine's address can be changed),
+`askRequest` and `askListModels` (the three request forms), `askSend` (holds back a question matching `ASK_PHI`), `askText` (an answer as
+text nodes only), `askHits` (pages of the guide on the same words), `stepAsk`, `homeAskRow`. Inside Claude `askSample` takes the page's
+`sample` capability and Ask needs no key. Settings are under `pft.ask.v1`; a key is written there only when `remember` is on. Mode `ask`
+is drawn by `render`; `#ask` in the header opens it. `askAvail()` is false in an edition and under the desktop app's `pft:` scheme.
+`e2e34.js` runs a stub service on a second port and checks headers, addresses, storage, the patient-identifier hold and that markup in an
+answer never runs.
+

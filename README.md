@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.33)
+## How the reading is built (version 8.34)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -892,3 +892,13 @@ hold cases first and how many they hold: 148 cases in all. **Calculators** can b
 first, on the device only. Where a copy carries Rounds, every chapter of a side, every page and every calculator shows
 **tags** to the Rounds topics on the same subject, and a tag opens Rounds at that topic. On a phone the tabs are Home, the
 four parts and Back.
+
+Version 8.34 adds **Ask**: a quick question to an AI engine from inside the guide (a row on the home page and a speech
+bubble in the header). Inside Claude the page asks Claude itself and needs no key. Anywhere else the reader chooses the
+engine and uses their own key: Anthropic, OpenAI, Google, OpenRouter, any other service that accepts the OpenAI chat
+format, or an engine running on their own computer (nothing then leaves it). The key is held in the page for the visit and
+is kept on the device only if the reader ticks the box; it travels only in a request header, to the address shown. A
+question that looks as if it identifies a patient (a long number, a date, "MRN", "DOB") is held back until the reader
+edits it or says it identifies no one. Answers are drawn as plain text, marked as unchecked, and followed by the pages of
+the guide on the same words. The desktop app, which never contacts the internet, has no Ask; nor has the shared edition.
+Ask has been tested against local stand-ins for the three request forms, not against the real services.
