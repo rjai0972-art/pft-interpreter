@@ -20,7 +20,7 @@ const HOME_AREAS = [
   { id: 'ecg', title: 'Conduction & ECG', icon: 'ecg', sub: 'How conduction writes the twelve leads — the classic lesions played, and a bench where every element of the system and every wall is a dial, each lead is shown as the sum of its parts, and the reading is made from the traces', links: [['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement']] },
   { id: 'cancer', title: 'Nodules & screening', icon: 'nodule', sub: 'Nodules, incidental findings and screening: Fleischner, Lung-RADS, the risk models, the VA programme', links: [['nodules', 'Nodules'], ['screening', 'Screening'], ['incidentals', 'Incidentals']] },
   { id: 'proc', icon: 'needle', sub: 'Twenty-three bedside procedures in eight groups, from lines and access to the pleura. Each has when to do it and when not to, the sites side by side with a landmark drawing, the steps, a checklist and a one-page sheet. Intubation is one page, with a buddy that works out the plan for one patient. Procedural sedation has its evidence on one page and a recorder that charts vitals and doses and writes the note', links: [['proc_g_lines', 'Lines & access'], ['proc_rsi', 'Intubation'], ['rsi_buddy', 'Intubation buddy'], ['sed_record', 'Sedation recorder']] },
-  { id: 'pft', icon: 'loop', sub: 'How a study is read: z-scores, patterns, DLCO, volumes, challenge tests, the phrasing — with the examples', links: [['basics', 'Reading a PFT'], ['spiro', 'Spirometry'], ['vol', 'Lung volumes'], ['dlco', 'DLCO']] }
+  { id: 'pft', title: 'Lung function tests', icon: 'loop', sub: 'How a study is read: z-scores, patterns, DLCO, volumes, challenge tests and the phrasing, with worked examples', links: [['basics', 'Reading a PFT'], ['spiro', 'Spirometry'], ['vol', 'Lung volumes'], ['dlco', 'DLCO']] }
 ];
 function homeIcon(kind) {
   const svg = sv('svg', { viewBox: '0 0 64 48', class: 'ht-icon', 'aria-hidden': 'true' });
@@ -61,26 +61,28 @@ function homeTile(o) {
    tiles: a Learn area id, 'a:<area>:<group>' for one group of an area, 'interpret' (the PFT interpreter), 'calc', or
    'g:<key>' for a group of procedures. */
 const SIDES = {
-  pulm: { id: 'pulm', title: 'Pulmonary', word: 'the pulmonary side', icon: 'lungs', kicker: 'Clinic, the function lab and the bronchoscopy suite',
-    lead: 'From the clinic to the bronchoscopy suite, in the order of a work-up: how the lung works, how its function is measured, what its anatomy looks like on CT and through the scope, what a nodule needs, and then the scope and the needle.',
+  pulm: { id: 'pulm', title: 'Pulmonary', word: 'the pulmonary side', icon: 'lungs', kicker: 'The chest, from structure to the clinic',
+    lead: 'Anatomy first, then physiology, then what is built on them: how lung function is measured and read, what a nodule needs, the bronchoscope and the pleura.',
     steps: [
-      { key: 'physiology', title: 'Physiology', line: 'How the lung moves air and gas, before anything is measured.', tiles: ['a:airway:Physiology'] },
-      { key: 'function', title: 'Function', line: 'Read the study before you see the patient, then learn why it reads that way.', tiles: ['interpret', 'pft'] },
+      { key: 'intro', title: 'Introduction', line: 'What is on this side, and the order to read it in.', tiles: ['p:intro_pulm'] },
       { key: 'anatomy', title: 'Anatomy', line: 'Lobes, segments and nodes: on the model, on CT and through the scope.', tiles: ['a:airway:Anatomy'] },
+      { key: 'physiology', title: 'Physiology', line: 'How the lung moves air and gas, before anything is measured.', tiles: ['a:airway:Physiology'] },
+      { key: 'function', title: 'Lung function', line: 'How each part of the physiology is measured, and how a study is read.', tiles: ['pft', 'interpret'] },
       { key: 'nodule', title: 'The nodule', line: 'Found by accident or by screening: who is followed and who is sampled.', tiles: ['cancer'] },
       { key: 'bronchoscopy', title: 'Bronchoscopy', line: 'Deciding on it, preparing for it, and sampling through it.', tiles: ['a:airway:Bronchoscopy', 'g:bronch'] },
-      { key: 'pleura', title: 'Pleura', line: 'Fluid and air: the needle, the drain and the emergency.', tiles: ['g:pleura'] },
-      { key: 'numbers', title: 'Numbers', line: 'The gas, the gradient and the scores.', tiles: ['calc'] }] },
-  cc: { id: 'cc', title: 'Critical care', word: 'the critical care side', icon: 'monitor', kicker: 'The unit, at the bedside',
-    lead: 'At the bedside, in the order you would resuscitate: airway, breathing, circulation; then the drugs and the machines that hold the patient there, the lines that make it possible, and the numbers that say whether it is working.',
+      { key: 'pleura', title: 'Pleura', line: 'Fluid and air: the needle, the drain and the emergency.', tiles: ['g:pleura'] }] },
+  cc: { id: 'cc', title: 'Critical care', word: 'the critical care side', icon: 'monitor', kicker: 'The unit, from physiology to the bedside',
+    lead: 'The anatomy the unit works on and the physiology that joins the ventilator to the circulation; then the order of a resuscitation: airway, breathing, circulation, the drugs and the machines that hold the patient there, and the lines that make it possible.',
     steps: [
+      { key: 'intro', title: 'Introduction', line: 'What is on this side, and the order to read it in.', tiles: ['p:intro_cc'] },
+      { key: 'anatomy', title: 'Anatomy', line: 'The heart on the screen, its wiring, the route through it, and the vessels under the probe.', tiles: ['p:echo_anatomy', 'p:conduction', 'p:leads', 'p:hemo_float', 'p:ln_us'] },
+      { key: 'physiology', title: 'Physiology', line: 'Pressure, flow and resistance; and what a breath does to the heart.', tiles: ['a:hemo:Start', 'hl'] },
       { key: 'airway', title: 'Airway', line: 'Decide, prepare and intubate; and sedate safely for everything else.', tiles: ['g:airway', 'g:sed'] },
-      { key: 'breathing', title: 'Breathing', line: 'The ventilator, and what it does to the heart.', tiles: ['vent', 'hl'] },
+      { key: 'breathing', title: 'Breathing', line: 'The ventilator: how it breathes, every setting, the waveforms, and patients to set it for.', tiles: ['vent'] },
       { key: 'circulation', title: 'Circulation', line: 'Pressure, flow and the pump: measure them, watch them, image them, read the rhythm.', tiles: ['hemo', 'monitor', 'echo', 'ecg'] },
       { key: 'drugs', title: 'Drugs', line: 'What runs through the pumps: pressors, inotropes, sedation, paralysis.', tiles: ['drips'] },
       { key: 'support', title: 'Support', line: 'When the lungs or the heart need a circuit.', tiles: ['ecmo'] },
-      { key: 'access', title: 'Lines and procedures', line: 'Access, drains and the bedside procedures of the unit.', tiles: ['g:lines', 'g:abdo', 'g:heart', 'g:bedside'] },
-      { key: 'numbers', title: 'Numbers', line: 'The gas worked through to its causes, and the scores.', tiles: ['calc'] }] }
+      { key: 'access', title: 'Lines and procedures', line: 'Access, drains and the bedside procedures of the unit.', tiles: ['g:lines', 'g:abdo', 'g:heart', 'g:bedside'] }] }
 };
 const SIDE_ORDER = ['pulm', 'cc'];
 /* a part of an area shown as a stop of its own, and a group of procedures named for where it is shown */
@@ -88,7 +90,16 @@ const SIDE_PARTS = {
   'a:airway:Physiology': { title: 'Respiratory physiology', icon: 'hl', sub: 'Mechanics, airflow, ventilation and dead space, diffusion, V/Q, gas transport and the control of breathing, with the heart–lung lab, the oxygen dissociation lab and a spirometer you can breathe', links: [['heartlung', 'Heart–lung lab'], ['transport', 'Oxygen lab'], ['ventilation', 'Spirometer & A–a'], ['mechanics', 'Mechanics']] },
   'a:airway:Anatomy': { title: 'Anatomy and CT', icon: 'lungs', sub: 'The lungs from the lobes to the wall of the airway; the bronchial tree in 3D, CT anatomy (drawn and real scans) and the mediastinal nodal stations', links: [['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'Nodal stations'], ['histo', 'Airway wall']] },
   'a:airway:Bronchoscopy': { title: 'Bronchoscopy: the practice', icon: 'lungs', sub: 'When it is indicated and how safe it is, the preparation, sedation and topical anaesthesia, antithrombotics, lavage, biopsy and needle, infection and the ICU, EBUS-TBNA', links: [['bronch_basics', 'When and how safe'], ['bal', 'Lavage'], ['sampling', 'Biopsy & needle'], ['ebus', 'EBUS-TBNA']] },
-  'g:bronch': { title: 'Bronchoscopy: step by step' }
+  'g:bronch': { title: 'Bronchoscopy: step by step' },
+  /* v8.33: a single page as a stop (p:<page>), and the opening group of the haemodynamics area as the circulation's physiology */
+  'p:intro_pulm': { title: 'Start here', icon: 'lungs', sub: 'What the pulmonary side holds and the order to read it in: anatomy, physiology, then lung function, the nodule, bronchoscopy and the pleura' },
+  'p:intro_cc': { title: 'Start here', icon: 'monitor', sub: 'What the critical care side holds and the order to read it in: anatomy, physiology, then airway, breathing, circulation, drugs, ECMO and the lines' },
+  'p:echo_anatomy': { title: 'The heart on the screen', icon: 'probe', sub: 'The chambers, the valves and the walls as each echo view cuts them' },
+  'p:conduction': { title: 'The conduction system', icon: 'ecg', sub: 'From the node to the fibre, element by element, and what a lesion in each writes on the trace' },
+  'p:leads': { title: 'Where the leads sit', icon: 'ecg', sub: 'The electrodes on the chest and limbs, and what each lead looks at' },
+  'p:hemo_float': { title: 'The right heart, from inside', icon: 'heart', sub: 'The route of a catheter from the vein to the wedge, in three dimensions and by its real distances' },
+  'p:ln_us': { title: 'The vessels under the probe', icon: 'needle', sub: 'Artery from vein on ultrasound, and the anatomy of each access site' },
+  'a:hemo:Start': { title: 'Pressure, flow and resistance', icon: 'heart', sub: 'The circulation as a circuit, what a pulmonary artery catheter measures, and preload, afterload and contractility', links: [['hemo_intro', 'Pressure and flow'], ['hemo_swan', 'The catheter'], ['hemo_determinants', 'Preload, afterload']] }
 };
 const tileCat = (t) => (t.indexOf('a:') === 0 ? t.split(':')[1] : t);
 const partGroup = (t) => { const p = t.split(':'), cat = LEARN_CATS.filter(c => c.id === p[1])[0]; return cat ? cat.groups.filter(g => g.title === p[2])[0] || null : null; };
@@ -96,6 +107,7 @@ let sideId = 'pulm', lastSide = null;   // the side page being shown; the last s
 const procHub = (key) => ((window.PFT_PROC || {}).HUBS || []).filter(x => x.key === key)[0] || null;
 /* which side a topic is on: 'pulm', 'cc', or null when it serves both (the calculators, Before you start) */
 function sideOfTopic(id) {
+  const viaPage = SIDE_ORDER.filter(sid => SIDES[sid].steps.some(st => st.tiles.indexOf('p:' + id) >= 0)); if (viaPage.length === 1) return viaPage[0];
   const cat = learnCatOf(id), hit = (sid, t) => SIDES[sid].steps.some(st => st.tiles.some(x => tileCat(x) === t));
   if (cat.id === 'proc') { const g = cat.groups.filter(x => x.ids.indexOf(id) >= 0)[0]; if (!g || !g.key) return null; return SIDE_ORDER.filter(sid => hit(sid, 'g:' + g.key))[0] || null; }
   const on = SIDE_ORDER.filter(sid => hit(sid, cat.id)); return on.length === 1 ? on[0] : null;
@@ -108,12 +120,14 @@ function catsOfSide(sid) {
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
-function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' || mode === 'rounds' ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
+function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' || mode === 'rounds' || (mode === 'learn' && learnCatOf(learnTopic).id === 'calc') ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
 /* a side as a walk: every tile in order, with where it leads */
-function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { const x = stopInfo(t); if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
+function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { if (t === 'interpret') return; const x = stopInfo(t);   // v8.33: the interpreter is a tool beside the path, not a stop on it
+  if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
 function stopInfo(t) {
   if (t === 'interpret') return { title: 'PFT interpreter', go: () => setMode('case') };
   if (t === 'calc') return { title: 'Scores & calculators', topic: 'calc_start', go: () => setMode('learn', { topic: 'calc_start', index: true }) };
+  if (t.indexOf('p:') === 0) { const id = t.slice(2), c = LEARN_CATS.filter(x => x.topics[id])[0]; return c && edHas(id) ? { title: (SIDE_PARTS[t] || {}).title || c.topics[id].short || c.topics[id].title, topic: id, go: () => setMode('learn', { topic: id }) } : null; }
   if (t.indexOf('g:') === 0) { const hb = procHub(t.slice(2)); return hb ? { title: (SIDE_PARTS[t] || hb).title, topic: hb.id, n: hb.ids.length, go: () => setMode('learn', { topic: hb.id }) } : null; }
   if (t.indexOf('a:') === 0) { const g = partGroup(t); return g ? { title: SIDE_PARTS[t].title, topic: g.ids[0], n: g.ids.length, go: () => setMode('learn', { topic: g.ids[0] }) } : null; }
   const cat = LEARN_CATS.filter(c => c.id === t)[0], a = HOME_AREAS.filter(x => x.id === t)[0]; if (!cat) return null;
@@ -126,13 +140,14 @@ function sideFlow() {
   if (mode === 'case' || mode === 'bank') cur = 'interpret';
   else { const cat = learnCatOf(learnTopic), g = cat.groups.filter(x => x.ids.indexOf(learnTopic) >= 0)[0];
     if (cat.id === 'proc') cur = g && g.key ? 'g:' + g.key : null;
-    else { const mine = stops.filter(x => tileCat(x.stop) === cat.id), part = g ? mine.filter(x => x.stop === 'a:' + cat.id + ':' + g.title)[0] : null; cur = part ? part.stop : mine.length ? mine[0].stop : null; } }   // an area shown in parts: the part this topic is in
+    else { const mine = stops.filter(x => tileCat(x.stop) === cat.id), part = g ? mine.filter(x => x.stop === 'a:' + cat.id + ':' + g.title)[0] : null, whole = mine.filter(x => x.stop === cat.id)[0]; cur = (learnIndex && whole) ? whole.stop : part ? part.stop : whole ? whole.stop : mine.length ? mine[0].stop : null; } }   // an area shown in parts: the part this topic is in, else the area whole
+  if (stops.some(x => x.stop === 'p:' + learnTopic) && mode === 'learn' && !learnIndex) cur = 'p:' + learnTopic;   // v8.33: a page that is a stop of its own
   const i = stops.findIndex(x => x.stop === cur); if (i < 0) return null;
   return { side: SIDES[sid], at: stops[i], prev: stops[i - 1] || null, next: stops[i + 1] || null, pos: i + 1, of: stops.length };
 }
 function homeProgress(goLearn) {
   const chips = [];
-  const n = bankCount(); chips.push(h('button', { type: 'button', class: 'ch home-chip', 'data-home-prog': 'bank', text: 'Case bank: ' + (n ? n + ' saved' : 'empty'), onclick: () => setMode('bank') }));
+  const n = bankCount(); chips.push(h('button', { type: 'button', class: 'ch home-chip', 'data-home-prog': 'bank', text: 'PFT case bank: ' + (n ? n + ' saved' : 'empty'), onclick: () => setMode('bank') }));
   try {
     if (typeof elLoad === 'function' && typeof ELOG !== 'undefined') {
       const c = ELOG.counters(elLoad(), new Date());
@@ -146,11 +161,13 @@ const goLearnTopic = (topic) => () => { learnTerm = ''; setMode('learn', { topic
 /* one tile of a step: the interpreter, the calculators, a group of procedures, or a Learn area */
 function sideTile(t, sid, step) {
   const goLearn = goLearnTopic, tag = step ? step.title : '';
-  if (t === 'interpret') return homeTile({ id: 'interpret', setting: step && step.key, tag: tag, kind: 'tool', icon: 'loop', title: 'PFT interpreter', badge: 'tool', sub: 'Enter a study — spirometry, lung volumes, DLCO, challenge tests, 6MWD — and get a clinic-ready reading in the ERS/ATS 2022 language, with the prior for comparison.', go: () => setMode('case'),
+  if (t === 'interpret') return homeTile({ id: 'interpret', setting: step && step.key, tag: tag, kind: 'lab', icon: 'loop', title: 'PFT interpreter', badge: 'tool', sub: 'Enter a study (spirometry, lung volumes, DLCO, challenge tests, a walk) and get a reading in the ERS/ATS 2022 language, with the prior for comparison.', go: () => setMode('case'),
     links: [['case', 'New case', () => { priorAdded = false; loadState(freshState(), 'ctx'); }], ['examples', 'Worked examples', goLearn('examples')], ['bank', 'Case bank', () => setMode('bank')], ['basics', 'How it reads', goLearn('basics')]] });
   if (t === 'calc') { const n = window.PFT_CALC.ORDER.length, pick = sid === 'pulm' ? [['calc_acid', 'Acid-base'], ['calc_aagrad', 'A–a gradient'], ['calc_lights', 'Light’s criteria']] : [['calc_acid', 'Acid-base'], ['calc_sofa', 'SOFA'], ['calc_meld', 'MELD-Na']];
     return homeTile({ id: 'calc', setting: step && step.key, tag: tag, kind: 'tool calc', icon: 'calc', title: 'Scores & calculators', badge: 'tool', sub: 'An acid-base analyser that works a gas through to its likely causes, and ' + n + ' scores with their arithmetic and sources: MELD-Na, Child-Pugh, ASCVD, Wells, SOFA, eGFR and the rest.', go: goLearn('calc_start'),
       links: pick.filter(l => window.PFT_CALC.topics[l[0]]).map(l => [l[0], l[1], goLearn(l[0])]).concat([['calc_start', 'All ' + n, goLearn('calc_start')]]) }); }
+  if (t.indexOf('p:') === 0) { const id = t.slice(2), c = LEARN_CATS.filter(x => x.topics[id])[0], sp = SIDE_PARTS[t] || {}; if (!c || !edHas(id)) return null; const tp = c.topics[id], ar = HOME_AREAS.filter(x => x.id === c.id)[0];
+    return homeTile({ id: t, setting: step && step.key, tag: tag, kind: 'learn page', icon: sp.icon || (ar && ar.icon) || 'bank', title: sp.title || tp.short || tp.title, badge: c.id === 'intro' ? 'one page' : 'in ' + ((ar && ar.title) || c.title), sub: sp.sub || tp.kicker || tp.title, go: goLearn(id), links: [] }); }
   if (t.indexOf('a:') === 0) { const g = partGroup(t), sp = SIDE_PARTS[t], cat = LEARN_CATS.filter(c => c.id === tileCat(t))[0]; if (!g || !sp) return null;
     return homeTile({ id: t, setting: step && step.key, tag: tag, kind: 'learn', icon: sp.icon, title: sp.title, badge: g.ids.length + (g.ids.length === 1 ? ' topic' : ' topics'), sub: sp.sub, go: goLearn(g.ids[0]), links: sp.links.filter(l => cat.topics[l[0]]).map(l => [l[0], l[1], goLearn(l[0])]) }); }
   if (t.indexOf('g:') === 0) { const hb = procHub(t.slice(2)), PKK = window.PFT_PROC; if (!hb) return null;
@@ -176,49 +193,62 @@ function homeSearchBox(goLearn) {
     } })]);
   return [search, results];
 }
-/* v8.24: under the search, the three ways in (the library, the labs, the calculators) and the last few pages read */
-function homeQuick(goLearn) {
-  const rec = recentList().filter(id => { const l = lastVisited(); return !l || l.topic !== id; }).slice(0, 4), nSaved = savedList().length;
-  const way = (id, label, sub, icon, go) => h('button', { type: 'button', class: 'hq-way', 'data-home-way': id, onclick: go }, [homeIcon(icon), h('b', { text: label }), h('span', { class: 'hq-sub', text: sub })]);
-  /* v8.25: Rounds is the fourth way in where there is one: inside the guide when its page is among this page's files, else a link */
-  const rl = roundsLink(), rounds = roundsOn() ? way('rounds', 'Rounds', 'the reference, by specialty', 'bank', () => setMode('rounds'))
-    : rl ? h('a', { class: 'hq-way hq-ext', 'data-home-way': 'rounds', href: rl, target: '_blank', rel: 'noopener noreferrer' }, [homeIcon('bank'), h('b', { text: 'Rounds ↗' }), h('span', { class: 'hq-sub', text: 'the reference, on its own page' })]) : null;
-  if (rounds) rounds.setAttribute('data-home-rounds', roundsOn() ? 'in' : '1');
-  const lib = way('lib', 'Library', 'every page, by area' + (nSaved ? ' · ' + nSaved + ' saved' : ''), 'bank', () => setMode('lib')); lib.setAttribute('data-home-lib', '1');
-  return h('div', { class: 'home-quick', 'data-home-quick': '1' }, [
-    h('div', { class: 'hq-ways', 'data-home-ways': rounds ? '4' : '3' }, [lib, way('labs', 'Labs', homeLabs().length + 1 + ' simulators and tools', 'tool', () => setMode('labs')), way('calcs', 'Calculators', window.PFT_CALC.ORDER.length + ' scores, and the unit’s sums', 'calc', () => setMode('calcs')), rounds]),
-    rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]);
+/* v8.33: four parts. The home page is a welcome, a search box and four doors of equal weight: the pulmonary side, the
+   critical care side, the calculators and the lab (and Rounds, where this copy carries it). A side's door lists its chapters
+   in order: introduction, anatomy, physiology, then the clinical chapters. The lab's door lists its domains with their cases. */
+const partsData = () => window.PFT_PARTS || { LAB_DOMAINS: [], PURPOSES: [], CALC_PURPOSE: {}, SIDE_CALCS: {}, ROUNDS_TAGS: {}, ROUNDS_TOPICS: {} };
+function partHead(icon, kicker, title, open, attrs) {
+  return h('div', Object.assign({ class: 'door-head', role: 'link', tabindex: '0', onclick: open, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } }, attrs || {}), [
+    homeIcon(icon), h('div', { class: 'door-name' }, [h('p', { class: 'door-k', text: kicker }), h('h3', { text: title })]), h('span', { class: 'door-arrow', 'aria-hidden': 'true', text: '→' })]);
 }
-/* a side as a door on the home page (v8.24): what it is, then its steps in order, each a small numbered heading over
-   rows like the library's: one row for every area, tool and group of procedures, with what is in it and how much */
-const STOP_LINE = { 'a:airway:Physiology': 'Mechanics, V/Q, gas transport, the control of breathing', interpret: 'Enter a study, get the reading', pft: 'Patterns, z-scores, volumes, DLCO, the phrasing',
-  'a:airway:Anatomy': 'Lobes to airway wall: the 3D tree, CT, nodal stations', cancer: 'Fleischner, Lung-RADS, the risk models, screening', 'a:airway:Bronchoscopy': 'Indications, preparation, lavage, biopsy, EBUS',
-  vent: 'Modes, every setting, the waveforms, a simulator', hl: 'The Campbell and Guyton diagrams on one axis', hemo: 'Filling pressures, the Swan, the numbers, shock', monitor: 'Arterial line, CVP, output monitors, capnography',
-  echo: 'The views, RUSH and lung ultrasound, the full study', ecg: 'How conduction writes the twelve leads', drips: 'Pressors, inotropes, sedation, paralysis', ecmo: 'VV and VA: the circuit, the console, the bedside check',
-  calc_acid: 'A gas worked through to its likely causes', calc: 'Every score, by organ system' };
+/* open a side at one of its chapters */
+function goSideStep(sid, key) { return () => { setMode('side', { side: sid }); const el = document.getElementById('side-step-' + key); if (el) { el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); } }; }
 function homeDoor(sid) {
-  const sd = SIDES[sid], open = () => setMode('side', { side: sid }), stops = sideStops(sid);
-  const iconOf = (t) => homeIcon(t === 'interpret' ? 'loop' : t.indexOf('g:') === 0 ? 'needle' : t.indexOf('a:') === 0 ? SIDE_PARTS[t].icon : ((HOME_AREAS.filter(x => x.id === t)[0] || {}).icon || 'tool'));
-  const row = (id, title, sub, n, icon, go) => h('button', { type: 'button', class: 'lib-row', 'data-door-link': id, onclick: go }, [icon, h('span', { class: 'lr-tx' }, [h('b', { text: title }), sub ? h('span', { text: sub }) : null]),
-    n != null ? h('span', { class: 'lr-n' }, ['(', h('span', { class: 'dl-n', text: String(n) }), ')']) : null, h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]);
-  const groups = sd.steps.map((st, i) => { const rows = [];
-    stops.filter(x => x.step === st).forEach(x => {
-      if (x.stop === 'calc') { rows.push(row('calc_acid', 'Acid-base analyser', STOP_LINE.calc_acid, null, homeIcon('calc'), goLearnTopic('calc_acid'))); rows.push(row('calc', 'Scores & calculators', STOP_LINE.calc, window.PFT_CALC.ORDER.length, homeIcon('calc'), () => setMode('calcs'))); return; }
-      const hb = x.stop.indexOf('g:') === 0 ? procHub(x.stop.slice(2)) : null;
-      rows.push(row(hb ? hb.id : x.stop, x.title, hb ? hb.kicker : (STOP_LINE[x.stop] || ''), x.n, iconOf(x.stop), x.go)); });
-    return rows.length ? h('section', { class: 'door-grp', 'data-door-step': st.key, 'aria-label': st.title }, [tip(h('p', { class: 'door-grp-h' }, [h('span', { class: 'ds-n', text: String(i + 1) }), h('b', { text: st.title })]), st.line, st.title), h('div', { class: 'lib-rows door-rows' }, rows)]) : null; });
-  return h('article', { class: 'door rows ' + sid, 'data-door': sid }, [
-    h('div', { class: 'door-head', role: 'link', tabindex: '0', 'data-door-open': sid, 'aria-label': 'Open ' + sd.word, onclick: open, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } }, [
-      homeIcon(sd.icon), h('div', { class: 'door-name' }, [h('p', { class: 'door-k', text: sd.kicker }), h('h3', { text: sd.title })]), h('span', { class: 'door-arrow', 'aria-hidden': 'true', text: '→' })]),
+  const sd = SIDES[sid], open = () => setMode('side', { side: sid });
+  /* what a chapter holds, each a way straight in: an area, a part of one, a group of procedures, a page or a tool, with how much is in it */
+  const what = (st) => st.tiles.map(t => { const x = stopInfo(t); if (!x) return null; const hb = t.indexOf('g:') === 0 ? procHub(t.slice(2)) : null;
+    return h('button', { type: 'button', class: 'lnk ds-i', 'data-door-link': hb ? hb.id : t, onclick: x.go }, [x.title, x.n != null ? h('span', { class: 'lr-n' }, ['(', h('span', { class: 'dl-n', text: String(x.n) }), ')']) : null]); }).filter(Boolean);
+  return h('article', { class: 'door part ' + sid, 'data-door': sid }, [
+    partHead(sd.icon, sd.kicker, sd.title, open, { 'data-door-open': sid, 'aria-label': 'Open ' + sd.word }),
     h('p', { class: 'door-lead', text: sd.lead }),
-    h('div', { class: 'door-grps', 'data-door-rows': String(groups.filter(Boolean).length) }, groups),
-    h('button', { type: 'button', class: 'btn door-go', 'data-door-go': sid, text: 'Open ' + sd.word + ', step by step →', onclick: open })]);
+    h('ol', { class: 'door-steps', 'data-door-rows': String(sd.steps.length) }, sd.steps.map((st, i) => h('li', { class: 'door-step', 'data-door-step': st.key }, [h('span', { class: 'ds-n', 'aria-hidden': 'true', text: String(i + 1) }),
+      h('button', { type: 'button', class: 'lnk ds-t', 'data-door-step-go': st.key, text: st.title, onclick: goSideStep(sid, st.key) }), h('span', { class: 'ds-w' }, what(st))]))),
+    h('button', { type: 'button', class: 'btn door-go', 'data-door-go': sid, text: 'Open ' + sd.word + ' →', onclick: open })]);
+}
+const HOME_CALCS = ['calc_acid', 'calc_sofa', 'calc_wellspe', 'calc_aagrad', 'calc_meld', 'drips_calc'];
+function homeCalcDoor() {
+  const items = calcItems(), star = calcStars().filter(id => items.some(x => x.id === id)).slice(0, 6), open = () => setMode('calcs');
+  const pick = (star.length ? star : HOME_CALCS).map(id => items.filter(x => x.id === id)[0]).filter(Boolean);
+  return h('article', { class: 'door part calcs', 'data-door': 'calcs' }, [
+    partHead('calc', 'Scores, formulas and the unit’s sums', 'Calculators', open, { 'data-home-way': 'calcs', 'aria-label': 'Open the calculators' }),
+    h('p', { class: 'door-lead', text: items.length + ' calculators. Search by name, filter by what a calculator is for, and star the ones you use. Each shows its working, its pitfalls and its sources.' }),
+    h('div', { class: 'part-chips', 'data-part-chips': 'calcs' }, [h('span', { class: 'rs-lab', text: star.length ? 'Starred' : 'Often used' })].concat(pick.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-calc': x.id, text: x.short || x.title, onclick: x.go })))),
+    h('button', { type: 'button', class: 'btn door-go', 'data-door-go': 'calcs', text: 'All calculators →', onclick: open })]);
+}
+function homeLabDoor() {
+  const D = labDomains(), cases = D.reduce((a, d) => a + d.cases, 0), n = D.reduce((a, d) => a + d.rows.length, 0), open = () => setMode('labs');
+  return h('article', { class: 'door part labs', 'data-door': 'labs' }, [
+    partHead('tool', 'Cases and simulators, by domain', 'Lab', open, { 'data-home-way': 'labs', 'aria-label': 'Open the lab' }),
+    h('p', { class: 'door-lead', 'data-home-lab-count': cases + ':' + n, text: cases + ' cases and ' + n + ' simulators and tools in ' + D.length + ' domains. Pick a domain, work its cases, then take the model apart.' }),
+    h('div', { class: 'part-chips', 'data-part-chips': 'labs' }, D.map(d => h('button', { type: 'button', class: 'ch home-chip', 'data-home-domain': d.id, onclick: goLabDomain(d.id) }, [d.title, d.cases ? h('span', { class: 'chip-n', text: String(d.cases) }) : null]))),
+    h('button', { type: 'button', class: 'btn door-go', 'data-door-go': 'labs', text: 'Open the lab →', onclick: open })]);
+}
+/* Rounds is the fifth door where there is one: inside the guide when its page is among this page's files, else a link */
+function homeRoundsDoor() {
+  const rl = roundsLink(), lead = 'What to do, with the doses and the sources: the specialties of the wards, a page to a topic.';
+  if (roundsOn()) { const open = () => setMode('rounds');
+    return h('article', { class: 'door part rounds', 'data-door': 'rounds' }, [partHead('bank', 'The reference, by specialty', 'Rounds', open, { 'data-home-way': 'rounds', 'data-home-rounds': 'in', 'aria-label': 'Open Rounds' }),
+      h('p', { class: 'door-lead', text: lead + ' The chapters and pages of this guide carry tags to the Rounds topics on the same subject.' })]); }
+  if (!rl) return null;
+  return h('a', { class: 'door part rounds hq-ext', 'data-door': 'rounds', 'data-home-way': 'rounds', 'data-home-rounds': '1', href: rl, target: '_blank', rel: 'noopener noreferrer' }, [
+    h('div', { class: 'door-head' }, [homeIcon('bank'), h('div', { class: 'door-name' }, [h('p', { class: 'door-k', text: 'The reference, on its own page' }), h('h3', { text: 'Rounds ↗' })])]), h('p', { class: 'door-lead', text: lead })]);
 }
 function stepHome() {
   if (ED) { stepHomeEdition(); return; }
   const goLearn = goLearnTopic;
   const last = lastVisited(), lastOk = last && LEARN_CATS.some(c => c.topics[last.topic]);
-  const lead = h('p', { class: 'home-lead', id: 'home-lead', 'data-home-lead': '1', text: 'Come in. This guide is kept by a fellow for fellows, and it is open to whoever is visiting: residents and students on rotation, nurses, respiratory therapists, pharmacists, colleagues from other services. It has two sides, and each runs in the order you would work through a patient. Start at the top of one and keep going, or search for the one thing you need.' });
+  const rec = recentList().filter(id => !last || last.topic !== id).slice(0, 4), nSaved = savedList().length;
+  const lead = h('p', { class: 'home-lead', id: 'home-lead', 'data-home-lead': '1', text: 'Come in. This guide is kept by a fellow for fellows, and it is open to whoever is visiting: residents and students on rotation, nurses, respiratory therapists, pharmacists, colleagues from other services. It has four parts. Two are sides to read, pulmonary and critical care, each opening with its anatomy and physiology. Two are for doing: the calculators, and a lab of cases and simulators.' });
   /* on a phone the welcome is three lines until asked for, so the doors start on the first screen */
   const more = h('button', { type: 'button', class: 'lnk home-more', 'data-home-more': '1', 'aria-expanded': 'false', 'aria-controls': 'home-lead', text: 'Read the welcome', onclick: () => { const o = lead.classList.toggle('open'); more.setAttribute('aria-expanded', String(o)); more.textContent = o ? 'Show less' : 'Read the welcome'; } });
   const hero = h('section', { class: 'home-top' }, [
@@ -228,32 +258,31 @@ function stepHome() {
     lead, more
   ].concat(homeSearchBox(goLearn), [
     lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null,
-    homeQuick(goLearn)]));
-  const doors = h('section', { class: 'home-sides', 'data-home-sides': '1', 'aria-label': 'The two sides' }, SIDE_ORDER.map(homeDoor));
-  const record = h('section', { class: 'home-record', 'data-home-record': '1', 'aria-label': 'Keeping the record' }, [
-    homeTile({ id: 'bank', setting: 'record', tag: 'Pulmonary', kind: 'tool', icon: 'bank', title: 'Case bank', badge: bankCount() ? bankCount() + ' saved' : 'empty', sub: 'PFT cases saved on this computer with their readings, review notes and ratings. Export a backup before moving machines.', go: () => setMode('bank'), links: [] }),
-    homeTile({ id: 'log', setting: 'record', tag: 'Critical care', kind: 'tool', icon: 'probe', title: 'Echo logbook', badge: '150 TTE · 50 TEE', sub: 'Your de-identified case log toward the echo boards: values, derived numbers, images, review, counters against the 150 TTE / 50 TEE targets, exports and a printable packet.', go: goLearn('echo_log'), links: [] }),
-    homeTile({ id: 'boards', setting: 'record', tag: 'Both sides', kind: 'tool', icon: 'tool', title: 'Boards and certificates', badge: 'ABIM · NBE · ELSO', sub: 'ABIM Pulmonary Disease and Critical Care Medicine: the areas here map to the blueprint. NBE CCEeXAM (critical care echo): 26 January 2027, registration closes 22 December 2026; 150 TTE and 50 TEE in the logbook. ELSO adult ECMO certification counts hours outside fellowship — keep that log separately.', go: goLearn('echo_log'), links: [] })
-  ]);
-  const all = homeLabs(), labRow = (title, key, list) => (list.length ? h('div', { class: 'home-labrow', 'data-home-labs': key }, [h('h4', { text: title }), h('div', { class: 'home-chips' }, list.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-lab': x.id, text: x.label, onclick: goLearn(x.id) })))]) : null);
-  const labs = h('section', { class: 'home-labs home-labs-wide' }, [h('div', { class: 'lib-h' }, [h('h3', { text: 'Straight to a lab or a tool' }), h('button', { type: 'button', class: 'lnk lib-more', 'data-home-alllabs': '1', text: 'All labs →', onclick: () => setMode('labs') })]), labRow('Pulmonary', 'pulm', all.filter(x => x.side === 'pulm')), labRow('Critical care', 'cc', all.filter(x => x.side === 'cc')), labRow('Both sides', 'both', all.filter(x => !x.side))]);
+    rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]));
+  const rounds = homeRoundsDoor();
+  const parts = h('section', { class: 'home-sides home-parts', 'data-home-sides': '1', 'data-home-parts': rounds ? '5' : '4', 'aria-label': 'The parts of the guide' }, [homeDoor('pulm'), homeDoor('cc'), homeCalcDoor(), homeLabDoor(), rounds]);
+  const lib = h('button', { type: 'button', class: 'lib-row home-lib', 'data-home-way': 'lib', 'data-home-lib': '1', onclick: () => setMode('lib') }, [homeIcon('bank'),
+    h('span', { class: 'lr-tx' }, [h('b', { text: 'Library' }), h('span', { text: 'Every page of the guide in one list, by area' + (nSaved ? ' · ' + nSaved + ' saved' : '') })]), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]);
   const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
-    h('li', {}, [h('b', { text: 'Two sides.' }), ' Pulmonary and critical care, each in the order the work is done.']),
-    h('li', {}, [h('b', { text: 'Library, Labs, Calculators.' }), ' Every page in one list; every simulator; every score. Search finds any page, tool or threshold.']),
+    h('li', {}, [h('b', { text: 'Two sides to read.' }), ' Pulmonary and critical care: an introduction, the anatomy, the physiology, then the clinical chapters.']),
+    h('li', {}, [h('b', { text: 'Two parts for doing.' }), ' Calculators to search, filter and star; a lab of cases and simulators, by domain.']),
     h('li', {}, [h('b', { text: 'On a page.' }), ' Headings fold. Contents lists the page and its neighbours; Find searches it.']),
     h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
-  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, doors, how, h('h3', { class: 'home-h', text: 'The record' }), homeProgress(goLearn), record, labs,
+  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, parts, h('div', { class: 'lib-rows home-also', 'data-home-quick': '1' }, [lib]), how,
+    h('h3', { class: 'home-h', text: 'Your records' }), homeProgress(goLearn),
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
 }
-/* a side as its own page: the approach in a paragraph, then every step with its areas and tools as tiles */
+/* a side as its own page: what it is in a paragraph, then every chapter with its areas and pages as tiles, and under each
+   chapter the tags to the Rounds topics on the same subject (where this copy carries Rounds) */
 function stepSide() {
   const sd = SIDES[sideId] || SIDES.pulm, other = SIDES[sideId === 'pulm' ? 'cc' : 'pulm'] || sd, goLearn = goLearnTopic;
   const jump = (key) => () => { const el = document.getElementById('side-step-' + key); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.focus({ preventScroll: true }); } };
   const steps = sd.steps.map((st, i) => h('section', { class: 'side-step', id: 'side-step-' + st.key, 'data-side-step': st.key, tabindex: '-1', 'aria-label': 'Step ' + (i + 1) + ': ' + st.title }, [
     h('div', { class: 'ss-head' }, [h('span', { class: 'ss-n', 'aria-hidden': 'true', text: String(i + 1) }), h('div', {}, [h('h3', { text: st.title }), h('p', { text: st.line })])]),
     h('div', { class: 'home-grid side-grid', 'data-home-grid': st.key }, st.tiles.map(t => sideTile(t, sd.id, st)).filter(Boolean)),
+    roundsChips(st.tiles, 6),
     st.key === 'access' || st.key === 'pleura' ? h('p', { class: 'ss-more' }, [h('button', { type: 'button', class: 'lnk', 'data-side-more': 'proc_start', text: 'Before any procedure: consent, time-out, local anaesthetic, bleeding risk', onclick: goLearn('proc_start') }), ' · ', h('button', { type: 'button', class: 'lnk', 'data-side-more': 'proc', text: 'All procedures', onclick: () => setMode('learn', { topic: 'proc_start', index: true }) })]) : null]));
-  const labs = homeLabs().filter(x => x.side === sd.id || !x.side);
+  const labs = homeLabs().filter(x => x.side === sd.id || !x.side), items = calcItems(), calcs = (partsData().SIDE_CALCS[sd.id] || []).map(id => items.filter(x => x.id === id)[0]).filter(Boolean);
   $('main').appendChild(h('div', { class: 'home side ' + sd.id, 'data-side': sd.id }, [
     h('section', { class: 'home-top side-top' }, [
       h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, [h('button', { type: 'button', class: 'lnk', 'data-crumb': 'home', text: 'Home', onclick: () => setMode('home') })]),
@@ -262,7 +291,10 @@ function stepSide() {
       h('p', { class: 'home-lead', text: sd.lead }),
       h('div', { class: 'side-path', role: 'navigation', 'aria-label': 'Steps on this side' }, sd.steps.map((st, i) => h('button', { type: 'button', class: 'ch side-jump', 'data-side-jump': st.key, onclick: jump(st.key) }, [h('span', { class: 'sj-n', 'aria-hidden': 'true', text: String(i + 1) }), st.title])))]),
     h('div', { class: 'side-steps' }, steps),
-    h('section', { class: 'home-labs' }, [h('h3', { text: 'Labs and tools on this side' }), h('div', { class: 'home-chips' }, labs.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-side-lab': x.id, text: x.label, onclick: goLearn(x.id) })))]),
+    calcs.length ? h('section', { class: 'home-labs side-calcs', 'data-side-calcs': String(calcs.length) }, [h('div', { class: 'lib-h' }, [h('h3', { text: 'Calculators for this side' }), h('button', { type: 'button', class: 'lnk lib-more', 'data-side-allcalcs': '1', text: 'All calculators →', onclick: () => setMode('calcs') })]),
+      h('div', { class: 'home-chips' }, calcs.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-side-calc': x.id, text: x.short || x.title, onclick: x.go })))]) : null,
+    h('section', { class: 'home-labs' }, [h('div', { class: 'lib-h' }, [h('h3', { text: 'In the lab for this side' }), h('button', { type: 'button', class: 'lnk lib-more', 'data-side-alllabs': '1', text: 'The lab →', onclick: () => setMode('labs') })]),
+      h('div', { class: 'home-chips' }, labs.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-side-lab': x.id, text: x.label, onclick: goLearn(x.id) })))]),
     h('div', { class: 'nav side-nav' }, [h('button', { type: 'button', class: 'btn', 'data-side-home': '1', text: '← Home', onclick: () => setMode('home') }), h('button', { type: 'button', class: 'btn primary', 'data-side-other': other.id, text: other.title + ' →', onclick: () => setMode('side', { side: other.id }) })])]));
 }
 /* search: every topic by its title, then by its kicker and headings, then by its text; all the words must be found at the same level */

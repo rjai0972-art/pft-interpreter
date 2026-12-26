@@ -41,7 +41,7 @@ const pageOf = (omit) => tpl
   .replace('/*CONDUCTION*/', () => safe(rd('src/conduction.js')))
   .replace('/*LEADS*/', () => safe(rd('src/leads.js')))
   .replace('/*NODREAL*/', () => (omit.indexOf('NODREAL') >= 0 ? GONE('NODREAL') : safe(rd('src/nod_real.js'))))
-  .replace('/*EXAMPLES*/', () => safe(rd('src/examples.js')))
+  .replace('/*EXAMPLES*/', () => safe(rd('src/examples.js') + '\n' + rd('src/parts.js')))
   .replace('/*THREE*/', () => '/* three.js r147 — MIT License, (c) 2010-2022 three.js authors (vendor/three.LICENSE) */\n' + safe(rd('vendor/three.min.js')))
   .replace('/*UI*/', () => safe(rd('dist/ui.js')));
 const frag = pageOf([]);

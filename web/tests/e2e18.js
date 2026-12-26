@@ -24,21 +24,19 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the last step of each side: Numbers
   const side = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
-  const links = (sid) => page.$$eval('[data-door="' + sid + '"] [data-door-step="numbers"] [data-door-link]', x => x.map(e => e.getAttribute('data-door-link')).join());
-  ok(await links('pulm') === 'calc_acid,calc' && await links('cc') === 'calc_acid,calc' && await D.txt('[data-door="cc"] [data-door-link="calc"] .dl-n') === '39', 'home: both sides end on Numbers, with the analyser and the 39 scores');
+  ok(await D.count('[data-door="calcs"]') === 1 && /^50 calculators/.test(await D.txt('[data-door="calcs"] .door-lead')) && (await page.$$eval('[data-door="calcs"] [data-home-calc]', x => x.map(e => e.getAttribute('data-home-calc')).join())).indexOf('calc_acid') === 0, 'home: the calculators have a door of their own (v8.33), which counts them and leads with the analyser');
   await side(page, 'pulm');
-  const geo = await page.evaluate(() => { const q = (id) => { const e = document.querySelector('[data-home-tile="' + id + '"]'), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { w: r.width, g: e.parentNode.getBoundingClientRect().width, bg: cs.backgroundColor, fg: getComputedStyle(e.querySelector('h3')).color }; }; return { a: q('interpret'), b: q('calc'), last: [...document.querySelectorAll('[data-side-step]')].pop().getAttribute('data-side-step') }; });
-  ok(Math.abs(geo.b.w - geo.b.g) < 1 && geo.last === 'numbers' && await D.count('[data-side-step="numbers"] [data-home-tile]') === 1, 'on a side page it is a full-width banner on the last step');
-  ok(geo.b.bg !== geo.a.bg && geo.b.bg !== geo.b.fg && geo.b.bg === 'rgb(51, 63, 72)', 'in charcoal, not the interpreter’s orange (' + geo.b.bg + ')');
-  ok((await D.txt('[data-home-tile="calc"] h3')) === 'Scores & calculators' && /39 scores/.test(await D.txt('[data-home-tile="calc"] .ht-sub')) && await D.count('[data-home-tile="calc"] .ht-link') === 4, 'titled, described, with four shortcuts');
-  await side(page, 'cc'); await D.click('[data-home-tile="calc"] [data-home-link="calc_meld"]'); ok(await D.count('.learn-body[data-topic="calc_meld"]') === 1, 'a shortcut opens its calculator');
-  await side(page, 'cc'); await D.click('[data-home-tile="calc"] h3'); ok(await D.count('.learn-body[data-topic="calc_start"]') === 1, 'the banner opens the directory');
+  const geo = await page.evaluate(() => ({ last: [...document.querySelectorAll('[data-side-step]')].pop().getAttribute('data-side-step'), chips: [...document.querySelectorAll('[data-side-calcs] [data-side-calc]')].map(e => e.getAttribute('data-side-calc')) }));
+  ok(geo.last === 'pleura' && await D.count('[data-home-tile="calc"]') === 0 && geo.chips.length === 12 && geo.chips[0] === 'calc_acid' && geo.chips.indexOf('calc_lights') > 0, 'on a side page they are no longer a step: the side ends with a row of its own calculators');
+  await D.click('[data-side-allcalcs]'); ok(await page.evaluate(() => document.documentElement.getAttribute('data-mode')) === 'calcs' && await D.count('[data-calcs] [data-lib-row="calc:calc_meld"]') === 1, 'with a link to all of them');
+  await side(page, 'cc'); await D.click('[data-side-calc="calc_sofa"]'); ok(await D.count('.learn-body[data-topic="calc_sofa"]') === 1, 'a chip opens its calculator');
+  await page.evaluate(() => window.__pft.setMode('learn', { topic: 'calc_start' })); await page.waitForTimeout(150); ok(await D.count('.learn-body[data-topic="calc_start"]') === 1, 'the directory page is still there');
   ok(await page.$eval('#learn-cat', e => e.value) === 'calc' && (await page.$$eval('#learn-nav .ln-group', a => a.map(g => g.querySelectorAll('.ln-btn').length).join())) === '1,1,4,6,8,10,4,7', 'Learn lists the area in eight groups');
   await D.home();
   const hit = async (q, t) => { await D.type('#home-search', q); return await D.count('[data-home-hit="' + t + '"]'); };
   ok(await hit('MELD', 'calc_meld') === 1 && await hit('Child-Pugh', 'calc_child') === 1 && await hit('delta-delta', 'calc_acid') === 1 && await hit('CHA2DS2', 'calc_chads') === 1 && await hit('Blood in the ventricles', 'calc_ich') === 1, 'home search finds calculators by name, by a term on the page and by a field label');
   await D.type('#home-search', '');
-  await D.click('[data-home-lab="calc_acid"]'); ok(await D.count('.learn-body[data-topic="calc_acid"] [data-ab]') === 1, 'the analyser is among the labs on the home page'); await D.home();
+  await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:calc_acid"]'); ok(await D.count('.learn-body[data-topic="calc_acid"] [data-ab]') === 1, 'the analyser is among the labs on the home page'); await D.home();
 
   // ================================================================ the directory
   await D.go('calc_start');
@@ -131,8 +129,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ dark theme, desktop
   const dctx = await browser.newContext({ viewport: { width: 1380, height: 1000 }, colorScheme: 'dark' }), dk = await dctx.newPage(); dk.on('pageerror', e => errs.push('dark: ' + e.message)); const K = mk(dk);
   await dk.goto(FILE); await dk.waitForSelector('[data-home]'); await side(dk, 'cc');
-  const dgeo = await dk.evaluate(() => { const e = document.querySelector('[data-home-tile="calc"]'), lum = (c) => { const m = c.match(/\d+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; }; return { bg: lum(getComputedStyle(e).backgroundColor), fg: lum(getComputedStyle(e.querySelector('h3')).color), page: lum(getComputedStyle(document.body).backgroundColor) }; });
-  ok(dgeo.bg > 0.8 && dgeo.fg < 0.25 && dgeo.page < 0.2, 'dark theme: the banner inverts to a light tile with dark text');
+  const dgeo = await dk.evaluate(() => { const e = document.querySelector('[data-side-calc="calc_sofa"]'), lum = (c) => { const m = c.match(/\d+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; }; return { bg: lum(getComputedStyle(e).backgroundColor), fg: lum(getComputedStyle(e).color), page: lum(getComputedStyle(document.body).backgroundColor) }; });
+  ok(Math.abs(dgeo.bg - dgeo.fg) > 0.4 && dgeo.page < 0.2, 'dark theme: the side’s calculator chips can be read (v8.33: the banner is gone)');
   await K.go('calc_acid'); await K.click('[data-ab-ex="copd"]');
   const dcol = await dk.evaluate(() => { const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; }, q = (s, p) => lum(getComputedStyle(document.querySelector(s))[p]); return { text: q('.ab-step p', 'color'), card: q('.ab-step', 'backgroundColor'), lab: q('svg.ab-map .ab-lab', 'fill'), pt: q('svg.ab-map .ab-pt', 'fill'), inp: q('[data-ab-in="ph"]', 'color') }; });
   ok(dcol.text > 0.7 && dcol.card < 0.3 && dcol.lab > 0.7 && dcol.pt > 0.7 && dcol.inp > 0.7, 'dark theme: light text on dark cards, and the map’s labels and point are light');
@@ -141,7 +139,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', deviceScaleFactor: 2 }), ph = await pctx.newPage(); ph.on('pageerror', e => errs.push('phone: ' + e.message)); const M = mk(ph);
   await ph.goto(FILE); await ph.waitForSelector('[data-home]'); await side(ph, 'pulm');
   const prow = await ph.$$eval('[data-home-grid] > [data-home-tile]', a => { const m = {}; a.forEach(e => { const y = Math.round(e.getBoundingClientRect().top); m[y] = (m[y] || 0) + 1; }); return Object.keys(m).sort((x, y) => x - y).map(k => m[k]); });
-  ok(prow.join() === '1,1,1,1,1,2,1,1' && await M.over() <= 0, 'phone, the pulmonary side: banners across, tiles two to a row where a step has two (' + prow.join() + ')');
+  ok(prow.join() === '1,1,1,2,1,2,1' && await M.over() <= 0, 'phone, the pulmonary side: tiles two to a row where a step has two (' + prow.join() + ')');
   let pbad = []; for (const t of INFO.topics) { await M.go(t); if (await M.over() > 0) pbad.push(t); else if (await ph.locator('[data-ck-ex]').count()) { await M.click('[data-ck-ex]'); if (await M.over() > 0) pbad.push(t + ' (filled)'); } }
   ok(pbad.length === 0, 'phone: none of the 41 pages scrolls sideways, empty or filled: ' + pbad.join());
   await M.go('calc_acid'); let abad = []; for (const id of INFO.ex) { await M.click('[data-ab-ex="' + id + '"]'); if (await M.over() > 0) abad.push(id); }

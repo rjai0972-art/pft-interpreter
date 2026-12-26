@@ -32,13 +32,13 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ the home page and a side's page: even tiles (v8.18: the tiles sit on each side's page, two to a row)
   const side = async (sid) => { await page.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await page.waitForSelector('.side[data-side="' + sid + '"]'); await page.waitForTimeout(120); };
   await home();
-  const rec = await boxes('[data-home-record] > [data-home-tile]');
-  ok(rec.length === 3 && rows(rec).length === 1 && even(rec, 1), 'the record row: three even tiles');
-  ok(await page.evaluate(() => document.documentElement.scrollHeight) < 2700, 'the home page, now two doors of rows (v8.24), is under three screens (' + await page.evaluate(() => document.documentElement.scrollHeight) + ' px)');
+  const rec = await boxes('[data-home-sides] > [data-door]');
+  ok(rec.length === 4 && rows(rec).length === 2 && even(rec, 1), 'the home page: four even doors, two to a row (v8.33)');
+  ok(await page.evaluate(() => document.documentElement.scrollHeight) < 2700, 'the home page, now four doors (v8.33), is under three screens (' + await page.evaluate(() => document.documentElement.scrollHeight) + ' px)');
   await side('cc');
   const tiles = await boxes('[data-home-grid] > [data-home-tile].learn');
   const tr = rows(tiles);
-  ok(tiles.length === 14 && tr.length === 8 && tr.every(r => r.length <= 2), 'fourteen tiles, never more than two to a row (' + tr.map(r => r.length).join('/') + ')');
+  ok(tiles.length === 21 && tr.length === 13 && tr.every(r => r.length <= 2), 'twenty-one tiles, never more than two to a row (' + tr.map(r => r.length).join('/') + ')');
   ok(even(tiles, 1) && tr.every(r => r.every(b => b.h === r[0].h)), 'every tile the same width, every row one height');
   ok(tiles.every(b => b.h < 260), 'the tiles are compact (tallest ' + Math.max.apply(null, tiles.map(b => b.h)) + ' px)');
   ok(await page.$$eval('[data-home-tile]', t => t.every(x => x.querySelectorAll('.ht-link').length <= 4 && !!x.querySelector('.ht-sub'))), 'each tile: a two-line summary and at most four links');
@@ -204,7 +204,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ phone width: nothing scrolls sideways
   await page.setViewportSize({ width: 400, height: 800 });
   await home(); const homeFits = await noSideScroll(); await side('cc');
-  const pt = await boxes('[data-home-grid] > [data-home-tile].learn');
+  const pt = await boxes('[data-home-grid="anatomy"] > [data-home-tile].learn');
   ok(homeFits && await noSideScroll() && pt.every(b => Math.abs(b.w - pt[0].w) <= 1 && (b.x === pt[0].x || b.x === pt[1].x)) && pt[0].y === pt[1].y && pt[1].x > pt[0].x + pt[0].w, 'phone: the home page fits, and a side’s tiles are two even columns');
   for (const [topic, sel, name] of [['ecmo_lab', '[data-ecmolab]', 'the ECMO lab'], ['echo_views', '[data-echoatlas]', 'the echo atlas'], ['echo_lab', '[data-echolab]', 'the echo lab'], ['hemo_lab', '[data-hemolab]', 'the haemodynamics lab'], ['ecmo_intro', '.gt', 'a reading page']]) {
     await go(topic, sel); await page.waitForTimeout(400);
@@ -224,7 +224,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const bgL = await lum('[data-home-tile].learn', 'backgroundColor'), fgL = await lum('[data-home-tile].learn .ht-sub', 'color');   // v8.13: the first tile is the orange banner
   ok(bgL >= 0 && bgL < 70 && fgL > 120, 'dark: tiles are dark with light text (' + Math.round(bgL) + ' / ' + Math.round(fgL) + ')');
   const banL = await lum('[data-home-tile="interpret"]', 'backgroundColor'), banF = await lum('[data-home-tile="interpret"] .ht-sub', 'color');
-  ok(banL > 90 && banL < 115 && banF > 250, 'dark: the interpreter banner is white on solid orange (' + Math.round(banL) + ' / ' + Math.round(banF) + ')');
+  ok(banL >= 0 && banL < 70 && banF > 120, 'dark: the interpreter is a tile like the others, dark with light text, no longer an orange banner (v8.33) (' + Math.round(banL) + ' / ' + Math.round(banF) + ')');
   await go('ecmo_lab', '[data-ecmolab]');
   await page.selectOption('[data-ec-scenario]', 'r_co2'); await page.waitForSelector('[data-ec-round-panel]');
   const rb = await lum('.ec-pending', 'backgroundColor'), rf = await lum('.ec-pending', 'color');

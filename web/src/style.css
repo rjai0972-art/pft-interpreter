@@ -3899,3 +3899,54 @@ a.hq-way { text-decoration: none; }
 .ec-model > summary { cursor: pointer; font-size: 13px; color: var(--ink-2); padding: 4px 0; } .ec-model .ec-rules { margin-top: 6px; }
 .ec-call { background: var(--surface-2); }
 @media (max-width: 480px) { .ec-chip { font-size: 13px; min-height: 34px; } }
+
+/* ========================================================================== v8.33: four parts
+   The home page's doors (two sides, the calculators, the lab, and Rounds where there is one), the tags to Rounds, the lab by
+   domain, and the calculators with their purpose filter and stars. */
+.home-parts .door.calcs, .home-parts .door.labs { border-top-color: var(--line-strong); }
+.home-parts .door.rounds { border-top-color: var(--muted); }
+@media (min-width: 940px) { .home-parts .door.rounds { grid-column: 1 / -1; } }
+a.door.part { text-decoration: none; color: inherit; }
+.door.part .door-steps { margin-top: 2px; }
+.door.part .door-step:last-child { border-bottom: 0; }
+.door.part .ds-t { text-align: left; padding: 0; color: var(--ink); text-decoration: none; }
+.door.part .ds-t:hover, .door.part .ds-t:focus-visible { color: var(--accent); text-decoration: underline; }
+.ds-w { display: flex; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
+.door.part .ds-i { font-size: 13px; line-height: 1.4; color: var(--ink-2); text-decoration: none; padding: 2px 0; text-align: left; }
+.door.part .ds-i:hover, .door.part .ds-i:focus-visible { color: var(--accent); text-decoration: underline; }
+.door.part .ds-i .lr-n { margin-left: 4px; font-size: 11.5px; color: var(--muted); }
+.door.part .ds-i .dl-n { font-size: inherit; color: inherit; }
+@media (max-width: 559px) { .door.part .ds-i { display: inline-flex; align-items: center; padding: 6px 0; min-height: 34px; } .door.part .ds-t { display: inline-flex; align-items: center; min-height: 34px; } }
+@media (max-width: 559px) { .door.part .door-step { grid-template-columns: 26px minmax(0, 1fr); } .door.part .ds-w { grid-column: 2; } }
+.part-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.part-chips .rs-lab { margin-right: 2px; }
+.chip-n { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.home-also { margin-top: -2px; }
+.home-also .home-lib { border-bottom: 0; }
+.home-also .home-lib .lr-go { grid-column: 4; }
+/* tags to Rounds */
+.rtags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.rtags-k { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.rtag { border: 1px solid var(--line-strong); border-radius: 6px; padding: 3px 9px; background: transparent; color: var(--ink-2); font: inherit; font-size: 12.5px; line-height: 1.35; cursor: pointer; }
+.rtag::after { content: ' ›'; color: var(--muted); }
+.rtag:hover, .rtag:focus-visible { border-color: var(--accent); color: var(--accent); }
+.pg-rtags { margin: 2px 0 10px; }
+@media print { .rtags { display: none; } }
+/* the lab by domain */
+.lab-line { font-size: 13px; line-height: 1.4; color: var(--ink-2); padding: 0 4px; margin: -4px 0 0; }
+.lab-domains { margin-top: 2px; }
+.lr-cases { grid-column: 3; justify-self: end; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.labs .lib-row.page.has-cases .lr-tx { grid-column: 1 / span 2; }
+/* the calculators: purpose filter and stars */
+.calc-picks { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.calc-pick[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+.calc-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; border-bottom: 1px solid var(--line); min-width: 0; }
+.calc-item[hidden] { display: none; }
+.lib-rows > .calc-item:last-child { border-bottom: 0; }
+.calc-item > .lib-row { border-bottom: 0; }
+.calc-star { border: 0; background: transparent; color: var(--muted); font-size: 19px; line-height: 1; padding: 0 14px; cursor: pointer; min-width: 44px; }
+.calc-star:hover, .calc-star:focus-visible { color: var(--accent); background: var(--surface-2); }
+.calc-star[aria-pressed="true"] { color: var(--accent); }
+.calc-hint { padding: 0 4px; }
+/* the phone's tabs are the four parts and the way back */
+@media (max-width: 759px) { html:not([data-edition]) .tabbar { grid-template-columns: repeat(6, minmax(0, 1fr)); } html:not([data-edition]) .tb { font-size: 10px; letter-spacing: -0.01em; } }

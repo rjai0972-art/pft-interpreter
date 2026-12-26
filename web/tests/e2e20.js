@@ -23,11 +23,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const S = await page.evaluate(() => ({ secs: window.PFT_SED.SECS, drugs: window.PFT_SED.DRUGS.map(d => d.id), events: window.PFT_SED.EVENTS.length, mons: window.PFT_SED.MONITORS.length }));
 
   // ================================================================ home, the list, the group page
-  ok(await D.txt('[data-door="cc"] [data-door-step="airway"] [data-door-link="proc_g_sed"] .dl-n') === '2' && await D.count('[data-home-labs="cc"] [data-home-lab="sed_record"]') === 1, 'home: Procedural sedation is on the Airway step of the critical care side, and the recorder is among its tools');
+  ok(await D.txt('[data-door="cc"] [data-door-step="airway"] [data-door-link="proc_g_sed"] .dl-n') === '2' && await page.evaluate(() => { window.__pft.setMode('labs'); const n = document.querySelectorAll('[data-lib-row="lab:sed_record"]').length; window.__pft.setMode('home'); return n; }) === 1, 'home: Procedural sedation is on the Airway step of the critical care side, and the recorder is among its tools');
   await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]');
   ok(/^2 pages$/.test(await D.txt('[data-home-tile="proc_g_sed"] .ht-n')) && await D.count('[data-home-tile="proc_g_sed"] [data-home-link="sed_record"]') === 1 && await D.count('[data-side-lab="sed_record"]') === 1, 'the side page: a sedation tile of two pages that links the recorder');
   await D.home();
-  await D.click('[data-home-lab="sed_record"]'); await page.waitForSelector('.learn-body[data-topic="sed_record"]'); ok(await D.count('[data-sr]') === 1, 'the tool chip opens the recorder');
+  await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:sed_record"]'); await page.waitForSelector('.learn-body[data-topic="sed_record"]'); ok(await D.count('[data-sr]') === 1, 'the tool chip opens the recorder');
   await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.click('[data-side-more="proc"]'); await page.waitForSelector('[data-learn-index="proc"]');
   ok(await D.txt('.ix-count') === '8 groups · 26 pages' && await D.txt('[data-ln-group="sed"] .ln-n') === '2' && /Sedation · Sedation recorder/.test(await D.txt('[data-ln-group="sed"] .ln-sub')) && (await page.$$eval('#learn-nav .ln-group.tree', a => a.map(g => g.getAttribute('data-ln-group')).join())) === 'lines,airway,sed,pleura,bronch,abdo,heart,bedside', 'the list: eight groups, Procedural sedation third with its two pages');
   await D.click('[data-ln-group="sed"] .ln-head'); await page.waitForSelector('.learn-body[data-topic="proc_g_sed"]');

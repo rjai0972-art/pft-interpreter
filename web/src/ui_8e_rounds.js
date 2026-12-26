@@ -5,14 +5,14 @@
    are shown, so Rounds stays where it was left. Two things cross the boundary, each only if the inner page still has the
    hook for it: the guide's colours (below) and the runtime that answers Rounds' Ask. Where the page is
    not there, the entries fall back to the link that opens Rounds on its own. */
-const ROUNDS = { src: String((window.__PCD_ROUNDS || {}).embed || ''), ok: null, host: null, frame: null, sent: null };
+const ROUNDS = { src: String((window.__PCD_ROUNDS || {}).embed || ''), ok: null, host: null, frame: null, sent: null, want: '' };
 const roundsLink = () => (window.__PCD_LINKS || {}).rounds || '';
 const roundsOn = () => !ED && !!ROUNDS.src && ROUNDS.ok === true;
 /* is the inner page among this page's files? Only the head of the answer is read. */
 function roundsProbe() {
   if (ED || !ROUNDS.src || typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) { ROUNDS.ok = false; return; }
   fetch(ROUNDS.src).then(r => { const ok = !!r.ok; try { if (r.body && r.body.cancel) r.body.cancel(); } catch (e) { /* the body is not needed */ } return ok; }).catch(() => false)
-    .then(ok => { ROUNDS.ok = ok; roundsViews(); if (ok && (mode === 'home' || mode === 'lib' || mode === 'rounds')) render(); });
+    .then(ok => { ROUNDS.ok = ok; roundsViews(); if (ok && (mode === 'home' || mode === 'lib' || mode === 'rounds' || mode === 'side')) render(); else if (ok && mode === 'learn') pgRoundsTags(); });
 }
 /* the header's view, present only while Rounds is */
 function roundsViews() {
@@ -72,7 +72,7 @@ function roundsFit() {
 function roundsHost() {
   if (ROUNDS.host) return ROUNDS.host;
   roundsTheme();
-  const frame = h('iframe', { class: 'rounds-frame', 'data-rounds-frame': '1', title: 'Rounds', name: 'pcd-rounds', src: ROUNDS.src });
+  const frame = h('iframe', { class: 'rounds-frame', 'data-rounds-frame': '1', title: 'Rounds', name: 'pcd-rounds', src: ROUNDS.src + ROUNDS.want }); ROUNDS.want = '';   // a tag opens Rounds at its topic
   frame.addEventListener('load', () => { try { const w = frame.contentWindow; if (w && !w.claude && window.claude) w.claude = window.claude; } catch (e) { /* not ours to reach */ }
     roundsTheme();
     try { new MutationObserver(roundsHeard).observe(frame.contentDocument.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] }); } catch (e) { /* then only the guide's own buttons change the colours */ }
@@ -99,5 +99,29 @@ function stepRounds() {
       link ? h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener noreferrer', text: 'Open Rounds on its own page ↗' }) : null])]));
     return; }
   NAV.hist = false;   // the frame's own moves share the browser's history from here on, so the guide walks its own list
-  const host = roundsHost(); host.hidden = false; roundsFit(); requestAnimationFrame(roundsFit);
+  const host = roundsHost(); host.hidden = false; roundsFit(); requestAnimationFrame(roundsFit); roundsAim();
+}
+/* ---------------------------------------------------------------- tags (v8.33)
+   A chapter of a side, and a page, can carry tags to the Rounds topics on the same subject. A tag opens Rounds at that topic:
+   Rounds routes by the fragment of its address (#a_<topic>), so the guide sets the fragment and Rounds does the rest. Tags
+   are shown only where Rounds is part of this copy; the list of what is tagged is in parts.js. */
+function roundsAim() {
+  const f = ROUNDS.frame, want = ROUNDS.want; if (!f || !want) return;
+  const aim = () => { try { const w = f.contentWindow; if (w && String(w.location.href).indexOf(ROUNDS.src.split('#')[0]) >= 0) { if (w.location.hash !== want) w.location.hash = want; ROUNDS.want = ''; } } catch (e) { /* not ours to reach */ } };
+  if (f.hasAttribute('data-rounds-loaded')) aim(); else f.addEventListener('load', aim, { once: true });
+}
+function roundsGo(id) { ROUNDS.want = '#a_' + id; setMode('rounds'); }
+function roundsTagIds(keys) { const P = window.PFT_PARTS || {}, tags = P.ROUNDS_TAGS || {}, names = P.ROUNDS_TOPICS || {}, out = []; (keys || []).forEach(k => (tags[k] || []).forEach(id => { if (names[id] && out.indexOf(id) < 0) out.push(id); })); return out; }
+function roundsChips(keys, max) {
+  if (!roundsOn()) return null; const ids = roundsTagIds(keys).slice(0, max || 6), names = (window.PFT_PARTS || {}).ROUNDS_TOPICS || {}; if (!ids.length) return null;
+  return h('div', { class: 'rtags', 'data-rtags': ids.join(' '), role: 'group', 'aria-label': 'Related topics in Rounds' }, [h('span', { class: 'rtags-k', text: 'In Rounds' })].concat(
+    ids.map(id => h('button', { type: 'button', class: 'rtag', 'data-rtag': id, title: 'Open “' + names[id] + '” in Rounds', text: names[id], onclick: (e) => { e.stopPropagation(); roundsGo(id); } }))));
+}
+/* the tiles a page belongs to: itself, its group of its area (or its group of procedures), its area */
+function roundsKeysOfTopic(id) { const c = learnCatOf(id), g = c.groups.filter(x => x.ids.indexOf(id) >= 0)[0], keys = ['p:' + id]; if (c.id === 'proc') { if (g && g.key) keys.push('g:' + g.key); } else { if (g) keys.push('a:' + c.id + ':' + g.title); keys.push(c.id); } return keys; }
+/* the tags of the page being read, under its tool bar; safe to call again */
+function pgRoundsTags(bar) {
+  if (mode !== 'learn' || learnIndex) return; const tools = bar || document.querySelector('.pg-tools'); if (!tools || !tools.parentNode) return;
+  const old = tools.parentNode.querySelector(':scope > .rtags'); if (old) old.remove();
+  const row = roundsChips(roundsKeysOfTopic(learnTopic), 5); if (row) { row.classList.add('pg-rtags'); tools.parentNode.insertBefore(row, tools.nextSibling); }
 }

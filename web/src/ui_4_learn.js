@@ -16,7 +16,8 @@ const LEARN_CATS = [
   { id: 'ecg', title: 'Cardiac conduction & ECG', topics: Object.assign({}, ECG.topics, (window.PFT_COND || { topics: {} }).topics, (window.PFT_LEADS || { topics: {} }).topics), groups: ECG.groups.concat((window.PFT_COND || { groups: [] }).groups, (window.PFT_LEADS || { groups: [] }).groups) },
   { id: 'cancer', title: 'Lung nodules & cancer screening', topics: NOD.topics, groups: NOD.groups },
   { id: 'proc', title: 'Procedures', topics: window.PFT_PROC.learnTopics || window.PFT_PROC.topics, groups: window.PFT_PROC.learnGroups || window.PFT_PROC.groups, tree: !!window.PFT_PROC.tree },
-  { id: 'calc', title: 'Scores & calculators', topics: window.PFT_CALC.topics, groups: window.PFT_CALC.groups }
+  { id: 'calc', title: 'Scores & calculators', topics: window.PFT_CALC.topics, groups: window.PFT_CALC.groups },
+  { id: 'intro', title: 'Start here', topics: (window.PFT_PARTS || { topics: {} }).topics, groups: (window.PFT_PARTS || { groups: [] }).groups }   // v8.33: the introduction to each side
 ];
 function learnCatOf(topic) { return LEARN_CATS.filter(c => c.topics[topic])[0] || LEARN_CATS[0]; }
 

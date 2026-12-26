@@ -1146,3 +1146,14 @@ reach. `.an-ebus-thumb` and `t3SonoThumb` are gone.
 The browser tests of the scope view wait by frames drawn, not by seconds: the test browser has no graphics chip and draws
 this page at one to three frames a second.
 Tests: `tests/e2e30.js` (rewritten for the button), `tests/e2e32.js` (new: the joystick and the two inversions, mouse and touch).
+
+v8.33, four parts. `src/parts.js` (new, `window.PFT_PARTS`) holds the data: the two introductions (`intro_pulm`, `intro_cc`, a Learn area
+`intro`), `ROUNDS_TAGS` and `ROUNDS_TOPICS` (tile or page -> Rounds topic ids and titles), `LAB_DOMAINS` (eleven domains; a row is
+`[page, count function, unit]`; presets are not counted as cases), `PURPOSES`, `CALC_PURPOSE` and `SIDE_CALCS`. `SIDES` in `ui_8_home.js`
+is re-ordered (intro, anatomy, physiology, then the clinical steps) and gains a tile kind `p:<page>` for a single page; `sideStops` skips
+the interpreter, `sideFlow` puts an area's list on the area's own step, and `sideNow` is null on a calculator's page. The home page is
+`homeDoor` (a side: its steps, each with links `data-door-link` and counts), `homeCalcDoor`, `homeLabDoor`, `homeRoundsDoor`. `stepLabs`
+and `stepCalcs` in `ui_8c_library.js` are rewritten (`labDomains`, `calcItems`, `calcApply`, stars under `pft.calcstar.v1`). Rounds tags:
+`roundsGo`, `roundsChips`, `pgRoundsTags` in `ui_8e_rounds.js`; Rounds routes by `#a_<topic>`, and `e2e33.js` checks every tagged id and
+title against `app/rounds/index.html`. When Rounds renames a topic, that test fails and `ROUNDS_TOPICS` needs the new title.
+

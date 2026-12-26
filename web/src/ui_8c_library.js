@@ -15,7 +15,7 @@ function noteRecent(id) { if (!topicKnown(id)) return; const l = recentList().fi
 const topicRow = (id) => { const c = learnCatOf(id), t = c.topics[id]; return { id: id, title: t.title, cat: c.title }; };
 
 /* the icon of an area, as on its tile */
-const LIB_ICON = { calc: 'calc', proc: 'needle' };
+const LIB_ICON = { calc: 'calc', proc: 'needle', intro: 'bank' };
 function libIconOf(catId) { const a = HOME_AREAS.filter(x => x.id === catId)[0]; return homeIcon((a && a.icon) || LIB_ICON[catId] || 'tool'); }
 function libRow(o) {
   const kids = [o.icon || null, h('span', { class: 'lr-tx' }, [h('b', { text: o.title }), o.sub ? h('span', { text: o.sub }) : null]), o.n != null ? h('span', { class: 'lr-n', text: '(' + o.n + ')' }) : null, h('span', { class: 'lr-go', 'aria-hidden': 'true', text: o.ext ? '↗' : '›' })];
@@ -103,23 +103,31 @@ function libFilterBox(rootSel, placeholder, key) {
   return [h('div', { class: 'home-search lib-search' }, [icon, h('input', { type: 'search', 'data-lib-filter': key, placeholder: placeholder, autocomplete: 'off', spellcheck: 'false', 'aria-label': placeholder, oninput: (e) => run(e.target.value) })]), none];
 }
 const fRow = (o) => { const r = libRow(o); r.setAttribute('data-f', (o.title + ' ' + (o.sub || '') + ' ' + (o.words || '')).toLowerCase()); return r; };
-/* every interactive page, grouped by its area in the order of the two sides */
-function labsGroups() {
-  const al = (window.PFT_PROC || {}).alias || {}, by = {};
-  homeLabs().forEach(x => { const real = al[x.id] ? al[x.id][0] : x.id, c = learnCatOf(real), t = c.topics[real]; if (!t) return;
-    (by[c.id] = by[c.id] || []).push({ id: x.id, title: x.label, sub: al[x.id] ? 'In ' + t.title : (t.kicker || t.title) }); });
-  by.pft = by.pft || [];   // the interpreter is the lab of the function area
-  return catsOfSide('pulm').concat(catsOfSide('cc'), catsOfSide('')).filter((c, i, a) => by[c.id] && a.indexOf(c) === i).map(c => ({ cat: c, rows: by[c.id] }));
+/* v8.33: the lab by domain. Every interactive page of the guide is in one domain (ventilation, ECMO, shock, the infusions
+   and so on); within a domain the pages that hold cases come first, with how many, and the simulators and tools follow. */
+function labDomains() {
+  const al = (window.PFT_PROC || {}).alias || {}, lab = {}; homeLabs().forEach(x => { lab[x.id] = x; });
+  return partsData().LAB_DOMAINS.map(d => {
+    const rows = d.rows.map(r => { const id = r[0], n = typeof r[1] === 'function' ? r[1]() : 0;
+      if (id === 'interpret') return ED ? null : { id: id, title: 'PFT interpreter', sub: 'Enter a study, get the reading in the ERS/ATS language', words: 'pft spirometry lung function', n: n, unit: r[2], go: () => setMode('case') };
+      const x = lab[id]; if (!x) return null; const real = al[id] ? al[id][0] : id, c = learnCatOf(real), t = c.topics[real]; if (!t) return null;
+      return { id: id, title: x.label, sub: al[id] ? 'In ' + t.title : (t.kicker || t.title), words: c.title, n: n, unit: r[2], go: goLearnTopic(id) }; }).filter(Boolean);
+    return { id: d.id, title: d.title, line: d.line, area: d.area, rows: rows.filter(r => r.n).concat(rows.filter(r => !r.n)), cases: rows.reduce((a, r) => a + (r.n || 0), 0) }; }).filter(d => d.rows.length);
 }
+function goLabDomain(id) { return () => { setMode('labs'); const el = document.querySelector('[data-lab-domain="' + id + '"]'); if (el) el.scrollIntoView({ block: 'start' }); }; }
 const labIds = () => { const al = (window.PFT_PROC || {}).alias || {}; return HOME_LABS.map(x => (al[x[0]] ? al[x[0]][0] : x[0])); };
 function stepLabs() {
-  const groups = labsGroups(), n = groups.reduce((a, g) => a + g.rows.length, 0) + 1;
-  const secs = groups.map(g => { const rows = g.rows.map(r => fRow({ id: 'lab:' + r.id, title: r.title, sub: r.sub, words: g.cat.title, go: goLearnTopic(r.id), cls: 'page' }));
-    if (g.cat.id === 'pft') rows.unshift(fRow({ id: 'lab:interpret', title: 'PFT interpreter', sub: 'Enter a study, get the reading in the ERS/ATS language', words: 'pft spirometry', go: () => setMode('case'), cls: 'page' }));
-    return libSection('lab:' + g.cat.id, g.cat.title, rows, h('button', { type: 'button', class: 'lnk lib-more', 'data-labs-area': g.cat.id, text: 'The area →', onclick: () => { learnTerm = ''; setMode('learn', { topic: g.cat.groups[0].ids.filter(id => g.cat.topics[id])[0], index: true }); } })); });
-  $('main').appendChild(h('div', { class: 'home lib labs', 'data-labs': String(n) }, [
-    h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'Hands on' }), h('h2', { class: 'home-word lib-word' }, ['Labs', h('i', { 'aria-hidden': 'true' })]),
-      h('p', { class: 'home-tag', text: n + ' simulators, models and bedside tools, by area. Each opens ready to use.' })].concat(libFilterBox('[data-labs]', 'Find a lab: swan, bronch, ECMO, echo', 'labs'))),
+  const D = labDomains(), n = D.reduce((a, d) => a + d.rows.length, 0), cases = D.reduce((a, d) => a + d.cases, 0);
+  const secs = D.map(d => { const cat = LEARN_CATS.filter(c => c.id === d.area)[0];
+    const rows = d.rows.map(r => { const row = fRow({ id: 'lab:' + r.id, title: r.title, sub: r.sub, words: d.title + ' ' + (r.words || '') + (r.n ? ' cases ' + r.unit : ''), go: r.go, cls: 'page' });
+      if (r.n) { row.setAttribute('data-lab-cases', String(r.n)); row.classList.add('has-cases'); row.insertBefore(h('span', { class: 'lr-cases', text: r.n + ' ' + r.unit }), row.lastChild); } return row; });
+    const sec = libSection('lab:' + d.id, d.title, rows, cat && d.area !== 'calc' ? h('button', { type: 'button', class: 'lnk lib-more', 'data-labs-area': d.area, text: 'Read about it →', onclick: () => { learnTerm = ''; setMode('learn', { topic: cat.groups[0].ids.filter(id => cat.topics[id])[0], index: true }); } }) : null);
+    sec.setAttribute('data-lab-domain', d.id); sec.setAttribute('data-lab-domain-cases', String(d.cases)); sec.insertBefore(h('p', { class: 'lab-line', text: d.line }), sec.children[1]); return sec; });
+  const jump = (id) => () => { const el = document.querySelector('[data-lab-domain="' + id + '"]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  $('main').appendChild(h('div', { class: 'home lib labs', 'data-labs': String(n), 'data-lab-cases-all': String(cases) }, [
+    h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'Hands on' }), h('h2', { class: 'home-word lib-word' }, ['Lab', h('i', { 'aria-hidden': 'true' })]),
+      h('p', { class: 'home-tag', text: cases + ' cases and ' + n + ' simulators and tools, in ' + D.length + ' domains. In each domain the cases come first.' })].concat(libFilterBox('[data-labs]', 'Find a lab: ventilator, ECMO, shock, echo', 'labs'), [
+      h('div', { class: 'home-chips lab-domains', role: 'navigation', 'aria-label': 'Domains of the lab' }, D.map(d => h('button', { type: 'button', class: 'ch home-chip', 'data-lab-jump': d.id, onclick: jump(d.id) }, [d.title, d.cases ? h('span', { class: 'chip-n', text: String(d.cases) }) : null])))])),
     h('div', { class: 'lib-body' }, secs),
     h('p', { class: 'fine home-foot', text: 'Teaching models: the directions are right, the numbers are illustrative.' })]));
 }
@@ -130,25 +138,69 @@ const CALC_ELSEWHERE = [['calc_acid', 'Acid-base analyser', 'A gas worked throug
 const goSection = (topic, title) => () => { setMode('learn', { topic: topic });
   const hd = [...document.querySelectorAll('.learn-body .pg-h')].filter(x => x.getAttribute('data-pg-title') === title)[0]; if (!hd) return;
   const i = PG.heads.indexOf(hd); if (i >= 0) pgSet(i, true); pgReveal(hd); requestAnimationFrame(() => pgReveal(hd)); hd.classList.add('flash'); setTimeout(() => hd.classList.remove('flash'), 1400); };
-function stepCalcs() {
-  const cat = LEARN_CATS.filter(c => c.id === 'calc')[0], al = (window.PFT_PROC || {}).alias || {}, known = (id) => topicKnown(al[id] ? al[id][0] : id);
-  const bed = CALC_ELSEWHERE.filter(x => known(x[0])).map(x => fRow({ id: 'calc:' + x[0], title: x[1], sub: x[2], go: goLearnTopic(x[0]), cls: 'page' }));
+/* v8.33: the calculators as a place to search, filter and star. Every calculator has what it is for (to diagnose, to rule
+   out, a prognosis, a formula, a dose); the reader's starred ones and the ones opened last are listed first. Both lists are a
+   per-reader convenience kept on the device. */
+const CALC_STAR_KEY = 'pft.calcstar.v1', CALC_UI = { purpose: 'all', q: '', keep: false };   // what is typed and picked lasts for one visit to the list; a star redraws the list and keeps them
+let CALC_STARS = null;
+function calcStars() { if (!CALC_STARS) { const v = prefGet(CALC_STAR_KEY); CALC_STARS = Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } return CALC_STARS.slice(); }
+function calcStarToggle(id) { const l = calcStars(), i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.unshift(id); CALC_STARS = l.slice(0, 40); prefSet(CALC_STAR_KEY, CALC_STARS); return i < 0; }
+/* every calculator of the guide: the tools that live in other areas, then the scores by organ system */
+function calcItems() {
+  const cat = LEARN_CATS.filter(c => c.id === 'calc')[0], al = (window.PFT_PROC || {}).alias || {}, known = (id) => topicKnown(al[id] ? al[id][0] : id), PP = partsData().CALC_PURPOSE, out = [];
+  const push = (id, title, sub, words, go, group, short) => out.push({ id: id, title: title, short: short || title, sub: sub, words: words || '', go: go, group: group, purposes: PP[id] || [] });
+  CALC_ELSEWHERE.filter(x => known(x[0])).forEach(x => push(x[0], x[1], x[2], '', goLearnTopic(x[0]), 'bedside'));
   /* v8.27: a tool that is a section of a longer page gets a row of its own, which opens the page at that section */
-  if (known('calc_acid')) bed.splice(1, 0, fRow({ id: 'calc:acidtime', title: 'Acute or chronic?', sub: 'One gas, arterial or venous: the pH and bicarbonate each would give', words: 'abg vbg venous blood gas hypercapnia respiratory acidosis alkalosis acute on chronic', go: goSection('calc_acid', 'Acute or chronic?'), cls: 'page' }));
-  bed.push(fRow({ id: 'calc:interpret', title: 'PFT interpreter', sub: 'A study in, the reading out', words: 'spirometry lung function', go: () => setMode('case'), cls: 'page' }));
-  const groups = cat ? cat.groups.filter(g => g.title !== 'Start' && g.title !== 'Acid-base') : [], n = groups.reduce((a, g) => a + g.ids.filter(id => cat.topics[id]).length, 0);
-  const secs = groups.map(g => libSection('calc:' + g.title, g.title, g.ids.filter(id => cat.topics[id]).map(id => { const t = cat.topics[id]; return fRow({ id: 'calc:' + id, title: t.title, sub: t.kicker || '', words: (t.short || '') + ' ' + g.title, go: goLearnTopic(id), cls: 'page' }); })));
-  $('main').appendChild(h('div', { class: 'home lib calcs', 'data-calcs': String(n) }, [
+  if (known('calc_acid')) out.splice(1, 0, { id: 'acidtime', title: 'Acute or chronic?', short: 'Acute or chronic?', sub: 'One gas, arterial or venous: the pH and bicarbonate each would give', words: 'abg vbg venous blood gas hypercapnia respiratory acidosis alkalosis acute on chronic', go: goSection('calc_acid', 'Acute or chronic?'), group: 'bedside', purposes: PP.acidtime || [] });
+  push('interpret', 'PFT interpreter', 'A study in, the reading out', 'spirometry lung function', () => setMode('case'), 'bedside');
+  if (cat) cat.groups.filter(g => g.title !== 'Start' && g.title !== 'Acid-base').forEach(g => g.ids.filter(id => cat.topics[id]).forEach(id => { const t = cat.topics[id]; push(id, t.title, t.kicker || '', (t.short || '') + ' ' + g.title, goLearnTopic(id), g.title, t.short); }));
+  return out;
+}
+function calcRow(x, key) {
+  const row = fRow({ id: (key || 'calc') + ':' + x.id, title: x.title, sub: x.sub, words: x.words, go: x.go, cls: 'page' }), on = calcStars().indexOf(x.id) >= 0;
+  const star = h('button', { type: 'button', class: 'calc-star', 'data-calc-star': x.id, 'aria-pressed': String(on), 'aria-label': (on ? 'Remove the star from ' : 'Star ') + x.title, title: on ? 'Starred: tap to remove' : 'Star this calculator', text: on ? '★' : '☆',
+    onclick: () => { const now = calcStarToggle(x.id); toast(now ? 'Starred. It is listed first from now on.' : 'Star removed'); const y = window.scrollY; CALC_UI.keep = true; render(); window.scrollTo(0, y); } });
+  return h('div', { class: 'calc-item', 'data-calc-item': x.id, 'data-calc-purpose': x.purposes.join(' ') }, [row, star]);
+}
+/* narrow the list by the words typed and by what the calculator is for; a section with nothing left is hidden */
+function calcApply() {
+  const root = document.querySelector('[data-calcs]'); if (!root) return; const words = CALC_UI.q.toLowerCase().split(/\s+/).filter(Boolean), pu = CALC_UI.purpose; let shown = 0;
+  root.querySelectorAll('.lib-sec').forEach(sec => { let n = 0; if (sec.hasAttribute('data-calc-hint')) { sec.hidden = !!words.length || pu !== 'all'; return; }
+    sec.querySelectorAll('.calc-item').forEach(it => { const r = it.querySelector('.lib-row'), okRow = words.every(w => r.getAttribute('data-f').indexOf(w) >= 0) && (pu === 'all' || (' ' + it.getAttribute('data-calc-purpose') + ' ').indexOf(' ' + pu + ' ') >= 0); r.hidden = !okRow; it.hidden = !okRow; if (okRow) n++; });
+    sec.hidden = !n; if (!sec.hasAttribute('data-calc-mine')) shown += n; });
+  const none = root.querySelector('[data-lib-none]'); if (none) none.hidden = shown > 0; root.setAttribute('data-lib-shown', String(shown));
+  root.querySelectorAll('[data-calc-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-calc-pick') === pu)));
+}
+function stepCalcs() {
+  if (!CALC_UI.keep) { CALC_UI.q = ''; CALC_UI.purpose = 'all'; } CALC_UI.keep = false;
+  const items = calcItems(), P = partsData(), stars = calcStars().map(id => items.filter(x => x.id === id)[0]).filter(Boolean);
+  const recent = recentList().map(id => items.filter(x => x.id === id)[0]).filter(Boolean).slice(0, 5);
+  const groups = []; items.forEach(x => { if (x.group !== 'bedside' && groups.indexOf(x.group) < 0) groups.push(x.group); });
+  const n = items.filter(x => x.group !== 'bedside').length;
+  const icon = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }); icon.appendChild(sv('circle', { cx: 10.5, cy: 10.5, r: 6.5 })); icon.appendChild(sv('path', { d: 'M15.5 15.5 21 21' }));
+  const search = h('div', { class: 'home-search lib-search' }, [icon, h('input', { type: 'search', 'data-lib-filter': 'calcs', value: CALC_UI.q, placeholder: 'Find a calculator: MELD, Wells, anion gap', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Find a calculator', oninput: (e) => { CALC_UI.q = e.target.value; calcApply(); } })]);
+  const pick = (id, label) => h('button', { type: 'button', class: 'ch calc-pick', 'data-calc-pick': id, 'aria-pressed': String(CALC_UI.purpose === id), text: label, onclick: () => { CALC_UI.purpose = CALC_UI.purpose === id ? 'all' : id; calcApply(); } });
+  const mine = (key, title, list, note) => { const sec = libSection('calc:' + key, title, list.map(x => calcRow(x, key)), note ? h('span', { class: 'fine', text: note }) : null); sec.setAttribute('data-calc-mine', key); return sec; };
+  $('main').appendChild(h('div', { class: 'home lib calcs', 'data-calcs': String(n), 'data-calc-all': String(items.length) }, [
     h('section', { class: 'home-top lib-top' }, [h('p', { class: 'home-hello', text: 'The numbers' }), h('h2', { class: 'home-word lib-word' }, ['Calculators', h('i', { 'aria-hidden': 'true' })]),
-      h('p', { class: 'home-tag', text: n + ' scores by organ system, and the calculators of the unit. Each shows its working and its sources.' })].concat(libFilterBox('[data-calcs]', 'Find a calculator: MELD, Wells, anion gap', 'calcs'))),
-    h('div', { class: 'lib-body' }, [libSection('calc:bedside', 'At the bedside', bed)].concat(secs)),
+      h('p', { class: 'home-tag', text: n + ' scores by organ system, and the calculators of the unit. Each shows its working and its sources.' }), search,
+      h('div', { class: 'calc-picks', role: 'group', 'aria-label': 'What the calculator is for' }, [pick('all', 'All')].concat(P.PURPOSES.map(p => pick(p[0], p[1])))),
+      h('p', { class: 'ix-none', 'data-lib-none': '1', hidden: true, text: 'Nothing matches. Try a shorter word, or another purpose.' })]),
+    h('div', { class: 'lib-body' }, [
+      stars.length ? mine('starred', 'Starred', stars, stars.length + (stars.length === 1 ? ' calculator' : ' calculators')) : h('section', { class: 'lib-sec lib-empty calc-hint', 'data-calc-hint': '1' }, [h('p', { class: 'fine', text: 'Tap the star on a calculator to keep it at the top of this list.' })]),
+      recent.length ? mine('recent', 'Recently used', recent) : null,
+      libSection('calc:bedside', 'At the bedside', items.filter(x => x.group === 'bedside').map(x => calcRow(x)))].concat(
+      groups.map(g => libSection('calc:' + g, g, items.filter(x => x.group === g).map(x => calcRow(x)))))),
     h('p', { class: 'fine home-foot', text: 'A calculator supports a decision; it does not make one. Check the inputs and the units.' })]));
+  calcApply();
 }
 /* which of the phone's tabs a place belongs to */
 function tabNow() {
-  if (mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs') return mode;
-  if (mode === 'side' || mode === 'rounds') return 'home';   // the two sides are the doors of the home page
+  if (mode === 'home' || mode === 'lib' || mode === 'rounds') return 'home';
+  if (mode === 'labs' || mode === 'calcs') return mode;
+  if (mode === 'side') return sideId;
   if (mode === 'case' || mode === 'bank') return 'labs';
-  if (mode === 'learn') { if (learnCatOf(learnTopic).id === 'calc') return 'calcs'; return !learnIndex && labIds().indexOf(learnTopic) >= 0 ? 'labs' : 'lib'; }
-  return 'lib';
+  if (mode === 'learn') { if (learnCatOf(learnTopic).id === 'calc') return 'calcs'; if (!learnIndex && labIds().indexOf(learnTopic) >= 0) return 'labs'; return sideNow() || 'home'; }
+  return 'home';
 }
+

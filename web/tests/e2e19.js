@@ -100,8 +100,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await D.click('[data-home-hit="rsi_assess"]'); await page.waitForSelector('.learn-body[data-topic="proc_rsi"]'); await page.waitForTimeout(150);
   ok(await page.$eval('#term-sec-assess', e => e.open) && await page.$eval('#term-sec-assess [data-rs-mac-fig]', e => e.getBoundingClientRect().height > 50), 'and opens it there');
   await page.$eval('#term-sec-assess', d => { d.open = false; }); await D.home(); await D.type('#home-search', '');
-  await D.click('[data-home-lab="rsi_preox"]'); await page.waitForTimeout(150); ok(await page.$eval('#term-sec-preox', e => e.open), 'the safe-apnoea lab on the home page opens its step');
-  await D.home(); await D.click('[data-home-lab="rsi_buddy"]'); ok(await D.count('.learn-body[data-topic="rsi_buddy"] [data-bd]') === 1, 'and the buddy is one tap from home');
+  await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:rsi_preox"]'); await page.waitForTimeout(150); ok(await page.$eval('#term-sec-preox', e => e.open), 'the safe-apnoea lab on the home page opens its step');
+  await D.home(); await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:rsi_buddy"]'); ok(await D.count('.learn-body[data-topic="rsi_buddy"] [data-bd]') === 1, 'and the buddy is one tap from home');
 
   // ================================================================ the buddy
   await D.click('[data-bd-clear]');

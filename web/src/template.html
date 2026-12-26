@@ -1,5 +1,5 @@
 <title>PulmCrit Daddy</title>
-<meta name="claude:search" content="PulmCrit Daddy is a study guide to pulmonary and critical care medicine in two sides, Pulmonary and Critical care. A reader follows numbered steps, works interactive labs (the ventilator, ECMO, haemodynamics, echo, the bronchial tree in three dimensions), reads pulmonary function tests, and uses calculators and bedside procedure checklists. Paper-coloured pages with slate ink and an orange accent, light or dark. A medical reference, like a pocket handbook with simulators.">
+<meta name="claude:search" content="PulmCrit Daddy is a study guide to pulmonary and critical care medicine in four parts: a pulmonary side and a critical care side, each opening with its anatomy and physiology; calculators to search, filter and star; and a lab of cases and simulators by domain (the ventilator, ECMO, shock, the infusions, echo, the bronchial tree in three dimensions). A reader follows numbered chapters, works the cases, and reads pulmonary function tests. Paper-coloured pages with slate ink and an orange accent, light or dark. A medical reference, like a pocket handbook with simulators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,13 +18,13 @@
     <div class="top-actions">
       <span id="hu-chip"></span>
       <button type="button" class="btn sm quiet nav-back" id="back" data-nav-back disabled aria-label="Back" title="Back"><span aria-hidden="true">‹</span> Back</button>
-      <nav class="views" aria-label="The two sides">
+      <nav class="views" aria-label="The parts of the guide">
         <button type="button" class="vw" data-view="home" aria-current="page">Home</button>
         <button type="button" class="vw" data-view="pulm">Pulmonary</button>
         <button type="button" class="vw" data-view="cc">Critical care</button>
-        <button type="button" class="vw" data-view="lib">Library</button>
-        <button type="button" class="vw" data-view="labs">Labs</button>
         <button type="button" class="vw" data-view="calcs">Calculators</button>
+        <button type="button" class="vw" data-view="labs">Lab</button>
+        <button type="button" class="vw" data-view="lib">Library</button>
       </nav>
       <button type="button" class="icon-btn" id="find" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
       <button type="button" class="icon-btn" id="palette" aria-label="Change the colours" title="Change the colours"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="pal-a" cx="9" cy="9" r="5.5"/><circle class="pal-b" cx="15.5" cy="14.5" r="5.5"/></svg></button>
@@ -38,9 +38,10 @@
   </div>
   <nav class="tabbar" id="tabbar" aria-label="The sections of the guide">
     <button type="button" class="tb" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button type="button" class="tb" data-tab="lib"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM14.2 6.2l3.8-1 3.6 13.6-3.8 1z"/></svg><span>Library</span></button>
-    <button type="button" class="tb" data-tab="labs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.2A1.6 1.6 0 0 0 6.4 20.5h11.2a1.6 1.6 0 0 0 1.4-2.3L13.5 9.5v-6M7.6 14.5h8.8"/></svg><span>Labs</span></button>
-    <button type="button" class="tb" data-tab="calcs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 7.5h7M8.7 12h.1M12 12h.1M15.3 12h.1M8.7 16h.1M12 16h.1M15.3 16h.1"/></svg><span>Calculators</span></button>
+    <button type="button" class="tb" data-tab="pulm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5v7M12 10.5l-2.6 2M12 10.5l2.6 2M9.8 9.2C6.4 9.6 4.6 13.4 4.6 17.2c0 1.6.6 2.4 1.8 2.4h2.2c1 0 1.6-.7 1.6-1.8zM14.2 9.2c3.4.4 5.2 4.2 5.2 8 0 1.6-.6 2.4-1.8 2.4h-2.2c-1 0-1.6-.7-1.6-1.8z"/></svg><span>Pulm</span></button>
+    <button type="button" class="tb" data-tab="cc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="12" rx="2"/><path d="M5.8 12.2h2.8l1.5-3.2 2.4 6 1.5-2.8h4.2M9 20.5h6"/></svg><span>Crit care</span></button>
+    <button type="button" class="tb" data-tab="calcs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 7.5h7M8.7 12h.1M12 12h.1M15.3 12h.1M8.7 16h.1M12 16h.1M15.3 16h.1"/></svg><span>Calcs</span></button>
+    <button type="button" class="tb" data-tab="labs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.2A1.6 1.6 0 0 0 6.4 20.5h11.2a1.6 1.6 0 0 0 1.4-2.3L13.5 9.5v-6M7.6 14.5h8.8"/></svg><span>Lab</span></button>
     <button type="button" class="tb" data-tab="back" data-nav-back disabled aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Back</span></button>
   </nav>
 </div>

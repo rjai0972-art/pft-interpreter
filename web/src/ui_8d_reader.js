@@ -121,6 +121,7 @@ function readerSetup(article, topicId) {
     pgBtn('save', 'Save', () => { const on = toggleSaved(topicId); pgPaint(); toast(on ? 'Saved. Find it in the library.' : 'Removed from saved pages'); }, { 'aria-pressed': 'false' })]);
   const head = article.querySelector(':scope > .step-head');
   if (head && head.nextSibling) article.insertBefore(tools, head.nextSibling); else article.insertBefore(tools, article.firstChild);
+  pgRoundsTags(tools);   // v8.33: the Rounds topics on the same subject, where this copy carries Rounds
   if (PG.foldAll && many) PG.heads.forEach((x, i) => pgSet(i, false));
   /* v8.30: the sources of a page start folded; the heading opens them, and so do Open all, a search hit and printing */
   PG.heads.forEach((hd, i) => { if (hd.hasAttribute('data-pg-closed')) pgSet(i, false); });

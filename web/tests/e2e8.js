@@ -143,7 +143,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(/0 of 4 found/.test(await page.$eval('[data-nh-status]', e => e.textContent)), 'start again');
   // the home links to the lead lab
   await page.goto(FILE); await page.waitForSelector('[data-home]');
-  ok(await page.$$eval('[data-home] a, [data-home] button', els => els.some(e => /Lead placement/.test(e.textContent))), 'home links to the lead placement');
+  ok(await page.$$eval('[data-home] a, [data-home] button', els => els.some(e => /Where the leads sit/.test(e.textContent))), 'home links to the lead placement, on the anatomy chapter of the critical care side (v8.33)');
 
   ok(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   console.log('e2e8 passed', passes, 'failed', fails);

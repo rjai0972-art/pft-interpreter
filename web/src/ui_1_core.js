@@ -157,7 +157,8 @@ function sync() {
   renderSteps(); renderHeaderChip(); renderViews();
 }
 function renderViews() {
-  const sn = sideNow(), es = ED && mode === 'learn' && !learnIndex ? edStepOf(learnTopic) : null, on = (v) => v === mode || (!!sn && v === sn) || (!!es && v === 'ed:' + es.key);   // the header marks the side (in an edition, the part) a page is on; the tool bar marks the page
+  const sn = sideNow(), es = ED && mode === 'learn' && !learnIndex ? edStepOf(learnTopic) : null, part = !ED && mode === 'learn' && learnCatOf(learnTopic).id === 'calc' ? 'calcs' : null;   // v8.33: a calculator's page is in the calculators, whichever side it was reached from
+  const on = (v) => v === mode || (part ? v === part : (!!sn && v === sn)) || (!!es && v === 'ed:' + es.key);   // the header marks the side (in an edition, the part) a page is on; the tool bar marks the page
   document.querySelectorAll('.vw').forEach(b => { if (on(b.getAttribute('data-view'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const tn = ED ? null : tabNow();   // the phone's tabs are places (home, library, labs, calculators): a page lights the one it belongs to
   document.querySelectorAll('.tb').forEach(b => { const t = b.getAttribute('data-tab'); if (ED ? on(t) : t === tn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });

@@ -51,9 +51,9 @@ srv.listen(0, '127.0.0.1', async () => {
     /* ---------------------------------------------------------------- desktop, the page is there */
     const D = await open('/', 1280, 900, () => { if (window.top === window) window.claude = { use: async (n) => (n === 'sample' ? function sample() {} : null) }; }), page = D.pg;
     ok(await page.evaluate(() => document.documentElement.hasAttribute('data-rounds')) && seen.filter(p => p === '/rounds/index.html').length === 1, 'the guide looks once for the Rounds page among its files, and finds it');
-    ok(await D.all('[data-home-ways] [data-home-way]', 'data-home-way') === 'lib,labs,calcs,rounds' && await D.attr('[data-home-ways]', 'data-home-ways') === '4' && await page.$eval('[data-home-way="rounds"]', e => e.tagName + ':' + e.getAttribute('data-home-rounds')) === 'BUTTON:in', 'home: Rounds is the fourth way in, and it opens inside the guide');
-    ok(await page.$$eval('[data-home-way]', a => { const r = a.map(e => e.getBoundingClientRect()); return r.every(x => Math.abs(x.top - r[0].top) < 1 && Math.abs(x.width - r[0].width) < 2); }) && await D.over() <= 0, 'four equal tiles on one line');
-    ok(await D.all('header.top .vw', 'data-view') === 'home,pulm,cc,lib,labs,calcs,rounds' && await D.box('header.top').then(b => b.h < 70), 'the header gains Rounds and stays one row');
+    ok(await D.all('[data-home-parts] [data-home-way]', 'data-home-way') === 'calcs,labs,rounds' && await D.attr('[data-home-parts]', 'data-home-parts') === '5' && await page.$eval('[data-home-way="rounds"]', e => e.getAttribute('role') + ':' + e.getAttribute('data-home-rounds')) === 'link:in', 'home: Rounds is the fifth door (v8.33), and it opens inside the guide');
+    ok(await page.$$eval('[data-home-parts] > [data-door]', a => { const r = a.map(e => e.getBoundingClientRect()); return r.length === 5 && r.slice(0, 4).every(x => Math.abs(x.width - r[0].width) < 2) && Math.abs(r[0].top - r[1].top) < 1 && Math.abs(r[2].top - r[3].top) < 1 && r[4].width > r[0].width * 1.9; }) && await D.over() <= 0, 'the four parts are doors two to a row, and Rounds runs the width beneath them');
+    ok(await D.all('header.top .vw', 'data-view') === 'home,pulm,cc,calcs,labs,lib,rounds' && await D.box('header.top').then(b => b.h < 70), 'the header gains Rounds and stays one row');
     await D.click('[data-home-way="rounds"]'); await page.waitForSelector('[data-rounds-loaded]');
     ok(await D.mode() === 'rounds' && await D.all('header.top .vw[aria-current="page"]', 'data-view') === 'rounds' && await D.disp('main') === 'none' && await D.disp('#rounds-host') !== 'none', 'Rounds opens as a section: its view is lit, the guide\'s own page gives way');
     { const hd = await D.box('header.top'), fr = await D.box('.rounds-frame'), vh = await page.evaluate(() => window.innerHeight); ok(Math.abs(fr.t - hd.b) <= 1 && Math.abs(fr.b - vh) <= 1 && fr.w === 1280 && await D.disp('.rounds-strip') === 'none' && await D.over() <= 0, 'the frame fills the window under the header (' + fr.t + ' to ' + fr.b + ')'); }
@@ -100,7 +100,7 @@ srv.listen(0, '127.0.0.1', async () => {
 
     /* ---------------------------------------------------------------- phone */
     const P = await open('/', 390, 844), pp = P.pg;
-    ok(await pp.$$eval('[data-home-way]', a => { const r = a.map(e => e.getBoundingClientRect()); return new Set(r.map(x => Math.round(x.top))).size === 2 && r.every(x => x.right <= window.innerWidth && x.width > 150); }) && await P.over() <= 0, 'phone home: the four ways in sit two to a row');
+    ok(await pp.$$eval('[data-home-parts] > [data-door]', a => { const r = a.map(e => e.getBoundingClientRect()); return r.length === 5 && new Set(r.map(x => Math.round(x.top))).size === 5 && r.every(x => x.right <= window.innerWidth && x.width > 300); }) && await P.over() <= 0, 'phone home: the five doors are stacked, each the width of the screen');
     await pp.tap('[data-home-way="rounds"]'); await pp.waitForSelector('[data-rounds-loaded]');
     ok(await P.mode() === 'rounds' && await P.disp('header.top') === 'none' && await P.disp('#tabbar') === 'none' && await P.disp('.rounds-strip') !== 'none', 'phone: Rounds takes the screen; a slim strip replaces the guide\'s header and tabs');
     { const st = await P.box('.rounds-strip'), fr = await P.box('.rounds-frame'); ok(st.t === 0 && st.h >= 36 && st.h <= 48 && Math.abs(fr.t - st.b) <= 1 && fr.b === 844 && fr.w === 390 && await P.over() <= 0, 'the strip is one line and the frame has the rest (' + st.h + ' px, then ' + fr.t + ' to ' + fr.b + ')'); }
@@ -112,14 +112,14 @@ srv.listen(0, '127.0.0.1', async () => {
 
     /* ---------------------------------------------------------------- the page is not there */
     const M = await open('/missing.html', 1280, 900);
-    ok(seen.filter(p => p === '/nothere/index.html').length === 1 && !(await M.pg.evaluate(() => document.documentElement.hasAttribute('data-rounds'))) && await M.count('[data-home-way="rounds"], header.top .vw[data-view="rounds"], [data-lib-sec="rounds"]') === 0 && await M.attr('[data-home-ways]', 'data-home-ways') === '3', 'no Rounds page among the files: no way in is offered');
+    ok(seen.filter(p => p === '/nothere/index.html').length === 1 && !(await M.pg.evaluate(() => document.documentElement.hasAttribute('data-rounds'))) && await M.count('[data-home-way="rounds"], header.top .vw[data-view="rounds"], [data-lib-sec="rounds"]') === 0 && await M.attr('[data-home-parts]', 'data-home-parts') === '4', 'no Rounds page among the files: no way in is offered');
     await M.set('rounds'); ok(await M.count('#rounds-host') === 0 && /not part of this copy/.test(await M.txt('[data-rounds-off]')) && await M.disp('main') !== 'none', 'and asking for it says so plainly'); await M.ctx.close();
     const L = await open('/missing-link.html', 1280, 900);
     ok(await L.pg.$eval('[data-home-way="rounds"]', e => e.tagName + ':' + e.target + ':' + e.getAttribute('data-home-rounds') + ':' + e.href) === 'A:_blank:1:https://claude.ai/artifact/example' && await L.count('header.top .vw[data-view="rounds"]') === 0, 'with only a link, the tile opens Rounds on its own page, as before');
     await L.set('lib'); ok(await L.pg.$eval('[data-lib-row="ext:rounds"]', e => e.tagName) === 'A' && await L.count('[data-lib-row="rounds:open"]') === 0, 'and so does the library row'); await L.ctx.close();
     const before = seen.length;
     const C = await open('/plain.html', 1280, 900);
-    ok(seen.slice(before).every(p => p === '/plain.html' || !/rounds|nothere/.test(p)) && await C.count('[data-home-way="rounds"], [data-home-rounds], header.top .vw[data-view="rounds"]') === 0 && await C.all('[data-home-way]', 'data-home-way') === 'lib,labs,calcs', 'a page without the setting does not look for Rounds and offers none');
+    ok(seen.slice(before).every(p => p === '/plain.html' || !/rounds|nothere/.test(p)) && await C.count('[data-home-way="rounds"], [data-home-rounds], header.top .vw[data-view="rounds"]') === 0 && await C.all('[data-home-way]', 'data-home-way') === 'calcs,labs,lib', 'a page without the setting does not look for Rounds and offers none');
     await C.set('rounds'); ok(/not part of this copy/.test(await C.txt('[data-rounds-off]')), 'sent there anyway, it says Rounds is not in this copy'); await C.ctx.close();
     const b2 = seen.length;
     const S = await open('/shared.html', 1280, 900);
@@ -129,7 +129,7 @@ srv.listen(0, '127.0.0.1', async () => {
     ok(/window\.__PCD_ROUNDS=\{"embed":"rounds\/index\.html"\}/.test(site) && !/__PCD_LINKS\s*=|claude\.ai\/artifact\//.test(site), 'the page built for the website looks for rounds/index.html beside it, and carries no private link');
     const b3 = seen.length, W = await open('/site/', 1280, 900);
     await W.pg.waitForSelector('[data-home-way="rounds"]');
-    ok(seen.slice(b3).indexOf('/site/rounds/index.html') >= 0 && await W.all('[data-home-way]', 'data-home-way') === 'lib,labs,calcs,rounds' && await W.count('header.top .vw[data-view="rounds"]') === 1, 'on the website, with Rounds beside the page: a fourth tile and a view in the header');
+    ok(seen.slice(b3).indexOf('/site/rounds/index.html') >= 0 && await W.all('[data-home-way]', 'data-home-way') === 'calcs,labs,rounds,lib' && await W.count('header.top .vw[data-view="rounds"]') === 1, 'on the website, with Rounds beside the page: a fourth tile and a view in the header');
     await W.click('[data-home-way="rounds"]'); await W.pg.waitForSelector('[data-rounds-loaded]');
     ok(await W.mode() === 'rounds' && /Rounds stub/.test(await W.inner().title()) && await W.inner().evaluate(() => typeof window.claude) === 'undefined' && await W.over() <= 0, 'it opens as a section; outside Claude there is no runtime to hand in, and Rounds is left to say so itself');
     await W.ctx.close();
@@ -141,7 +141,7 @@ srv.listen(0, '127.0.0.1', async () => {
         ok(!/claude\.ai\/artifact\/|anthropic\.com|\/home\/claude|\/mnt\/user-data/.test(r) && !/data:image\//.test(r), 'and carries no private link, no workspace path and no embedded picture'); } }
     const b4 = seen.length, N = await open('/bare/', 1280, 900);
     await N.pg.waitForTimeout(600);
-    ok(seen.slice(b4).indexOf('/bare/rounds/index.html') >= 0 && await N.count('[data-home-way="rounds"], header.top .vw[data-view="rounds"]') === 0 && await N.all('[data-home-way]', 'data-home-way') === 'lib,labs,calcs', 'on the website with no Rounds beside the page, it looks once and nothing changes');
+    ok(seen.slice(b4).indexOf('/bare/rounds/index.html') >= 0 && await N.count('[data-home-way="rounds"], header.top .vw[data-view="rounds"]') === 0 && await N.all('[data-home-way]', 'data-home-way') === 'calcs,labs,lib', 'on the website with no Rounds beside the page, it looks once and nothing changes');
     await N.ctx.close();
     ok(errs.length === 0, 'no console errors: ' + errs.slice(0, 3).join(' | '));
   } catch (e) { fails++; console.error(e); }

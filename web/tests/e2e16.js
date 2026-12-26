@@ -33,13 +33,13 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the tiles, on each side's page (v8.18: the home page is two doors; the tiles moved to the sides)
   const toSide = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
-  ok(await D.count('[data-home-lab="proc_start"]') === 1, 'the checklists are one of the labs on the home page');
+  ok(await page.evaluate(() => { window.__pft.setMode('labs'); const n = document.querySelectorAll('[data-lib-row="lab:proc_start"]').length; window.__pft.setMode('home'); return n; }) === 1, 'the checklists are one of the labs on the home page');
   await toSide(page, 'pulm');
-  ok(await D.count('[data-home-grid] > [data-home-tile]') === 9 && await D.count('[data-home-grid] > [data-home-tile].learn') === 7 && await D.attr('[data-home-grid="function"] > [data-home-tile]:first-child', 'data-home-tile') === 'interpret', 'the pulmonary side holds the interpreter, the calculators and seven tiles of areas and procedures');
+  ok(await D.count('[data-home-grid] > [data-home-tile]') === 9 && await D.count('[data-home-grid] > [data-home-tile].learn') === 8 && await D.attr('[data-home-grid="function"] > [data-home-tile]:first-child', 'data-home-tile') === 'pft', 'the pulmonary side holds nine tiles: eight of pages and procedures, and the interpreter beside its area (v8.33)');
   const grid = await page.$eval('[data-home-grid="function"]', e => e.getBoundingClientRect().width), ban = await page.$eval('[data-home-tile="interpret"]', e => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, bg: getComputedStyle(e).backgroundColor, fg: getComputedStyle(e.querySelector('h3')).color }; });
-  ok(Math.abs(ban.w - grid) < 1 && ban.bg === 'rgb(191, 87, 0)' && ban.fg === 'rgb(255, 255, 255)' && ban.h < 110, 'the interpreter is a burnt-orange banner across its step, white on orange, one row high');
+  ok(ban.w < grid * 0.6 && ban.bg !== 'rgb(191, 87, 0)' && ban.fg !== 'rgb(255, 255, 255)', 'the interpreter is a tile among the others, no longer an orange banner across its step (v8.33)');
   await toSide(page, 'cc');
-  ok(await D.count('[data-home-grid] > [data-home-tile]') === 15 && await D.count('[data-home-grid] > [data-home-tile].learn') === 14, 'the critical care side holds fourteen tiles and the calculators');
+  ok(await D.count('[data-home-grid] > [data-home-tile]') === 21 && await D.count('[data-home-grid] > [data-home-tile].learn') === 21, 'the critical care side holds twenty-one tiles (v8.33: five pages of anatomy, the physiology, and no calculators banner)');
   const rows = await page.$$eval('[data-home-grid="circulation"] > [data-home-tile].learn', a => { const m = {}; a.forEach(e => { const y = Math.round(e.getBoundingClientRect().top); m[y] = (m[y] || 0) + 1; }); return Object.keys(m).map(k => m[k]); });
   ok(rows.join() === '2,2', 'the four tiles of Circulation sit two to a row');
   const tints = await page.$$eval('[data-home-grid="circulation"] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
@@ -58,7 +58,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the area in Learn
   await D.go('proc_start');
-  ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await page.$$eval('#learn-cat option', a => a.map(o => o.value).join()) === 'airway,pft,cancer,vent,hl,hemo,monitor,echo,ecg,drips,ecmo,proc,calc' && (await page.$$eval('#learn-cat optgroup:last-child option', a => a.map(o => o.value).join())) === 'proc,calc', 'Procedures is listed with the calculators under Both sides (v8.18: the picker is grouped by side)');
+  ok(await page.$eval('#learn-cat', e => e.value) === 'proc' && await page.$$eval('#learn-cat option', a => a.map(o => o.value).join()) === 'airway,pft,cancer,hemo,hl,vent,monitor,echo,ecg,drips,ecmo,proc,calc,intro' && (await page.$$eval('#learn-cat optgroup:last-child option', a => a.map(o => o.value).join())) === 'proc,calc,intro', 'Procedures is listed with the calculators and the introductions under Both sides (v8.18: the picker is grouped by side)');
   ok(await D.count('#learn-nav .ln-group') === 9 && await D.count('#learn-nav .ln-btn[data-topic^="proc_"]') === 32 && await D.count('#learn-nav .ln-btn[data-topic^="rsi_"]') === 1 && await D.count('#learn-nav .ln-btn[data-topic^="sed_"]') === 2, 'eight groups in the side list (v8.16): the start page, seven hubs, 23 procedures and the buddy');
   ok(await D.attr('[data-pc]', 'data-pc') === '8' && await D.count('[data-pc] [data-pc-go]') === 8 && /Central line · Dialysis catheter/.test(await D.txt('[data-pc-go="proc_g_lines"]')), 'the first page lists the seven groups, each with what is inside it (v8.16)');
   ok(await D.attr('[data-pr-check="proc_start"]', 'data-pr-total') === '15' && await D.count('[data-pr-check="proc_start"] [data-pr-item]') === 15 && await D.count('[data-pr-one]') === 0, 'and carries the shared checklist of 15, with no sheet of its own');
@@ -197,10 +197,10 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const ptok = (p) => ph.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), p);
   ok(await ptok('--accent') === '#E67A2E' && await ptok('--brand') === '#BF5700' && await M.css('body', 'backgroundColor') === 'rgb(30, 38, 44)' && await ptok('--ink') === '#F4F2EC', 'dark: charcoal ground, a lighter orange for text and lines, the solid orange unchanged');
   await toSide(ph, 'pulm');
-  ok(await M.css('.tb[aria-current="page"]', 'backgroundColor') === 'rgb(191, 87, 0)' && await M.css('[data-home-tile="interpret"]', 'backgroundColor') === 'rgb(191, 87, 0)', 'the active tab and the interpreter banner are solid burnt orange');
+  ok(await M.css('.tb[aria-current="page"]', 'backgroundColor') === 'rgb(191, 87, 0)' && await M.css('[data-home-tile="interpret"]', 'backgroundColor') !== 'rgb(191, 87, 0)', 'the active tab is solid burnt orange; the interpreter tile no longer is (v8.33)');
   await toSide(ph, 'cc');
   const prow = await ph.$$eval('[data-home-grid] > [data-home-tile]', a => { const m = {}; a.forEach(e => { const y = Math.round(e.getBoundingClientRect().top); m[y] = (m[y] || 0) + 1; }); return Object.keys(m).sort((x, y) => x - y).map(k => m[k]); });
-  ok(prow.join() === '2,2,2,2,1,1,2,2,1' && await M.over() <= 0, 'phone, the critical care side: tiles two to a row, the calculators a banner (' + prow.join() + ')');
+  ok(prow.join() === '1,2,2,1,2,2,1,2,2,1,1,2,2' && await M.over() <= 0, 'phone, the critical care side: tiles two to a row (' + prow.join() + ')');
   const ptints = await ph.$$eval('[data-home-grid="circulation"] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
   ok(new Set(ptints).size === 2 && ptints[0] !== ptints[1] && ptints[0] !== ptints[2] && ptints[0] === ptints[3], 'and the two tones make a chequer');
   await M.go('proc_cvc');

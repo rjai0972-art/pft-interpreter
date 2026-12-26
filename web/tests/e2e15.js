@@ -25,9 +25,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const side = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
   const home = async (pg) => { await pg.evaluate(() => window.__pft.setMode('home')); await pg.waitForSelector('[data-home]'); };
   ok(/^PulmCrit Daddy$/.test(await D.txt('.home-word')) && /approach to pulmonary and critical care/.test(await D.txt('.home-tag')) && await D.count('#home-search') === 1 && await D.mode() === 'home', 'the home page opens on the wordmark, a line under it and the search field');
-  ok(await D.count('[data-home-sides] > [data-door]') === 2 && await D.count('[data-home-record] > [data-home-tile]') === 3 && await D.count('.home-h') === 1, 'two doors, and three record cards under a small heading (v8.18)');
+  ok(await D.count('[data-home-sides] > [data-door]') === 4 && await D.count('[data-home-progress] [data-home-prog]') === 3 && await D.count('.home-h') === 1, 'four doors (v8.33), and the record as three chips under a small heading');
   await side(page, 'cc');
-  ok(await page.$$eval('[data-home-grid] > [data-home-tile] .ht-n', a => a.filter(e => /^\d+ (topics?|pages?)$/.test(e.textContent)).length) === 14 && /^25 topics$/.test(await D.txt('[data-home-tile="monitor"] .ht-n')), 'on a side, each card says how much it holds; monitoring has 25 topics');
+  ok(await page.$$eval('[data-home-grid] > [data-home-tile] .ht-n', a => a.filter(e => /^\d+ (topics?|pages?)$/.test(e.textContent)).length) === 15 && /^25 topics$/.test(await D.txt('[data-home-tile="monitor"] .ht-n')), 'on a side, each area and group says how much it holds; monitoring has 25 topics');
   const tints = await page.$$eval('[data-home-grid="circulation"] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));
   ok(new Set(tints).size === 2 && tints[0] !== tints[1] && tints[0] === tints[3], 'the cards alternate between two tints');
   await home(page);
@@ -83,11 +83,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark' });
   const ph = await pctx.newPage(); const perrs = []; ph.on('pageerror', e => perrs.push(e.message)); const P = mk(ph);
   await ph.goto(FILE); await ph.waitForSelector('[data-home]');
-  ok(await P.shown('.tabbar') && await P.count('.tb') === 5 && !(await P.shown('header.top .views')) && !(await P.shown('.brand')) && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'home', 'phone: a tab bar of five replaces the header sections');
+  ok(await P.shown('.tabbar') && await P.count('.tb') === 6 && !(await P.shown('header.top .views')) && !(await P.shown('.brand')) && await P.attr('.tb[aria-current="page"]', 'data-tab') === 'home', 'phone: a tab bar of six (Home, the four parts, Back) replaces the header sections');
   ok(await ph.$eval('[data-door="pulm"] .door-head', e => e.getBoundingClientRect().bottom < 844) && await ph.$eval('#home-lead', e => e.getBoundingClientRect().height < 90) && await P.shown('[data-home-more]'), 'the welcome is three lines until asked for, so the first door starts on the first screen (v8.18)');
   await ph.click('[data-home-more]'); ok(await ph.$eval('#home-lead', e => e.getBoundingClientRect().height > 150) && await P.txt('[data-home-more]') === 'Show less' && await P.over() === 0, 'and opens in full');
   await ph.click('[data-door-open="cc"]'); await ph.waitForSelector('.side[data-side="cc"]');   // v8.24: the sides open from their doors; the tabs are Home, Library, Labs, Calculators
-  const boxes = await ph.$$eval('[data-home-grid] > [data-home-tile].learn', a => a.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
+  const boxes = await ph.$$eval('[data-home-grid="anatomy"] > [data-home-tile].learn', a => a.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
   ok(boxes[0].y === boxes[1].y && boxes[1].x > boxes[0].x + boxes[0].w && boxes[2].y > boxes[0].y && boxes.every(b => b.h <= 125 && b.w < 195), 'on a side the cards sit two to a row and are short');
   ok(!(await P.shown('[data-home-tile="hemo"] .ht-sub')) && !(await P.shown('[data-home-tile="hemo"] .ht-links')) && !(await P.shown('[data-home-tile="hemo"] .ht-icon')) && /^13 topics$/.test(await P.txt('[data-home-tile="hemo"] .ht-n')), 'a card is its name and its count; the description and quick links are for wide screens');
   ok(await P.over() === 0, 'the home page does not scroll sideways');
@@ -186,7 +186,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the rest of the app is where it was
   await page.click('.vw[data-view="home"]'); await page.waitForSelector('[data-home]');
-  ok(await D.count('[data-home-lab="mon_co"]') === 1 && await D.count('[data-home-lab="mon_tptd"]') === 1, 'the home page points at the new pages');
+  ok(await page.evaluate(() => { window.__pft.setMode('labs'); const n = document.querySelectorAll('[data-lib-row="lab:mon_co"]').length; window.__pft.setMode('home'); return n; }) === 1 && await page.evaluate(() => { window.__pft.setMode('labs'); const n = document.querySelectorAll('[data-lib-row="lab:mon_tptd"]').length; window.__pft.setMode('home'); return n; }) === 1, 'the home page points at the new pages');
   await side(page, 'cc'); ok(/Output without a Swan/.test(await D.txt('[data-home-tile="monitor"]')), 'and so does the monitoring card on the critical care side');
   await D.go('mon_screen', '[data-monscreen]'); ok(await D.count('.ln-btn[data-topic="mon_screen"][aria-current]') === 1, 'the older scenario lab still opens');
   const keys = await page.evaluate(() => { try { return Object.keys(localStorage).sort().join(); } catch (e) { return 'x'; } });

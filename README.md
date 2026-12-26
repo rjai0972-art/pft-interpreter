@@ -1,8 +1,10 @@
 # PulmCrit Daddy: desktop app for Windows and Mac
 
-An approach to pulmonary and critical care medicine, in two sides, in its own window. **Pulmonary** runs from respiratory
-physiology through the PFT interpreter (ERS/ATS 2022, z-score / LLN, 6MWD trend, case bank), anatomy and CT, nodules, bronchoscopy
-and the pleura. **Critical care** runs airway, breathing, circulation, drugs, support, lines and procedures, numbers. It runs fully
+An approach to pulmonary and critical care medicine, in four parts, in its own window. Two are sides to read: **Pulmonary**
+(introduction, anatomy, physiology, then lung function, the nodule, bronchoscopy and the pleura) and **Critical care**
+(introduction, anatomy, physiology, then airway, breathing, circulation, drugs, ECMO, lines and procedures). Two are for
+doing: **Calculators** (fifty, to search, filter by purpose and star) and the **Lab** (cases and simulators in eleven domains,
+from the ventilator and the ECMO circuit to echo and the PFT interpreter). It runs fully
 offline and never contacts the internet. Your case bank stays on the computer it was saved on.
 
 Added by the desktop version: **File > Print** and **File > Save as PDF** print the report alone on white paper
@@ -83,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.32)
+## How the reading is built (version 8.33)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -876,3 +878,17 @@ and in view, the EBUS button lights; pressed, that node's picture comes up over 
 the card), and it goes down when the button is pressed again or the scope moves on. The button does not depend on the
 overlay, so with the overlay off it is the only sign that a node is there. Where the button lights has not been reviewed
 by a clinician.
+
+Version 8.33 makes the guide **four parts**. The home page is a welcome, a search box and four doors of equal weight: the
+pulmonary side, the critical care side, the calculators and the lab (and Rounds, where a copy carries it). Each side now
+opens with an *Introduction* (a new page), then *Anatomy* and *Physiology*, and only then its clinical chapters; critical
+care's anatomy is five existing pages drawn from four areas (the heart on echo, the conduction system, the leads, the right
+heart from inside, the vessels under the probe) and its physiology is the circulation as a circuit and heart-lung
+interaction. The **PFT interpreter** is one tile on the lung-function chapter, one row in the lab and one calculator; it is
+no longer a banner or a stop on the walk through the pulmonary side. The **Lab** is laid out by domain (ventilation, ECMO,
+heart-lung interaction, shock, infusions, monitoring, rhythm, echo, airway, gas exchange, the lung), with the pages that
+hold cases first and how many they hold: 148 cases in all. **Calculators** can be filtered by what a calculator is for
+(diagnose, rule out, prognosis and risk, formula, dose and settings) and starred; starred and recently used ones are listed
+first, on the device only. Where a copy carries Rounds, every chapter of a side, every page and every calculator shows
+**tags** to the Rounds topics on the same subject, and a tag opens Rounds at that topic. On a phone the tabs are Home, the
+four parts and Back.
