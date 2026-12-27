@@ -1,6 +1,7 @@
 /* v8.35: reading a lung function report. Text in (pasted, or the words a picture was read into), numbers out, ready for the form.
    Nothing here touches the network or the page. It keeps only what the form has a field for: the rows of the results table, and
-   age, sex, height, weight and haemoglobin. Names, record numbers and dates of birth are never looked for.
+   age, sex, height, weight and haemoglobin. Names and dates of birth are never looked for; a record number only by findMrn, which
+   runs when the reader scans one on purpose.
    Two checks decide which number in a row is which: the column headings where there are any, and arithmetic (a row's
    percent of predicted must equal its value over its predicted). A number that passes neither is marked for checking. */
 (function (root) {
@@ -161,7 +162,19 @@
     return rows.map(r => r.ws.sort((a, b) => a.x - b.x).map(w => w.t).join(' ')).join('\n');
   }
 
-  const api = { parse: parse, linesFromTsv: linesFromTsv, wordHeight: wordHeight, ROWS: ROWS, headRoles: headRoles, nums: nums, clean: clean };
+  /* Used only when the reader asks to scan a record number for a saved read (never by the report reader above): the numbers in
+     the text that are named as one (MRN, MR#, Med Rec, Patient ID), then any other run of 6 to 10 digits that is not part of a
+     date or a telephone number. Letters and dashes inside a named number are dropped. */
+  function findMrn(text) {
+    const t = String(text || '').replace(/[\u2212\u2013\u2014]/g, '-'), out = [], add = (m) => { m = m.replace(/[^0-9]/g, ''); if (m.length >= 5 && m.length <= 12 && out.indexOf(m) < 0) out.push(m); };
+    const named = /\b(?:MRN|MR\s?#|MR\s?No\.?|Med(?:ical)?\.?\s?Rec(?:ord)?\.?(?:\s?(?:No\.?|Number|#))?|Patient\s?ID|Pt\.?\s?ID|PID)(?![A-Za-z])\W{0,4}((?:\d[\d -]{3,13})?\d)/gi; let m;
+    while ((m = named.exec(t))) add(m[1]);
+    const plain = /(^|[^0-9\/.\-(])(\d{6,10})(?![0-9\/\-])/g;
+    while ((m = plain.exec(t))) { const before = t.slice(Math.max(0, m.index - 12), m.index + 1); if (!/(DOB|born|Birth|Phone|Tel|Fax|Acct|Account|SSN)\W{0,4}$/i.test(before)) add(m[2]); }
+    return out;
+  }
+
+  const api = { parse: parse, linesFromTsv: linesFromTsv, wordHeight: wordHeight, findMrn: findMrn, ROWS: ROWS, headRoles: headRoles, nums: nums, clean: clean };
   root.PFT_READ = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

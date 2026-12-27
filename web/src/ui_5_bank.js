@@ -73,19 +73,23 @@ function addCase(rec) {
   return bankPersist();
 }
 function bankSavePanel() {
-  const lab = h('input', { type: 'text', id: 'bank-label', maxlength: '60', placeholder: 'Optional, no names or record numbers (for example "ILD follow-up 3")', 'aria-label': 'Case label' });
+  const lab = h('input', { type: 'text', id: 'bank-label', maxlength: '60', placeholder: 'Optional, no names (for example "ILD follow-up 3")', 'aria-label': 'Case label' });
   const drop = h('input', { type: 'checkbox', id: 'bank-drop', checked: true });
+  const mrn = mrnSaveRow();
   const panel = h('div', { class: 'bank-save', id: 'bank-save', hidden: true }, [
     h('div', { class: 'fld wide' }, [h('label', { for: 'bank-label', text: 'Label' }), lab]),
+    mrn.el,
     h('div', { class: 'chkrow' }, [drop, h('label', { for: 'bank-drop', text: 'Leave out free-text fields (other indication, reason for stopping)' })]),
-    h('p', { class: 'fine', text: 'Stored in this browser only; nothing is sent anywhere. Do not type names, record numbers or birth dates. The study dates are kept because the trend needs them.' }),
+    h('p', { class: 'fine', text: 'Stored in this browser only; nothing is sent anywhere. Do not type names or birth dates, and put a record number only in the MRN box, where it is encrypted. The study dates are kept because the trend needs them.' }),
     h('div', { class: 'btns', style: 'display:flex;flex-wrap:wrap;gap:8px' }, [
-      h('button', { type: 'button', class: 'btn primary', id: 'bank-save-go', text: 'Save case', onclick: () => {
-        const ok = addCase(caseRecord(lab.value, drop.checked));
-        panel.hidden = true; lab.value = ''; sync();
+      h('button', { type: 'button', class: 'btn primary', id: 'bank-save-go', text: 'Save case', onclick: async () => {
+        const num = mrn.value(); if (num) await mrn.ready();   // the passcode is asked for in the panel when an MRN is given and the vault is shut
+        const rec = caseRecord(lab.value, drop.checked), ok = addCase(rec);
+        if (num) await mrnPut(rec.id, num);
+        panel.hidden = true; lab.value = ''; mrn.clear(); sync();
         toast(ok ? 'Saved to the case bank (' + plural(bankCount(), 'case') + ')' : 'Saved for this session only: browser storage is blocked here. Export the bank to keep it.');
       } }),
-      h('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: () => { panel.hidden = true; } })])
+      h('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: () => { panel.hidden = true; mrn.clear(); } })])
   ]);
   return panel;
 }
@@ -241,13 +245,14 @@ function stepBank() {
   function paintList() {
     listBox.textContent = '';
     const all = bankLoad();
-    const items = all.filter(c => bankFilter === 'all' || (bankFilter === 'todo' ? !(c.review && c.review.status) : (c.review && c.review.status === bankFilter)));
+    const items = all.filter(c => bankFilter === 'all' || (bankFilter === 'todo' ? !(c.review && c.review.status) : (c.review && c.review.status === bankFilter))).filter(mrnMatch);
     if (!all.length) { listBox.appendChild(h('p', { class: 'empty-note', text: 'No saved cases yet. Finish a case and choose “Save to case bank” under the report.' })); return; }
     if (!items.length) { listBox.appendChild(h('p', { class: 'empty-note', text: 'No cases match this filter.' })); return; }
     items.forEach(c => listBox.appendChild(bankCaseEl(c, refreshBank)));
   }
   paintList();
-  main.appendChild(h('div', { class: 'card' }, [h('div', { class: 'bar' }, [h('h2', { class: 'h2s', text: 'Saved cases' }), bar]), listBox]));
+  const mrnBar = mrnBankBar((listOnly) => { if (listOnly === true) paintList(); else refreshBank(); });
+  main.appendChild(h('div', { class: 'card' }, [h('div', { class: 'bar' }, [h('h2', { class: 'h2s', text: 'Saved cases' }), bar]), mrnBar, listBox]));
 
   // backup
   const imp = h('textarea', { class: 'case', id: 'bank-import', rows: '4', placeholder: 'Paste an exported bank (JSON) here to merge it into this browser', 'aria-label': 'Import bank JSON' });
@@ -268,7 +273,7 @@ function bankCaseEl(c, repaint) {
   let armed = false, armT = null;
   const del = h('button', { type: 'button', class: 'btn sm quiet', 'data-act': 'delete', text: 'Delete', onclick: () => {
     if (!armed) { armed = true; del.textContent = 'Click again to delete'; del.classList.add('danger'); clearTimeout(armT); armT = setTimeout(() => { armed = false; del.textContent = 'Delete'; del.classList.remove('danger'); }, 3500); return; }
-    const b = bankLoad(), i = b.indexOf(c); if (i >= 0) b.splice(i, 1); bankPersist(); toast('Case deleted'); render();
+    const b = bankLoad(), i = b.indexOf(c); if (i >= 0) b.splice(i, 1); bankPersist(); mrnDrop(c.id); toast('Case deleted'); render();
   } });
   const status = h('div', { class: 'rv-status', role: 'group', 'aria-label': 'Does the interpretation read the way you would?' }, [
     h('span', { class: 'fine', text: 'Does the interpretation read the way you would?' }),
@@ -281,7 +286,7 @@ function bankCaseEl(c, repaint) {
     h('div', { class: 'fld wide' }, [h('label', { for: 'rvn-' + c.id, text: 'What it should have said (optional)' }), h('textarea', { class: 'case', id: 'rvn-' + c.id, rows: '2', maxlength: '600', value: rv.note, placeholder: 'For example: this is mixed disease; the TLC should have been read as low.',
       onchange: (e) => { rv.note = e.target.value; bankPersist(); } })])]);
   return h('article', { class: 'bank-case', 'data-case': c.id }, [
-    h('div', { class: 'bc-top' }, [h('b', { text: c.label || 'Saved case' }), h('span', { class: 'fine', text: fmtDay((c.savedAt || '').slice(0, 10)) }), reviewChip(c)]),
+    h('div', { class: 'bc-top' }, [h('b', { text: c.label || 'Saved case' }), h('span', { class: 'fine', text: fmtDay((c.savedAt || '').slice(0, 10)) }), reviewChip(c), mrnCaseTag(c, repaint)]),
     h('div', { class: 'codes' }, (c.codes || []).map(codeChip)),
     c.summary ? h('p', { class: 'bc-sum', text: c.summary }) : null,
     h('div', { class: 'bc-acts' }, [h('button', { type: 'button', class: 'btn sm primary', 'data-act': 'open', text: 'Open', onclick: () => loadState(c.state, 'report', 'Opened a saved case') }), del]),

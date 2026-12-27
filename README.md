@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.38)
+## How the reading is built (version 8.39)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -933,3 +933,14 @@ Version 8.38 makes the PFT form smaller still. A date (the study's and a prior s
 prior study fit the card side by side; row names and choices that wrapped have short forms (Hb, KCO, Uncorrected,
 Hb-corrected and the like, through the additional studies too), with the full words kept for screen readers; and a
 section's "remove" is a cross.
+
+Version 8.39 lets a saved PFT read be filed under an **MRN**, typed or scanned with the camera. The owner chose to keep the
+numbers locked, so each MRN is encrypted in the browser under a passcode (AES-GCM; the key from PBKDF2-SHA-256, 310,000
+rounds, over the passcode and a random salt) in a store of its own. The passcode is never stored: the vault is opened once
+per visit, locks when the page closes, and a forgotten passcode cannot be recovered (Reset erases the MRNs and keeps the
+reads). The case bank's records, its JSON export, the review log and case codes never contain an MRN. On the bank page an
+unlocked vault shows each read's MRN and finds reads by typing or scanning one; a locked vault shows only that a read has
+one. A scan reads a picture of a wristband or label inside the page (the report reader's engine, plus the device's own
+barcode reader where it has one), offers the numbers it found, and keeps nothing else of the picture. Scanning needs the
+website; typing works wherever the browser offers its cryptography. This makes the saved reads patient-identifiable on
+that device: whether that is allowed is for the owner's institution to say.

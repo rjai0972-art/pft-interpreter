@@ -1189,3 +1189,8 @@ v8.38. `dateParse`, `dateBox(get, set, aria, natAttrs)` (a text box `[data-date-
 a calendar icon; tests fill the native one) for the study date and the prior dates. `PHONE_CH` (choices) and `PHONE_LAB` (row names) give
 `data-s`, drawn at 560px and under like the grades. There `--cw` is 44px, `table.ct` is tightened, `.tsec-x` shows a cross. `e2e37.js`.
 
+v8.39, an MRN for a saved read. `src/ui_5b_mrn.js` (new): the vault under `pft.mrn.v1` (`{ v, salt, iter, check, items: { caseId: { iv, ct } } }`),
+`mrnUnlock(pass)` (sets the passcode the first time), `mrnPut`, `mrnDrop`, `mrnLock`, `mrnReset`; `MRN.key` and `MRN.open` live in memory only.
+`mrnSaveRow()` in `bankSavePanel` (the save waits on `ready()` when an MRN is given and the vault is shut), `mrnBankBar`, `mrnCaseTag`,
+`mrnMatch` in `stepBank`/`bankCaseEl`; `mrnScan` (BarcodeDetector where present, then the OCR worker) with `PFT_READ.findMrn`. `e2e38.js`.
+

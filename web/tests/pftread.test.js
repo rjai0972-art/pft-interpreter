@@ -81,4 +81,9 @@ const tilt = ['5\t1\t1\t1\t1\t1\t40\t100\t80\t22\t95\tFEV1', '5\t1\t1\t1\t2\t1\t
 ok(R.linesFromTsv(tilt) === 'FEV1 2.31 3.10 75\nFVC 3.90 4.20 93' && R.wordHeight(tilt) === 20, 'a tilted page: the tilt is taken out, so a row name rejoins its numbers; the letter height is measured');
 const G = R.parse('Pred Actual\nFEV1 (L) 3.10 227\nFVC (L) 4.20 3.90');
 ok(get(G, 'spiro.fev1_abs') === '227' && sure(G, 'spiro.fev1_abs') === false && sure(G, 'spiro.fvc_abs') === true, 'a volume no lung holds (a lost decimal point) is marked to check even where the headings place it');
+// a record number, looked for only when the reader scans one on purpose
+ok(R.findMrn('DOE, JANE   DOB 03/14/1961\nMRN: 12345678   Acct 998877665\nPhone (503) 555-0100').join() === '12345678', 'findMrn: the number named MRN, not the account, the date of birth or the telephone');
+ok(R.findMrn('Med Rec # 0045-1122 3').join() === '004511223' && R.findMrn('Patient ID 7654321').join() === '7654321' && R.findMrn('MR# 55 66 77').join() === '556677', 'findMrn: other names for it, with spaces and dashes inside dropped');
+ok(R.findMrn('SAMPLE PERSON\n87654321\n03/14/1961').join() === '87654321' && R.findMrn('Seen 12/27/2026 at 10:15').length === 0 && R.findMrn('').length === 0, 'findMrn: with no name for it, a lone run of 6 to 10 digits; dates are not numbers');
+ok(R.findMrn('MRN 12345678\nMRN: 12345678\nCSN 2233445566').join() === '12345678,2233445566', 'findMrn: named first, each once, then other candidates for the reader to choose from');
 console.log('pftread ' + passes + ' passed, ' + fails + ' failed'); process.exit(fails ? 1 : 0);

@@ -4112,3 +4112,24 @@ a.door.part { text-decoration: none; color: inherit; }
 table.ct th.ct-grp.pri .db { margin-top: 2px; }
 table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 @media (max-width: 560px) { table.ct th.ct-grp.pri .db .db-t { width: 74px; padding: 1px 3px; font-size: 10.5px; } }
+
+/* ---------------------------------------------------------------- v8.39: an MRN for a saved read, locked under a passcode */
+.mrn-save { display: grid; gap: 4px; margin: 6px 0; }
+.mrn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.mrn-l { font-size: 12.5px; font-weight: 600; }
+.mrn-in { width: 132px; min-width: 0; padding: 4px 8px; font: 13px/1.3 var(--font-mono); letter-spacing: 0.04em; }
+.mrn-pass { width: 190px; min-width: 0; max-width: 100%; padding: 5px 9px; font: inherit; font-size: 13px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.mrn-pass:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 899px) { .work.has-pv .pv:has(#bank-save:not([hidden])) { max-height: 62vh; } }
+.mrn-box { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-2); }
+.mrn-box .fine { margin: 0; }
+.mrn-err { margin: 0; font-size: 12.5px; color: var(--c-sev, var(--accent)); }
+.mrn-scan { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.mrn-found { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.mrn-bar { display: grid; gap: 6px; padding: 8px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.mrn-bar > b { font-size: 13px; }
+.mrn-tag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; min-width: 0; }
+.mrn-tag.locked { color: var(--muted); }
+.mrn-v { font-family: var(--font-mono); letter-spacing: 0.04em; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 6px; }
+.mrn-edit, .mrn-reset { font-size: 12px; }
+@media print { .mrn-bar, .mrn-tag, .mrn-save { display: none !important; } }
