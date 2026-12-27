@@ -33,7 +33,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const side = async (sid) => { await page.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await page.waitForSelector('.side[data-side="' + sid + '"]'); await page.waitForTimeout(120); };
   await home();
   const rec = await boxes('[data-home-sides] > [data-door]');
-  ok(rec.length === 4 && rows(rec).length === 2 && even(rec, 1), 'the home page: four even doors, two to a row (v8.33)');
+  ok(rec.length === 5 && rows(rec).length === 3 && even(rec, 1), 'the home page: five even doors, two to a row (v8.36)');
   ok(await page.evaluate(() => document.documentElement.scrollHeight) < 2700, 'the home page, now four doors (v8.33), is under three screens (' + await page.evaluate(() => document.documentElement.scrollHeight) + ' px)');
   await side('cc');
   const tiles = await boxes('[data-home-grid] > [data-home-tile].learn');

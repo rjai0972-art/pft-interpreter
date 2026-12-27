@@ -25,7 +25,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const side = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
   const home = async (pg) => { await pg.evaluate(() => window.__pft.setMode('home')); await pg.waitForSelector('[data-home]'); };
   ok(/^PulmCrit Daddy$/.test(await D.txt('.home-word')) && /approach to pulmonary and critical care/.test(await D.txt('.home-tag')) && await D.count('#home-search') === 1 && await D.mode() === 'home', 'the home page opens on the wordmark, a line under it and the search field');
-  ok(await D.count('[data-home-sides] > [data-door]') === 4 && await D.count('[data-home-progress] [data-home-prog]') === 3 && await D.count('.home-h') === 1, 'four doors (v8.33), and the record as three chips under a small heading');
+  ok(await D.count('[data-home-sides] > [data-door]') === 5 && await D.count('[data-home-progress] [data-home-prog]') === 3 && await D.count('.home-h') === 1, 'five doors (v8.36), and the record as three chips under a small heading');
   await side(page, 'cc');
   ok(await page.$$eval('[data-home-grid] > [data-home-tile] .ht-n', a => a.filter(e => /^\d+ (topics?|pages?)$/.test(e.textContent)).length) === 15 && /^25 topics$/.test(await D.txt('[data-home-tile="monitor"] .ht-n')), 'on a side, each area and group says how much it holds; monitoring has 25 topics');
   const tints = await page.$$eval('[data-home-grid="circulation"] > [data-home-tile].learn', a => a.map(e => getComputedStyle(e).backgroundColor));

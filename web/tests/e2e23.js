@@ -38,7 +38,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
 
   // ================================================================ the same pages, words and figures as the full guide
   const F = await open(FULL), full = F.pg, FD = F.D;
-  ok(await FD.attr('html', 'data-edition') === null && await full.title() === 'PulmCrit Daddy' && (await full.$$eval('header.top .vw', a => a.map(b => b.getAttribute('data-view')).join())) === 'home,pulm,cc,calcs,labs,lib' && await FD.count('[data-home-sides] > [data-door]') === 4 && await full.evaluate(() => window.__pft.edition) === null, 'the full guide is untouched: no edition, its four doors (v8.33)');
+  ok(await FD.attr('html', 'data-edition') === null && await full.title() === 'PulmCrit Daddy' && (await full.$$eval('header.top .vw', a => a.map(b => b.getAttribute('data-view')).join())) === 'home,pulm,cc,calcs,labs,lib' && await FD.count('[data-home-sides] > [data-door]') === 5 && await full.evaluate(() => window.__pft.edition) === null, 'the full guide is untouched: no edition, its five doors (v8.36)');
   let same = 0, figs = 0; const diff = [];
   for (const id of IDS) { await D.go(id); await FD.go(id); const a = await D.body(), b = await FD.body();
     if (id === 'heartlung') { const num = (t) => t.replace(/[-−]?\d+(\.\d+)?/g, '#'); a.text = num(a.text); b.text = num(b.text); }   // its lab is breathing: the readouts move, the words do not
@@ -97,7 +97,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   // ================================================================ the other way in: the full page told which edition to be
   const Q = await open(FULL + '?edition=shared'), qp = Q.pg, QD = Q.D;
   ok(await QD.attr('html', 'data-edition') === 'shared' && await qp.title() === 'PulmCrit Daddy Shared' && await QD.count('[data-ed-grid] [data-home-tile]') === 3 && await QD.count('header.top .vw') === 4 && await qp.evaluate(() => (window.__pft.setMode('case'), !!document.querySelector('[data-home]'))), '?edition=shared on the full page gives the same edition');
-  const N = await open(FULL + '?edition=nothing'); ok(await N.D.attr('html', 'data-edition') === null && await N.D.count('[data-home-sides] > [data-door]') === 4, 'an edition that does not exist leaves the guide whole'); await N.ctx.close(); await Q.ctx.close();
+  const N = await open(FULL + '?edition=nothing'); ok(await N.D.attr('html', 'data-edition') === null && await N.D.count('[data-home-sides] > [data-door]') === 5, 'an edition that does not exist leaves the guide whole'); await N.ctx.close(); await Q.ctx.close();
   { const f = path.join(APP, 'shared', 'index.html'), html = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
     ok(html.length > 200 && html.length < 2000 && /location\.replace\('\.\.\/index\.html\?edition=shared' \+ location\.hash\)/.test(html) && /<title>PulmCrit Daddy Shared<\/title>/.test(html) && /noindex/.test(html), 'app/shared/index.html is a small page that sends the visitor to the full page as the shared edition');
     const R = await browser.newContext({ viewport: { width: 1280, height: 900 } }), rp = await R.newPage(); rp.on('pageerror', e => errs.push('redirect: ' + e.message)); await rp.goto('file://' + f); await rp.waitForSelector('[data-ed-home]', { timeout: 30000 });

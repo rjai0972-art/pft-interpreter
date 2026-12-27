@@ -26,7 +26,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
 
   /* ---------------------------------------------------------------- desktop: the library */
   const D = await open(U('PulmCritDaddy_standalone.html'), 1280, 900), page = D.pg;
-  ok(await D.count('[data-home-quick] [data-home-lib]') === 1 && await D.count('[data-home-recent]') === 0 && /every page of the guide in one list, by area/i.test(await D.txt('[data-home-lib]')), 'home: a Library row under the four doors (v8.33); no recent pages on a first visit');
+  ok(await D.count('[data-home-parts] [data-home-lib]') === 1 && await D.count('[data-home-recent]') === 0 && /every page of the guide in one list, by area/i.test(await D.txt('[data-door="lib"]')), 'home: the Library is a door after the four parts (v8.36); no recent pages on a first visit');
   await D.click('header.top .vw[data-view="lib"]');
   const cats = await page.evaluate(() => { const E = window.PFT_ECMO; return { ecmo: Object.keys(E.topics).length }; });
   ok(await D.mode() === 'lib' && await D.count('[data-lib]') === 1 && await D.attr('header.top .vw[aria-current="page"]', 'data-view') === 'lib' && /14 areas, \d+ pages/.test(await D.txt('.lib-top .home-tag')), 'the header’s Library opens it and is marked; it counts its areas and pages');
@@ -106,7 +106,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   ok(await D.count('[data-lib-sec="saved"] .lib-row') === 1 && await D.attr('[data-lib-saved-n]', 'data-lib-saved-n') === '1' && await D.count('[data-lib-row="saved:ecmo_circuit"]') === 1 && (await page.$$eval('[data-lib-sec="recent"] .lib-row', a => a.length)) >= 3, 'the library lists the saved page and the pages read last');
   await D.click('[data-lib-row="saved:ecmo_circuit"]'); ok(await D.topic() === 'ecmo_circuit' && await D.attr('.pg-tools [data-pg="save"]', 'aria-pressed') === 'true', 'a saved row opens its page, still marked');
   await D.set('home');
-  ok(await D.count('[data-home-recent] [data-home-recent-go]') >= 2 && /1 saved/.test(await D.txt('[data-home-lib]')) && await D.count('[data-home-rounds]') === 0, 'home: recently read pages as chips, and the number saved on the Library button');
+  ok(await D.count('[data-home-recent] [data-home-recent-go]') >= 2 && /pages you saved \(1\)/.test(await D.txt('[data-door="lib"] .door-lead')) && await D.count('[data-home-rounds]') === 0, 'home: recently read pages as chips, and the number saved on the Library door');
   await D.go('ecmo_circuit'); await D.click('.pg-tools [data-pg="save"]'); await D.set('lib');
   ok(/Nothing saved yet/.test(await D.txt('[data-lib-sec="saved"]')), 'saving again removes it');
 
@@ -119,7 +119,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await D.click('[data-look-theme="dark"]');
   ok(await D.attr('html', 'data-theme') === 'dark' && await rgb('.lib-top .home-hello') === 'rgb(141, 188, 230)' && await rgb('body', 'backgroundColor') === 'rgb(27, 34, 38)' && await D.attr('[data-look-theme][aria-checked="true"]', 'data-look-theme') === 'dark', 'dark, in the blue palette, is its own set of colours');
   await D.set('home');
-  ok(await rgb('.home-word i', 'backgroundColor') === 'rgb(255, 201, 57)' && await rgb('.home-continue', 'backgroundColor') === 'rgb(31, 106, 168)' && await rgb('.door.cc .ds-n', 'backgroundColor') === 'rgb(87, 177, 71)', 'home in blue: a yellow dot, a blue Continue, green numbers on the critical care door');
+  ok(await rgb('.home-word i', 'backgroundColor') === 'rgb(255, 201, 57)' && await rgb('.home-continue', 'backgroundColor') === 'rgb(31, 106, 168)', 'home in blue: a yellow dot, a blue Continue');
   await page.reload(); await page.waitForSelector('[data-home]');
   ok(await D.attr('html', 'data-palette') === 'blue' && await D.attr('html', 'data-theme') === 'dark', 'the colours and the theme are remembered on the device');
   await D.set('lib'); await D.click('[data-look-palette="orange"]'); await D.click('[data-look-theme="auto"]');

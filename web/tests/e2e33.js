@@ -43,17 +43,17 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0]; if (PAG
     /* ---------------------------------------------------------------- home: four doors */
     const A = await open('/plain.html', 1280, 900);
     ok(await A.all('header.top .vw', 'data-view') === 'home,pulm,cc,calcs,labs,lib' && /Lab$/.test(await A.text('header.top .vw[data-view="labs"]')), 'the header runs Home, Pulmonary, Critical care, Calculators, Lab, Library');
-    ok(await A.attr('[data-home-parts]', 'data-home-parts') === '4' && await A.all('[data-home-parts] > [data-door]', 'data-door') === 'pulm,cc,calcs,labs', 'four doors on the home page: the two sides, the calculators, the lab');
-    ok(await A.all('[data-door="pulm"] [data-door-step]', 'data-door-step') === 'intro,anatomy,physiology,function,nodule,bronchoscopy,pleura', 'the pulmonary side: introduction, anatomy, physiology, then lung function, the nodule, bronchoscopy, the pleura');
-    ok(await A.all('[data-door="cc"] [data-door-step]', 'data-door-step') === 'intro,anatomy,physiology,airway,breathing,circulation,drugs,support,access', 'the critical care side: introduction, anatomy, physiology, then airway to lines');
-    ok(await A.all('[data-door="cc"] [data-door-step] .ds-t') .then(t => t.indexOf('Introduction,Anatomy,Physiology') === 0), 'each side opens with Introduction, Anatomy, Physiology');
+    ok(await A.attr('[data-home-parts]', 'data-home-parts') === '4' && await A.all('[data-home-parts] > [data-door]', 'data-door') === 'pulm,cc,calcs,labs,lib', 'the home page: the four parts and the library, each a door');
+    ok(await A.attr('[data-door="pulm"] [data-door-inside]', 'data-door-inside') === '7' && /Inside: Introduction, Anatomy, Physiology, /.test(await A.text('[data-door="pulm"] .door-lead')), 'the pulmonary door names its seven chapters, opening with introduction, anatomy and physiology');
+    ok(await A.attr('[data-door="cc"] [data-door-inside]', 'data-door-inside') === '9' && /Inside: Introduction, Anatomy, Physiology, /.test(await A.text('[data-door="cc"] .door-lead')), 'the critical care door names its nine');
+    ok(await A.all('[data-door-go]', 'data-door-go') === 'pulm,cc,calcs,labs,lib' && await A.pg.$$eval('[data-door-step], [data-part-chips], [data-door-link]', a => a.length) === 0, 'each door is a heading, a paragraph and one button (the reader’s own redesign, v8.36)');
     const homeText = await A.text('[data-home]');
     ok(!/function lab|Case bank: |Straight to a lab/.test(homeText) && /PFT case bank/.test(homeText) && (homeText.match(/PFT/g) || []).length <= 3 && /four parts/.test(homeText), 'the home page no longer leads with the function lab: PFT is named for its tile and its case bank only');
     ok(await A.all('[data-home-way]', 'data-home-way') === 'calcs,labs,lib' && await A.over() <= 0, 'the calculators, the lab and the library are each one tap from home');
-    ok(await A.all('[data-door="cc"] [data-door-step="circulation"] [data-door-link]', 'data-door-link') === 'hemo,monitor,echo,ecg' && await A.text('[data-door="cc"] [data-door-link="ecmo"] .dl-n') === '15' && await A.all('[data-door="pulm"] [data-door-step="function"] [data-door-link]', 'data-door-link') === 'pft,interpret', 'under each chapter, what it holds: each a way straight in, with how much is in it');
+    ok(/ in 11 domains\..* Domains: \S/.test(await A.text('[data-door="labs"] .door-lead')), 'the lab’s door counts its cases and names its domains');
     const labCount = await A.attr('[data-home-lab-count]', 'data-home-lab-count');
-    await A.click('[data-door="pulm"] [data-door-step-go="physiology"]');
-    ok(await A.mode() === 'side' && await A.pg.evaluate(() => { const r = document.getElementById('side-step-physiology').getBoundingClientRect(); return r.top > -5 && r.top < 200; }), 'a chapter on a door opens its side at that chapter');
+    await A.click('[data-door-go="pulm"]');
+    ok(await A.mode() === 'side' && await A.pg.$$eval('[data-side="pulm"] [data-side-step]', a => a.length) === 7, 'a door’s button opens its side, with its seven chapters');
 
     /* ---------------------------------------------------------------- the pulmonary side */
     ok(await A.all('[data-side="pulm"] [data-side-step]', 'data-side-step') === 'intro,anatomy,physiology,function,nodule,bronchoscopy,pleura' && await A.cur() === 'pulm', 'the side page has the same seven chapters, and the header marks the side');
@@ -103,7 +103,7 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0]; if (PAG
     await A.view('calcs');
     ok(await A.count('[data-calc-mine="recent"] [data-calc-item="calc_curb"]') === 1, 'and it is then listed under Recently used');
     await A.view('home');
-    ok(await A.all('[data-part-chips="calcs"] [data-home-calc]', 'data-home-calc') === 'calc_perc' && /Starred/.test(await A.text('[data-part-chips="calcs"]')), 'the home page’s calculators door shows the starred ones');
+    ok(await A.pg.$$eval('[data-home-calc], [data-part-chips]', a => a.length) === 0 && await A.pg.$$eval('[data-door-go="calcs"]', a => a.length) === 1, 'the home page’s calculators door is a count and a button; the starred ones are on the calculators page');
     await A.click('[data-home-way="lib"]');
     ok(/14 areas, 223 pages/.test(await A.text('[data-lib]')) && await A.count('[data-lib-row="area:intro"]') === 1, 'the library counts the two introductions: 14 areas, 223 pages');
     await A.ctx.close();
@@ -124,7 +124,7 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0]; if (PAG
     /* ---------------------------------------------------------------- with Rounds: tags */
     const R = await open('/', 1280, 900);
     await R.pg.waitForSelector('[data-home-way="rounds"]');
-    ok(await R.attr('[data-home-parts]', 'data-home-parts') === '5' && await R.all('[data-home-parts] > [data-door]', 'data-door') === 'pulm,cc,calcs,labs,rounds', 'where a copy carries Rounds it is the fifth door');
+    ok(await R.attr('[data-home-parts]', 'data-home-parts') === '5' && await R.all('[data-home-parts] > [data-door]', 'data-door') === 'pulm,cc,calcs,labs,rounds,lib', 'where a copy carries Rounds it is a door of its own, before the library');
     await R.view('cc');
     const rows = await R.pg.$$eval('[data-side] .rtags', a => a.map(e => e.closest('[data-side-step]').getAttribute('data-side-step') + ':' + e.getAttribute('data-rtags')));
     ok(rows.length === 8 && rows.some(x => x === 'breathing:vent niv ards hypox') && rows.every(x => x.split(':')[1].split(' ').length <= 6) && !rows.some(x => /^intro:/.test(x)), 'eight of the nine chapters carry tags to Rounds (the ventilator: Mechanical Ventilation, NIV, ARDS, Hypoxemia)');

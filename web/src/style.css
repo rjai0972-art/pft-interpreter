@@ -3905,7 +3905,9 @@ a.hq-way { text-decoration: none; }
    domain, and the calculators with their purpose filter and stars. */
 .home-parts .door.calcs, .home-parts .door.labs { border-top-color: var(--line-strong); }
 .home-parts .door.rounds { border-top-color: var(--muted); }
-@media (min-width: 940px) { .home-parts .door.rounds { grid-column: 1 / -1; } }
+.home-parts { grid-auto-rows: 1fr; }
+.home-parts .door.part .door-go { margin-top: auto; }
+.home-parts .door.lib { border-top-color: var(--muted); }
 a.door.part { text-decoration: none; color: inherit; }
 .door.part .door-steps { margin-top: 2px; }
 .door.part .door-step:last-child { border-bottom: 0; }

@@ -205,32 +205,23 @@ function partHead(icon, kicker, title, open, attrs) {
 function goSideStep(sid, key) { return () => { setMode('side', { side: sid }); const el = document.getElementById('side-step-' + key); if (el) { el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); } }; }
 function homeDoor(sid) {
   const sd = SIDES[sid], open = () => setMode('side', { side: sid });
-  /* what a chapter holds, each a way straight in: an area, a part of one, a group of procedures, a page or a tool, with how much is in it */
-  const what = (st) => st.tiles.map(t => { const x = stopInfo(t); if (!x) return null; const hb = t.indexOf('g:') === 0 ? procHub(t.slice(2)) : null;
-    return h('button', { type: 'button', class: 'lnk ds-i', 'data-door-link': hb ? hb.id : t, onclick: x.go }, [x.title, x.n != null ? h('span', { class: 'lr-n' }, ['(', h('span', { class: 'dl-n', text: String(x.n) }), ')']) : null]); }).filter(Boolean);
   return h('article', { class: 'door part ' + sid, 'data-door': sid }, [
     partHead(sd.icon, sd.kicker, sd.title, open, { 'data-door-open': sid, 'aria-label': 'Open ' + sd.word }),
-    h('p', { class: 'door-lead', text: sd.lead }),
-    h('ol', { class: 'door-steps', 'data-door-rows': String(sd.steps.length) }, sd.steps.map((st, i) => h('li', { class: 'door-step', 'data-door-step': st.key }, [h('span', { class: 'ds-n', 'aria-hidden': 'true', text: String(i + 1) }),
-      h('button', { type: 'button', class: 'lnk ds-t', 'data-door-step-go': st.key, text: st.title, onclick: goSideStep(sid, st.key) }), h('span', { class: 'ds-w' }, what(st))]))),
+    h('p', { class: 'door-lead', 'data-door-inside': String(sd.steps.length), text: sd.lead + ' Inside: ' + sd.steps.map(st => st.title).join(', ') + '.' }),
     h('button', { type: 'button', class: 'btn door-go', 'data-door-go': sid, text: 'Open ' + sd.word + ' →', onclick: open })]);
 }
-const HOME_CALCS = ['calc_acid', 'calc_sofa', 'calc_wellspe', 'calc_aagrad', 'calc_meld', 'drips_calc'];
 function homeCalcDoor() {
-  const items = calcItems(), star = calcStars().filter(id => items.some(x => x.id === id)).slice(0, 6), open = () => setMode('calcs');
-  const pick = (star.length ? star : HOME_CALCS).map(id => items.filter(x => x.id === id)[0]).filter(Boolean);
+  const items = calcItems(), open = () => setMode('calcs');
   return h('article', { class: 'door part calcs', 'data-door': 'calcs' }, [
     partHead('calc', 'Scores, formulas and the unit’s sums', 'Calculators', open, { 'data-home-way': 'calcs', 'aria-label': 'Open the calculators' }),
     h('p', { class: 'door-lead', text: items.length + ' calculators. Search by name, filter by what a calculator is for, and star the ones you use. Each shows its working, its pitfalls and its sources.' }),
-    h('div', { class: 'part-chips', 'data-part-chips': 'calcs' }, [h('span', { class: 'rs-lab', text: star.length ? 'Starred' : 'Often used' })].concat(pick.map(x => h('button', { type: 'button', class: 'ch home-chip', 'data-home-calc': x.id, text: x.short || x.title, onclick: x.go })))),
     h('button', { type: 'button', class: 'btn door-go', 'data-door-go': 'calcs', text: 'All calculators →', onclick: open })]);
 }
 function homeLabDoor() {
   const D = labDomains(), cases = D.reduce((a, d) => a + d.cases, 0), n = D.reduce((a, d) => a + d.rows.length, 0), open = () => setMode('labs');
   return h('article', { class: 'door part labs', 'data-door': 'labs' }, [
     partHead('tool', 'Cases and simulators, by domain', 'Lab', open, { 'data-home-way': 'labs', 'aria-label': 'Open the lab' }),
-    h('p', { class: 'door-lead', 'data-home-lab-count': cases + ':' + n, text: cases + ' cases and ' + n + ' simulators and tools in ' + D.length + ' domains. Pick a domain, work its cases, then take the model apart.' }),
-    h('div', { class: 'part-chips', 'data-part-chips': 'labs' }, D.map(d => h('button', { type: 'button', class: 'ch home-chip', 'data-home-domain': d.id, onclick: goLabDomain(d.id) }, [d.title, d.cases ? h('span', { class: 'chip-n', text: String(d.cases) }) : null]))),
+    h('p', { class: 'door-lead', 'data-home-lab-count': cases + ':' + n, text: cases + ' cases and ' + n + ' simulators and tools in ' + D.length + ' domains. Pick a domain, work its cases, then take the model apart. Domains: ' + D.map(d => d.title).join(', ') + '.' }),
     h('button', { type: 'button', class: 'btn door-go', 'data-door-go': 'labs', text: 'Open the lab →', onclick: open })]);
 }
 /* Rounds is the fifth door where there is one: inside the guide when its page is among this page's files, else a link */
@@ -238,10 +229,16 @@ function homeRoundsDoor() {
   const rl = roundsLink(), lead = 'What to do, with the doses and the sources: the specialties of the wards, a page to a topic.';
   if (roundsOn()) { const open = () => setMode('rounds');
     return h('article', { class: 'door part rounds', 'data-door': 'rounds' }, [partHead('bank', 'The reference, by specialty', 'Rounds', open, { 'data-home-way': 'rounds', 'data-home-rounds': 'in', 'aria-label': 'Open Rounds' }),
-      h('p', { class: 'door-lead', text: lead + ' The chapters and pages of this guide carry tags to the Rounds topics on the same subject.' })]); }
+      h('p', { class: 'door-lead', text: lead + ' The chapters and pages of this guide carry tags to the Rounds topics on the same subject.' }),
+      h('button', { type: 'button', class: 'btn door-go', 'data-door-go': 'rounds', text: 'Open Rounds →', onclick: open })]); }
   if (!rl) return null;
   return h('a', { class: 'door part rounds hq-ext', 'data-door': 'rounds', 'data-home-way': 'rounds', 'data-home-rounds': '1', href: rl, target: '_blank', rel: 'noopener noreferrer' }, [
     h('div', { class: 'door-head' }, [homeIcon('bank'), h('div', { class: 'door-name' }, [h('p', { class: 'door-k', text: 'The reference, on its own page' }), h('h3', { text: 'Rounds ↗' })])]), h('p', { class: 'door-lead', text: lead })]);
+}
+function homeLibDoor(nSaved) { const open = () => setMode('lib');
+  return h('article', { class: 'door part lib', 'data-door': 'lib' }, [partHead('bank', 'Everything in one list', 'Library', open, { 'data-home-way': 'lib', 'data-home-lib': '1', 'aria-label': 'Open the library' }),
+    h('p', { class: 'door-lead', text: 'Every page of the guide in one list, by area, with a search box, the pages you saved' + (nSaved ? ' (' + nSaved + ')' : '') + ', the pages you read last, and the colour and theme settings.' }),
+    h('button', { type: 'button', class: 'btn door-go', 'data-door-go': 'lib', text: 'Open the library →', onclick: open })]);
 }
 function stepHome() {
   if (ED) { stepHomeEdition(); return; }
@@ -260,15 +257,14 @@ function stepHome() {
     lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null,
     rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]));
   const rounds = homeRoundsDoor();
-  const parts = h('section', { class: 'home-sides home-parts', 'data-home-sides': '1', 'data-home-parts': rounds ? '5' : '4', 'aria-label': 'The parts of the guide' }, [homeDoor('pulm'), homeDoor('cc'), homeCalcDoor(), homeLabDoor(), rounds]);
-  const lib = h('button', { type: 'button', class: 'lib-row home-lib', 'data-home-way': 'lib', 'data-home-lib': '1', onclick: () => setMode('lib') }, [homeIcon('bank'),
-    h('span', { class: 'lr-tx' }, [h('b', { text: 'Library' }), h('span', { text: 'Every page of the guide in one list, by area' + (nSaved ? ' · ' + nSaved + ' saved' : '') })]), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]);
+  const parts = h('section', { class: 'home-sides home-parts', 'data-home-sides': '1', 'data-home-parts': rounds ? '5' : '4', 'aria-label': 'The parts of the guide' }, [homeDoor('pulm'), homeDoor('cc'), homeCalcDoor(), homeLabDoor(), rounds, homeLibDoor(nSaved)]);
+  const askRow = homeAskRow();
   const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
     h('li', {}, [h('b', { text: 'Two sides to read.' }), ' Pulmonary and critical care: an introduction, the anatomy, the physiology, then the clinical chapters.']),
     h('li', {}, [h('b', { text: 'Two parts for doing.' }), ' Calculators to search, filter and star; a lab of cases and simulators, by domain.']),
     h('li', {}, [h('b', { text: 'On a page.' }), ' Headings fold. Contents lists the page and its neighbours; Find searches it.']),
     h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
-  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, parts, h('div', { class: 'lib-rows home-also', 'data-home-quick': '1' }, [lib, homeAskRow()]), how,
+  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, parts, askRow ? h('div', { class: 'lib-rows home-also', 'data-home-quick': '1' }, [askRow]) : null, how,
     h('h3', { class: 'home-h', text: 'Your records' }), homeProgress(goLearn),
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere' + (askAvail() ? ', except a question you choose to send from Ask' : '') + '. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
 }

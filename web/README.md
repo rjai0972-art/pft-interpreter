@@ -1174,3 +1174,9 @@ each field `{ key: 'spiro.fev1_abs', kind: 'num'|'z'|'sel', value, label, ok, sr
 and excluded from the desktop package. `pftread.test.js` and `e2e35.js` (which draws a made-up report as a picture and reads it with the
 real engine).
 
+v8.36, the home page as cards. `homeDoor`, `homeCalcDoor`, `homeLabDoor` and `homeRoundsDoor` each give `partHead`, a `.door-lead` and one
+`.door-go` button (`[data-door-go]`); `homeLibDoor(nSaved)` is new (`[data-door="lib"]`, still carrying `[data-home-way="lib"][data-home-lib]`);
+a side's lead carries `[data-door-inside]` = its number of chapters. `[data-door-step]`, `[data-door-link]`, `[data-part-chips]`,
+`[data-home-calc]` and `[data-home-domain]` no longer exist; tests that used a door's links now use the side page's tiles
+(`[data-side-step] [data-home-tile]`). `[data-home-quick]` holds the Ask row alone. `.home-parts { grid-auto-rows: 1fr }`.
+

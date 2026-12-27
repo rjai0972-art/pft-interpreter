@@ -24,7 +24,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the last step of each side: Numbers
   const side = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
-  ok(await D.count('[data-door="calcs"]') === 1 && /^50 calculators/.test(await D.txt('[data-door="calcs"] .door-lead')) && (await page.$$eval('[data-door="calcs"] [data-home-calc]', x => x.map(e => e.getAttribute('data-home-calc')).join())).indexOf('calc_acid') === 0, 'home: the calculators have a door of their own (v8.33), which counts them and leads with the analyser');
+  ok(await D.count('[data-door="calcs"]') === 1 && /^50 calculators/.test(await D.txt('[data-door="calcs"] .door-lead')) && await D.count('[data-door-go="calcs"]') === 1, 'home: the calculators have a door of their own (v8.33), which counts them and has one button');
   await side(page, 'pulm');
   const geo = await page.evaluate(() => ({ last: [...document.querySelectorAll('[data-side-step]')].pop().getAttribute('data-side-step'), chips: [...document.querySelectorAll('[data-side-calcs] [data-side-calc]')].map(e => e.getAttribute('data-side-calc')) }));
   ok(geo.last === 'pleura' && await D.count('[data-home-tile="calc"]') === 0 && geo.chips.length === 12 && geo.chips[0] === 'calc_acid' && geo.chips.indexOf('calc_lights') > 0, 'on a side page they are no longer a step: the side ends with a row of its own calculators');

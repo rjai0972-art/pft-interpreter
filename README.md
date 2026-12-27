@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.35)
+## How the reading is built (version 8.36)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -913,3 +913,9 @@ decided by the column headings and by arithmetic (value divided by predicted mus
 number is shown for checking first, can be corrected or left out, and is marked "check" when neither test confirms it.
 The picture reader works on the website. The desktop app has the pasted-text reader only: its security policy allows
 neither a worker nor WebAssembly, and the engine is left out of its package.
+
+Version 8.36 brings the owner's own redesign of the home page, made inside the Claude page, into the source so that every
+copy carries it. Each part of the guide is now one card of the same size: a heading, a paragraph and one button. A side's
+card names its chapters in a sentence; the lab's card names its domains; the library is a card of its own. The numbered
+chapter lists and the rows of chips are gone from the home page: each side's own page still lists its chapters and what
+each holds, and starred calculators are on the calculators page.

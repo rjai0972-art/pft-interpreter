@@ -152,7 +152,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ---- the index, the home and the old lab
   await page.goto(FILE); await page.waitForSelector('[data-home]');
-  ok(await page.$$eval('[data-door="cc"] [data-door-step="physiology"] [data-door-link="hl"]', s => s.length) === 1, 'home: the area is on the Physiology chapter of the critical care side (v8.33)');
+  ok(await page.evaluate(() => { window.__pft.setMode('side', { side: 'cc' }); const e = document.querySelectorAll('[data-side-step="physiology"] [data-home-tile="hl"]'); const r = e.length; window.__pft.setMode('home'); return r; }) === 1, 'home: the area is on the Physiology chapter of the critical care side (v8.33)');
   await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]');
   ok(await page.$$eval('[data-home-tile="hl"]', s => s.length) === 1, 'the tile on the side’s page');
   ok(await page.$$eval('[data-home-tile="hl"] button', els => els.some(e => /Campbell/.test(e.textContent))), 'which links to the Campbell diagram');
