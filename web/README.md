@@ -1165,3 +1165,12 @@ is drawn by `render`; `#ask` in the header opens it. `askAvail()` is false in an
 `e2e34.js` runs a stub service on a second port and checks headers, addresses, storage, the patient-identifier hold and that markup in an
 answer never runs.
 
+v8.35, the report reader. `src/pftread.js` (new; pure, bundled after `parts.js`): `PFT_READ.parse(text)` gives `{ fields, rows, units, tests }`,
+each field `{ key: 'spiro.fev1_abs', kind: 'num'|'z'|'sel', value, label, ok, src }`; `headRoles` reads a heading line into column roles;
+`triple` finds value, predicted and percent that agree; `linesFromTsv` turns the engine's words and boxes back into lines.
+`src/ui_1b_read.js` (new): `readStrip()` at the top of `topCard()`, state `RD`, `rdImageBytes` (grey, stretched, inverted when dark, scaled),
+`rdOcr` (a worker from `ocr/worker.js`, beside the page), `rdReview`, `rdApply` (z-scores graded with `P.res`, units set, tests turned on).
+`app/ocr/` holds the engine (Tesseract.js core 7.0.0, SIMD and plain builds), the English data and `worker.js`; it is committed, not built,
+and excluded from the desktop package. `pftread.test.js` and `e2e35.js` (which draws a made-up report as a picture and reads it with the
+real engine).
+

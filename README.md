@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.34)
+## How the reading is built (version 8.35)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -902,3 +902,14 @@ question that looks as if it identifies a patient (a long number, a date, "MRN",
 edits it or says it identifies no one. Answers are drawn as plain text, marked as unchecked, and followed by the pages of
 the guide on the same words. The desktop app, which never contacts the internet, has no Ask; nor has the shared edition.
 Ask has been tested against local stand-ins for the three request forms, not against the real services.
+
+Version 8.35 fills the PFT form **from a report**. At the top of the form, "Fill from a report" takes either the report's
+pasted text or a picture of it (a photo or a screenshot). A picture is read into text inside the page by the open-source
+Tesseract engine, kept in `app/ocr/` (see the note there for where each file came from); the picture and the text are
+never sent anywhere, and are dropped once the form is filled. The reader keeps only what the form has a field for: the rows
+of the results table (value, percent of predicted, z-score, and the values after a bronchodilator), and age, sex, height,
+weight and haemoglobin. It does not look for names, record numbers or dates of birth. Which number in a row is which is
+decided by the column headings and by arithmetic (value divided by predicted must equal the percent of predicted); every
+number is shown for checking first, can be corrected or left out, and is marked "check" when neither test confirms it.
+The picture reader works on the website. The desktop app has the pasted-text reader only: its security policy allows
+neither a worker nor WebAssembly, and the engine is left out of its package.

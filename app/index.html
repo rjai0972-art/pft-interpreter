@@ -4003,6 +4003,35 @@ a.door.part { text-decoration: none; color: inherit; }
 .ask-ex .home-chip { text-align: left; white-space: normal; height: auto; line-height: 1.3; padding-top: 6px; padding-bottom: 6px; }
 @media print { .ask-form, .ask-set, .ask-engine { display: none; } }
 
+/* ---------------------------------------------------------------- v8.35: fill the PFT form from a report */
+.rd { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 8px; }
+.rd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rd-t { font-weight: 650; font-size: 13px; }
+.rd-head .btn.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.rd-body { margin-top: 8px; }
+.rd-text { width: 100%; box-sizing: border-box; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); resize: vertical; white-space: pre; overflow: auto; }
+.rd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rd-drop { border: 1px dashed var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 8px; justify-items: start; }
+.rd-drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rd-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.rd-file:focus-visible + p { text-decoration: underline; }
+.rd-prog { width: min(320px, 100%); height: 8px; accent-color: var(--accent); }
+.rd-state { margin: 0; font-size: 13px; }
+.rd-sum { margin: 0 0 8px; font-size: 13px; max-width: 78ch; }
+.rd-cols { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.rd-list { flex: 1 1 320px; min-width: 0; max-width: 560px; }
+.rd-img { flex: 1 1 260px; min-width: 0; max-width: min(100%, 520px); max-height: 460px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.rd-g { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 9px 0 3px; }
+.rd-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 84px 56px; gap: 8px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.rd-row label { min-width: 0; overflow-wrap: anywhere; }
+.rd-row input.rd-in { width: 100%; min-width: 0; box-sizing: border-box; padding: 4px 6px; font-size: 13px; }
+.rd-v { font-size: 13px; }
+.rd-ok { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.rd-ok.n { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+.rd-ok.y { color: var(--muted); }
+.rd-err { margin: 8px 0 0; font-size: 13px; color: var(--accent); }
+@media (max-width: 560px) { .rd-row { grid-template-columns: 18px minmax(0, 1fr) 70px 52px; gap: 6px; } }
+
 </style>
 </head>
 <body>
@@ -8438,7 +8467,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.34.0',
+  version: '8.35.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -23640,6 +23669,171 @@ root.PFT_EXAMPLES = API;
   root.PFT_PARTS = { topics: T, groups: GROUPS, ROUNDS_TOPICS: ROUNDS_TOPICS, ROUNDS_TAGS: ROUNDS_TAGS, LAB_DOMAINS: LAB_DOMAINS, PURPOSES: PURPOSES, CALC_PURPOSE: CALC_PURPOSE, SIDE_CALCS: SIDE_CALCS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* v8.35: reading a lung function report. Text in (pasted, or the words a picture was read into), numbers out, ready for the form.
+   Nothing here touches the network or the page. It keeps only what the form has a field for: the rows of the results table, and
+   age, sex, height, weight and haemoglobin. Names, record numbers and dates of birth are never looked for.
+   Two checks decide which number in a row is which: the column headings where there are any, and arithmetic (a row's
+   percent of predicted must equal its value over its predicted). A number that passes neither is marked for checking. */
+(function (root) {
+  'use strict';
+  const clean = (s) => String(s || '').replace(/[\u2212\u2013\u2014\u2012]/g, '-').replace(/[\u00a0\t]/g, ' ').replace(/(\d),(\d)/g, '$1.$2').replace(/\b[Oo]\.(\d)/g, '0.$1').replace(/(^|[\s(])[lI|]\.(\d)/g, '$11.$2').replace(/(\d)\s*%/g, '$1 %');
+  const nums = (s) => { const out = []; const re = /(^|[^A-Za-z0-9.])([-+]?\d+(?:\.\d+)?)(?![0-9]|\.\d)/g; let m; while ((m = re.exec(s))) out.push(parseFloat(m[2])); return out; };
+
+  /* the rows the form has fields for; the first rule that starts earliest in a line names the line */
+  const ROWS = [
+    { id: 'ratio', label: 'FEV1/FVC', re: /\bFEV\s?[1Il|]\s*(?:\/|%|\s|[Il|])\s*(?:F\s?VC|VC\s?max|S?VC)\b|\bFEV[1Il|]\s*%\s*F?VC|\bFEV[\w\/%|]{1,3}FVC\b/i },
+    { id: 'rvtlc', label: 'RV/TLC', re: /\bRV\s*[\/%Il|]\s*TLC\b/i },
+    { id: 'frctlc', label: 'FRC/TLC', re: /\bFRC\s*[\/%Il|]\s*TLC\b/i, skip: true },
+    { id: 'kco', label: 'DLCO/VA (KCO)', re: /\b(?:DLCO|TLCO|DL)\s*[\/Il|]\s*VA\b|\bKCO\b/i },
+    { id: 'dlco_adj', label: 'DLCO adjusted for haemoglobin', re: /\b(?:DLCO|TLCO)\s*[-_ ]?\s*[\[(]?\s*(?:adj|corr?|Hb)|\bDLCO\s?c\b|\bDLadj\b/i },
+    { id: 'dlco', label: 'DLCO', re: /\b(?:DLCO|TLCO|DsbHb|DLco)(?:\s*[-_ ]?(?:SB|unc|sb))?\b/i },
+    { id: 'va', label: 'VA', re: /\bVA\b|\bAlveolar volume\b/i },
+    { id: 'fev1', label: 'FEV1', re: /\bFEV\s?[1Il|](?:\.0)?(?![\w.])(?!\s*[\/%]\s*[FVS])/i },
+    { id: 'fef', label: 'FEF25-75%', re: /\bFEF\s?25\s*[-_ ]?\s*75\s*%?|\bMMEF\b|\bMEF\s?25\s*[-_ ]?\s*75/i },
+    { id: 'fvc', label: 'FVC', re: /\bFVC\b/i },
+    { id: 'tlc', label: 'TLC', re: /\bTLC\b/i },
+    { id: 'rv', label: 'RV', re: /\bRV\b/i },
+    { id: 'frc', label: 'FRC', re: /\bFRC(?:\s?(?:pleth|N2|He|pl))?\b|\bI?TGV\b|\bVTG\b/i },
+    { id: 'erv', label: 'ERV', re: /\bERV\b/i },
+    { id: 'ic', label: 'IC', re: /\bIC\b/ },
+    { id: 'svc', label: 'Slow VC', re: /\bSVC\b|\bVC\s?max\b|\bVC\s?IN\b|\bVC\b/i }
+  ];
+  /* where each row's numbers go in the form: [module, field, what] */
+  const TO = {
+    fev1: { val: ['spiro', 'fev1_abs'], pct: ['spiro', 'fev1_pct'], z: ['spiro', 'fev1'], post: ['bd', 'fev1_post'], pred: ['bd', 'fev1_pred'] },
+    fvc: { val: ['spiro', 'fvc_abs'], pct: ['spiro', 'fvc_pct'], z: ['spiro', 'fvc'], post: ['bd', 'fvc_post'], pred: ['bd', 'fvc_pred'] },
+    ratio: { val: ['spiro', 'ratio_abs'], z: ['spiro', 'ratio'], post: ['bd', 'post_ratio_abs'] },
+    fef: { z: ['spiro', 'fef'] },
+    tlc: { val: ['vol', 'tlc_abs'], pct: ['vol', 'tlc_pct'], z: ['vol', 'tlc'] },
+    rv: { val: ['vol', 'rv_abs'], pct: ['vol', 'rv_pct'], z: ['vol', 'rv'] },
+    rvtlc: { val: ['vol', 'rvtlc_pct'], z: ['vol', 'rvtlc'] },
+    frc: { val: ['vol', 'frc_abs'], z: ['vol', 'frc'] },
+    svc: { val: ['vol', 'svc_abs'], z: ['vol', 'svc'] },
+    erv: { z: ['vol', 'erv'] }, ic: { z: ['vol', 'ic'] },
+    dlco: { val: ['dlco', 'dlco_abs'], pct: ['dlco', 'dlco_pct'], z: ['dlco', 'dlco'] },
+    dlco_adj: { z: ['dlco', 'dlco_adj'] },
+    va: { val: ['dlco', 'va_abs'], z: ['dlco', 'va'] },
+    kco: { z: ['dlco', 'kco'] }
+  };
+  const WHAT = { val: 'value', pct: '% predicted', z: 'z-score', post: 'after bronchodilator', pred: 'predicted' };
+
+  /* the column headings, left to right */
+  const HEAD = /(post\s*-?\s*%\s*(?:pred|ref|prd))|(pre\s*-?\s*%\s*(?:pred|ref|prd))|(%\s*ch\w*|\bchange\b)|(%\s*(?:of\s*)?(?:pred\w*|ref\w*|prd|norm\w*))|(z\s*-?\s*score|\bSR\b|\bz\b)|(\bLLN\b|lower\s+limit)|(\bULN\b|upper\s+limit)|(\bpred\w*|\bref\b|\breference\b)|(\bpost\b)|(\bpre\b|\bactual\b|\bmeas\w*|\bbest\b|\bresult\b|\bobserved\b)/ig;
+  const HROLE = ['postpct', 'pct', 'chg', 'pct', 'z', 'lln', 'uln', 'pred', 'post', 'pre'];
+  function headRoles(line) {
+    const out = []; let m; HEAD.lastIndex = 0;
+    while ((m = HEAD.exec(line))) { for (let i = 1; i <= 10; i++) if (m[i]) { out.push(HROLE[i - 1]); break; } }
+    let seenPre = false, post = false;
+    return out.map(r => { if (r === 'post') { post = true; return r; } if (r === 'pre') { if (seenPre) { post = true; return 'post'; } seenPre = true; return r; } if (r === 'pct' && post) return 'postpct'; return r; });
+  }
+  const isHead = (line, roles) => roles.length >= 2 && roles.indexOf('pred') + roles.indexOf('pct') + roles.indexOf('pre') > -3 && nums(line).length <= 1 && !rowOf(line);
+  function rowOf(line) { let best = null; ROWS.forEach(r => { const m = r.re.exec(line); if (m && (!best || m.index < best.at)) best = { rule: r, at: m.index, end: m.index + m[0].length }; }); return best && best.at <= 14 ? best : null; }
+
+  /* what follows the row's name, without the unit in brackets (a picture reader can turn "(L)" into "(1)") */
+  const rest = (line, r) => line.slice(r.end).replace(/^\s*[\[(][^\])]{0,18}[\])]/, ' ');
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  /* value, predicted and percent that agree with each other: percent = 100 x value / predicted */
+  function triple(n, hint) {
+    let best = null;
+    for (let i = 0; i < n.length; i++) for (let j = 0; j < n.length; j++) for (let k = 0; k < n.length; k++) {
+      if (i === j || j === k || i === k || n[j] <= 0 || n[i] <= 0 || n[k] < 5 || n[k] > 400) continue;
+      const want = 100 * n[i] / n[j], tol = Math.max(1.2, want * 0.012 + 60 * 0.006 / n[j]);
+      if (!near(want, n[k], tol)) continue;
+      let cost = Math.abs(want - n[k]) + (k < i ? 3 : 0) + (k < j ? 1 : 0) + 0.6 * i;   /* the first value that fits is the one before the bronchodilator */
+      if (hint && hint.pre === i && hint.pred === j && hint.pct === k) cost -= 10;
+      if (!best || cost < best.cost) best = { pre: i, pred: j, pct: k, cost: cost };
+    }
+    return best;
+  }
+  function readRow(n, roles) {
+    const o = { how: 'guess' }, used = {};
+    const byHead = {}; if (roles && roles.length === n.length) roles.forEach((r, i) => { if (byHead[r] === undefined) byHead[r] = i; });
+    const t = triple(n, byHead);
+    /* fewer numbers than headings (blank cells): the percent, z and change columns are the ones left blank, so try the main ones in order, and say to check */
+    if (!t && roles && byHead.pre === undefined) { const core = roles.filter(r => r === 'pred' || r === 'pre' || r === 'post'); if (core.length === n.length) { core.forEach((r, i) => { byHead[r] = i; }); o.loose = true; } }
+    if (t) { o.val = n[t.pre]; o.pred = n[t.pred]; o.pct = n[t.pct]; o.how = 'sum'; used[t.pre] = used[t.pred] = used[t.pct] = 1; }
+    else if (byHead.pre !== undefined) { o.val = n[byHead.pre]; used[byHead.pre] = 1; o.how = o.loose ? 'guess' : 'cols'; if (byHead.pct !== undefined) { o.pct = n[byHead.pct]; used[byHead.pct] = 1; } if (byHead.pred !== undefined) { o.pred = n[byHead.pred]; used[byHead.pred] = 1; }
+      /* the headings say which is which, but value over predicted is not the percent: one of the three was misread */
+      if (!o.loose && o.pred > 0 && o.pct !== undefined) o.how = 'bad'; }
+    else if (n.length) { o.val = n[0]; used[0] = 1; if (n.length === 2 && n[1] >= 20 && n[1] <= 250 && n[1] === Math.round(n[1])) { o.pct = n[1]; used[1] = 1; } }
+    if (byHead.z !== undefined && !used[byHead.z] && Math.abs(n[byHead.z]) <= 10) { o.z = n[byHead.z]; used[byHead.z] = 1; }
+    /* a z-score can be checked where the row gives the lower limit: z is about -1.645 x (predicted - value) / (predicted - LLN) */
+    if (o.z !== undefined && byHead.lln !== undefined && o.pred !== undefined && o.val !== undefined && o.pred > n[byHead.lln]) { const est = -1.645 * (o.pred - o.val) / (o.pred - n[byHead.lln]); if (Math.abs(est - o.z) > 0.8 + 0.25 * Math.abs(est)) o.zDoubt = true; }
+    /* after the bronchodilator: the heading says where, and the arithmetic confirms it against the same predicted */
+    if (o.pred) for (let i = 0; i < n.length; i++) for (let k = 0; k < n.length; k++) {
+      if (o.post !== undefined || used[i] || used[k] || i === k || n[i] <= 0) continue;
+      if (near(100 * n[i] / o.pred, n[k], Math.max(1.2, 60 * 0.006 / o.pred + 1)) && (byHead.post === undefined || byHead.post === i) && (o.val === undefined || Math.abs(n[i] - o.val) / o.val < 0.6)) { o.post = n[i]; o.postpct = n[k]; used[i] = used[k] = 1; }
+    }
+    if (o.post === undefined && byHead.post !== undefined && !used[byHead.post]) { o.post = n[byHead.post]; o.postHow = 'cols'; }
+    if (o.z === undefined && !roles) { const c = n.filter((x, i) => !used[i] && x < 0 && Math.abs(x) <= 8 && x !== Math.round(x)); if (c.length === 1 && o.post === undefined) { o.z = c[0]; o.zGuess = true; } }
+    return o;
+  }
+
+  function parse(text) {
+    const lines = clean(text).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const out = { fields: [], rows: [], units: {}, lines: lines.length };
+    let roles = null, postSection = false; const seen = {};
+    const add = (mod, id, kind, value, label, ok, src) => { if (value === undefined || value === null || value === '' || (typeof value === 'number' && !isFinite(value))) return; const key = mod + '.' + id; if (out.fields.some(f => f.key === key)) return; out.fields.push({ key: key, mod: mod, id: id, kind: kind, value: String(value), label: label, ok: !!ok, src: src || '' }); };
+    const all = lines.join('\n');
+    /* who: only what the form asks for */
+    let m;
+    if ((m = /\bAge\b[^0-9\n]{0,12}(\d{1,3})(?!\s*[\/.-]\s*\d)/i.exec(all)) && +m[1] >= 3 && +m[1] <= 110) add('ctx', 'age', 'num', +m[1], 'Age', true, m[0]);
+    if ((m = /\b(?:Sex|Gender)\b\W{0,6}(M(?:ale)?|F(?:emale)?)\b/i.exec(all))) add('ctx', 'sex', 'sel', /^m/i.test(m[1]) ? 'M' : 'F', 'Sex', true, m[0]);
+    if ((m = /\b(?:Height|Ht)\b[^0-9\n]{0,12}(\d{2,3}(?:\.\d+)?)\s*(?:cm|in(?:ch(?:es)?)?\b|")?/i.exec(all))) { const v = +m[1], said = /cm/i.test(m[0]) ? 'cm' : (/\bin\b|inch|"/i.test(m[0]) ? 'in' : ''), u = said || (v >= 100 ? 'cm' : (v >= 40 && v <= 90 ? 'in' : '')); if ((u === 'cm' && v >= 90 && v <= 230) || (u === 'in' && v >= 36 && v <= 90)) { out.units.len = u; add('ctx', 'ht', 'num', v, 'Height (' + u + ')', !!said, m[0]); } }
+    if ((m = /\b(?:Weight|Wt)\b[^0-9\n]{0,12}(\d{2,3}(?:\.\d+)?)\s*(?:kg|lbs?\b|pounds)?/i.exec(all))) { const v = +m[1], said = /kg/i.test(m[0]) ? 'kg' : (/lb|pound/i.test(m[0]) ? 'lb' : ''), u = said || 'kg'; if (v >= 20 && v <= 700) { out.units.wt = u; add('ctx', 'wt', 'num', v, 'Weight (' + u + ')', !!said, m[0]); } }
+    if ((m = /\bH(?:b|gb|emoglobin)\b[^0-9\n]{0,14}(\d{1,2}(?:\.\d)?)(?!\d)/i.exec(all)) && +m[1] >= 3 && +m[1] <= 25) add('dlco', 'hb', 'num', +m[1], 'Haemoglobin (g/dL)', true, m[0]);
+    if (/mmol\s*\/\s*(?:min|\(min)|\/\s*kPa/i.test(all)) out.units.dlco = 'si';
+
+    lines.forEach((line, li) => {
+      const hr = headRoles(line);
+      if (isHead(line, hr)) {
+        /* a heading in two lines ("Pre-Bronch  Post-Bronch" over "Actual Pred %Pred Actual %Pred %Chng"): the lower line names the columns */
+        roles = hr; postSection = false; return;
+      }
+      if (/^\s*post\s*-?\s*(?:bronch|BD|dilator)/i.test(line) && nums(line).length === 0) { postSection = true; return; }
+      if (/^\s*pre\s*-?\s*(?:bronch|BD|dilator)/i.test(line) && nums(line).length === 0) { postSection = false; return; }
+      const r = rowOf(line); if (!r || r.rule.skip) return;
+      const n = nums(' ' + rest(line, r)); if (!n.length) return;
+      const id = r.rule.id, v = readRow(n, roles), to = TO[id] || {}, src = line.length > 90 ? line.slice(0, 90) + '…' : line;
+      if (postSection && (id === 'fev1' || id === 'fvc' || id === 'ratio')) { if (!seen['post.' + id] && v.val !== undefined) { seen['post.' + id] = 1; add(to.post[0], to.post[1], 'num', v.val, r.rule.label + ', ' + WHAT.post, v.how === 'sum' || v.how === 'cols', src); } return; }
+      if (seen[id]) return; seen[id] = 1;
+      out.rows.push({ id: id, line: src, how: v.how });
+      const sure = v.how === 'sum' || v.how === 'cols';
+      let val = v.val; if (id === 'rvtlc' && val !== undefined && val <= 1.5) val = Math.round(val * 1000) / 10;
+      if (to.val) add(to.val[0], to.val[1], 'num', val, r.rule.label, sure, src);
+      if (to.pct) add(to.pct[0], to.pct[1], 'num', v.pct, r.rule.label + ', ' + WHAT.pct, sure, src);
+      if (to.z) add(to.z[0], to.z[1], 'z', v.z, r.rule.label + ', ' + WHAT.z, v.z !== undefined && !v.zGuess && !v.zDoubt, src);
+      if (to.post && v.post !== undefined) { add(to.post[0], to.post[1], 'num', v.post, r.rule.label + ', ' + WHAT.post, v.postHow !== 'cols', src); if (to.pred) add(to.pred[0], to.pred[1], 'num', v.pred, r.rule.label + ', ' + WHAT.pred, v.how === 'sum', src); }
+    });
+    /* a report that gives only the haemoglobin-adjusted DLCO: it is the DLCO, and the form is told which */
+    if (!seen.dlco && seen.dlco_adj) { const row = out.rows.filter(x => x.id === 'dlco_adj')[0]; const li = lines.filter(l => { const r = rowOf(l); return r && r.rule.id === 'dlco_adj'; })[0]; const r = rowOf(li), v = readRow(nums(' ' + rest(li, r)), roles);
+      out.fields = out.fields.filter(f => f.key !== 'dlco.dlco_adj'); const good = v.how === 'sum' || v.how === 'cols'; add('dlco', 'dlco_abs', 'num', v.val, 'DLCO (adjusted for haemoglobin)', good, row.line); add('dlco', 'dlco_pct', 'num', v.pct, 'DLCO, % predicted', good, row.line); add('dlco', 'dlco', 'z', v.z, 'DLCO, z-score', v.z !== undefined && !v.zGuess, row.line); add('dlco', 'basis', 'sel', 'adj', 'DLCO is the adjusted value', true, row.line); }
+    out.tests = {}; out.fields.forEach(f => { if (f.mod !== 'ctx') out.tests[f.mod] = true; });
+    return out;
+  }
+
+  /* the words a picture was read into (the engine's table of words and boxes), put back into the lines of the page */
+  function words(tsv) { const W = []; String(tsv || '').split('\n').forEach(r => { const c = r.split('\t'); if (c[0] !== '5' || c.length < 12) return; const t = c.slice(11).join(' ').trim(); if (!t) return; W.push({ x: +c[6], y: +c[7], w: +c[8], h: +c[9], t: t, line: c[2] + '.' + c[3] + '.' + c[4] }); }); return W; }
+  const median = (a) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+  const wordHeight = (tsv) => median(words(tsv).filter(w => /[A-Za-z0-9]/.test(w.t)).map(w => w.h));
+  function linesFromTsv(tsv) {
+    const W = words(tsv); if (!W.length) return '';
+    const med = median(W.map(w => w.h)) || 10, cx = (w) => w.x + w.w / 2, cy = (w) => w.y + w.h / 2;
+    const by = {}; W.forEach(w => { (by[w.line] = by[w.line] || []).push(w); });
+    const L = Object.keys(by).map(k => by[k].sort((a, b) => a.x - b.x));
+    /* a photo is rarely square to the page: the tilt is read off the engine's own lines, and taken out before rows are matched up */
+    const slopes = []; L.forEach(ws => { for (let i = 1; i < ws.length; i++) { const dx = cx(ws[i]) - cx(ws[i - 1]); if (dx > 2 * med) slopes.push((cy(ws[i]) - cy(ws[i - 1])) / dx); } });
+    const tilt = slopes.length >= 3 ? median(slopes) : 0;
+    const lines = L.map(ws => ({ ws: ws, cy: ws.reduce((a, w) => a + cy(w) - tilt * cx(w), 0) / ws.length })).sort((a, b) => a.cy - b.cy);
+    const rows = []; lines.forEach(l => { const r = rows[rows.length - 1]; if (r && Math.abs(l.cy - r.cy) < 0.55 * med) { r.cy = (r.cy * r.ws.length + l.cy * l.ws.length) / (r.ws.length + l.ws.length); r.ws = r.ws.concat(l.ws); } else rows.push({ cy: l.cy, ws: l.ws.slice() }); });
+    return rows.map(r => r.ws.sort((a, b) => a.x - b.x).map(w => w.t).join(' ')).join('\n');
+  }
+
+  const api = { parse: parse, linesFromTsv: linesFromTsv, wordHeight: wordHeight, ROWS: ROWS, headRoles: headRoles, nums: nums, clean: clean };
+  root.PFT_READ = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 </script>
 <script>
 /* three.js r147 — MIT License, (c) 2010-2022 three.js authors (vendor/three.LICENSE) */
@@ -24416,6 +24610,7 @@ function settingsFold() {
 }
 function topCard() {
   return h('div', { class: 'card top', id: 'top' }, [
+    readStrip(),
     patientStrip(),
     promptStrip('ctx'),
     testPicker(),
@@ -25039,6 +25234,123 @@ function wireHeader() {
   /* v8.34: the speech bubble opens Ask; there is none in an edition or in the desktop app, which never contacts the internet */
   const ask = $('ask'); if (ask) { if (!askAvail()) ask.hidden = true; else ask.addEventListener('click', () => { if (mode !== 'ask') setMode('ask'); const q = $('ask-q'); if (q) q.focus(); }); }
   wireTheme(); wirePalette(); roundsProbe();
+}
+
+/* v8.35: fill the PFT form from a report. Two ways in: paste the report's text, or give a picture of it, which is read into text
+   in this page by the Tesseract engine in ocr/ (website and Claude pages; the desktop app's policy allows no worker). Nothing is
+   sent anywhere by either. What was found is laid out for checking first: each number can be corrected or left out before the
+   form is filled, and one that neither the column headings nor the arithmetic confirms is marked. The picture and the text are
+   dropped as soon as the form is filled or the reader is closed. */
+const RD = { open: '', text: '', busy: false, prog: 0, state: '', res: null, from: '', err: '', img: '', worker: null, edits: {}, off: {} };
+const readPicAvail = () => /^https?:$/.test(window.location.protocol) && typeof Worker !== 'undefined' && typeof WebAssembly === 'object';
+/* is the engine beside this page? Asked once, when the picture reader is first opened, so that nobody picks a picture for nothing */
+let RD_ENGINE = null;
+async function rdProbe() { if (RD_ENGINE !== null) return RD_ENGINE; try { const r = await fetch('ocr/worker.js', { method: 'HEAD', cache: 'no-store' }); RD_ENGINE = !!r.ok; } catch (e) { RD_ENGINE = false; } return RD_ENGINE; }
+function rdPaint() { const el = document.querySelector('[data-read]'); if (el) el.replaceWith(readStrip()); }
+function rdReset(keep) { if (RD.img) { try { URL.revokeObjectURL(RD.img); } catch (e) { /* already gone */ } } RD.text = ''; RD.res = null; RD.err = ''; RD.img = ''; RD.busy = false; RD.prog = 0; RD.state = ''; RD.edits = {}; RD.off = {}; if (!keep) RD.open = ''; }
+function rdParse(text, from) {
+  const r = PFT_READ.parse(text); RD.res = r.fields.length ? r : null; RD.from = from; RD.edits = {}; RD.off = {};
+  RD.err = r.fields.length ? '' : (from === 'pic' ? 'No results table was found in the picture. Try a sharper, straighter picture of the table alone, or paste the report’s text.' : 'No results were found in that text. Paste the lines of the results table, with their row names (FEV1, FVC, TLC, DLCO).');
+  rdPaint();
+}
+const RD_WHY = { start: 'Reading a picture needs the website copy of this guide, where the reader’s engine is kept. Here, paste the report’s text instead.', 'old-browser': 'This browser is too old for the picture reader. Paste the report’s text instead.', image: 'That file could not be opened as a picture. Use a photo or a screenshot (JPEG or PNG).', slow: 'Reading took too long and was stopped. Try a picture of the results table alone.' };
+const rdWhy = (e) => { const k = String((e && e.message) || e); return RD_WHY[k] || (/^missing/.test(k) || k === 'init' ? RD_WHY.start : RD_WHY.image); };
+/* the picture as the reader wants it: upright, grey, dark letters on a light ground, the lighting evened out (each point is
+   set against the brightest paper near it, so a shadow or a dim corner does not swallow the print), and scaled so letters are a readable size */
+async function rdBitmap(file) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { return await createImageBitmap(file); } catch (e2) { throw new Error('image'); } } }
+const rdScale = (bmp) => { const long = Math.max(bmp.width, bmp.height); return long > 2600 ? 2600 / long : (long < 1500 ? Math.min(2.5, 1800 / long) : 1); };
+async function rdRender(bmp, sc) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * sc)); c.height = Math.max(1, Math.round(bmp.height * sc));
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height), a = d.data, n = a.length / 4; let sum = 0;
+  for (let i = 0; i < a.length; i += 4) { const y = (a[i] * 77 + a[i + 1] * 151 + a[i + 2] * 28) >> 8; a[i] = y; sum += y; }
+  const dark = sum / n < 105;
+  for (let i = 0; i < a.length; i += 4) { const y = dark ? 255 - a[i] : a[i]; a[i] = a[i + 1] = a[i + 2] = y; a[i + 3] = 255; }
+  g.putImageData(d, 0, 0);
+  /* the paper: the picture at a twelfth of its size, each cell given the brightest value within two cells of it, drawn back up smoothly */
+  const sw = Math.max(4, Math.round(c.width / 12)), sh = Math.max(4, Math.round(c.height / 12)), sc2 = document.createElement('canvas'); sc2.width = sw; sc2.height = sh;
+  const sg = sc2.getContext('2d', { willReadFrequently: true }); sg.imageSmoothingQuality = 'high'; sg.drawImage(c, 0, 0, sw, sh);
+  const sd = sg.getImageData(0, 0, sw, sh), sa = sd.data, src = new Uint8Array(sw * sh); for (let i = 0; i < sw * sh; i++) src[i] = sa[i * 4];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { let m = 0; for (let v = Math.max(0, y - 2); v <= Math.min(sh - 1, y + 2); v++) for (let u = Math.max(0, x - 2); u <= Math.min(sw - 1, x + 2); u++) { const k = src[v * sw + u]; if (k > m) m = k; } const o = (y * sw + x) * 4; sa[o] = sa[o + 1] = sa[o + 2] = m; sa[o + 3] = 255; }
+  sg.putImageData(sd, 0, 0);
+  const bc = document.createElement('canvas'); bc.width = c.width; bc.height = c.height; const bg = bc.getContext('2d', { willReadFrequently: true }); bg.imageSmoothingQuality = 'high'; bg.drawImage(sc2, 0, 0, c.width, c.height);
+  const b = bg.getImageData(0, 0, c.width, c.height).data;
+  for (let i = 0; i < a.length; i += 4) { const r = a[i] / Math.max(24, b[i]), y = Math.max(0, Math.min(255, Math.round((r - 0.15) / 0.8 * 255))); a[i] = a[i + 1] = a[i + 2] = y; }
+  g.putImageData(d, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw new Error('image');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+function rdOcr(bytes) {
+  return new Promise((res, rej) => {
+    let w = RD.worker; if (!w) { try { w = RD.worker = new Worker('ocr/worker.js'); } catch (e) { rej(new Error('start')); return; } }
+    const end = (f, v, kill) => { clearTimeout(t); w.onmessage = w.onerror = null; if (kill) { try { w.terminate(); } catch (e) { /* gone */ } RD.worker = null; } f(v); };
+    const t = setTimeout(() => end(rej, new Error('slow'), true), 180000);
+    w.onerror = () => end(rej, new Error('start'), true);
+    w.onmessage = (e) => { const m = e.data || {};
+      if (m.type === 'progress') { RD.prog = m.p; const b = document.querySelector('[data-read-prog]'); if (b) b.value = Math.max(0, Math.min(100, m.p)); }
+      else if (m.type === 'state') { RD.state = 'Reading the picture'; const s = document.querySelector('[data-read-state]'); if (s) s.textContent = RD.state; }
+      else if (m.type === 'done') end(res, m.tsv); else if (m.type === 'error') end(rej, new Error(m.why), /^missing|init|old-browser/.test(m.why)); };
+    w.postMessage({ type: 'read', image: bytes }, [bytes.buffer]);
+  });
+}
+async function rdPicture(file) {
+  if (!file || RD.busy) return; rdReset(true); RD.open = 'pic'; RD.busy = true; RD.state = 'Opening the picture'; rdPaint();
+  try { const bmp = await rdBitmap(file), sc = rdScale(bmp), long = Math.max(bmp.width, bmp.height); RD.img = URL.createObjectURL(file); RD.state = 'Starting the reader (a few seconds the first time)'; rdPaint();
+    let tsv = await rdOcr(await rdRender(bmp, sc));
+    /* small print: letters under about 22 dots high read poorly, so the picture is enlarged and read once more */
+    const mh = PFT_READ.wordHeight(tsv), up = mh > 0 && mh < 22 ? Math.min(sc * 32 / mh, Math.max(sc, Math.min(3, 3600 / long))) : sc;
+    if (up > sc * 1.25) { RD.state = 'Small print: reading again, enlarged'; RD.prog = 0; rdPaint(); const again = await rdOcr(await rdRender(bmp, up)); if (PFT_READ.parse(PFT_READ.linesFromTsv(again)).fields.length >= PFT_READ.parse(PFT_READ.linesFromTsv(tsv)).fields.length) tsv = again; }
+    if (bmp.close) bmp.close();
+    RD.busy = false; rdParse(PFT_READ.linesFromTsv(tsv), 'pic'); }
+  catch (e) { RD.busy = false; RD.err = rdWhy(e); rdPaint(); }
+}
+function rdApply() {
+  const r = RD.res; if (!r) return; let n = 0;
+  r.fields.forEach(f => { if (RD.off[f.key]) return; const v = (RD.edits[f.key] !== undefined ? RD.edits[f.key] : f.value).trim(); if (v === '' || !S[f.mod]) return;
+    if (f.kind === 'z') { const def = fieldDef(f.mod, f.id), p = S[f.mod][f.id]; if (!def || !p || !hasNum(v)) return; p.z = v; p.c = P.res({ c: p.c, z: v }, def.kind).cat; }
+    else { if (f.kind === 'num' && !hasNum(v)) return; S[f.mod][f.id] = v; }
+    if (f.key === 'ctx.ht' && r.units.len) S.units.len = r.units.len; if (f.key === 'ctx.wt' && r.units.wt) S.units.wt = r.units.wt; if (f.key === 'dlco.dlco_abs' && r.units.dlco) S.units.dlco = r.units.dlco;
+    if (f.mod !== 'ctx' && S.tests[f.mod] !== undefined) S.tests[f.mod] = true; n++; });
+  rdReset(); render(); toast(n + (n === 1 ? ' number' : ' numbers') + ' filled in. Check them against the report.');
+}
+const RD_MOD = { ctx: 'Details', spiro: 'Spirometry', bd: 'After bronchodilator', vol: 'Lung volumes', dlco: 'Diffusing capacity' };
+function rdReview() {
+  const r = RD.res, groups = []; r.fields.forEach(f => { let g = groups.filter(x => x.mod === f.mod)[0]; if (!g) groups.push(g = { mod: f.mod, fs: [] }); g.fs.push(f); });
+  const sure = r.fields.filter(f => f.ok).length, doubt = r.fields.length - sure;
+  const rows = []; groups.forEach(g => { rows.push(h('div', { class: 'rd-g', text: RD_MOD[g.mod] || g.mod }));
+    g.fs.forEach(f => { const id = uid('rd');
+      rows.push(h('div', { class: 'rd-row', 'data-read-row': f.key, 'data-read-ok': String(f.ok), title: f.src ? 'Read from: ' + f.src : null }, [
+        h('input', { type: 'checkbox', checked: !RD.off[f.key], 'data-read-on': f.key, 'aria-label': 'Use ' + f.label, onchange: (e) => { RD.off[f.key] = !e.target.checked; } }),
+        h('label', { for: id, text: f.label }),
+        f.kind === 'sel' ? h('span', { class: 'rd-v', id: id, 'data-read-val': f.key, text: f.id === 'sex' ? (f.value === 'M' ? 'Male' : 'Female') : 'Yes' }) : h('input', { type: 'text', class: 'num rd-in', id: id, inputmode: 'decimal', autocomplete: 'off', 'data-read-val': f.key, value: RD.edits[f.key] !== undefined ? RD.edits[f.key] : f.value, oninput: (e) => { RD.edits[f.key] = e.target.value; } }),
+        h('span', { class: 'rd-ok ' + (f.ok ? 'y' : 'n'), text: f.ok ? 'agrees' : 'check' })])); }); });
+  return h('div', { class: 'rd-review', 'data-read-review': String(r.fields.length) }, [
+    h('p', { class: 'rd-sum', 'data-read-sum': '1', text: r.fields.length + (r.fields.length === 1 ? ' number' : ' numbers') + ' found. ' + (doubt ? sure + ' agree with the column headings or the arithmetic (value ÷ predicted = % predicted); ' + doubt + ' could not be confirmed and ' + (doubt === 1 ? 'is' : 'are') + ' marked “check”.' : 'All agree with the column headings or the arithmetic (value ÷ predicted = % predicted).') + ' Read by machine: compare each with the report, correct or untick as needed, then fill the form.' }),
+    h('div', { class: 'rd-cols' }, [h('div', { class: 'rd-list' }, rows), RD.img ? h('img', { class: 'rd-img', 'data-read-img': '1', src: RD.img, alt: 'The picture that was read' }) : null]),
+    h('div', { class: 'rd-acts' }, [h('button', { type: 'button', class: 'btn primary', 'data-read-apply': '1', text: 'Fill the form', onclick: rdApply }), h('button', { type: 'button', class: 'btn quiet', 'data-read-cancel': '1', text: 'Discard', onclick: () => { rdReset(); rdPaint(); } })])
+  ]);
+}
+function readStrip() {
+  const pic = readPicAvail(), open = (k) => () => { if (RD.busy) return; const was = RD.open; rdReset(); RD.open = was === k ? '' : k; rdPaint(); if (RD.open === 'pic') rdProbe().then(there => { if (!there && RD.open === 'pic') { RD.err = RD_WHY.start; rdPaint(); } }); const f = document.querySelector(k === 'text' ? '#rd-text' : '[data-read-drop]'); if (f && RD.open) f.focus(); };
+  const head = h('div', { class: 'rd-head' }, [h('span', { class: 'rd-t', text: 'Fill from a report' }),
+    h('button', { type: 'button', class: 'btn sm' + (RD.open === 'text' ? ' on' : ''), 'data-read-open': 'text', 'aria-expanded': String(RD.open === 'text'), text: 'Paste its text', onclick: open('text') }),
+    pic ? h('button', { type: 'button', class: 'btn sm' + (RD.open === 'pic' ? ' on' : ''), 'data-read-open': 'pic', 'aria-expanded': String(RD.open === 'pic'), text: 'Read a picture', onclick: open('pic') }) : null,
+    h('span', { class: 'fine', text: 'Read on this device. Nothing is sent.' })]);
+  let body = null;
+  if (RD.open === 'text' && !RD.res) {
+    const ta = h('textarea', { id: 'rd-text', class: 'rd-text', rows: '6', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'The text of the report', placeholder: 'Paste the results table here, as copied from the report or the chart. Only the numbers the form has a place for are kept.' }); ta.value = RD.text; ta.addEventListener('input', () => { RD.text = ta.value; });
+    body = h('div', { class: 'rd-body', 'data-read-body': 'text' }, [ta, h('div', { class: 'rd-acts' }, [h('button', { type: 'button', class: 'btn primary', 'data-read-parse': '1', text: 'Find the numbers', onclick: () => { if (RD.text.trim()) rdParse(RD.text, 'text'); } })])]);
+  } else if (RD.open === 'pic' && !RD.res && RD_ENGINE === false) { body = null;
+  } else if (RD.open === 'pic' && !RD.res) {
+    const file = h('input', { type: 'file', id: 'rd-file', accept: 'image/*', class: 'rd-file', 'data-read-file': '1', onchange: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; rdPicture(f); } });
+    const drop = h('div', { class: 'rd-drop', tabindex: '0', 'data-read-drop': '1', role: 'group', 'aria-label': 'Choose, drop or paste a picture of the report',
+      onpaste: (e) => { const it = Array.prototype.slice.call((e.clipboardData && e.clipboardData.items) || []).filter(x => x.kind === 'file' && /^image\//.test(x.type))[0]; if (it) { e.preventDefault(); rdPicture(it.getAsFile()); } },
+      ondragover: (e) => { e.preventDefault(); }, ondrop: (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) rdPicture(f); } },
+      RD.busy ? [h('p', { class: 'rd-state', 'data-read-state': '1', 'aria-live': 'polite', text: RD.state }), h('progress', { class: 'rd-prog', 'data-read-prog': '1', max: '100', value: RD.prog })]
+        : [h('label', { class: 'btn primary', for: 'rd-file', text: 'Take or choose a picture' }), file, h('p', { class: 'fine', text: 'A photo or a screenshot of the results table. On a computer you can also drop it here, or click here and paste. Straight, sharp and filling the frame reads best. The picture stays in this page.' })]);
+    body = h('div', { class: 'rd-body', 'data-read-body': 'pic' }, [drop]);
+  } else if (RD.res) body = h('div', { class: 'rd-body', 'data-read-body': 'review' }, [rdReview()]);
+  return h('div', { class: 'rd' + (RD.open ? ' open' : ''), 'data-read': RD.open || 'closed', 'data-read-pic': String(pic) }, [head, body, RD.err ? h('p', { class: 'rd-err', role: 'alert', 'data-read-err': '1', text: RD.err }) : null]);
 }
 
 

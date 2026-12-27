@@ -762,6 +762,7 @@ function settingsFold() {
 }
 function topCard() {
   return h('div', { class: 'card top', id: 'top' }, [
+    readStrip(),
     patientStrip(),
     promptStrip('ctx'),
     testPicker(),
