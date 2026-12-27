@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.36)
+## How the reading is built (version 8.37)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -919,3 +919,10 @@ copy carries it. Each part of the guide is now one card of the same size: a head
 card names its chapters in a sentence; the lab's card names its domains; the library is a card of its own. The numbered
 chapter lists and the rows of chips are gone from the home page: each side's own page still lists its chapters and what
 each holds, and starred calculators are on the calculators page.
+
+Version 8.37 is the PFT form on a phone. A row's grades (WNL, Near, Mild, Mod, Sev, High, Low) share one line in six fixed
+columns, so a whole section's choices are in view at once; the short words are drawn by the stylesheet and each button
+keeps its full name for screen readers. The report is docked at the foot of the screen, above the tab bar, with the
+interpretation first: it stays in view while the form is scrolled and tapped, and folds down to one line (the first
+sentence of the interpretation) with the arrow beside it. Wide screens are unchanged. The report reader also marks a
+volume no lung holds (227 L for 2.27) as "check".

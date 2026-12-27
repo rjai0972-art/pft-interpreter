@@ -79,4 +79,6 @@ ok(get(F, 'vol.rvtlc_pct') === '45' && get(F, 'vol.rv_abs') === undefined && get
 ok(sure(F, 'vol.tlc') === false && sure(F, 'vol.tlc_abs') === true && sure(F, 'spiro.fev1') === true, 'a z-score that disagrees with the lower limit of normal (here a minus sign that is not there) is marked to check');
 const tilt = ['5\t1\t1\t1\t1\t1\t40\t100\t80\t22\t95\tFEV1', '5\t1\t1\t1\t2\t1\t300\t109\t60\t20\t91\t2.31', '5\t1\t1\t1\t2\t2\t420\t113\t60\t20\t90\t3.10', '5\t1\t1\t1\t2\t3\t540\t118\t40\t20\t93\t75', '5\t1\t1\t1\t3\t1\t40\t140\t70\t22\t96\tFVC', '5\t1\t1\t1\t4\t1\t300\t149\t60\t20\t92\t3.90', '5\t1\t1\t1\t4\t2\t420\t153\t60\t20\t92\t4.20', '5\t1\t1\t1\t4\t3\t540\t158\t40\t20\t92\t93'].join('\n');
 ok(R.linesFromTsv(tilt) === 'FEV1 2.31 3.10 75\nFVC 3.90 4.20 93' && R.wordHeight(tilt) === 20, 'a tilted page: the tilt is taken out, so a row name rejoins its numbers; the letter height is measured');
+const G = R.parse('Pred Actual\nFEV1 (L) 3.10 227\nFVC (L) 4.20 3.90');
+ok(get(G, 'spiro.fev1_abs') === '227' && sure(G, 'spiro.fev1_abs') === false && sure(G, 'spiro.fvc_abs') === true, 'a volume no lung holds (a lost decimal point) is marked to check even where the headings place it');
 console.log('pftread ' + passes + ' passed, ' + fails + ' failed'); process.exit(fails ? 1 : 0);

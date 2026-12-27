@@ -4023,3 +4023,40 @@ a.door.part { text-decoration: none; color: inherit; }
 .rd-ok.y { color: var(--muted); }
 .rd-err { margin: 8px 0 0; font-size: 13px; color: var(--accent); }
 @media (max-width: 560px) { .rd-row { grid-template-columns: 18px minmax(0, 1fr) 70px 52px; gap: 6px; } }
+
+/* ---------------------------------------------------------------- v8.37: the PFT form on a phone
+   A row's grades share one line: the name on the left, six narrow buttons in six fixed columns (so they line up down the page),
+   the (i) at the end. The button keeps its full text for readers and tests; the short word is drawn from data-s.
+   The report is a dock at the foot of the screen, above the tab bar, and folds down to one line. */
+.pv-min, .pv-gist { display: none; }
+@media (max-width: 560px) {
+  .tsec .ixg .ix, .tsec .ixg.stack .ix, .tsec .ixg.rows .ix { grid-template-columns: var(--lw, 68px) minmax(0, 1fr); gap: 2px 6px; padding-block: 4px; padding-right: 26px; position: relative; }
+  .tsec .ix-seg { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+  .tsec .ix-seg .sg[data-v="wnl"] { grid-column: 1; } .tsec .ix-seg .sg[data-v="bl"] { grid-column: 2; }
+  .tsec .ix-seg .sg[data-v="mild"], .tsec .ix-seg .sg[data-v="low"] { grid-column: 3; }
+  .tsec .ix-seg .sg[data-v="mod"] { grid-column: 4; } .tsec .ix-seg .sg[data-v="sev"] { grid-column: 5; } .tsec .ix-seg .sg[data-v="high"] { grid-column: 6; }
+  .tsec .ix-seg .sg { padding: 5px 0; border-radius: 7px; min-height: 28px; overflow: visible; }
+  .tsec .ix-seg .sg[data-s] { font-size: 0; }
+  .tsec .ix-seg .sg[data-s]::after { content: attr(data-s); font-size: 11.5px; letter-spacing: -0.01em; }
+  .tsec .ix-seg[role="radiogroup"] .ch { padding: 3px 9px; font-size: 12px; }
+  .tsec .ix-l .prm-l { font-size: 12.5px; line-height: 1.15; }
+  .tsec .ix > .ix-l .ib { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .tsec .ix-head { padding-right: 26px; }
+}
+@media (max-width: 899px) {
+  .work.has-pv { padding-bottom: 38vh; }
+  .work.has-pv:has(.pv.min) { padding-bottom: 60px; }
+  .work.has-pv .pv { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 39; display: flex; flex-direction: column; max-height: 34vh; height: auto; padding: 8px 12px 10px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 -8px 28px rgba(12, 16, 22, 0.18); }
+  .work.has-pv .pv .pv-head { flex: none; flex-wrap: nowrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .work.has-pv .pv .pv-head h2 { font-size: 15px; flex: none; }
+  .work.has-pv .pv .pv-btns { margin-left: auto; flex: none; }
+  .work.has-pv .pv .pv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .work.has-pv .pv .pv-doc { display: flex; flex-direction: column; padding: 10px 12px; }
+  .work.has-pv .pv .pv-doc .interp { order: -1; margin-top: 0; padding-top: 0; border-top: 0; }
+  .pv-min { display: inline-grid; place-items: center; flex: none; width: 34px; height: 30px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1; }
+  .pv.min .pv-body, .pv.min .pv-btns { display: none; }
+  .pv.min .pv-head { margin-bottom: 0; }
+  .pv.min .pv-gist { display: block; flex: 1 1 auto; min-width: 0; padding: 4px 0; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 759px) { .work.has-pv .pv { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); } }
+@media print { .pv-min, .pv-gist { display: none !important; } }

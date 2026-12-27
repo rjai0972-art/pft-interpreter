@@ -4034,6 +4034,43 @@ a.door.part { text-decoration: none; color: inherit; }
 .rd-err { margin: 8px 0 0; font-size: 13px; color: var(--accent); }
 @media (max-width: 560px) { .rd-row { grid-template-columns: 18px minmax(0, 1fr) 70px 52px; gap: 6px; } }
 
+/* ---------------------------------------------------------------- v8.37: the PFT form on a phone
+   A row's grades share one line: the name on the left, six narrow buttons in six fixed columns (so they line up down the page),
+   the (i) at the end. The button keeps its full text for readers and tests; the short word is drawn from data-s.
+   The report is a dock at the foot of the screen, above the tab bar, and folds down to one line. */
+.pv-min, .pv-gist { display: none; }
+@media (max-width: 560px) {
+  .tsec .ixg .ix, .tsec .ixg.stack .ix, .tsec .ixg.rows .ix { grid-template-columns: var(--lw, 68px) minmax(0, 1fr); gap: 2px 6px; padding-block: 4px; padding-right: 26px; position: relative; }
+  .tsec .ix-seg { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+  .tsec .ix-seg .sg[data-v="wnl"] { grid-column: 1; } .tsec .ix-seg .sg[data-v="bl"] { grid-column: 2; }
+  .tsec .ix-seg .sg[data-v="mild"], .tsec .ix-seg .sg[data-v="low"] { grid-column: 3; }
+  .tsec .ix-seg .sg[data-v="mod"] { grid-column: 4; } .tsec .ix-seg .sg[data-v="sev"] { grid-column: 5; } .tsec .ix-seg .sg[data-v="high"] { grid-column: 6; }
+  .tsec .ix-seg .sg { padding: 5px 0; border-radius: 7px; min-height: 28px; overflow: visible; }
+  .tsec .ix-seg .sg[data-s] { font-size: 0; }
+  .tsec .ix-seg .sg[data-s]::after { content: attr(data-s); font-size: 11.5px; letter-spacing: -0.01em; }
+  .tsec .ix-seg[role="radiogroup"] .ch { padding: 3px 9px; font-size: 12px; }
+  .tsec .ix-l .prm-l { font-size: 12.5px; line-height: 1.15; }
+  .tsec .ix > .ix-l .ib { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .tsec .ix-head { padding-right: 26px; }
+}
+@media (max-width: 899px) {
+  .work.has-pv { padding-bottom: 38vh; }
+  .work.has-pv:has(.pv.min) { padding-bottom: 60px; }
+  .work.has-pv .pv { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 39; display: flex; flex-direction: column; max-height: 34vh; height: auto; padding: 8px 12px 10px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 -8px 28px rgba(12, 16, 22, 0.18); }
+  .work.has-pv .pv .pv-head { flex: none; flex-wrap: nowrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .work.has-pv .pv .pv-head h2 { font-size: 15px; flex: none; }
+  .work.has-pv .pv .pv-btns { margin-left: auto; flex: none; }
+  .work.has-pv .pv .pv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .work.has-pv .pv .pv-doc { display: flex; flex-direction: column; padding: 10px 12px; }
+  .work.has-pv .pv .pv-doc .interp { order: -1; margin-top: 0; padding-top: 0; border-top: 0; }
+  .pv-min { display: inline-grid; place-items: center; flex: none; width: 34px; height: 30px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1; }
+  .pv.min .pv-body, .pv.min .pv-btns { display: none; }
+  .pv.min .pv-head { margin-bottom: 0; }
+  .pv.min .pv-gist { display: block; flex: 1 1 auto; min-width: 0; padding: 4px 0; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 759px) { .work.has-pv .pv { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); } }
+@media print { .pv-min, .pv-gist { display: none !important; } }
+
 </style>
 </head>
 <body>
@@ -8469,7 +8506,7 @@ function interpret(raw) {
 }
 
 const API = {
-  version: '8.36.0',
+  version: '8.37.0',
   catalogVersion: CATALOG.version,
   Z_LLN: Z_LLN, Z_ULN: Z_ULN, STYLES: STYLES,
   TESTS: TESTS, PRESETS: PRESETS, SCHEMA: SCHEMA, LOOPS: LOOPS, INDICATIONS: INDICATIONS, KIND_OPTS: KIND_OPTS, PRIOR_FIELDS: PRIOR_FIELDS, CUR_FIELDS: CUR_FIELDS, MAX_PRIORS: MAX_PRIORS, MAX_TREND: MAX_TREND,
@@ -23717,6 +23754,7 @@ root.PFT_EXAMPLES = API;
     va: { val: ['dlco', 'va_abs'], z: ['dlco', 'va'] },
     kco: { z: ['dlco', 'kco'] }
   };
+  const VOL = { fev1: 1, fvc: 1, tlc: 1, rv: 1, frc: 1, svc: 1, va: 1 };
   const WHAT = { val: 'value', pct: '% predicted', z: 'z-score', post: 'after bronchodilator', pred: 'predicted' };
 
   /* the column headings, left to right */
@@ -23800,7 +23838,9 @@ root.PFT_EXAMPLES = API;
       if (postSection && (id === 'fev1' || id === 'fvc' || id === 'ratio')) { if (!seen['post.' + id] && v.val !== undefined) { seen['post.' + id] = 1; add(to.post[0], to.post[1], 'num', v.val, r.rule.label + ', ' + WHAT.post, v.how === 'sum' || v.how === 'cols', src); } return; }
       if (seen[id]) return; seen[id] = 1;
       out.rows.push({ id: id, line: src, how: v.how });
-      const sure = v.how === 'sum' || v.how === 'cols';
+      /* a volume in litres that no lung holds (a lost decimal point: 227 for 2.27) is never passed as read */
+      const odd = VOL[id] && v.val !== undefined && (v.val > 15 || v.val < 0.1);
+      const sure = (v.how === 'sum' || v.how === 'cols') && !odd;
       let val = v.val; if (id === 'rvtlc' && val !== undefined && val <= 1.5) val = Math.round(val * 1000) / 10;
       if (to.val) add(to.val[0], to.val[1], 'num', val, r.rule.label, sure, src);
       if (to.pct) add(to.pct[0], to.pct[1], 'num', v.pct, r.rule.label + ', ' + WHAT.pct, sure, src);
@@ -24065,6 +24105,7 @@ function optLabel(kind, cat) {
   return cat === 'high' ? 'Above ULN ↑' : (cat === 'wnl' ? 'WNL' : cat);
 }
 /* short button labels for the category buttons (the full names stay in the accessible name) */
+const PHONE_OPT = { 'WNL': 'WNL', 'Near LLN': 'Near', 'Mild ↓': 'Mild', 'Moderate ↓': 'Mod', 'Severe ↓': 'Sev', 'Above ULN ↑': 'High', 'Below LLN ↓': 'Low' };   // on a phone a row's grades share one line
 const SHORT_OPT = { 'WNL': 'WNL', 'Near LLN': 'Near LLN', 'Mild ↓': 'Mild', 'Moderate ↓': 'Moderate', 'Severe ↓': 'Severe', 'Above ULN ↑': 'High', 'Below LLN ↓': 'Low' };
 const U_SHORT = { 'mL/min/mmHg': 'mL', 'mmol/min/kPa': 'SI', '% pred': '%', '% of predicted': '%', 'cmH2O': 'cmH2O', years: 'y' };
 function prmLabel(mod, f, text) { return h('span', { class: 'prm-lw' }, [h('span', { class: 'prm-l', text: text || f.label }), info(glossKey(mod, f.id))]); }
@@ -24128,7 +24169,7 @@ function indexRow(mod, f, ctx) {
   const isParam = f.type === 'param';
   const opts = isParam ? P.KIND_OPTS[f.kind].filter(o => o[0] !== 'nm') : (f.opts[0][0] === '' && /^Not /.test(f.opts[0][1]) ? f.opts.slice(1) : f.opts);
   const blank = !isParam && f.opts[0][0] === '' && /^Not /.test(f.opts[0][1]);
-  const btns = opts.map(o => h('button', { type: 'button', class: isParam ? 'sg' : 'ch', 'data-v': o[0], role: isParam ? null : 'radio', 'aria-pressed': isParam ? 'false' : null, 'aria-checked': isParam ? null : 'false', text: isParam ? (SHORT_OPT[o[1]] || o[1]) : o[1], 'aria-label': isParam && SHORT_OPT[o[1]] && SHORT_OPT[o[1]] !== o[1] ? o[1] : null,
+  const btns = opts.map(o => h('button', { type: 'button', class: isParam ? 'sg' : 'ch', 'data-v': o[0], 'data-s': isParam ? (PHONE_OPT[o[1]] || null) : null, role: isParam ? null : 'radio', 'aria-pressed': isParam ? 'false' : null, 'aria-checked': isParam ? null : 'false', text: isParam ? (SHORT_OPT[o[1]] || o[1]) : o[1], 'aria-label': isParam && SHORT_OPT[o[1]] && SHORT_OPT[o[1]] !== o[1] ? o[1] : null,
     onclick: () => {
       if (isParam) { const cur = S[mod][f.id]; S[mod][f.id] = (cur.c === o[0] && cur.z === '') ? { c: 'nm', z: '' } : { c: o[0], z: '' }; }
       else { const cur = S[mod][f.id]; S[mod][f.id] = (cur === o[0] && blank) ? '' : o[0]; }
@@ -24955,6 +24996,16 @@ function promptsCard() {
    the copy buttons, and beneath them the optional wording, differentials, prompts and the heads-up list. */
 let pvPrev = null, pvKey = null;
 function pvShown() { return mode === 'case'; }
+/* On a phone or a narrow window the report is docked at the foot of the screen, so the reading changes in view while the form is
+   scrolled and tapped above it. It folds down to one line (the first sentence of the interpretation) and remembers which. */
+const PV_MIN_KEY = 'pft.pvmin.v1';
+let pvMin = prefGet(PV_MIN_KEY) === true;
+function pvDock() {
+  const pv = $('pv'); if (!pv) return; pv.classList.toggle('min', pvMin);
+  const b = pv.querySelector('[data-pv-min]'); if (b) { b.setAttribute('aria-expanded', String(!pvMin)); b.setAttribute('aria-label', pvMin ? 'Show the report' : 'Fold the report down'); b.textContent = pvMin ? '▴' : '▾'; }
+  const g = pv.querySelector('[data-pv-gist]'); if (g) { const first = pv.querySelector('.interp p, .interp li'); g.textContent = first && first.textContent.trim() ? first.textContent.trim() : 'Nothing entered yet'; }
+}
+function pvToggle() { pvMin = !pvMin; prefSet(PV_MIN_KEY, pvMin); pvDock(); }
 function paintPreview() {
   const pv = $('pv'); if (!pv) return;
   const cur = SECKEY[step] || step, prev = pvPrev || {}, next = { sec: {}, impr: [] };
@@ -24988,6 +25039,7 @@ function paintPreview() {
   pv.textContent = '';
   pv.appendChild(h('div', { class: 'pv-head' }, [
     h('h2', { text: 'Report' }),
+    h('button', { type: 'button', class: 'pv-gist', 'data-pv-gist': '1', title: 'Show the report', onclick: pvToggle }),
     h('div', { class: 'pv-btns' }, [
       h('button', { type: 'button', class: 'btn sm primary', id: 'copy-report', text: 'Copy', onclick: () => copyText(reportText(), 'Report copied') }),
       h('button', { type: 'button', class: 'btn sm', id: 'copy-all', title: 'Copy the report with the heads-up list appended', text: '+ heads-up', onclick: () => copyText(R.textWithHeadsup, 'Report and heads-up copied') }),
@@ -25005,6 +25057,8 @@ function paintPreview() {
   pv.appendChild(nb);
   pvPrev = next;
   nb.scrollTop = keepTop;
+  const head = pv.querySelector('.pv-head'); if (head) head.appendChild(h('button', { type: 'button', class: 'pv-min', 'data-pv-min': '1', 'aria-controls': 'pv', onclick: pvToggle }));
+  pvDock();
 }
 function caseCodeFold() {
   const caseBox = h('textarea', { class: 'case', id: 'case-box', rows: '3', placeholder: 'Paste a case code here to load it', 'aria-label': 'Case code' });

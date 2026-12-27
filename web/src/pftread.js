@@ -44,6 +44,7 @@
     va: { val: ['dlco', 'va_abs'], z: ['dlco', 'va'] },
     kco: { z: ['dlco', 'kco'] }
   };
+  const VOL = { fev1: 1, fvc: 1, tlc: 1, rv: 1, frc: 1, svc: 1, va: 1 };
   const WHAT = { val: 'value', pct: '% predicted', z: 'z-score', post: 'after bronchodilator', pred: 'predicted' };
 
   /* the column headings, left to right */
@@ -127,7 +128,9 @@
       if (postSection && (id === 'fev1' || id === 'fvc' || id === 'ratio')) { if (!seen['post.' + id] && v.val !== undefined) { seen['post.' + id] = 1; add(to.post[0], to.post[1], 'num', v.val, r.rule.label + ', ' + WHAT.post, v.how === 'sum' || v.how === 'cols', src); } return; }
       if (seen[id]) return; seen[id] = 1;
       out.rows.push({ id: id, line: src, how: v.how });
-      const sure = v.how === 'sum' || v.how === 'cols';
+      /* a volume in litres that no lung holds (a lost decimal point: 227 for 2.27) is never passed as read */
+      const odd = VOL[id] && v.val !== undefined && (v.val > 15 || v.val < 0.1);
+      const sure = (v.how === 'sum' || v.how === 'cols') && !odd;
       let val = v.val; if (id === 'rvtlc' && val !== undefined && val <= 1.5) val = Math.round(val * 1000) / 10;
       if (to.val) add(to.val[0], to.val[1], 'num', val, r.rule.label, sure, src);
       if (to.pct) add(to.pct[0], to.pct[1], 'num', v.pct, r.rule.label + ', ' + WHAT.pct, sure, src);

@@ -1180,3 +1180,8 @@ a side's lead carries `[data-door-inside]` = its number of chapters. `[data-door
 `[data-home-calc]` and `[data-home-domain]` no longer exist; tests that used a door's links now use the side page's tiles
 (`[data-side-step] [data-home-tile]`). `[data-home-quick]` holds the Ask row alone. `.home-parts { grid-auto-rows: 1fr }`.
 
+v8.37, the form on a phone. `indexRow` gives each `.sg` a `data-s` (from `PHONE_OPT`); at 560px and under `.tsec .ix-seg` is six fixed
+columns, `.sg[data-s]` has `font-size: 0` and its `::after` draws `attr(data-s)`, and the row's `.ib` sits at its right edge. At 899px and
+under `#pv` is `position: fixed` (above `.tabbar` at 759px and under), `.pv-doc .interp` has `order: -1`; `pvMin` (pref `pft.pvmin.v1`),
+`pvToggle`, `pvDock` add `[data-pv-min]` and `[data-pv-gist]` to `.pv-head` and class `min` to `#pv`. `e2e36.js`.
+

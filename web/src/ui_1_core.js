@@ -215,6 +215,7 @@ function optLabel(kind, cat) {
   return cat === 'high' ? 'Above ULN ↑' : (cat === 'wnl' ? 'WNL' : cat);
 }
 /* short button labels for the category buttons (the full names stay in the accessible name) */
+const PHONE_OPT = { 'WNL': 'WNL', 'Near LLN': 'Near', 'Mild ↓': 'Mild', 'Moderate ↓': 'Mod', 'Severe ↓': 'Sev', 'Above ULN ↑': 'High', 'Below LLN ↓': 'Low' };   // on a phone a row's grades share one line
 const SHORT_OPT = { 'WNL': 'WNL', 'Near LLN': 'Near LLN', 'Mild ↓': 'Mild', 'Moderate ↓': 'Moderate', 'Severe ↓': 'Severe', 'Above ULN ↑': 'High', 'Below LLN ↓': 'Low' };
 const U_SHORT = { 'mL/min/mmHg': 'mL', 'mmol/min/kPa': 'SI', '% pred': '%', '% of predicted': '%', 'cmH2O': 'cmH2O', years: 'y' };
 function prmLabel(mod, f, text) { return h('span', { class: 'prm-lw' }, [h('span', { class: 'prm-l', text: text || f.label }), info(glossKey(mod, f.id))]); }
@@ -278,7 +279,7 @@ function indexRow(mod, f, ctx) {
   const isParam = f.type === 'param';
   const opts = isParam ? P.KIND_OPTS[f.kind].filter(o => o[0] !== 'nm') : (f.opts[0][0] === '' && /^Not /.test(f.opts[0][1]) ? f.opts.slice(1) : f.opts);
   const blank = !isParam && f.opts[0][0] === '' && /^Not /.test(f.opts[0][1]);
-  const btns = opts.map(o => h('button', { type: 'button', class: isParam ? 'sg' : 'ch', 'data-v': o[0], role: isParam ? null : 'radio', 'aria-pressed': isParam ? 'false' : null, 'aria-checked': isParam ? null : 'false', text: isParam ? (SHORT_OPT[o[1]] || o[1]) : o[1], 'aria-label': isParam && SHORT_OPT[o[1]] && SHORT_OPT[o[1]] !== o[1] ? o[1] : null,
+  const btns = opts.map(o => h('button', { type: 'button', class: isParam ? 'sg' : 'ch', 'data-v': o[0], 'data-s': isParam ? (PHONE_OPT[o[1]] || null) : null, role: isParam ? null : 'radio', 'aria-pressed': isParam ? 'false' : null, 'aria-checked': isParam ? null : 'false', text: isParam ? (SHORT_OPT[o[1]] || o[1]) : o[1], 'aria-label': isParam && SHORT_OPT[o[1]] && SHORT_OPT[o[1]] !== o[1] ? o[1] : null,
     onclick: () => {
       if (isParam) { const cur = S[mod][f.id]; S[mod][f.id] = (cur.c === o[0] && cur.z === '') ? { c: 'nm', z: '' } : { c: o[0], z: '' }; }
       else { const cur = S[mod][f.id]; S[mod][f.id] = (cur === o[0] && blank) ? '' : o[0]; }
@@ -1105,6 +1106,16 @@ function promptsCard() {
    the copy buttons, and beneath them the optional wording, differentials, prompts and the heads-up list. */
 let pvPrev = null, pvKey = null;
 function pvShown() { return mode === 'case'; }
+/* On a phone or a narrow window the report is docked at the foot of the screen, so the reading changes in view while the form is
+   scrolled and tapped above it. It folds down to one line (the first sentence of the interpretation) and remembers which. */
+const PV_MIN_KEY = 'pft.pvmin.v1';
+let pvMin = prefGet(PV_MIN_KEY) === true;
+function pvDock() {
+  const pv = $('pv'); if (!pv) return; pv.classList.toggle('min', pvMin);
+  const b = pv.querySelector('[data-pv-min]'); if (b) { b.setAttribute('aria-expanded', String(!pvMin)); b.setAttribute('aria-label', pvMin ? 'Show the report' : 'Fold the report down'); b.textContent = pvMin ? '▴' : '▾'; }
+  const g = pv.querySelector('[data-pv-gist]'); if (g) { const first = pv.querySelector('.interp p, .interp li'); g.textContent = first && first.textContent.trim() ? first.textContent.trim() : 'Nothing entered yet'; }
+}
+function pvToggle() { pvMin = !pvMin; prefSet(PV_MIN_KEY, pvMin); pvDock(); }
 function paintPreview() {
   const pv = $('pv'); if (!pv) return;
   const cur = SECKEY[step] || step, prev = pvPrev || {}, next = { sec: {}, impr: [] };
@@ -1138,6 +1149,7 @@ function paintPreview() {
   pv.textContent = '';
   pv.appendChild(h('div', { class: 'pv-head' }, [
     h('h2', { text: 'Report' }),
+    h('button', { type: 'button', class: 'pv-gist', 'data-pv-gist': '1', title: 'Show the report', onclick: pvToggle }),
     h('div', { class: 'pv-btns' }, [
       h('button', { type: 'button', class: 'btn sm primary', id: 'copy-report', text: 'Copy', onclick: () => copyText(reportText(), 'Report copied') }),
       h('button', { type: 'button', class: 'btn sm', id: 'copy-all', title: 'Copy the report with the heads-up list appended', text: '+ heads-up', onclick: () => copyText(R.textWithHeadsup, 'Report and heads-up copied') }),
@@ -1155,6 +1167,8 @@ function paintPreview() {
   pv.appendChild(nb);
   pvPrev = next;
   nb.scrollTop = keepTop;
+  const head = pv.querySelector('.pv-head'); if (head) head.appendChild(h('button', { type: 'button', class: 'pv-min', 'data-pv-min': '1', 'aria-controls': 'pv', onclick: pvToggle }));
+  pvDock();
 }
 function caseCodeFold() {
   const caseBox = h('textarea', { class: 'case', id: 'case-box', rows: '3', placeholder: 'Paste a case code here to load it', 'aria-label': 'Case code' });
