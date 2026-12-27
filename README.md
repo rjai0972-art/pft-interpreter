@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.37)
+## How the reading is built (version 8.38)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -926,3 +926,10 @@ keeps its full name for screen readers. The report is docked at the foot of the 
 interpretation first: it stays in view while the form is scrolled and tapped, and folds down to one line (the first
 sentence of the interpretation) with the arrow beside it. Wide screens are unchanged. The report reader also marks a
 volume no lung holds (227 L for 2.27) as "check".
+
+Version 8.38 makes the PFT form smaller still. A date (the study's and a prior study's) is a small box of numbers
+(12/27/2026; 122726 and 2026-12-27 are taken too) with the device's calendar behind a button. On a phone the details
+(date, age, sex, smoking, height, weight) fit two short rows; the value boxes are narrow enough that this study and a
+prior study fit the card side by side; row names and choices that wrapped have short forms (Hb, KCO, Uncorrected,
+Hb-corrected and the like, through the additional studies too), with the full words kept for screen readers; and a
+section's "remove" is a cross.

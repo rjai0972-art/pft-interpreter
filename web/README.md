@@ -1185,3 +1185,7 @@ columns, `.sg[data-s]` has `font-size: 0` and its `::after` draws `attr(data-s)`
 under `#pv` is `position: fixed` (above `.tabbar` at 759px and under), `.pv-doc .interp` has `order: -1`; `pvMin` (pref `pft.pvmin.v1`),
 `pvToggle`, `pvDock` add `[data-pv-min]` and `[data-pv-gist]` to `.pv-head` and class `min` to `#pv`. `e2e36.js`.
 
+v8.38. `dateParse`, `dateBox(get, set, aria, natAttrs)` (a text box `[data-date-text]` plus the native `input[type=date]` laid invisibly over
+a calendar icon; tests fill the native one) for the study date and the prior dates. `PHONE_CH` (choices) and `PHONE_LAB` (row names) give
+`data-s`, drawn at 560px and under like the grades. There `--cw` is 44px, `table.ct` is tightened, `.tsec-x` shows a cross. `e2e37.js`.
+

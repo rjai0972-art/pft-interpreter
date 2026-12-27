@@ -216,9 +216,33 @@ function optLabel(kind, cat) {
 }
 /* short button labels for the category buttons (the full names stay in the accessible name) */
 const PHONE_OPT = { 'WNL': 'WNL', 'Near LLN': 'Near', 'Mild ↓': 'Mild', 'Moderate ↓': 'Mod', 'Severe ↓': 'Sev', 'Above ULN ↑': 'High', 'Below LLN ↓': 'Low' };   // on a phone a row's grades share one line
+/* short forms for a phone, where a row is one line: the stylesheet draws them from data-s and the full text stays in the page */
+const PHONE_CH = { 'Not corrected for Hb': 'Uncorrected', 'Corrected for Hb': 'Hb-corrected', 'Low (anemia)': 'Low',
+  'No response': 'None', 'FEV1 responded': 'FEV1', 'FVC responded': 'FVC', 'FEV1 and FVC responded': 'Both', 'Could not be assessed': 'N/A',
+  'No meaningful change': 'No change', 'Significant response': 'Response', 'No significant response': 'None',
+  '270 L/min or more': '≥ 270', '161–269 L/min': '161–269', '160 L/min or less': '≤ 160',
+  'Submaximal effort suspected': 'Submaximal', 'Mouth seal / bulbar limitation': 'Poor seal', 'Not interpretable': 'Uninterpretable',
+  'Under 10%': '< 10%', '30% or more': '≥ 30%', 'No orthodeoxia': 'None', 'Orthodeoxia (fall of 5 points or more)': 'Fall ≥ 5',
+  'Intermediate': 'Mid', 'On corticosteroids': 'On', 'Not on corticosteroids': 'Off', 'Methacholine': 'MCh', 'Eucapnic hyperpnea': 'EVH',
+  'Above 60% predicted and 1.5 L or more': '> 60%, ≥ 1.5 L', '60% predicted or less, or under 1.5 L': 'Lower',
+  'Within normal limits': 'WNL', 'Below the LLN': '< LLN', 'None significant': 'None', 'Fall of 4 points or more, nadir above 88%': 'Fall ≥ 4', 'Nadir 88% or lower': '≤ 88%',
+  'Abnormal (13–18 bpm or less)': 'Abnormal', 'Abnormal (12 bpm or less)': '≤ 12 bpm', 'Supplemental oxygen': 'On O2',
+  'Normal (above 83% predicted)': '> 83%', 'Reduced (83% or less)': '≤ 83%', 'Leg fatigue': 'Legs', 'ECG / arrhythmia': 'ECG', 'Blood pressure': 'BP',
+  'Reached 85% of predicted or more': '≥ 85%', 'Below 85% of predicted': '< 85%', 'Exhausted (VE/MVV above 0.80 men, 0.75 women)': 'Exhausted',
+  'No desaturation': 'None', 'Desaturation (fall of 5 or more, or below 93%)': 'Desaturation',
+  'Acidemic (below 7.35)': '< 7.35', 'Alkalemic (above 7.45)': '> 7.45', 'Low (below 35)': '< 35', 'High (above 45)': '> 45', 'Low (below 22)': '< 22', 'High (above 26)': '> 26',
+  'Mildly low (60–79)': '60–79', 'Hypoxemic (below 60)': '< 60', 'Below 2%': '< 2%', '2% or higher': '≥ 2%' };
+const PHONE_LAB = { 'Hemoglobin': 'Hb', 'KCO (DLCO/VA)': 'KCO', 'Reported as': 'Reported', 'FEF25–75%': 'FEF25-75', 'Post-BD FEV1/FVC': 'Post ratio', 'Post-BD FEV1': 'Post FEV1', 'Post-BD FVC': 'Post FVC',
+  'Response per the lab (if no post values are typed)': 'Response', 'FIF50% vs. reference': 'FIF50%', 'SVC (slow vital capacity)': 'SVC', 'Hb-corrected DLCO (if the report prints both values)': 'DLCO adj',
+  'Carboxyhemoglobin': 'COHb', 'Change after bronchodilator': 'After BD', 'AX (reactance area)': 'AX', 'Bronchodilator response (per lab criteria)': 'BD resp.',
+  'MIP (maximal inspiratory pressure)': 'MIP', 'MEP (maximal expiratory pressure)': 'MEP', 'SNIP (sniff nasal pressure)': 'SNIP', 'P0.1 (respiratory drive)': 'P0.1', 'Cough peak flow': 'Cough PF',
+  'Effort and technique': 'Effort', 'Measured as': 'Method', 'Fall in VC from upright to supine': 'VC fall', 'Oxygen saturation on standing': 'SpO2', 'Corticosteroid therapy': 'Steroids',
+  'Baseline FEV1 before the challenge': 'Baseline', 'Distance walked': 'Distance', 'Desaturation': 'Desat.', 'Heart-rate recovery at 1 minute': 'HR recov.', 'Completion': 'Ended',
+  'Effort judged by the testing team': 'Effort', 'VO2 at the lactate threshold': 'VO2 at LT', 'Reason for stopping': 'Stopped', 'Peak heart rate': 'Peak HR', 'Peak O2 pulse': 'O2 pulse',
+  'Ventilatory reserve (peak VE/MVV)': 'VE/MVV', 'VE/VCO2 slope or nadir': 'VE/VCO2', 'PETCO2 at the lactate threshold': 'PETCO2', 'Oxygen saturation': 'SpO2', 'Inspired oxygen': 'FiO2', 'A–a gradient (room air)': 'A–a' };
 const SHORT_OPT = { 'WNL': 'WNL', 'Near LLN': 'Near LLN', 'Mild ↓': 'Mild', 'Moderate ↓': 'Moderate', 'Severe ↓': 'Severe', 'Above ULN ↑': 'High', 'Below LLN ↓': 'Low' };
 const U_SHORT = { 'mL/min/mmHg': 'mL', 'mmol/min/kPa': 'SI', '% pred': '%', '% of predicted': '%', 'cmH2O': 'cmH2O', years: 'y' };
-function prmLabel(mod, f, text) { return h('span', { class: 'prm-lw' }, [h('span', { class: 'prm-l', text: text || f.label }), info(glossKey(mod, f.id))]); }
+function prmLabel(mod, f, text) { return h('span', { class: 'prm-lw' }, [h('span', { class: 'prm-l', 'data-s': PHONE_LAB[text || f.label] || null, text: text || f.label }), info(glossKey(mod, f.id))]); }
 /* a unit button beside a value box: tap to switch the unit for that quantity everywhere */
 function unitBtn(q) {
   const u = P.UNITS[q];
@@ -279,7 +303,7 @@ function indexRow(mod, f, ctx) {
   const isParam = f.type === 'param';
   const opts = isParam ? P.KIND_OPTS[f.kind].filter(o => o[0] !== 'nm') : (f.opts[0][0] === '' && /^Not /.test(f.opts[0][1]) ? f.opts.slice(1) : f.opts);
   const blank = !isParam && f.opts[0][0] === '' && /^Not /.test(f.opts[0][1]);
-  const btns = opts.map(o => h('button', { type: 'button', class: isParam ? 'sg' : 'ch', 'data-v': o[0], 'data-s': isParam ? (PHONE_OPT[o[1]] || null) : null, role: isParam ? null : 'radio', 'aria-pressed': isParam ? 'false' : null, 'aria-checked': isParam ? null : 'false', text: isParam ? (SHORT_OPT[o[1]] || o[1]) : o[1], 'aria-label': isParam && SHORT_OPT[o[1]] && SHORT_OPT[o[1]] !== o[1] ? o[1] : null,
+  const btns = opts.map(o => h('button', { type: 'button', class: isParam ? 'sg' : 'ch', 'data-v': o[0], 'data-s': isParam ? (PHONE_OPT[o[1]] || null) : (PHONE_CH[o[1]] || null), role: isParam ? null : 'radio', 'aria-pressed': isParam ? 'false' : null, 'aria-checked': isParam ? null : 'false', text: isParam ? (SHORT_OPT[o[1]] || o[1]) : o[1], 'aria-label': isParam && SHORT_OPT[o[1]] && SHORT_OPT[o[1]] !== o[1] ? o[1] : null,
     onclick: () => {
       if (isParam) { const cur = S[mod][f.id]; S[mod][f.id] = (cur.c === o[0] && cur.z === '') ? { c: 'nm', z: '' } : { c: o[0], z: '' }; }
       else { const cur = S[mod][f.id]; S[mod][f.id] = (cur === o[0] && blank) ? '' : o[0]; }
@@ -710,6 +734,27 @@ function methodNote() {
 /* ------------------------------------------------------------ the top of the page */
 /* Patient details in one strip, the indications as a dropdown, the tests, and a settings fold. */
 const PS_SHORT = { Male: 'M', Female: 'F' };
+/* A date is typed as numbers in a small box (12/27/2026; 122726 and 2026-12-27 are taken too). The device's own calendar is
+   behind the small button beside it, as an invisible date input laid over the icon: a tap opens it on a phone. */
+function dateParse(t) {
+  t = String(t || '').trim(); let m, y, mo, d;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = /^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{4}|\d{2})$/.exec(t)) || (m = /^(\d{2})(\d{2})(\d{4}|\d{2})$/.exec(t))) { mo = +m[1]; d = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
+  else return null;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (y < 1900 || y > 2100 || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+function dateBox(get, set, aria, natAttrs) {
+  const show = () => (get() ? dateShort(get()) : '');
+  const txt = h('input', { type: 'text', class: 'num db-t', inputmode: 'numeric', autocomplete: 'off', placeholder: 'm/d/yyyy', maxlength: '10', 'aria-label': aria + ', month/day/year', 'data-date-text': '1', value: show(),
+    oninput: (e) => { const v = e.target.value; if (e.inputType !== 'deleteContentBackward' && (/^\d{2}$/.test(v) || /^\d{1,2}\/\d{2}$/.test(v))) e.target.value = v + '/'; },
+    onchange: (e) => { const v = e.target.value.trim(); if (v === '') set(''); else { const iso = dateParse(v); if (iso) set(iso); } e.target.value = show(); } });
+  const nat = h('input', Object.assign({ type: 'date', class: 'db-n', 'aria-label': aria, tabindex: '-1', value: get() }, natAttrs || {}, { oninput: (e) => { set(e.target.value); }, onclick: () => { try { if (nat.showPicker) nat.showPicker(); } catch (e) { /* the browser opens its own */ } } }));
+  widgets.push(() => { if (document.activeElement !== nat && nat.value !== get()) nat.value = get(); if (document.activeElement !== txt && txt.value !== show()) txt.value = show(); });
+  const ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = '<rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  return h('span', { class: 'db', 'data-date-box': '1' }, [txt, h('span', { class: 'db-c', title: 'Pick from a calendar' }, [ic, nat])]);
+}
 function patientStrip() {
   const m = P.SCHEMA.ctx, g = m.groups.filter(x => x.title === 'Patient')[0];
   const cells = g.fields.map(f => {
@@ -724,10 +769,7 @@ function patientStrip() {
     widgets.push(() => btns.forEach(b => b.setAttribute('aria-checked', String(b.getAttribute('data-v') === S.ctx[f.id]))));
     return h('div', { class: 'ps-cell', 'data-field': 'ctx.' + f.id }, [h('span', { class: 'ps-l', text: f.id === 'sex' ? 'Sex' : (f.id === 'smoke' ? 'Smoking' : f.label) }), h('div', { class: 'segc', role: 'radiogroup', 'aria-label': f.label }, btns)]);
   });
-  const dateId = uid('d');
-  const dateIn = h('input', { type: 'date', id: dateId, 'aria-label': 'Date of study', value: S.ctx.date, oninput: (e) => { S.ctx.date = e.target.value; sync(); } });
-  widgets.push(() => { if (document.activeElement !== dateIn && dateIn.value !== S.ctx.date) dateIn.value = S.ctx.date; });
-  const dateCell = h('div', { class: 'ps-cell ps-date', 'data-field': 'ctx.date' }, [h('label', { class: 'ps-l', for: dateId, text: 'Study date' }), dateIn]);
+  const dateCell = h('div', { class: 'ps-cell ps-date', 'data-field': 'ctx.date' }, [h('span', { class: 'ps-l', text: 'Date' }), dateBox(() => S.ctx.date, (v) => { S.ctx.date = v; sync(); }, 'Date of study')]);
   // one compact row: the date first (top left), then the patient
   return h('div', { class: 'pstrip', 'data-patient': '1' }, [dateCell].concat(cells));
 }
@@ -914,8 +956,7 @@ function compareTable(key, ctx) {
   const top = [h('th', { class: 'ct-corner' }), h('th', { scope: 'colgroup', colspan: String(colKeys.length), class: 'ct-grp cur' }, [h('span', { text: 'This study' }), h('span', { class: 'ct-date', text: S.ctx.date ? dateShort(S.ctx.date) : '' })])];
   if (bd) top.push(h('th', { scope: 'colgroup', colspan: '2', class: 'ct-grp post', text: 'Post-bronchodilator' }));
   priors.forEach((p, i) => {
-    const inp = h('input', { type: 'date', value: p.date, 'data-prior-date': String(i + 1), 'aria-label': 'Date of prior study ' + (i + 1), oninput: (e) => { p.date = e.target.value; sync(); } });
-    widgets.push(() => { if (document.activeElement !== inp && inp.value !== p.date) inp.value = p.date; });
+    const inp = dateBox(() => p.date, (v) => { p.date = v; sync(); }, 'Date of prior study ' + (i + 1), { 'data-prior-date': String(i + 1) });
     top.push(h('th', { scope: 'colgroup', class: 'ct-grp pri', 'data-prior-hd': String(i + 1) }, [h('span', { class: 'ct-pl' }, [h('span', { text: priors.length > 1 ? 'Prior ' + (i + 1) : 'Prior' }),
       h('button', { type: 'button', class: 'lnk', 'data-prior-remove': String(i + 1), title: 'Remove this prior study', 'aria-label': 'Remove prior study ' + (i + 1), text: '×', onclick: () => { S.prior.list.splice(i, 1); if (!S.prior.list.length) { S.prior.list.push(P.blankPrior()); priorAdded = false; } render(); } })]), inp]));
   });
@@ -957,8 +998,7 @@ function compareTable(key, ctx) {
 /* the header cell of a prior column: its date (with quick intervals) and a remove button */
 function priorHeadCell(p, i, n) {
   const INTERVALS = [['3 mo', 3], ['6 mo', 6], ['1 yr', 12], ['2 yr', 24], ['3 yr', 36]];
-  const inp = h('input', { type: 'date', value: p.date, 'aria-label': 'Date of prior study ' + (i + 1), oninput: (e) => { p.date = e.target.value; sync(); } });
-  widgets.push(() => { if (document.activeElement !== inp && inp.value !== p.date) inp.value = p.date; });
+  const inp = dateBox(() => p.date, (v) => { p.date = v; sync(); }, 'Date of prior study ' + (i + 1));
   return h('span', { class: 'pr-head', 'data-prior-col': String(i + 1) }, [
     h('span', { class: 'pr-hl' }, [h('span', { text: n > 1 ? 'Prior ' + (i + 1) : 'Prior' }),
       h('button', { type: 'button', class: 'lnk', 'data-prior-remove': String(i + 1), title: 'Remove this prior study', 'aria-label': 'Remove prior study ' + (i + 1), text: '×', onclick: () => {
@@ -971,7 +1011,7 @@ function priorFoot(key) {
   const def = PRIOR_MAP[key];
   if (!def.cmp.length) return null;
   const flags = def.cmp.map(id => P.PRIOR_FIELDS.filter(f => f.id === id)[0]).filter(Boolean);
-  return h('details', { class: 'plain pr-cmp', 'data-group': 'cmp' }, [h('summary', { text: 'Prior study not directly comparable? (different equations, bronchodilator state, method…)' }),
+  return h('details', { class: 'plain pr-cmp', 'data-group': 'cmp' }, [h('summary', {}, [h('span', { class: 'cmp-t', 'data-s': 'Prior study not comparable?', text: 'Prior study not directly comparable? (different equations, bronchodilator state, method…)' })]),
     h('div', {}, S.prior.list.map((p, i) => h('div', { class: 'pr-cmpcol' }, [S.prior.list.length > 1 ? h('b', { text: 'Prior ' + (i + 1) }) : null].concat(flags.map(f => { const id = uid('pf'); return h('div', { class: 'chkrow' }, [h('input', { type: 'checkbox', id: id, checked: !!p[f.id], onchange: (e) => { p[f.id] = e.target.checked; sync(); } }), h('label', { for: id, text: f.label })]); })))))]);
 }
 function dateShort(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? (+m[2]) + '/' + (+m[3]) + '/' + m[1] : iso; }

@@ -46,7 +46,7 @@ let pageRef = null;
   ok(await page.locator('#pv').isVisible() && /INTERPRETATION:/.test(await page.locator('#pv').innerText()), 'the report column is there from the start');
   ok(await page.locator('#pv .sec h3').count() === 3 && /Not entered yet/.test(await page.locator('#pv').innerText()), 'the report waits for values');
   ok(await page.locator('.ex').count() === 0 && await page.locator('.zkey').count() === 0, 'no worked examples or z-key on the page');
-  ok(await page.locator('[data-field="ctx.date"] input').inputValue() === today, 'study date defaults to today');
+  ok(await page.locator('[data-field="ctx.date"] input[type="date"]').inputValue() === today, 'study date defaults to today');
   await page.screenshot({ path: 'shots/61_empty.png', fullPage: true });
 
   // ---- quick sets: dropdown applies a set; none picks the loop; editor
@@ -89,7 +89,7 @@ let pageRef = null;
   ok(/BMI 26\.4/.test(await page.locator('[data-field="ctx.wt"] .note').innerText()), 'BMI from 176 cm and 180 lb: ' + await page.locator('[data-field="ctx.wt"] .note').innerText());
   await page.locator('[data-unit="wt"]').click();
   await page.locator('[data-field="ctx.wt"] input').fill('');
-  await page.locator('[data-field="ctx.date"] input').fill('2025-03-05');
+  await page.locator('[data-field="ctx.date"] input[type="date"]').fill('2025-03-05');
   await page.locator('details.ind summary').click();
   ok(await page.locator('[data-field="ctx.indic"] .cp').count() === 24, '24 indication chips inside the dropdown');
   await page.locator('[data-field="ctx.indic"] .cp', { hasText: /^Asthma$/ }).click();

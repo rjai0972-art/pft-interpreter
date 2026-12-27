@@ -951,7 +951,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   await page.evaluate(() => { const b = document.getElementById('new-case'); b.click(); b.click(); }); await page.waitForSelector('#top');
   ok(await page.locator('.tchip[aria-pressed="true"]').count() === 3 && await page.locator('details.tsec').count() === 3, 'a new case starts with the three default tests on the page');
   ok(await page.locator('[data-grid="spiro"] .ix .ix-vals').count() === 0 && await page.locator('[data-grid="spiro"] table.ct').count() === 0, 'no value boxes until a comparison is asked for');
-  await page.locator('[data-field="ctx.date"] input').fill('2025-03-05');
+  await page.locator('[data-field="ctx.date"] input[type="date"]').fill('2025-03-05');
   await page.locator('[data-prior-toggle="spiro"]').check();
   ok(await page.locator('[data-grid="spiro"] table.ct').count() === 1 && await page.locator('[data-cell="prior.fev1"]').count() === 1 && await page.locator('[data-cell="prior.fev1_pct"]').count() === 0, 'the table shows one value box per prior study, no % predicted for priors');
   ok(await page.locator('[data-cell="spiro.fev1_abs"]').count() === 1 && await page.locator('[data-cell="spiro.fev1.z"]').count() === 1, 'this study has its z, value and % boxes in the table');
@@ -974,7 +974,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
   await page.locator('details.more-tests').evaluate(e => { e.open = true; });
   await page.locator('[data-test-default="feno"]').uncheck(); await page.waitForTimeout(80);
   await page.evaluate(() => { const b = document.getElementById('new-case'); b.click(); b.click(); }); await page.waitForSelector('#top');
-  await page.locator('[data-field="ctx.date"] input').fill('2025-03-05');
+  await page.locator('[data-field="ctx.date"] input[type="date"]').fill('2025-03-05');
   await page.locator('[data-prior-toggle="spiro"]').check();
   await page.locator('[data-cell="spiro.fev1_abs"] input').fill('1.55'); await page.locator('[data-prior-date="1"]').first().fill('2024-03-05'); await page.locator('[data-cell="prior.fev1"] input').first().fill('1.85');
 

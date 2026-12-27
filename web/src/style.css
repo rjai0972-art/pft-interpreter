@@ -4060,3 +4060,55 @@ a.door.part { text-decoration: none; color: inherit; }
 }
 @media (max-width: 759px) { .work.has-pv .pv { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); } }
 @media print { .pv-min, .pv-gist { display: none !important; } }
+
+/* ---------------------------------------------------------------- v8.38: the PFT form made smaller still
+   A date is a small box of numbers with a calendar button. On a phone the details fit two short rows, the value boxes are
+   narrow enough for the prior study's column to stay on the screen, and names that wrapped have short forms (drawn from data-s,
+   the full text kept for readers). */
+.db { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.db .db-t { width: 88px; min-width: 0; padding: 4px 7px; font-size: 13px; }
+.db-c { position: relative; display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; color: var(--muted); }
+.db-c:hover, .db-c:focus-within { color: var(--accent); }
+.db-c svg { width: 16px; height: 16px; }
+.db .db-n, .ps-cell .db input[type=date].db-n { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-width: 0; padding: 0; margin: 0; border: 0; opacity: 0; cursor: pointer; }
+.ps-cell .db .db-t { width: 96px; padding: 3px 6px; font-size: 12.5px; }
+.pr-head .db .db-t { width: 78px; padding: 2px 5px; font-size: 12px; }
+@media (max-width: 560px) {
+  :root { --cw: 44px; }
+  .ix-c:has(.u), .ix-c:has(.ubtn) { width: calc(var(--cw) + 20px); }
+  .ix-c { gap: 2px; }
+  .ix-c.zc { width: 42px; }
+  .ix-c input.num { padding: 3px 4px; font-size: 12px; }
+  .ix-c.zc input.num { padding-inline: 4px; }
+  .ix-c .u { font-size: 10px; max-width: 24px; }
+  .ix-vals { gap: 4px; }
+  .tsec .ixg.rows .ix { padding-right: 0; }
+  .tsec .ixg.rows { overflow-x: auto; }
+  .pstrip { gap: 6px 10px; }
+  .ps-cell .ix-c { width: 44px; }
+  .ps-cell .ix-c:has(.u), .ps-cell .ix-c:has(.ubtn) { width: 66px; }
+  .ps-cell .segc .ch.sc { padding: 3px 8px; font-size: 12px; }
+  .ps-cell .db .db-t { width: 94px; }
+  .pr-head .db .db-t { width: 72px; font-size: 11.5px; }
+  .pr-head .db-c { width: 22px; height: 22px; }
+  .tsec .ix-seg .ch[data-s], .tsec .ix-l .prm-l[data-s], .cmp-t[data-s] { font-size: 0; }
+  .tsec .ix-seg .ch[data-s]::after { content: attr(data-s); content: attr(data-s) / ''; font-size: 12px; }
+  .tsec .ix-l .prm-l[data-s]::after { content: attr(data-s); content: attr(data-s) / ''; font-size: 12.5px; }
+  .cmp-t[data-s]::after { content: attr(data-s); content: attr(data-s) / ''; font-size: 12.5px; }
+  .tsec .ix-seg[role="radiogroup"] { gap: 3px; }
+  .tsec .ix-seg[role="radiogroup"] .ch { padding: 4px 9px; }
+  details.tsec > summary .tsec-x { font-size: 0; padding: 4px 6px; text-decoration: none; }
+  details.tsec > summary .tsec-x::after { content: '✕'; font-size: 13px; color: var(--muted); }
+  #qs { padding-block: 3px; font-size: 13px; max-width: 210px; }
+  /* the values table: narrow enough that this study and one prior study fit the screen; more columns scroll inside the card */
+  table.ct th, table.ct td { padding: 2px 2px; }
+  table.ct tbody th { font-size: 12px; padding-right: 4px; }
+  table.ct .ix-c:has(.u), table.ct .ix-c:has(.ubtn) { width: calc(var(--cw) + 18px); }
+  table.ct .ix-c.zc { width: 40px; }
+  table.ct th.ct-grp.pri .db-c { display: none; }
+  table.ct th.ct-grp.pri .db .db-t { width: 66px; padding: 1px 3px; font-size: 11px; font-weight: 400; letter-spacing: 0; }
+  table.ct th.ct-grp.pri .ct-pl { gap: 2px; }
+}
+table.ct th.ct-grp.pri .db { margin-top: 2px; }
+table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+@media (max-width: 560px) { table.ct th.ct-grp.pri .db .db-t { width: 74px; padding: 1px 3px; font-size: 10.5px; } }

@@ -114,7 +114,7 @@ const tickAll = async (pg) => { const keys = await pg.locator('[data-test-on]').
     await rows().nth(i).locator('input.num').first().fill(dist);
     if (nadir) await rows().nth(i).locator('input.num').nth(1).fill(nadir);
   };
-  await page.locator('[data-field="ctx.date"] input').fill('2026-03-01');
+  await page.locator('[data-field="ctx.date"] input[type="date"]').fill('2026-03-01');
   await page.locator('[data-group="trend"]').evaluate(e => { e.open = true; });
   await addWalk(0, '2025-03-01', '430');
   await addWalk(1, '2025-09-01', '410', '92');
