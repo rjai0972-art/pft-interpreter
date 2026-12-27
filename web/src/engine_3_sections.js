@@ -13,6 +13,16 @@ function put(sec, s) { const t = sentence(s); if (t) sec.lines.push(t); }
 function pctTxt(x) { return has(x) ? Math.round(x) + '% predicted' : ''; }
 function uniq(a) { const o = []; a.forEach(x => { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
 const SEV_ADV = { mild: 'mildly', moderate: 'moderately', severe: 'severely' };
+/* A reduced FEV1 and/or FVC with the grade of each (v8.40): "mildly reduced FEV1 and FVC", "mildly reduced FEV1 and severely reduced FVC", "reduced FVC" when no grade was given. */
+/* withZ: the caller prints the z-score beside it, and the z-score then stands for the grade (as in the obstruction sentence) */
+function redOne(X, name, withZ) { return (X && X.sev && !(withZ && X.z !== null && !zpOff) ? SEV_ADV[X.sev] + ' ' : '') + 'reduced ' + name; }
+function redPair(A, B) { const a = !!(A && A.low && !A.invalid), b = !!(B && B.low && !B.invalid);
+  if (a && b) return (A.sev || '') === (B.sev || '') ? redOne(A, 'FEV1 and FVC') : redOne(A, 'FEV1') + ' and ' + redOne(B, 'FVC');
+  return a ? redOne(A, 'FEV1') : (b ? redOne(B, 'FVC') : ''); }
+/* the same as a noun phrase: "mild reduction in FEV1 and severe reduction in FVC" */
+function redPairN(A, B) { const one = (X, name) => (X.sev ? X.sev + ' ' : '') + 'reduction in ' + name, a = !!(A && A.low && !A.invalid), b = !!(B && B.low && !B.invalid);
+  if (a && b) return (A.sev || '') === (B.sev || '') ? one(A, 'FEV1 and FVC') : one(A, 'FEV1') + ' and ' + one(B, 'FVC');
+  return a ? one(A, 'FEV1') : (b ? one(B, 'FVC') : ''); }
 
 /* Placeholder values the catalog templates may ask for. Only what was entered or computed from entries; nothing is estimated here. */
 function placeholderValues(f) {
@@ -274,10 +284,11 @@ function spiroStatement(f) {
   const s = f.sp, R = s.ratio, A = s.fev1, B = s.fvc, sp = s.pat, T = f.vol.tlc, vp = f.vol.pat;
   const out = [];
   if (sp.indeterminate) { out.push('The spirometric pattern cannot be classified because ' + sp.reason); return out; }
-  if (sp.kind === 'noratio') { out.push('FEV1/FVC was not entered, so obstruction cannot be assessed' + ((A.low || B.low) ? '; the reduced ' + (A.low && B.low ? 'FEV1 and FVC' : (A.low ? 'FEV1' : 'FVC')) + ' cannot be classified without it' : '')); return out; }
+  if (sp.kind === 'noratio') { out.push('FEV1/FVC was not entered, so obstruction cannot be assessed' + ((A.low || B.low) ? '; the ' + redPair(A, B) + ' cannot be classified without it' : '') + fevFvcAlso(A, B)); return out; }
   if (R.low) {
-    if (sp.kind === 'effort' && !T.low) { out.push('Reduced FEV1/FVC and FVC most likely reflect submaximal effort or muscle weakness'); return out; }
-    if (sp.mixed) { out.push('Mixed obstructive and restrictive pattern (FEV1/FVC and TLC below the LLN' + (A.sev ? '; FEV1 ' + (A.z !== null && !zpOff ? zTag(A) : SEV_ADV[A.sev] + ' reduced') : '') + ')'); return out; }
+    if (sp.kind === 'effort' && !T.low) { out.push('Reduced FEV1/FVC with a ' + (redPair(A, B) || 'reduced FVC') + ' most likely reflects submaximal effort or muscle weakness'); return out; }
+    if (sp.mixed) { const one = (X, name) => (!X.measured || X.invalid ? '; ' + name + ' not entered' : '; ' + name + ' ' + (X.low ? (X.z !== null && !zpOff ? zTag(X) : (X.sev ? SEV_ADV[X.sev] + ' ' : '') + 'reduced') : (X.high ? 'above the ULN' : 'normal')));
+      out.push('Mixed obstructive and restrictive pattern (FEV1/FVC and TLC below the LLN' + one(A, 'FEV1') + one(B, 'FVC') + ')'); return out; }
     let t;
     if (sp.preservedFev1) t = 'Obstructive impairment present with a preserved FEV1 (FEV1/FVC below the LLN' + (R.z !== null ? ', ' + zTag(R) : '') + ')';
     else if (A.sev) t = SEV_CAPW[A.sev] + ' obstructive impairment present (FEV1/FVC' + (R.z !== null && !zpOff ? ' ' + zTag(R) + ',' : '') + ' below the LLN' + (zpOff ? '' : '; FEV1 ' + (A.z !== null ? zTag(A) : SEV_ADV[A.sev] + ' reduced')) + ')';
@@ -285,33 +296,36 @@ function spiroStatement(f) {
     if (sp.kind === 'dysanapsis') t += '; the ' + (B.high ? 'FVC' : 'FEV1') + ' is above the ULN';
     out.push(t);
     if (B.low && !B.invalid) {
-      if (T.measured && !T.invalid && !T.low) out.push('The reduced FVC' + zp(B) + ' reflects air trapping rather than restriction (TLC is normal)');
-      else if (!T.measured || T.invalid) out.push('The reduced FVC' + zp(B) + ' may represent air trapping due to obstruction or a concomitant restrictive ventilatory defect');
+      if (T.measured && !T.invalid && !T.low) out.push('The ' + redOne(B, 'FVC', true) + zp(B) + ' reflects air trapping rather than restriction (TLC is ' + (T.high ? 'increased' : 'normal') + ')');
+      else if (!T.measured || T.invalid) out.push('The ' + redOne(B, 'FVC', true) + zp(B) + ' may represent air trapping due to obstruction or a concomitant restrictive ventilatory defect');
     } else if (B.measured && B.wnl) out.push('FVC is normal' + zp(B));
     return out;
   }
-  if (sp.kind === 'effort' && !vp.restriction) { out.push('Reduced FEV1 and FVC with a normal ratio most likely reflect submaximal effort or muscle weakness'); return out; }
+  if (sp.kind === 'effort' && !vp.restriction) { out.push(cap(redPair(A, B)) + ' with ' + ratioAs(R, 'ratio') + ' most likely reflect submaximal effort or muscle weakness'); return out; }
   if (sp.normal) {
-    if (sp.kind === 'borderline') { const nb = [A.bl ? 'FEV1' : '', B.bl ? 'FVC' : '', R.bl ? 'FEV1/FVC' : ''].filter(Boolean); out.push('Normal FVC, FEV1, and ratio, although ' + joinNames(nb) + (nb.length > 1 ? ' lie' : ' lies') + ' close to the LLN'); }
-    else out.push('Normal FVC, FEV1, and ratio');
+    if (sp.kind === 'borderline') { const nb = [A.bl ? 'FEV1' : '', B.bl ? 'FVC' : '', R.bl ? 'FEV1/FVC' : ''].filter(Boolean); out.push((R.high ? 'Normal FVC and FEV1 with a ratio above the ULN' : 'Normal FVC, FEV1, and ratio') + ', although ' + joinNames(nb) + (nb.length > 1 ? ' lie' : ' lies') + ' close to the LLN'); }
+    else out.push(R.high ? 'Normal FVC and FEV1 with a ratio above the ULN' : 'Normal FVC, FEV1, and ratio');
     return out;
   }
   if (sp.kind === 'partial') {
-    let t = 'FEV1/FVC is normal' + zp(R);
-    if (A.measured && A.wnl && !B.measured) t += '; FVC was not entered, so restriction cannot be assessed from spirometry';
-    else if (B.measured && B.wnl && !A.measured) t += '; FEV1 was not entered';
-    else if (B.high || A.high) t += '; the ' + (B.high ? 'FVC' : 'FEV1') + ' is above the ULN (large lungs may be a normal variant)';
+    /* the ratio, then FEV1 and FVC each as graded, then what was not entered (v8.40: nothing entered goes unsaid) */
+    const st = (X) => (!X.measured || X.invalid ? 'none' : (X.high ? 'high' : 'normal')), a = st(A), b = st(B);
+    let t = 'FEV1/FVC is ' + (R.high ? 'above the ULN' : 'normal') + zp(R);
+    if (a === 'normal') t += '; FEV1 is normal'; else if (a === 'high') t += '; the FEV1 is above the ULN';
+    if (b === 'normal') t += '; FVC is normal'; else if (b === 'high') t += '; the FVC is above the ULN (large lungs may be a normal variant)';
+    if (a === 'none' && b === 'none') t += '; FEV1 and FVC were not entered';
+    else if (a === 'none') t += '; FEV1 was not entered';
+    else if (b === 'none') t += '; FVC was not entered, so restriction cannot be assessed from spirometry';
     out.push(t); return out;
   }
-  if (sp.kind === 'isolatedFEV1') { out.push('Isolated ' + (A.sev || 'reduced') + ' reduction in FEV1' + zp(A) + ' with a normal FVC and ratio'); return out; }
+  if (sp.kind === 'isolatedFEV1') { out.push('Isolated ' + (A.sev || 'reduced') + ' reduction in FEV1' + zp(A) + ' with ' + (fvcKnown(B) && !B.high ? (R.high ? 'a normal FVC and a ratio above the ULN' : 'a normal FVC and ratio') : ratioFvcAs(R, B, 'ratio')) + (fvcKnown(B) ? '' : '; FVC was not entered')); return out; }
   // reduced FVC with a normal ratio: wording depends on whether TLC is known
-  const which = A.low && B.low ? 'FVC and FEV1' : (A.low ? 'FEV1' : 'FVC');
-  const sevB = B.sev ? SEV_ADV[B.sev] : '', sevA = A.sev ? SEV_ADV[A.sev] : '';
-  if (vp.restriction) out.push(cap(sevB ? sevB + ' reduced FVC' : 'Reduced ' + which) + zp(B) + ' with a normal ratio, consistent with the restrictive impairment on lung volumes');
-  else if (sp.nonspecific) out.push('Reduced ' + which + zp(B.low ? B : A) + ' with a normal ratio and a normal TLC (nonspecific pattern)');
-  else if (sp.highTlcReview) out.push('Reduced ' + which + ' with a normal ratio and an increased TLC, which fits neither restriction nor the nonspecific pattern');
-  else if (B.low) out.push(cap(sevB ? sevB + ' reduced FVC' : 'Reduced FVC') + zp(B) + ' suggests possible restrictive impairment' + (A.low ? '; FEV1 is reduced in proportion' + zp(A) : ''));
-  else out.push('Reduced ' + which + zp(A) + ' with a normal ratio');
+  const sevB = B.sev ? SEV_ADV[B.sev] : '';
+  if (vp.restriction) out.push(cap(redPair(A, B)) + zp(B.low ? B : A) + ' with ' + ratioAs(R, 'ratio') + ', consistent with the restrictive impairment on lung volumes');
+  else if (sp.nonspecific) out.push(cap(redPair(A, B)) + zp(B.low ? B : A) + ' with ' + ratioFvcTlc(R, B, 'ratio', 'normal') + ' (nonspecific pattern)');
+  else if (sp.highTlcReview) out.push(cap(redPair(A, B)) + ' with ' + ratioFvcTlc(R, B, 'ratio', 'high') + ', which fits neither restriction nor the nonspecific pattern');
+  else if (B.low) out.push(cap(sevB ? sevB + ' reduced FVC' : 'Reduced FVC') + zp(B) + (R.high ? '' : ' with a normal FEV1/FVC') + ' suggests possible restrictive impairment' + (A.low ? '; FEV1 is ' + (A.sev && !(A.z !== null && !zpOff) ? SEV_ADV[A.sev] + ' ' : '') + 'reduced' + zp(A) : (A.measured && !A.invalid ? '; FEV1 is ' + (A.high ? 'above the ULN' : 'normal') : '; FEV1 was not entered')));
+  else out.push(cap(redPair(A, B)) + zp(A) + ' with ' + ratioAs(R, 'ratio'));
   if (R.high) out.push('FEV1/FVC is above the ULN' + zp(R) + ', which can accompany restriction');
   return out;
 }
@@ -324,11 +338,12 @@ function secSpiro(f) {
   const nl = numbersLine(f, spiroItems(f)); if (nl) put(sec, nl);
   zpOff = !!nl;
   spiroStatement(f).forEach(l => put(sec, l));
+  { const nb = nearNames(f); if (nb.length && !sec.lines.some(l => /close to the LLN/.test(l))) put(sec, joinNames(nb) + (nb.length > 1 ? ' lie' : ' lies') + ' close to the LLN'); }
   zpOff = false;
   const fx = f.F['spirometry.fixed_ratio_discordance'];
   if (fx === 'fixed_only') put(sec, 'FEV1/FVC is below 0.70 but above the LLN; by the LLN criterion there is no obstruction');
   else if (fx === 'lln_only') put(sec, 'FEV1/FVC is below the LLN although above 0.70; the LLN criterion applies');
-  if (s.fef.measured && !s.fef.invalid) put(sec, 'FEF25–75% is ' + (s.fef.low ? 'reduced' : 'normal') + (f.style === 'expanded' ? ' (not used to define obstruction or grade severity)' : ''));
+  if (s.fef.measured && !s.fef.invalid) put(sec, 'FEF25–75% is ' + (s.fef.low ? 'reduced' : (s.fef.high ? 'above the ULN' : 'normal')) + (f.style === 'expanded' ? ' (not used to define obstruction or grade severity)' : ''));
   if (f.style === 'expanded') caveatLines(f, spiroItems(f)).forEach(l => put(sec, l));
   if (pat.code) sec.codes.push(pat.code);
   pat.codes.forEach(c => sec.codes.push(c));
@@ -369,11 +384,18 @@ function bdLines(f) {
   if (resp === 'both' || resp === 'fev1' || resp === 'fvc') out.codes.push('S62');
   else if (resp === 'negative') out.codes.push('S61');
   if (b.legacyAvail && b.discordant) L('By the 2005 ATS criteria (12% and 200 mL from baseline) the response would ' + (b.legacyF || b.legacyV ? '' : 'not ') + 'be considered significant');
-  const post = [];
-  if (b.postRatio.measured && !b.postRatio.invalid) post.push('FEV1/FVC ' + (b.postRatio.low ? 'remains reduced' : 'is normal') + zp(b.postRatio));
-  if (b.postFev1.measured && !b.postFev1.invalid) post.push('FEV1 is ' + STATE_WORD[metricState(b.postFev1)] + zp(b.postFev1));
+  const post = bdPost(f, false);
   if (post.length) L('Post-bronchodilator ' + post.join(' and '));
+  /* only the laboratory's verdict was entered, with no spirometry beside it: the section says it rather than "values incomplete" (v8.40) */
+  if (!out.lines.length && !f.sp.any) { if (resp === 'negative') L('No significant bronchodilator response per the laboratory'); else if (resp === 'both' || resp === 'fev1' || resp === 'fvc') L('Significant bronchodilator response in ' + (resp === 'both' ? 'FEV1 and FVC' : (resp === 'fev1' ? 'FEV1' : 'FVC')) + ' per the laboratory'); else if (resp === 'indeterminate') L('The bronchodilator response could not be assessed'); }
   return out;
+}
+/* The post-bronchodilator FEV1/FVC and FEV1 as graded (v8.40): "remains" only when the ratio was low before, and a ratio above the ULN is not "normal". */
+function bdPost(f, short) {
+  const b = f.bd, post = [], was = f.sp.ratio.low && !f.sp.ratio.invalid;
+  if (b.postRatio.measured && !b.postRatio.invalid) post.push('FEV1/FVC ' + (b.postRatio.low ? (short ? (was ? 'still below the LLN' : 'below the LLN') : (was ? 'remains reduced' : 'is reduced')) : (b.postRatio.high ? (short ? 'above the ULN' : 'is above the ULN') : (short ? 'normal' : 'is normal'))) + (short ? '' : zp(b.postRatio)));
+  if (b.postFev1.measured && !b.postFev1.invalid) post.push('FEV1 ' + (short ? '' : 'is ') + STATE_WORD[metricState(b.postFev1)] + (short ? '' : zp(b.postFev1)));
+  return post;
 }
 /* kept for callers that still want the response as a section of its own */
 function secBD(f) {
@@ -414,6 +436,7 @@ function secFvl(f) {
   else if (has(v.pefL)) put(sec, 'PEF ' + fmt(v.pefL, 0) + ' L/min');
   if (has(v.fevPef)) put(sec, 'FEV1/PEF is ' + fmt(v.fevPef, 1) + ' mL/L/min' + (v.fevPef > 8 ? ' (above 8)' : ''));
   else if (v.fevPefHi === true) put(sec, 'FEV1/PEF is above 8 mL/L/min');
+  else if (v.fevPefHi === false) put(sec, 'FEV1/PEF is 8 mL/L/min or less');
   if (v.fif50c.measured) put(sec, 'FIF50% is ' + (v.fif50c.low ? 'reduced' : 'normal'));
   if (has(v.fef50)) put(sec, 'FEF50% ' + fmt(v.fef50, 2) + ' L/s' + (has(v.fif50) ? '; FIF50% ' + fmt(v.fif50, 2) + ' L/s' : ''));
   else if (has(v.fif50)) put(sec, 'FIF50% ' + fmt(v.fif50, 2) + ' L/s');
@@ -426,7 +449,7 @@ function secFvl(f) {
 function loopLines(f) {
   const v = f.fvl, L = v.loop, R = f.sp.ratio, T = f.vol.tlc, out = [];
   const flat = (L === 'expflat' || L === 'inspflat' || L === 'bothflat');
-  if (L === 'concave' && !R.low) out.push('The curvilinear flow-volume curve with a normal FEV1/FVC may reflect mild airflow limitation at low lung volumes and is not specific.');
+  if (L === 'concave' && !R.low) out.push('The curvilinear flow-volume curve' + (R.measured && !R.invalid ? ' with ' + ratioAs(R) : '') + ' may reflect mild airflow limitation at low lung volumes and is not specific' + (R.measured && !R.invalid ? '' : ' (FEV1/FVC was not entered)') + '.');
   else if (L === 'convex' && T.measured && T.wnl) out.push('The small, steep flow-volume curve is not specific for restriction; the normal TLC argues against it.');
   else if (L === 'weak') out.push('The curve contour raises the question of respiratory muscle weakness, which the curve alone does not establish.');
   else if (flat) {
@@ -471,17 +494,28 @@ function secVol(f) {
   else if (T.measured) put(sec, 'Normal Total Lung Capacity' + zp(T) + (T.bl ? ', close to the LLN' : ''));
   else put(sec, 'TLC was not entered');
   if (vp.hyperTlc) put(sec, 'Lung volumes indicate hyperinflation (TLC above the ULN) with air trapping (RV/TLC above the ULN)');
-  else if (vp.hyperinflation) put(sec, 'Lung volumes indicate hyperinflation (elevated FRC and RV/TLC with a normal TLC)');
+  else if (vp.hyperinflation) put(sec, 'Lung volumes indicate hyperinflation (' + (vp.restName === 'FRC' ? 'increased FRC and elevated RV/TLC' : 'elevated FRC/TLC and RV/TLC') + ' with a normal TLC)');
   else if (vp.airTrapping) put(sec, 'Lung volumes indicate air trapping (RV/TLC above the ULN)');
-  else if (vp.largeLungs) put(sec, 'Increased TLC with normal RV/TLC and FRC/TLC, most consistent with large lungs rather than hyperinflation');
-  else if (vp.unclassified) put(sec, 'RV/TLC was not entered, so large lungs cannot be distinguished from hyperinflation');
-  else if (vp.complex) put(sec, 'RV/TLC is elevated with a normal FEV1/FVC (complex restriction)');
-  else if (vp.restriction && vp.simple) put(sec, 'RV/TLC is normal (simple restriction)');
-  else if (v.rvtlc.measured && !v.rvtlc.invalid && !vp.restriction) put(sec, 'No hyperinflation or air trapping' + (v.rvtlc.bl ? ' (RV/TLC close to the ULN)' : ''));
-  if (v.rv.measured && !v.rv.invalid) put(sec, 'The residual volume is ' + (v.rv.low ? 'decreased' : (v.rv.high ? 'increased' : 'normal')) + (f.style !== 'concise' ? zp(v.rv) : ''));
+  else if (vp.hyperFrc) put(sec, 'Lung volumes indicate hyperinflation (TLC above the ULN with an ' + hiWord(vp.restName) + ' ' + vp.restName + ')' + (vp.rvtlcWord ? '; RV/TLC is ' + vp.rvtlcWord + ', so air trapping is not shown' : '; RV/TLC was not entered'));
+  else if (vp.largeLungs && vp.restMissing) put(sec, 'RV/TLC is ' + vp.rvtlcWord + ', so there is no air trapping, which favors large lungs over hyperinflation (FRC was not entered)');
+  else if (vp.largeLungs) put(sec, 'Increased TLC with ' + vp.fracPhrase + ', most consistent with large lungs rather than hyperinflation');
+  else if (vp.unclassified) put(sec, (v.rvtlc.measured && v.rvtlc.invalid ? 'RV/TLC is not interpretable' : (vp.restNormal ? vp.restName + ' is ' + vp.restWord + ' but RV/TLC was not entered' : 'RV/TLC was not entered')) + ', so large lungs cannot be distinguished from hyperinflation');
+  else if (vp.complex) put(sec, 'RV/TLC is elevated' + (f.on.spiro && f.sp.ratio.measured && !f.sp.ratio.invalid && !f.sp.ratio.low ? ' with ' + ratioAs(f.sp.ratio) : '') + ' (complex restriction)');
+  else if (vp.restriction && vp.simple) put(sec, 'RV/TLC is ' + (vp.rvtlcWord === 'low' ? 'low' : 'normal') + ' (simple restriction)');
+  else if (v.rvtlc.measured && !v.rvtlc.invalid && !vp.restriction) {
+    /* RV/TLC as graded (v8.40): an elevated ratio is air trapping even without a TLC; "no hyperinflation" only when the TLC or FRC supports it */
+    const rw = 'RV/TLC is ' + vp.rvtlcWord + (v.rvtlc.bl ? ', close to the ULN' : ''), tlcOk = T.measured && !T.invalid && !T.high;
+    if (v.rvtlc.high) put(sec, 'RV/TLC is elevated, which indicates air trapping' + (!T.measured ? '; the pattern cannot be classified further without the TLC' : ''));
+    else if (vp.rvHighFractionNormal) put(sec, 'RV is increased with a ' + vp.rvtlcWord + ' RV/TLC, which does not by itself establish air trapping');
+    else put(sec, (!vp.restHigh && (tlcOk || vp.restKnown) ? 'No hyperinflation or air trapping' : 'No air trapping') + ' (' + rw + ')');
+  }
+  if (v.rv.measured && !v.rv.invalid && !sec.lines.some(l => /(^|[^/A-Za-z])RV is (increased|reduced)/.test(l))) put(sec, 'The residual volume is ' + (v.rv.low ? 'decreased' : (v.rv.high ? 'increased' : 'normal')) + (f.style !== 'concise' ? zp(v.rv) : ''));
+  if (v.frc.measured && !v.frc.invalid) put(sec, 'The functional residual capacity is ' + (v.frc.low ? 'decreased' : (v.frc.high ? 'increased' : 'normal')));
+  if (v.frctlc.measured && !v.frctlc.invalid) put(sec, 'FRC/TLC is ' + (v.frctlc.low ? 'low' : (v.frctlc.high ? 'elevated' : 'normal')));
+  if (v.rvtlc.measured && !v.rvtlc.invalid && !sec.lines.some(l => /RV\/TLC|air trapping/.test(l))) put(sec, 'RV/TLC is ' + vp.rvtlcWord);
   if (v.erv.measured && !v.erv.invalid) put(sec, 'The expiratory reserve volume is ' + (v.erv.low ? 'decreased' : (v.erv.high ? 'increased' : 'normal')));
   if (v.ic.measured && !v.ic.invalid) put(sec, 'The inspiratory capacity is ' + (v.ic.low ? 'decreased' : (v.ic.high ? 'increased' : 'normal')));
-  if (v.svc.measured && !v.svc.invalid) put(sec, 'The slow vital capacity is ' + (v.svc.low ? 'reduced' : (v.svc.high ? 'increased' : 'normal')) + zp(v.svc));
+  if (v.svc.measured && !v.svc.invalid) put(sec, 'The slow vital capacity is ' + (v.svc.low ? (v.svc.sev ? SEV_ADV[v.svc.sev] + ' ' : '') + 'reduced' : (v.svc.high ? 'increased' : 'normal')) + zp(v.svc));
   if (has(f.sp.fvcL) && has(v.svcL)) { const dd = (v.svcL - f.sp.fvcL) * 1000; if (dd > 100) put(sec, 'SVC exceeds FVC by ' + fmt(dd, 0) + ' mL'); }
   if (v.dilution && f.sp.ratio.low) put(sec, 'In the presence of an obstructive ventilatory defect the ' + (v.method === 'sb' ? 'single breath inert gas dilution' : 'gas dilution') + ' technique may underestimate the total lung capacity');
   zpOff = false;
@@ -520,6 +554,8 @@ function secDlco(f) {
     const zz = zpOff ? '' : [zTag(D), zTag(d.adj) ? zTag(d.adj) + ' after correction' : ''].filter(Boolean).join('; ');
     put(sec, (k1 === k2 ? cap(k1) + ', both uncorrected and after correction for hemoglobin' : cap(k1) + ' before correction for hemoglobin and ' + k2 + ' after correction') + (zz ? ' (' + zz + ')' : '') + (hbTxt ? ' (' + hbTxt + ')' : ''));
   } else if (D.measured) put(sec, cap(word(D)) + zp(D) + (D.bl ? ', close to the LLN' : '') + basisClause);
+  /* the uncorrected DLCO missing: what was entered beside it is still said (v8.40) */
+  else { put(sec, 'DLCO was not entered'); if (d.adj.measured && !d.adj.invalid) put(sec, 'The hemoglobin-corrected DLCO is ' + word(d.adj) + zp(d.adj)); if (hbTxt) put(sec, cap(hbTxt)); }
   // VA and KCO in one sentence
   const va = d.va, kco = d.kco;
   if (va.measured && !va.invalid && kco.measured && !kco.invalid) put(sec, 'VA is ' + word(va) + zp(va) + ' and KCO is ' + word(kco) + zp(kco));
@@ -535,8 +571,10 @@ function secDlco(f) {
   else if (D.measured && !D.invalid && !d.basisKnown && hbTxt) put(sec, cap(hbTxt));
   if (has(d.cohb)) put(sec, 'Carboxyhemoglobin ' + fmt(d.cohb, 1) + '%');
   else if (d.cohbcat === 'hi') put(sec, 'Carboxyhemoglobin 2% or higher');
+  else if (d.cohbcat === 'nl') put(sec, 'Carboxyhemoglobin below 2%');
   if (has(d.vatlc)) put(sec, 'VA/TLC ' + fmt(d.vatlc, 2) + (d.vatlc < 0.85 ? ' (below 0.85)' : ''));
   else if (d.vatlcSel === 'low') put(sec, 'VA/TLC below 0.85');
+  else if (d.vatlcSel === 'ok') put(sec, 'VA/TLC 0.85 or more');
   if (has(f.sp.fvcL) && f.sp.fvcL < 1.5) put(sec, 'Below FVC ~1.5 liters, DLCO measurements become less reliable');
   if (f.style === 'expanded') caveatLines(f, dlcoItems(f)).forEach(l => put(sec, l));
   pat.codes.forEach(c => sec.codes.push(c));
@@ -659,8 +697,9 @@ function secFeno(f) {
   const b = fenoBand(f);
   put(sec, 'FeNO ' + (has(n.v) ? fmt(n.v, 0) + ' ppb, ' : 'is ') + b.cat + (f.style === 'expanded' ? ' by the ' + (n.child ? 'ATS 2011 pediatric (under 12 years)' : 'ATS 2011 adult') + ' cut-points (low below ' + b.lo + ', high above ' + b.hi + ' ppb)' : (n.child ? ' (pediatric cut-points)' : '')));
   if (n.ics === 'y') put(sec, 'The patient is taking inhaled corticosteroids');
+  else if (n.ics === 'n') put(sec, 'The patient is not taking inhaled corticosteroids');
   if (f.ctx.smoke === 'current') put(sec, 'The patient is a current smoker');
-  if (n.confound) put(sec, ptext('feno.uninterpretable', 'standard') + ' (recent exercise, spirometry, nitrate-rich food or viral infection recorded)');
+  if (n.confound) put(sec, ptext('feno.uninterpretable', 'standard').replace(/\.\s*$/, '') + ' (recent exercise, spirometry, nitrate-rich food or viral infection recorded)');
   if (!has(f.ctx.age)) put(sec, 'Age was not entered; adult cut-points were used');
   const id = n.child ? null : ('feno.' + b.cat);
   if (id && !n.confound) sec.impr.push(ptext(id, 'expanded'));
@@ -677,23 +716,27 @@ function secBronch(f) {
   const sec = newSec('bronch', 'BRONCHOPROVOCATION'), q = f.br, V = f.vals, F = f.F;
   if (!q.any) { sec.empty = true; sec.lines.push('No challenge data entered.'); return sec; }
   if (has(q.basePct) || has(q.baseL)) put(sec, 'Baseline FEV1 was ' + [has(q.baseL) ? fmt(q.baseL, 2) + ' L' : '', has(q.basePct) ? Math.round(q.basePct) + '% predicted' : ''].filter(Boolean).join(', '));
+  /* the choices that describe the test, said as chosen (v8.40) */
+  if (!has(q.basePct) && !has(q.baseL) && q.baseOk) put(sec, q.baseOk === 'low' ? 'Baseline FEV1 was 60% predicted or less, or under 1.5 L, below the level recommended for a challenge' : 'Baseline FEV1 was adequate for the challenge (above 60% predicted and 1.5 L or more)');
+  if (q.type !== 'mch') { if (q.held === 'y') put(sec, 'Relevant medications were withheld per protocol'); else if (q.held === 'n') put(sec, 'Relevant medication was not withheld according to the challenge protocol');
+    if (q.ics === 'y') put(sec, 'The patient is taking inhaled corticosteroids'); else if (q.ics === 'n') put(sec, 'The patient is not taking inhaled corticosteroids'); }
   if (q.type === 'mch') {
     const mc = q.mch;
-    if (q.held === 'n') put(sec, ptext('methacholine.medications', 'standard'));
+    if (q.held === 'n') put(sec, ptext('methacholine.medications', 'standard')); else if (q.held === 'y') put(sec, 'Relevant medications were withheld per protocol');
     if (F['challenge.pd20_reportable']) put(sec, ptext('methacholine.pd20', 'standard', V));
     if (F['challenge.pc20_reportable']) put(sec, ptext('methacholine.pc20', 'standard', V) || ptext('methacholine.pc20', 'concise', V));
     if (F['challenge.pd20_exceeds_max']) put(sec, ptext('methacholine.pd20_not_reached', 'standard', V));
     else if (F['challenge.pc20_exceeds_max']) put(sec, ptext('methacholine.pc20_not_reached', 'standard', V));
     else if (q.mchNeg) put(sec, 'No 20% fall in FEV1 occurred at the highest dose or concentration delivered' + (q.complete === 'y' ? ' (protocol completed)' : ''));
     if (has(q.mchFall)) put(sec, 'The largest fall in FEV1 was ' + fmt(q.mchFall, 1) + '%');
-    if (q.complete === 'n') put(sec, 'The protocol was stopped before the planned maximum');
+    if (q.complete === 'n') put(sec, 'The protocol was stopped before the planned maximum'); else if (q.complete === 'y' && !q.mchNeg) put(sec, 'The protocol was completed to the planned maximum');
     const st_ = mc.state;
     if (st_ === 'positive') put(sec, ptext('methacholine.positive', 'standard'));
     else if (st_ === 'negative') put(sec, ptext('methacholine.negative', 'standard'));
     else if (st_ === 'incomplete') put(sec, ptext('methacholine.incomplete', 'standard'));
     else if (st_ === 'indeterminate') put(sec, ptext('methacholine.indeterminate', 'standard'));
     else if (st_ === 'diluent_response') put(sec, ptext('methacholine.diluent_response', 'standard'));
-    if (mc.cat && mc.cat !== 'normal') put(sec, ptext('methacholine.ahr.' + mc.cat, 'standard') + (mc.catSrc === 'lab' ? ' (laboratory category)' : ' (ERS 2017 ranges)'));
+    if (mc.cat && mc.cat !== 'normal') put(sec, ptext('methacholine.ahr.' + mc.cat, 'standard').replace(/\.\s*$/, '') + (mc.catSrc === 'lab' ? ' (laboratory category)' : ' (ERS 2017 ranges)'));
     else if (mc.boundary) put(sec, 'The value sits exactly on the printed boundary between the ' + mc.boundary.between[0] + ' and ' + mc.boundary.between[1] + ' ranges; the laboratory category policy decides');
     if (has(q.recPct)) put(sec, ptext('methacholine.recovery', 'standard', V));
     // interpretation
@@ -703,6 +746,7 @@ function secBronch(f) {
     else if (st_ === 'indeterminate') sec.impr.push(ptext('methacholine.indeterminate', 'expanded'));
     else if (st_ === 'diluent_response') sec.impr.push(ptext('methacholine.diluent_response', 'expanded'));
     if (q.ics === 'y') { put(sec, 'The patient is taking inhaled corticosteroids'); sec.impr.push('Inhaled corticosteroids can lower the sensitivity of a direct challenge (by about 1.2 doubling doses).'); }
+    else if (q.ics === 'n') put(sec, 'The patient is not taking inhaled corticosteroids');
   } else if (q.type === 'man') {
     const st_ = exerciseState(q).state;
     let txt;
@@ -726,14 +770,14 @@ function secBronch(f) {
       if (st_ === 'positive') sec.impr.push(nm + ' positive (fall of at least 10% at two consecutive time points): ' + sevt + ' bronchoconstriction by the ATS 2013 grades (mild 10–24%, moderate 25–49%, severe 50% or more); symptoms alone do not establish exercise-induced bronchoconstriction.');
       else if (st_ === 'incomplete') sec.impr.push(nm + ' incomplete: the criterion requires a fall of at least 10% at two consecutive time points, which was not confirmed.');
       else sec.impr.push(nm + ' negative (fall less than 10%) under the completed test conditions; an inadequate stimulus or medication effect must be considered when relevant.');
-    } else if (q.exConsec) { put(sec, nm + ': fall of at least 10% at two consecutive time points'); sec.impr.push(nm + ' positive.'); }
+    } else if (q.exRes === 'mild' || q.exRes === 'mod' || q.exRes === 'sev') {
+      const w = ({ mild: 'mild (10–24%)', mod: 'moderate (25–49%)', sev: 'severe (50% or more)' })[q.exRes];
+      put(sec, nm + ': reported positive with a ' + w + ' fall in FEV1' + (q.exConsec ? ' at two consecutive time points' : ''));
+      sec.impr.push(nm + ' positive: ' + w.replace(/ \(.*$/, '') + ' bronchoconstriction by the ATS 2013 grades.');
+    } else if (q.exRes === 'neg' && q.exConsec) { put(sec, nm + ': reported negative, although a fall of at least 10% at two consecutive time points is also recorded; the two entries disagree'); sec.impr.push(nm + ' result is not established: the entries disagree (negative, yet a 10% fall at two consecutive time points).'); }
+    else if (q.exConsec) { put(sec, nm + ': fall of at least 10% at two consecutive time points'); sec.impr.push(nm + ' positive.'); }
     else if (q.exRes === 'neg') { put(sec, nm + ': reported negative (fall less than 10%)'); sec.impr.push(nm + ' negative under the completed test conditions.'); }
     else if (q.exRes === 'ind') { put(sec, nm + ': reported with a single time point only'); sec.impr.push(nm + ' incomplete: the criterion requires a fall of at least 10% at two consecutive time points.'); }
-    else if (q.exRes === 'mild' || q.exRes === 'mod' || q.exRes === 'sev') {
-      const w = ({ mild: 'mild (10–24%)', mod: 'moderate (25–49%)', sev: 'severe (50% or more)' })[q.exRes];
-      put(sec, nm + ': reported positive with a ' + w + ' fall in FEV1');
-      sec.impr.push(nm + ' positive: ' + w.replace(/ \(.*$/, '') + ' bronchoconstriction by the ATS 2013 grades.');
-    }
   }
   if (q.rev === 'y') put(sec, 'FEV1 reversed with bronchodilator after the challenge'); else if (q.rev === 'n') put(sec, 'FEV1 did not reverse fully with bronchodilator after the challenge');
   return sec;
@@ -775,7 +819,8 @@ function secSix(f) {
         else put(sec, 'Reduced walking distance given the predicted normal range' + (f.style === 'concise' ? '' : '. Please note that factors other than cardiopulmonary impairment may cause reduced walking distances (e.g. orthopedic concerns, peripheral arterial disease, neurologic deficits, chronic pain, etc.)'));
       } else if (x.predSrc === '' && !has(x.pct)) put(sec, 'No reference distance available');
     }
-  } else if (x.distCat) put(sec, x.distCat === 'low' ? 'Reduced walking distance given the predicted normal range' : 'Total distance within predicted normal range');
+  } else if (x.distCat) put(sec, (x.distCat === 'low' ? 'Reduced walking distance given the predicted normal range' : 'Total distance within predicted normal range') + (early ? '; the test was stopped early' + (x.stopWhy ? ' because of ' + x.stopWhy : '') : ''));
+  else if (early) put(sec, 'The test was stopped early' + (x.stopWhy ? ' because of ' + x.stopWhy : ''));
   const hr = [];
   if (has(x.hp)) hr.push('Peak HR ' + fmt(x.hp, 0) + ' bpm' + (has(x.hrPct) ? ' (' + Math.round(x.hrPct) + '% of predicted maximum)' : ''));
   if (has(x.hrr1)) hr.push('1-minute HR recovery ' + fmt(x.hrr1, 0) + ' bpm');
@@ -899,13 +944,14 @@ function cpetEval(f) {
   o.hyperv = (has(k.rer) && k.rer > 1.15 && has(k.petco2) && bad('PETCO2 at LT') && !o.vent) || (bad('PETCO2 at LT') && (bad('VE/VCO2 slope') || bad('VE/VCO2 nadir')) && !bad('Peak SpO2') && !bad('SpO2 fall') && !o.vent);
   if (o.lowVO2) {
     if (o.vent) o.pattern.push('mechanical-ventilatory limitation (reduced ventilatory reserve and/or inspiratory constraint)');
-    if (o.circ) o.pattern.push('impaired O2 delivery or utilisation (cardiocirculatory or peripheral muscle)');
+    if (o.circ) o.pattern.push('impaired O2 delivery or utilization (cardiocirculatory or peripheral muscle)');
     if (o.gx && !o.hyperv) o.pattern.push('pulmonary gas-exchange abnormality (high ventilatory requirement and/or desaturation)');
     if (o.hyperv) o.pattern.push('hyperventilation / dysfunctional breathing (high VE/VCO2 with low PETCO2)');
     if (f.ctx.obese) o.pattern.push('obesity (increased metabolic cost of work) may contribute');
   } else if (o.gx || o.hyperv) {
-    if (o.hyperv) o.pattern.push('hyperventilation with an elevated ventilatory equivalent and low PETCO2 despite preserved exercise capacity');
-    else if (o.gx) o.pattern.push('an abnormal ventilatory or gas-exchange response despite preserved peak VO2');
+    /* "despite preserved" only when the peak VO2 was entered and normal (v8.40) */
+    if (o.hyperv) o.pattern.push('hyperventilation with an elevated ventilatory equivalent and low PETCO2' + (o.vo2ok ? ' despite preserved exercise capacity' : ' (peak VO2 was not entered)'));
+    else if (o.gx) o.pattern.push('an abnormal ventilatory or gas-exchange response' + (o.vo2ok ? ' despite preserved peak VO2' : ' (peak VO2 was not entered)'));
   }
   return o;
 }
@@ -923,6 +969,7 @@ function secCpet(f) {
   else if (f.cp.hrrc === 'nl') put(sec, '1-minute heart-rate recovery is normal');
   if (!has(f.cp.rer) && f.cp.rerc) put(sec, 'Peak RER is ' + (f.cp.rerc === 'lo' ? 'below 1.00' : '1.00 or higher'));
   if (has(f.cp.rer)) put(sec, 'Peak RER is ' + fmt(f.cp.rer, 2));
+  if (f.cp.effort === 'max') put(sec, 'Effort was judged maximal by the testing team');
   if (e.eff.length) put(sec, 'Possible submaximal-effort markers: ' + e.eff.join(', '));
   if (e.submax && e.lowVO2) sec.impr.push('Reduced peak VO2 with several markers of submaximal effort (' + e.eff.join(', ') + '); interpret with caution.');
   else if (e.lowVO2) sec.impr.push('Reduced peak VO2' + (has(f.cp.vo2pct) ? ' (' + fmt(f.cp.vo2pct, 0) + '% predicted)' : '') + (e.pattern.length ? ' with findings that suggest: ' + e.pattern.join('; ') + '.' : '; no single dominant mechanism is identified from the values entered (peripheral limitation or deconditioning may contribute).'));
@@ -997,6 +1044,7 @@ function abgEval(f) {
     else if (o.hypox) o.impr.push('Hypoxemia with a normal A–a gradient, which points to hypoventilation or low inspired oxygen.');
   }
   if (g.fi > 0.21 && has(g.po2)) { const pf = g.po2 / g.fi; o.lines.push('PaO2/FiO2 is ' + fmt(pf, 0) + (pf < 300 ? ' (impaired oxygenation, < 300)' : '')); }
+  if (g.o2Cat === 'hyp' && g.onO2 && !has(g.po2)) o.impr.push('Hypoxemia despite supplemental oxygen.');
   if (o.hypox && !(has(g.aa) && has(g.aaMax)) && !g.aaC) o.impr.push('Hypoxemia on room air' + (has(g.po2) ? ' (PaO2 ' + fmt(g.po2, 0) + ' mmHg)' : '') + '.');
   return o;
 }

@@ -4113,6 +4113,36 @@ table.ct th.ct-grp.pri .db { margin-top: 2px; }
 table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 @media (max-width: 560px) { table.ct th.ct-grp.pri .db .db-t { width: 74px; padding: 1px 3px; font-size: 10.5px; } }
 
+/* ---------------------------------------------------------------- v8.40: the phone form, smaller again
+   The number boxes lose height and width once more, and a section's title line stays on one line: the quality link reads
+   "Quality" on a phone (the full name is kept for readers) and gives way before the information and remove buttons do. */
+@media (max-width: 560px) {
+  :root { --cw: 38px; }
+  .ix-c input.num { height: 22px; padding: 1px 3px; font-size: 11.5px; border-radius: 6px; }
+  .ix-c.zc input.num { padding-inline: 3px; }
+  .ix-c.zc, table.ct .ix-c.zc { width: 32px; }
+  .ix-c:has(.u), .ix-c:has(.ubtn) { width: calc(var(--cw) + 15px); }
+  table.ct .ix-c:has(.u), table.ct .ix-c:has(.ubtn) { width: calc(var(--cw) + 14px); }
+  .ix-c .u { font-size: 9.5px; max-width: 16px; }
+  .ix-c { gap: 1px; }
+  .ix-vals { gap: 3px; }
+  table.ct th, table.ct td { padding: 1px 2px; }
+  table.ct thead th { font-size: 10px; }
+  table.ct tbody th { font-size: 11.5px; padding-right: 3px; }
+  .ps-cell .ix-c { width: 38px; }
+  .ps-cell .ix-c:has(.u), .ps-cell .ix-c:has(.ubtn) { width: 56px; }
+  .ps-cell input.num, .ps-cell input[type=date] { height: 22px; padding: 1px 4px; font-size: 11.5px; }
+  .ps-cell .db .db-t { width: 84px; height: 22px; padding: 1px 4px; font-size: 11.5px; }
+  .pr-cell input.num { height: 22px; padding: 1px 4px; font-size: 11.5px; }
+  details.tsec > summary { flex-wrap: nowrap; gap: 4px 6px; }
+  details.tsec > summary h2 { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  details.tsec > summary .tag { flex: none; }
+  details.tsec > summary .tsec-q { flex: 0 1 auto; min-width: 0; margin-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  details.tsec > summary .tsec-ql[data-s] { font-size: 0; }
+  details.tsec > summary .tsec-ql[data-s]::after { content: attr(data-s); content: attr(data-s) / ''; font-size: 12px; }
+  details.tsec > summary .tsec-side { flex: none; gap: 4px; }
+}
+
 /* ---------------------------------------------------------------- v8.39: an MRN for a saved read, locked under a passcode */
 .mrn-save { display: grid; gap: 4px; margin: 6px 0; }
 .mrn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }

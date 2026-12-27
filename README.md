@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.39)
+## How the reading is built (version 8.40)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -944,3 +944,31 @@ one. A scan reads a picture of a wristband or label inside the page (the report 
 barcode reader where it has one), offers the numbers it found, and keeps nothing else of the picture. Scanning needs the
 website; typing works wherever the browser offers its cryptography. This makes the saved reads patient-identifiable on
 that device: whether that is allowed is for the owner's institution to say.
+
+Version 8.40 is a check that **the words of a PFT report match what was entered**. It began with one wrong sentence: a TLC
+above the ULN with a normal RV and a normal RV/TLC was reported as "RV/TLC not entered". Every combination of grades in
+spirometry, lung volumes and diffusion was then interpreted in each wording, alone and together (about 2,100 combinations
+one section at a time, and 810,000 with the three together), and each report was read back against its inputs. What that
+changed:
+
+- **Lung volumes.** An entered RV/TLC is named as graded (normal, low or elevated) and is never "not entered". An increased
+  TLC with an RV/TLC that is not elevated reads as large lungs, with FRC named as the missing piece; an increased TLC with an
+  increased FRC is hyperinflation. "Normal lung volumes" needs every entered index normal; an increased FRC, a low RV/TLC
+  or a reduced SVC is said instead. An elevated RV/TLC without a TLC is air trapping, never "no air trapping". Volumes are
+  "reduced" or "increased", ratios "low" or "elevated", throughout.
+- **Spirometry.** A ratio above the ULN is never called normal, an FVC above the ULN is never "a normal FVC", and a value
+  that was not entered is never called normal. FEV1 and FVC each keep their own grade ("mild reduction in FEV1 and severe
+  reduction in FVC"). A grade near the LLN is named. FEF25-75% is reported in every wording and on its own.
+- **Diffusion.** An increased VA is not "a normal VA"; a normal DLCO has an impression; VA/TLC, a single maneuver, the
+  hemoglobin-corrected value without the uncorrected one, and a normal carboxyhemoglobin are all said.
+- **Together.** After a spirometric finding the lung-volume phrase follows the grades ("with an increased TLC", never "with
+  normal lung volumes" over one). Lung volumes reach the impression when the ratio is missing or the TLC was not entered.
+  "Normal pulmonary function" needs VA, KCO and FEF25-75% normal too.
+- **Other studies.** Sentences that assumed something not entered were fixed ("with a normal FEV1/FVC" over a curvilinear
+  loop or a complex restriction, "despite preserved peak VO2" on an exercise test). Choices that changed nothing now do:
+  the post-bronchodilator grades, the agent and the maneuver quality in the short wording; FEV1/PEF at or below 8; the
+  baseline FEV1, withheld medications and completed protocol of a challenge; the exercise-challenge grade when the
+  two-time-points box is also ticked; an early-stopped walk; a maximal effort on an exercise test; hypoxemia on oxygen.
+
+On a phone the number boxes are smaller again, and a section's title stays on one line (its quality link reads "Quality").
+

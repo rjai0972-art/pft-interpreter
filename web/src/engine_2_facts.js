@@ -10,6 +10,52 @@
    ========================================================================== */
 
 /* ------------------------------------------------------------------ facts */
+/* The ratio, the FVC and the VA as graded, for sentences that would otherwise assume "normal" (v8.40: the words match the inputs). */
+function ratioAs(R, name) { name = name || 'FEV1/FVC'; return R && R.high ? (name === 'ratio' ? 'a ratio above the ULN' : 'an FEV1/FVC above the ULN') : 'a normal ' + name; }
+function fvcKnown(B) { return !!(B && B.measured && !B.invalid); }
+/* "a normal FEV1/FVC and FVC", "an FEV1/FVC above the ULN and a normal FVC", "a normal ratio and an FVC above the ULN"; without an FVC only the ratio */
+function ratioFvcAs(R, B, name) { const r = ratioAs(R, name); if (!fvcKnown(B)) return r; if (B.high) return r + ' and an FVC above the ULN'; return R && R.high ? r + ' and a normal FVC' : r + ' and FVC'; }
+/* FEV1 and FVC where they are not reduced, as graded: "; FEV1 and FVC are normal", "; FEV1 is normal; FVC is above the ULN" */
+function fevFvcAlso(A, B) { const k = (X) => (X && X.measured && !X.invalid && !X.low ? (X.high ? 'high' : 'normal') : ''), a = k(A), b = k(B);
+  if (a === 'normal' && b === 'normal') return '; FEV1 and FVC are normal';
+  return (a ? '; FEV1 is ' + (a === 'high' ? 'above the ULN' : 'normal') : '') + (b ? '; FVC is ' + (b === 'high' ? 'above the ULN' : 'normal') : ''); }
+/* One word per kind of index (v8.40): a volume is reduced or increased, a ratio of volumes is low or elevated. */
+function hiWord(name) { return /\//.test(name) ? 'elevated' : 'increased'; }
+function loWord(name) { return /\//.test(name) ? 'low' : 'reduced'; }
+function stateWord(name, g) { return g.low ? (g.sev ? SEV_ADV[g.sev] + ' ' : '') + loWord(name) : (g.high ? hiWord(name) : 'normal'); }
+/* The lung-volume phrase that follows a spirometric lead (v8.40): only ever what the grades support. An increased TLC is never "a normal TLC",
+   and "normal lung volumes" needs every entered index normal and an RV/TLC to back it. */
+function volWith(f, short) {
+  const v = f.vol, vp = v.pat, T = v.tlc;
+  if (!(f.on.vol && v.any) || v.qc === 'inv' || !T.measured || T.invalid) return '';
+  if (vp.hyperTlc) return ' with hyperinflation and air trapping';
+  if (vp.hyperinflation || vp.hyperFrc) return ' with hyperinflation';
+  if (vp.airTrapping) return ' with air trapping' + (T.high ? ' and an increased TLC' : '');
+  if (T.low || vp.restriction) return '';
+  if (T.high) return ' with an increased TLC';
+  if (short && vp.normal && !(vp.off && vp.off.length) && !vp.fractionsMissing) return ' with normal lung volumes';
+  return ' with a normal TLC';
+}
+/* After "with" in the nonspecific and increased-TLC sentences (v8.40): the ratio, the FVC when it is not the reduced index, then the TLC.
+   "a normal ratio, FVC and TLC"; "a normal ratio and TLC"; "a ratio above the ULN, a normal FVC and a normal TLC". */
+function ratioFvcTlc(R, B, name, tlcWord, joiner) {
+  const fvc = fvcKnown(B) && !B.low ? (B.high ? 'high' : 'normal') : '';
+  if (!(R && R.high) && fvc !== 'high' && tlcWord === 'normal') return 'a normal ' + name + (fvc ? ', FVC' : '') + ' and TLC';
+  const parts = [ratioAs(R, name)]; if (fvc) parts.push(fvc === 'high' ? 'an FVC above the ULN' : 'a normal FVC');
+  return parts.join(', ') + (joiner || ' and ') + (tlcWord === 'normal' ? 'a normal TLC' : 'an increased TLC');
+}
+/* "a", "a or b", "a, b or c" */
+function orNames(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1]; }
+/* What a nonspecific pattern is put down to (v8.40): an elevated RV/TLC names air trapping; a normal or low one takes it off the list. */
+function nonspecificCause(f, cx) {
+  const vp = f.vol.pat, high = f.vol.rvtlc.measured && !f.vol.rvtlc.invalid && f.vol.rvtlc.high;
+  if (high) return { known: true, text: vp.hyperinflation ? 'hyperinflation with air trapping' : 'air trapping' };
+  return { known: false, text: orNames(['poor effort'].concat(vp.rvtlcWord ? [] : ['air trapping'], cx.obese ? ['obesity'] : [])), rv: vp.rvtlcWord };
+}
+/* Indices graded "near the LLN", by name (v8.40): said once wherever the main sentence has not said it. */
+function nearNames(f) { const s = f.sp; return [s.ratio.bl ? 'FEV1/FVC' : '', s.fev1.bl ? 'FEV1' : '', s.fvc.bl ? 'FVC' : ''].filter(Boolean); }
+function vaAs(VA) { return VA && VA.high ? 'an increased VA' : 'a normal VA'; }
+
 function blankIf(on, st, key) { return on[key] ? st[key] : blankModule(key); }
 /* any post-bronchodilator entry (a typed post value, a tapped post category, the lab's verdict, a change as reported) */
 function bdEntered(bd) {
@@ -155,7 +201,7 @@ function buildFacts(st) {
   // a typed FEV1/FVC (0.72 or 72) takes precedence over the one calculated from the litres
   const ratioTyped = num(sp.ratio_abs);
   f.sp.ratioV = has(ratioTyped) ? (ratioTyped > 1.5 ? ratioTyped / 100 : ratioTyped) : f.sp.ratioCalc;
-  f.sp.any = f.sp.ratio.measured || f.sp.fev1.measured || f.sp.fvc.measured || has(f.sp.fev1L) || has(f.sp.fvcL) || has(f.sp.ratioV);
+  f.sp.any = f.sp.ratio.measured || f.sp.fev1.measured || f.sp.fvc.measured || f.sp.fef.measured || has(f.sp.fev1L) || has(f.sp.fvcL) || has(f.sp.ratioV);
   f.sp.anyQ = !!(q1 || q2 || lim.length || sp.effort);
   // predicted values implied by a value and its % predicted (used for the bronchodilator change)
   f.sp.fev1Pred = (has(f.sp.fev1L) && has(f.sp.fev1pct) && f.sp.fev1pct > 0) ? f.sp.fev1L / (f.sp.fev1pct / 100) : NaN;
@@ -470,7 +516,8 @@ function spiroPattern(f) {
   const P_ = { code: null, codes: [], kind: 'none', lowFVC: false, lowFEV1: false, obstruct: false, noVolSuggest: false,
                normal: false, obstruction: false, preservedFev1: false, lowFvcUnconfirmed: false, nonspecific: false, mixed: false,
                obstLowFvcUnconfirmed: false, obstLowFvcNoRestr: false, restrictionSuggested: false, highTlcReview: false, indeterminate: false, reason: '' };
-  if (!(R.measured || A.measured || B.measured)) return P_;
+  /* something was entered (FEF25-75%, or a value in litres) but no graded ratio, FEV1 or FVC: the ratio is missing, never "no obstruction" (v8.40) */
+  if (!(R.measured || A.measured || B.measured)) { if (s.any) { P_.kind = 'noratio'; P_.reason = 'FEV1/FVC was not entered'; } return P_; }
   const tlcKnown = T.measured && !T.invalid, tlcLow = tlcKnown && T.low, tlcNormal = tlcKnown && T.wnl, tlcHigh = tlcKnown && T.high;
   P_.lowFEV1 = A.low; P_.lowFVC = B.low;
   const anyInvalid = R.invalid || A.invalid || B.invalid;
@@ -550,15 +597,27 @@ function volPattern(f) {
   const v = f.vol, R = f.sp.ratio, ob = R.low && !R.invalid;
   const P_ = { code: null, codes: [], kind: 'none', sev: null, trap: false, hyper: false, lowRV: false, obstruct: ob,
                restriction: false, simple: false, complex: false, mixed: false, airTrapping: false, hyperinflation: false, hyperTlc: false, largeLungs: false,
-               lowTlcHighRatio: false, rvHighFractionNormal: false, normal: false, unavailable: false, unclassified: false, fractionsMissing: false };
+               lowTlcHighRatio: false, rvHighFractionNormal: false, normal: false, unavailable: false, unclassified: false, fractionsMissing: false, off: [], offIs: [] };
   if (!v.any) { P_.unavailable = true; return P_; }
   const T_ = v.tlc;
   if (T_.invalid) { P_.kind = 'invalid'; return P_; }
   const rvtlcHigh = v.rvtlc.measured && v.rvtlc.high, rvtlcNormal = v.rvtlc.measured && !v.rvtlc.high && !v.rvtlc.invalid;
   const restHigh = (v.frctlc.measured && v.frctlc.high) || (v.frc.measured && v.frc.high);
-  const restNormal = (v.frctlc.measured && v.frctlc.wnl) || (!v.frctlc.measured && v.frc.measured && !v.frc.high && !v.frc.invalid);
-  const restKnown = v.frctlc.measured || v.frc.measured;
+  /* the resting volume: FRC/TLC or FRC, whichever was entered. Either one raised counts as raised; known and not raised (normal or low) counts as not raised */
+  const restKnown = (v.frctlc.measured && !v.frctlc.invalid) || (v.frc.measured && !v.frc.invalid);
+  const restNormal = restKnown && !restHigh;
   P_.trap = rvtlcHigh;
+  /* the words for what was entered, so every sentence about the fractions says what the reader chose */
+  P_.rvtlcWord = !v.rvtlc.measured || v.rvtlc.invalid ? '' : (v.rvtlc.high ? 'elevated' : (v.rvtlc.low ? 'low' : 'normal'));
+  P_.restName = restHigh ? (v.frctlc.measured && v.frctlc.high ? 'FRC/TLC' : 'FRC') : (v.frctlc.measured && !v.frctlc.invalid ? 'FRC/TLC' : 'FRC');
+  P_.restWord = !restKnown ? '' : (restHigh ? hiWord(P_.restName) : ((P_.restName === 'FRC/TLC' ? v.frctlc.low : v.frc.low) ? loWord(P_.restName) : 'normal'));
+  P_.restHigh = restHigh;
+  /* every other entered lung-volume index that is not normal, in words: the report never says "normal lung volumes" over one of these (v8.40) */
+  const offX = [['RV', v.rv], ['RV/TLC', v.rvtlc], ['FRC', v.frc], ['FRC/TLC', v.frctlc], ['ERV', v.erv], ['IC', v.ic], ['SVC', v.svc]].filter(x => x[1] && x[1].measured && !x[1].invalid && (x[1].low || x[1].high));
+  P_.off = offX.map(x => x[0] + ' ' + stateWord(x[0], x[1])); P_.offIs = offX.map(x => x[0] + ' is ' + stateWord(x[0], x[1]));
+  P_.restNormal = restNormal; P_.restKnown = restKnown;
+  /* "a normal RV/TLC and FRC", "a low RV/TLC and a normal FRC/TLC": the two fractions as they were graded */
+  P_.fracPhrase = P_.rvtlcWord && P_.restWord ? (P_.rvtlcWord === P_.restWord ? 'a ' + P_.rvtlcWord + ' RV/TLC and ' + P_.restName : 'a ' + P_.rvtlcWord + ' RV/TLC and a ' + P_.restWord + ' ' + P_.restName) : '';
   P_.hyper = rvtlcHigh && restHigh;
 
   if (!T_.measured) {
@@ -585,6 +644,10 @@ function volPattern(f) {
     if (rvtlcHigh && (restHigh || !restKnown)) { P_.kind = 'hyperTlc'; P_.hyperTlc = true; P_.hyperinflation = true; P_.code = 'V20'; }
     else if (rvtlcHigh) { P_.kind = 'airtrapHighTlc'; P_.airTrapping = true; P_.code = 'V20'; }
     else if (rvtlcNormal && restNormal) { P_.kind = 'large'; P_.largeLungs = true; }
+    // RV/TLC entered and not raised, FRC not entered: there is no air trapping, which favours large lungs; the report says FRC is missing
+    else if (rvtlcNormal && !restKnown) { P_.kind = 'largeNoFrc'; P_.largeLungs = true; P_.restMissing = true; }
+    // a raised FRC (or FRC/TLC) with a TLC above the ULN is hyperinflation, with or without an RV/TLC to go with it
+    else if (restHigh) { P_.kind = 'highTlcHighFrc'; P_.hyperFrc = true; P_.fractionsMissing = !v.rvtlc.measured; }
     else { P_.kind = 'highTlcUnclassified'; P_.unclassified = true; P_.fractionsMissing = true; }
     return P_;
   }
@@ -593,7 +656,7 @@ function volPattern(f) {
   else if (rvtlcHigh) { P_.kind = 'airtrap'; P_.airTrapping = true; P_.code = 'V20'; }
   else if (!rvtlcNormal && v.rv.high) { P_.kind = 'rvHighNoFraction'; P_.fractionsMissing = true; }
   else if (rvtlcNormal && v.rv.high) { P_.kind = 'rvHighFractionNormal'; P_.rvHighFractionNormal = true; }
-  else if (restHigh && rvtlcNormal) { P_.kind = 'frcHigh'; }
+  else if (restHigh) { P_.kind = 'frcHigh'; P_.fractionsMissing = !v.rvtlc.measured; }
   else if (v.rv.low && !f.sp.ratio.low && !f.sp.fvc.low) { P_.kind = 'lowRV'; P_.lowRV = true; }
   else if (rvtlcNormal || (!v.rvtlc.measured && !v.rv.high)) { P_.kind = 'normal'; P_.normal = true; P_.code = 'V1'; P_.fractionsMissing = !v.rvtlc.measured; }
   else { P_.kind = 'partial'; }
@@ -788,7 +851,7 @@ function deriveFacts(f) {
       if (d.cohbHigh || (f.ctx.smoke === 'current' && d.dlco.low)) put('observations.dlco.smoking_cohb', true);
     }
     const spiroNormal = spOn && s.any && sp.normal && !sp.indeterminate;
-    const volNormal = volOn && v.any && vp.normal;
+    const volNormal = volOn && v.any && vp.normal && !(vp.off && vp.off.length);
     put('patterns.isolated_low_dlco', low && spiroNormal && volNormal);
   } else if (spOn && s.any && f.on.dlco) put('diffusion.dlco_state', 'not_measured');
 
@@ -894,11 +957,13 @@ function deriveFacts(f) {
 
   /* integrated impressions: conjunctions of verified facts across the routine domains */
   const spiroNormal = spOn && s.any && sp.normal && !sp.indeterminate;
-  const volNormal = volOn && v.any && vp.normal;
+  const volNormal = volOn && v.any && vp.normal && !(vp.off && vp.off.length);
   const dlcoKnown = dlOn && d.any && d.dlco.measured && !d.dlco.invalid;
   const dlcoNormal = dlcoKnown && d.dlco.wnl, dlcoLow = dlcoKnown && d.dlco.low;
   const obstruction = spOn && sp.obstruction, restriction = volOn && vp.restriction && !sp.obstruction, mixed = (sp.mixed || vp.mixed);
-  put('integrated.all_normal', spiroNormal && volNormal && dlcoNormal);
+  /* "normal pulmonary function" needs every entered index normal, VA and KCO included (v8.40) */
+  const off = (x) => x && x.measured && !x.invalid && (x.low || x.high);
+  put('integrated.all_normal', spiroNormal && volNormal && dlcoNormal && !off(d.va) && !off(d.kco) && !off(s.fef));
   put('integrated.spiro_only_normal', spiroNormal && !volOn && !dlOn);
   put('integrated.obstruction_normal_dlco', obstruction && !mixed && dlcoNormal);
   put('integrated.obstruction_low_dlco', obstruction && !mixed && dlcoLow);

@@ -1194,3 +1194,15 @@ v8.39, an MRN for a saved read. `src/ui_5b_mrn.js` (new): the vault under `pft.m
 `mrnSaveRow()` in `bankSavePanel` (the save waits on `ready()` when an MRN is given and the vault is shut), `mrnBankBar`, `mrnCaseTag`,
 `mrnMatch` in `stepBank`/`bankCaseEl`; `mrnScan` (BarcodeDetector where present, then the OCR worker) with `PFT_READ.findMrn`. `e2e38.js`.
 
+v8.40, the words match the inputs. `tests/phrases.test.js` (new, in the unit list) sweeps every grade combination of `spiro`, `vol` and `dlco` in
+`std`, `min` and `full`, and the three together, and checks the report with `check(vals, txt)`: nothing entered called "not entered"; no index called
+normal, low or high against its grade; a stated severity is the entered one and every graded reduction has one; "normal lung volumes", "normal
+spirometry", "normal pulmonary function", "no air trapping", "a normal TLC" only when the indices agree; no choice (and no near-LLN grade) leaves the
+report unchanged. It then sets the other inputs one at a time in the setting where each applies. New helpers, all in the engine's shared scope:
+`ratioAs`, `ratioFvcAs`, `ratioFvcTlc`, `fevFvcAlso`, `nearNames`, `vaAs`, `hiWord`/`loWord`/`stateWord` (volumes reduced or increased, ratios low or
+elevated), `volWith(f, short)` (the lung-volume phrase after a spirometric lead), `nonspecificCause`, `orNames` (facts); `redOne`, `redPair`, `redPairN`,
+`bdPost` (sections); `minVolLead` (minimal). The volume pattern gains `kind` `largeNoFrc`, `highTlcHighFrc` and `frcHigh`, and `rvtlcWord`, `restName`,
+`restWord`, `restHigh`, `restKnown`, `fracPhrase`, `off`/`offIs` (every other entered index that is not normal). `spiroPattern` returns `noratio` when
+only FEF25-75% or litres were entered; `sp.any` counts FEF25-75%. `integrated.all_normal` and `patterns.isolated_low_dlco` use the strict volume test.
+Phone CSS: the "v8.40" block (`--cw: 38px`, 22px number boxes, a one-line section title with `.tsec-ql[data-s]`). `e2e39.js`.
+

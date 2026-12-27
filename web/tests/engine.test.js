@@ -645,7 +645,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   let r = run(st);
   eq(line(r, 'qual'), 'Spirometry testing was technically acceptable for interpretation.', 'interpretability: acceptable by default');
   eq(line(r, 'spiro'), 'Normal FVC, FEV1, and ratio.', 'normal spirometry in the template words');
-  eq(line(r, 'vol'), 'Normal Total Lung Capacity. No hyperinflation or air trapping. The residual volume is normal.', 'normal volumes in the template words');
+  eq(line(r, 'vol'), 'Normal Total Lung Capacity. No hyperinflation or air trapping (RV/TLC is normal). The residual volume is normal.', 'normal volumes in the template words');
   eq(line(r, 'dlco'), 'Normal. VA is normal and KCO is normal.', 'normal DLCO; nothing about the basis when normal');
   eq(r.impression.join(' '), 'Pattern is consistent with normal pulmonary function.', 'conclusion for a normal study');
   r = run(mk(['spiro'], 'spiro.ratio=z-2.3', 'spiro.fev1=z-3.1', 'spiro.fvc=z-0.4'));
@@ -655,7 +655,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   r = run(mk(['spiro'], 'spiro.ratio=z-2.3', 'spiro.fev1=z-4.5', 'spiro.fvc=z-2.6'));
   ok(/^Severe obstructive impairment present \(FEV1\/FVC z -2\.3, below the LLN; FEV1 z -4\.5\)\. The reduced FVC \(z -2\.6\) may represent air trapping due to obstruction or a concomitant restrictive ventilatory defect\.$/.test(line(r, 'spiro')), 'low FVC in obstruction without volumes: ' + line(r, 'spiro'));
   r = run(mk(['spiro'], 'spiro.ratio=z0.3', 'spiro.fev1=z-2.0', 'spiro.fvc=z-1.9'));
-  eq(line(r, 'spiro'), 'Mildly reduced FVC (z -1.9) suggests possible restrictive impairment; FEV1 is reduced in proportion (z -2.0).', 'reduced FVC with a normal ratio');
+  eq(line(r, 'spiro'), 'Mildly reduced FVC (z -1.9) with a normal FEV1/FVC suggests possible restrictive impairment; FEV1 is reduced (z -2.0).', 'reduced FVC with a normal ratio');
   r = run(mk(['spiro'], 'spiro.ratio=wnl', 'spiro.fev1=mild', 'spiro.fvc=wnl'));
   eq(line(r, 'spiro'), 'Isolated mild reduction in FEV1 with a normal FVC and ratio.', 'isolated low FEV1');
   r = run(mk(['spiro'], 'spiro.ratio=wnl', 'spiro.fev1=wnl', 'spiro.fvc=wnl', 'spiro.qual=D'));
@@ -667,7 +667,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   r = run(mk(['spiro'], 'spiro.ratio=z-1.5', 'spiro.fev1=z-1.0', 'spiro.fvc=z-2.5', 'spiro.qual_fvc=F'));
   ok(/^FVC is not technically acceptable \(grade F\); FEV1 remains interpretable\./.test(line(r, 'qual')) && /cannot be classified/.test(line(r, 'spiro')), 'grade F on one index: ' + line(r, 'qual') + ' | ' + line(r, 'spiro'));
   r = run(mk(['vol'], 'vol.tlc=z2.1', 'vol.rv=z2.6', 'vol.rvtlc=z2.4', 'vol.frc=z0.5', 'vol.method=pleth'));
-  ok(r.sections[0].title === 'LUNG VOLUMES (plethysmography)' && /^Increased Total Lung Capacity \(z \+2\.1\)\. Lung volumes indicate air trapping \(RV\/TLC above the ULN\)\. The residual volume is increased \(z \+2\.6\)\.$/.test(line(r, 'vol')), 'high TLC with air trapping but a normal FRC; method in the title: ' + line(r, 'vol'));
+  ok(r.sections[0].title === 'LUNG VOLUMES (plethysmography)' && /^Increased Total Lung Capacity \(z \+2\.1\)\. Lung volumes indicate air trapping \(RV\/TLC above the ULN\)\. The residual volume is increased \(z \+2\.6\)\. The functional residual capacity is normal\.$/.test(line(r, 'vol')), 'high TLC with air trapping but a normal FRC; method in the title: ' + line(r, 'vol'));
   r = run(mk(['vol'], 'vol.tlc=z2.1', 'vol.rvtlc=z2.4', 'vol.frc=z2.2'));
   ok(/Lung volumes indicate hyperinflation \(TLC above the ULN\) with air trapping \(RV\/TLC above the ULN\)/.test(line(r, 'vol')), 'hyperinflation with air trapping when FRC is also high: ' + line(r, 'vol'));
   r = run(mk(['vol'], 'vol.tlc=z-2.8', 'vol.rvtlc=wnl'));
@@ -707,7 +707,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   ok(r.text.split('\n')[0].indexOf('SPIROMETRY:') === 0, 'lean copy starts with the first section');
   // the user's own sentence for an isolated low DLCO
   r = run(mk(['spiro', 'vol', 'dlco'], 'spiro.ratio=wnl', 'spiro.fev1=wnl', 'spiro.fvc=wnl', 'vol.tlc=wnl', 'vol.rvtlc=wnl', 'dlco.dlco=mod', 'dlco.basis=adj'));
-  ok(/The diffusion capacity is moderately impaired which can be seen in restrictive lung disease before FVC falls, pulmonary arterial disease \(i\.e\. PE, PH\), smoking before testing \(the value is corrected for hemoglobin\)\. Clinical correlation recommended\./.test(r.impression.join(' ')), 'isolated low DLCO sentence (corrected value: no anemia): ' + r.impression.join(' '));
+  ok(/The diffusing capacity is moderately impaired which can be seen in restrictive lung disease before FVC falls, pulmonary arterial disease \(i\.e\. PE, PH\), smoking before testing \(the value is corrected for hemoglobin\)\. Clinical correlation recommended\./.test(r.impression.join(' ')), 'isolated low DLCO sentence (corrected value: no anemia): ' + r.impression.join(' '));
   r = run(mk(['spiro', 'vol', 'dlco'], 'spiro.ratio=wnl', 'spiro.fev1=wnl', 'spiro.fvc=wnl', 'vol.tlc=wnl', 'vol.rvtlc=wnl', 'dlco.dlco=mod', 'dlco.basis=un'));
   ok(/pulmonary arterial disease \(i\.e\. PE, PH\), anemia, smoking before testing\. Clinical correlation recommended\./.test(r.impression.join(' ')), 'isolated low DLCO sentence (uncorrected: anemia listed)');
   ok(r.differentials.some(g => g.key === 'dlco_isolated' && g.dx.some(d => /anemia/.test(d.text))) && !run(mk(['spiro', 'vol', 'dlco'], 'spiro.ratio=wnl', 'spiro.fev1=wnl', 'spiro.fvc=wnl', 'vol.tlc=wnl', 'vol.rvtlc=wnl', 'dlco.dlco=mod', 'dlco.basis=adj')).differentials.some(g => g.dx.some(d => /anemia/.test(d.text))), 'anemia differential offered only for an uncorrected value');
@@ -772,7 +772,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
     'bd.fev1_post=2.00', 'bd.fvc_post=2.20', 'vol.tlc=high', 'vol.rvtlc=high', 'vol.rv=high', 'dlco.dlco=mod', 'dlco.basis=un', 'prior.1.date=2026-07-15', 'prior.1.fev1=1.00', 'prior.1.fvc=1.50');
   let r = minRun(st);
   eq(sec(r, 'spiro'), 'FEV1/FVC below the LLN with moderate reduction in FEV1 and FVC. Significant bronchodilator response in FEV1 (+38% of predicted; ERS/ATS 2022). Since the prior study (Jul 2026), significant increase in FEV1 (+30%) and FVC (+33%).', 'minimal spirometry');
-  eq(sec(r, 'vol'), 'Hyperinflation (TLC above the ULN) with air trapping (RV/TLC above the ULN).', 'minimal lung volumes');
+  eq(sec(r, 'vol'), 'Hyperinflation (TLC above the ULN) with air trapping (RV/TLC above the ULN); RV increased.', 'minimal lung volumes');
   eq(sec(r, 'dlco'), 'Moderately reduced (not corrected for hemoglobin).', 'minimal DLCO');
   eq(r.impression.join(' '), 'Moderate obstructive defect with hyperinflation and air trapping and a significant bronchodilator response. Diffusing capacity moderately impaired, which can be seen in emphysema, pulmonary vascular disease, anemia, or smoking before the study.', 'minimal interpretation');
   ok(!r.sections.some(s => s.key === 'prior' || s.key === 'qual') && r.wording === 'min' && !/→/.test(r.text), 'no past-testing or quality section at the minimal level, no arrows');
