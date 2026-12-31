@@ -49,7 +49,7 @@ const tickAll = async (pg) => { const keys = await pg.locator('[data-test-on]').
   await page.keyboard.press('Escape');
   ok(await pop.isHidden(), 'Esc closes');
   await ibTest.click(); await page.waitForTimeout(100);
-  await page.locator('header.top').click({ position: { x: 420, y: 12 } });
+  await page.locator('header.top').click({ position: { x: 330, y: 12 } });   // an empty stretch of the header, between the name and the buttons (v8.41: the old spot is now under Back)
   ok(await pop.isHidden(), 'outside click closes');
   // keyboard: focus previews, Enter pins and moves focus into the pop-up
   await ibTest.focus(); await page.waitForTimeout(150);

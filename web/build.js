@@ -25,7 +25,7 @@ const pageOf = (omit) => tpl
   .replace('/*ECMO*/', () => safe(rd('src/ecmo.js')) + '\n' + safe(rd('src/ecmo2.js')) + '\n' + safe(rd('src/ecmo3.js')))
   .replace('/*WAVES*/', () => safe(rd('src/waves.js')))
   .replace('/*HEMO*/', () => safe(rd('src/hemo.js')))
-  .replace('/*HEMOCALC*/', () => safe(rd('src/hemocalc.js')))
+  .replace('/*HEMOCALC*/', () => safe(rd('src/hemocalc.js')) + '\n' + safe(rd('src/note.js')))
   .replace('/*SWAN*/', () => safe(rd('src/swan.js')))
   .replace('/*DRIPS*/', () => safe(rd('src/drips.js')))
   .replace('/*ECHO*/', () => safe(rd('src/echo.js')))

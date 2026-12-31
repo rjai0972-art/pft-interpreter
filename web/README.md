@@ -1206,3 +1206,18 @@ elevated), `volWith(f, short)` (the lung-volume phrase after a spirometric lead)
 only FEF25-75% or litres were entered; `sp.any` counts FEF25-75%. `integrated.all_normal` and `patterns.isolated_low_dlco` use the strict volume test.
 Phone CSS: the "v8.40" block (`--cw: 38px`, 22px number boxes, a one-line section title with `.tsec-ql[data-s]`). `e2e39.js`.
 
+v8.41, the note writer. `src/note.js` (new; `PFT_NOTE`, in the page beside `hemocalc.js`): the lists (`TYPES`, `ROS`, `EXAM` with each system's normal
+line, `VITALS`, `LABS`, `STUDIES`, `HISTORY`, `SYSTEMS`, `CLOSING`), `blank(type)`, `isEmpty(n)`, `filled(n)` and `text(n)`, the note as plain text. It
+has no storage, no request and no clock. `src/ui_8h_note.js` (new, after `ui_8g_ask.js`): `NOTE = { n, open }` is the only place the note lives;
+`stepNote()` draws the page for the mode `note`; `ntArea`/`ntInput` write each keystroke into `NOTE.n` and call `noteRefresh()`, which repaints the
+`<pre id="nt-pre">`, the line count, the Copy buttons and the filled dots without redrawing the form (so the cursor stays where it is);
+`ntProblemsDraw()` redraws only the problem list; `noteType()` and `noteClear()` redraw the page. `NT_QUIET` is the set of marks on every box
+(`autocomplete="off"`, `spellcheck="false"`, the writing assistants' opt-outs). `noteCopy()` tries the clipboard, then `legacyCopy`, then selects the
+note. `ntTwoStep()` makes a button ask once (Clear; Remove on a problem that holds something). A `beforeunload` question is asked when the note is not
+empty, except in the desktop app, where the same answer would keep its window from closing. Registered in `render()`, `navTitle()` (which now names Ask
+too), `sideNow()`, `tabNow()`, the header (`#note` in `template.html`) and `stepHome()` (`homeNoteRow()`; the list under the doors is now
+`[data-home-quick]` with the count of its rows). An edition has none (`noteAvail()`). CSS: the "v8.41" block (`.nt-*`; two columns from 1080px with the
+note sticky; 16px boxes under 760px). `tests/note.test.js` (new, in the unit list) checks the text of a full H&P and a progress note line by line, the
+single parts, the plan by system, and reads `note.js` and `ui_8h_note.js` for any word of storage or of a request (`localStorage`, `prefSet`, `fetch(`,
+`claude.use` and the rest) and fails if one appears. `e2e40.js` writes a note in the browser, reads it back, copies it, and
+checks that nothing typed is in the device's storage, a cookie, the address or the history entry and that no request was made.

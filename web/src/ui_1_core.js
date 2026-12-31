@@ -1280,7 +1280,7 @@ function navHere() {
   e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
 }
 function navTitle(e) {
-  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators'; if (e.mode === 'rounds') return 'Rounds';
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators'; if (e.mode === 'rounds') return 'Rounds'; if (e.mode === 'ask') return 'Ask'; if (e.mode === 'note') return 'Note writer';
   const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
 }
 function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
@@ -1392,6 +1392,7 @@ function render() {
   else if (mode === 'calcs') stepCalcs();
   else if (mode === 'rounds') stepRounds();
   else if (mode === 'ask') stepAsk();
+  else if (mode === 'note') stepNote();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
@@ -1439,5 +1440,7 @@ function wireHeader() {
   const find = $('find'); if (find) find.addEventListener('click', () => { const to = ED ? 'home' : 'lib'; if (mode !== to) setMode(to); const q = $(ED ? 'home-search' : 'lib-search'); if (q) { q.focus(); q.select(); } });
   /* v8.34: the speech bubble opens Ask; there is none in an edition or in the desktop app, which never contacts the internet */
   const ask = $('ask'); if (ask) { if (!askAvail()) ask.hidden = true; else ask.addEventListener('click', () => { if (mode !== 'ask') setMode('ask'); const q = $('ask-q'); if (q) q.focus(); }); }
+  /* v8.41: the page icon opens the note writer; an edition has none */
+  const note = $('note'); if (note) { if (!noteAvail()) note.hidden = true; else note.addEventListener('click', () => { if (mode !== 'note') setMode('note'); }); }
   wireTheme(); wirePalette(); roundsProbe();
 }

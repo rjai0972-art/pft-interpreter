@@ -4174,6 +4174,100 @@ table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.
 .mrn-edit, .mrn-reset { font-size: 12px; }
 @media print { .mrn-bar, .mrn-tag, .mrn-save { display: none !important; } }
 
+/* ========================================================================== v8.41: the note writer */
+/* a fifth icon in the header: the icons sit closer so that the row is no wider than it was, and wraps at no width where it did not */
+.top-actions .icon-btn + .icon-btn { margin-left: -6px; }
+.home-also .home-lib + .home-lib { border-top: 1px solid var(--line); }
+.home-also .home-note .ht-icon { color: var(--accent); }
+.note { max-width: 1280px; }
+.nt-warn { max-width: 860px; }
+.nt-types .ch { padding: 6px 14px; font-size: 13.5px; }
+.nt-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; display: flex; align-items: center; gap: 8px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); min-width: 0; }
+.nt-nav { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.nt-nav::-webkit-scrollbar { display: none; }
+.nt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.nt-go:hover { border-color: var(--accent); color: var(--ink); }
+.nt-dot { flex: none; align-self: center; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: transparent; box-sizing: border-box; }
+.nt-dot[data-on="true"] { background: var(--accent); border-color: var(--accent); }
+.nt-bar-copy { flex: none; }
+.nt-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
+.nt-form { display: grid; gap: 12px; min-width: 0; }
+.nt-sec { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; scroll-margin-top: 62px; }
+.nt-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 14px; cursor: pointer; list-style: none; border-radius: 12px; }
+.nt-sum::-webkit-details-marker { display: none; }
+.nt-sum::after { content: '›'; margin-left: auto; align-self: center; color: var(--muted); font-size: 18px; line-height: 1; transform: rotate(90deg); }
+.nt-sec:not([open]) > .nt-sum::after { transform: none; }
+.nt-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+.nt-hint { font-size: 12.5px; color: var(--muted); }
+.nt-body { display: grid; gap: 12px; padding: 2px 14px 14px; min-width: 0; }
+.nt-f { display: grid; gap: 4px; min-width: 0; align-content: start; }
+.nt-l { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.nt-grid .nt-l { font-size: 12px; letter-spacing: 0.01em; text-transform: none; }
+.note .nt-in, .note .nt-ta { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.45; }
+.nt-ta { display: block; resize: vertical; }
+.nt-in:focus-visible, .nt-ta:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nt-in::placeholder, .nt-ta::placeholder { color: var(--muted); opacity: 0.75; }
+.nt-grid { display: grid; gap: 10px; min-width: 0; }
+.nt-vitals { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.nt-grid .wide { grid-column: 1 / -1; }
+.nt-lab-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.note .nt-f.lab .nt-in { padding: 6px 8px; font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.nt-labs { border: 0; margin: 0; padding: 0; min-width: 0; }
+.nt-labs legend { padding: 0; margin-bottom: 6px; color: var(--ink-2); }
+.nt-close { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.nt-ros-list { display: grid; gap: 8px; min-width: 0; }
+.nt-ros { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; grid-template-areas: "l c r"; gap: 4px 10px; align-items: start; min-width: 0; }
+.nt-ros > .nt-l { grid-area: l; } .nt-ros > .nt-chips { grid-area: c; } .nt-ros > .nt-rest { grid-area: r; }
+.nt-ros > .nt-l { padding-top: 7px; }
+.nt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.nt-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; }
+.nt-chip:hover { border-color: var(--accent); }
+.nt-sign { font-weight: 800; }
+.nt-sign:empty { display: none; }
+.nt-chip[data-s="pos"] { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+.nt-chip[data-s="neg"] { background: var(--surface-2); border-style: dashed; color: var(--muted); }
+.nt-rest { font-size: 12px; padding-top: 7px; color: var(--ink-2); white-space: nowrap; }
+.nt-rest[disabled] { visibility: hidden; }
+.nt-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+.nt-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.nt-exams { display: grid; gap: 8px; min-width: 0; }
+.nt-exam { display: grid; grid-template-columns: 132px minmax(0, 1fr) 76px; grid-template-areas: "l t b"; gap: 4px 10px; align-items: start; min-width: 0; }
+.nt-exam > .nt-l { grid-area: l; padding-top: 11px; }
+.nt-exam > .nt-ta { grid-area: t; }
+.nt-exam > .nt-norm { grid-area: b; margin-top: 4px; }
+.nt-probs { display: grid; gap: 12px; min-width: 0; }
+.nt-prob { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; min-width: 0; }
+.nt-num { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nt-prob > .nt-in { font-weight: 600; }
+.nt-prob > .nt-ta { grid-column: 2 / -1; }
+.nt-rm[data-armed], [data-nt-clear][data-armed] { border-color: var(--c-sev); color: var(--c-sev); }
+.nt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.nt-out { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); min-width: 0; }
+.nt-out-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.nt-out-h { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.nt-none { margin: 0; align-self: start; padding: 18px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; color: var(--muted); font-size: 13.5px; text-align: center; }
+.nt-pre { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; max-height: 60vh; min-width: 0; -webkit-user-select: text; user-select: text; }
+.nt-pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (min-width: 1080px) {
+  .nt-cols { grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); }
+  .nt-out { position: sticky; top: 62px; max-height: calc(100vh - 78px); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .nt-out .nt-pre { max-height: none; }
+  .nt-bar-copy { display: none; }
+}
+@media (max-width: 759px) {
+  .note .nt-in, .note .nt-ta, .note .nt-f.lab .nt-in { font-size: 16px; }   /* a phone zooms into a smaller box when it is tapped */
+  .nt-ros { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l r" "c c"; align-items: center; }
+  .nt-ros > .nt-l, .nt-ros > .nt-rest { padding-top: 0; }
+  .nt-rest { font-size: 13px; }
+  .nt-chip { padding: 6px 11px; }
+  .nt-exam { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l b" "t t"; align-items: center; }
+  .nt-exam > .nt-l { padding-top: 0; }
+  .nt-exam > .nt-norm { margin-top: 0; }
+  .nt-hint { flex-basis: 100%; order: 3; }
+  .nt-body { padding: 2px 12px 12px; }
+}
+@media print { .nt-form, .nt-bar, .nt-types, .nt-warn, .nt-out-foot { display: none !important; } .nt-pre { max-height: none; border: 0; padding: 0; } }
+
 </style>
 </head>
 <body>
@@ -4199,6 +4293,7 @@ table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.
         <button type="button" class="vw" data-view="labs">Lab</button>
         <button type="button" class="vw" data-view="lib">Library</button>
       </nav>
+      <button type="button" class="icon-btn" id="note" aria-label="Write a note" title="Write a note"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h4.5"/></svg></button>
       <button type="button" class="icon-btn" id="ask" aria-label="Ask an AI engine a question" title="Ask an AI engine a question"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H12l-4.5 3.5V16.5h-2a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 12h5"/></svg></button>
       <button type="button" class="icon-btn" id="find" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
       <button type="button" class="icon-btn" id="palette" aria-label="Change the colours" title="Change the colours"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="pal-a" cx="9" cy="9" r="5.5"/><circle class="pal-b" cx="15.5" cy="14.5" r="5.5"/></svg></button>
@@ -16073,6 +16168,180 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_HEMOCALC;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ------------------------------------------------------------------ the note writer (v8.41)
+   A place to gather a chart review and write it up: the story, the review of systems, the objective findings (vital signs,
+   examination, laboratory values, microbiology, imaging), the assessment and the plan by problem. The page turns what was
+   entered into one plain-text note to copy into the record.
+
+   This file is the note itself: its parts, an empty one, and the text made from one. It holds no patient and keeps nothing:
+   it has no storage, no request and no clock of its own. The page keeps the note in memory for the visit and nowhere else
+   (ui_8h_note.js). There are no boxes for a name, a date of birth or a record number, on purpose: the record adds those
+   where the note is pasted.
+
+   Nothing here is clinical advice. The lists are the headings a note is usually written under and the wording a normal
+   examination is usually charted in; a "normal" line is written only when the reader taps it for that system. */
+(function (root) {
+  'use strict';
+
+  /* the kinds of note: what it is called at its head, and what the story is called */
+  const TYPES = [
+    { id: 'hp', name: 'H&P or consult', head: 'HISTORY AND PHYSICAL', story: 'HISTORY OF PRESENT ILLNESS', storyAsk: 'History of present illness', hasHistory: true },
+    { id: 'progress', name: 'Progress note', head: 'PROGRESS NOTE', story: 'INTERVAL EVENTS / SUBJECTIVE', storyAsk: 'Interval events and what the patient reports', hasHistory: false }];
+  const typeOf = (id) => TYPES.filter(t => t.id === id)[0] || TYPES[0];
+
+  /* the review of systems: each symptom is unasked, present or denied */
+  const ROS = [
+    { id: 'const', name: 'Constitutional', items: ['fever', 'chills', 'night sweats', 'weight loss', 'fatigue'] },
+    { id: 'heent', name: 'HEENT', items: ['headache', 'vision change', 'sore throat', 'nasal congestion'] },
+    { id: 'resp', name: 'Respiratory', items: ['dyspnea', 'cough', 'sputum', 'hemoptysis', 'wheeze', 'pleuritic chest pain'] },
+    { id: 'cv', name: 'Cardiovascular', items: ['chest pain', 'palpitations', 'orthopnea', 'PND', 'leg swelling', 'syncope'] },
+    { id: 'gi', name: 'Gastrointestinal', items: ['nausea', 'vomiting', 'abdominal pain', 'diarrhea', 'melena or hematochezia'] },
+    { id: 'gu', name: 'Genitourinary', items: ['dysuria', 'hematuria', 'decreased urine output'] },
+    { id: 'msk', name: 'Musculoskeletal', items: ['joint pain', 'myalgias'] },
+    { id: 'skin', name: 'Skin', items: ['rash'] },
+    { id: 'neuro', name: 'Neurologic', items: ['weakness', 'numbness', 'confusion', 'seizure'] },
+    { id: 'heme', name: 'Hematologic', items: ['bleeding', 'easy bruising'] },
+    { id: 'sleep', name: 'Sleep', items: ['snoring', 'witnessed apneas', 'daytime sleepiness'] },
+    { id: 'psych', name: 'Psychiatric', items: ['low mood', 'anxiety'] }];
+  const rosKey = (sys, item) => sys + ':' + item;
+
+  /* the examination by system, with the line a normal one is usually charted in; nothing is written unless it is entered */
+  const EXAM = [
+    { id: 'gen', name: 'General', normal: 'No acute distress.' },
+    { id: 'heent', name: 'HEENT', normal: 'Normocephalic. Moist mucous membranes.' },
+    { id: 'neck', name: 'Neck', normal: 'Supple. No JVD.' },
+    { id: 'cv', name: 'Cardiovascular', normal: 'Regular rate and rhythm. No murmurs, rubs or gallops.' },
+    { id: 'lungs', name: 'Lungs', normal: 'Clear to auscultation bilaterally. No wheezes, crackles or rhonchi. Normal work of breathing.' },
+    { id: 'abd', name: 'Abdomen', normal: 'Soft, non-tender, non-distended.' },
+    { id: 'ext', name: 'Extremities', normal: 'Warm and well perfused. No edema.' },
+    { id: 'neuro', name: 'Neurologic', normal: 'Alert and oriented. No focal deficits.' },
+    { id: 'skin', name: 'Skin', normal: 'No rash.' },
+    { id: 'lines', name: 'Lines, tubes and drains', normal: '' }];
+
+  /* vital signs: what is asked, and how it is written */
+  const VITALS = [['t', 'T'], ['hr', 'HR'], ['bp', 'BP'], ['rr', 'RR'], ['spo2', 'SpO2'], ['o2', 'Oxygen or ventilator support'], ['wt', 'Weight'], ['io', 'Intake and output']];
+
+  /* laboratory values, grouped as a record groups them */
+  const LABS = [
+    { id: 'chem', name: 'Chemistry', items: [['na', 'Na'], ['k', 'K'], ['cl', 'Cl'], ['hco3', 'HCO3'], ['bun', 'BUN'], ['cr', 'Cr'], ['glu', 'Glucose'], ['ca', 'Ca'], ['mg', 'Mg'], ['phos', 'Phos']] },
+    { id: 'cbc', name: 'CBC', items: [['wbc', 'WBC'], ['hgb', 'Hgb'], ['hct', 'Hct'], ['plt', 'Plt']] },
+    { id: 'liver', name: 'Liver', items: [['ast', 'AST'], ['alt', 'ALT'], ['alp', 'Alk phos'], ['tbili', 'T bili'], ['alb', 'Albumin']] },
+    { id: 'coag', name: 'Coagulation', items: [['inr', 'INR'], ['ptt', 'PTT']] },
+    { id: 'gas', name: 'Blood gas', items: [['ph', 'pH'], ['pco2', 'PCO2'], ['po2', 'PO2'], ['gasbic', 'HCO3']], note: ['gasnote', 'Arterial or venous, and on what'] },
+    { id: 'other', name: 'Other', items: [['lac', 'Lactate'], ['trop', 'Troponin'], ['bnp', 'BNP'], ['pct', 'Procalcitonin'], ['crp', 'CRP'], ['ddimer', 'D-dimer']] }];
+
+  /* studies written in words */
+  const STUDIES = [['cxr', 'Chest radiograph'], ['ct', 'CT'], ['echo', 'Echocardiogram'], ['ecg', 'ECG'], ['pft', 'Pulmonary function'], ['study', 'Other studies']];
+
+  /* history, for a first note */
+  const HISTORY = [['pmh', 'Past medical and surgical history'], ['meds', 'Medications'], ['allergies', 'Allergies'], ['social', 'Social history'], ['family', 'Family history']];
+
+  /* a plan written by organ system, as an ICU note often is: headings to start from, each printed only once it has a plan */
+  const SYSTEMS = ['Neuro', 'Cardiovascular', 'Respiratory', 'Renal / FEN', 'GI / Nutrition', 'ID', 'Heme', 'Endocrine'];
+
+  /* the lines an ICU note usually ends on */
+  const CLOSING = [['ppx', 'Prophylaxis'], ['access', 'Lines and access'], ['code', 'Code status'], ['dispo', 'Disposition and family']];
+
+  /* an empty note */
+  function blank(type) {
+    return { type: typeOf(type).id, reason: '', story: '', ros: {}, rosNone: '', rosRest: false, history: {}, vitals: {}, exam: {}, labs: {}, labsMore: '', micro: '',
+      studies: {}, assessment: '', problems: [{ title: '', plan: '' }], closing: {} };
+  }
+
+  const tidy = (s) => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/^\s+|\s+$/g, '');
+  const has = (s) => tidy(s) !== '';
+  const anyOf = (obj) => Object.keys(obj || {}).some(k => has(obj[k]));
+  /* a problem counts once it has a plan, or a title the writer typed (a heading offered by the page is not an entry) */
+  const live = (p) => !!p && (has(p.plan) || (has(p.title) && !p.preset));
+
+  /* whether anything at all has been entered */
+  function isEmpty(n) {
+    return !(has(n.reason) || has(n.story) || Object.keys(n.ros || {}).some(k => n.ros[k]) || has(n.rosNone) || n.rosRest || anyOf(n.history) || anyOf(n.vitals) || anyOf(n.exam) ||
+      anyOf(n.labs) || has(n.labsMore) || has(n.micro) || anyOf(n.studies) || has(n.assessment) || (n.problems || []).some(live) || anyOf(n.closing));
+  }
+
+  /* the review of systems as lines: one per system that has an answer */
+  function rosLines(n) {
+    const out = [];
+    if (has(n.rosNone)) out.push('Unable to obtain: ' + tidy(n.rosNone));
+    ROS.forEach(sys => {
+      const pos = sys.items.filter(it => n.ros[rosKey(sys.id, it)] === 'pos'), neg = sys.items.filter(it => n.ros[rosKey(sys.id, it)] === 'neg');
+      if (!pos.length && !neg.length) return;
+      out.push(sys.name + ': ' + [pos.length ? 'reports ' + pos.join(', ') : '', neg.length ? 'denies ' + neg.join(', ') : ''].filter(Boolean).join('; ') + '.');
+    });
+    if (n.rosRest) out.push('All other systems reviewed and negative.');
+    return out;
+  }
+
+  function vitalsLine(n) {
+    const v = n.vitals || {}, bits = [];
+    [['t', 'T'], ['hr', 'HR'], ['bp', 'BP'], ['rr', 'RR']].forEach(x => { if (has(v[x[0]])) bits.push(x[1] + ' ' + tidy(v[x[0]])); });
+    if (has(v.spo2)) bits.push('SpO2 ' + tidy(v.spo2) + (/%/.test(v.spo2) ? '' : '%') + (has(v.o2) ? ' on ' + tidy(v.o2) : ''));
+    else if (has(v.o2)) bits.push('Support: ' + tidy(v.o2));
+    if (has(v.wt)) bits.push('Wt ' + tidy(v.wt));
+    return bits.join(' | ');
+  }
+
+  /* laboratory values as lines: one per group that has a value, in the order entered on the page */
+  function labLines(n) {
+    const out = [], L = n.labs || {};
+    LABS.forEach(g => {
+      const vals = g.items.filter(it => has(L[it[0]])).map(it => it[1] + ' ' + tidy(L[it[0]]));
+      const note = g.note && has(L[g.note[0]]) ? tidy(L[g.note[0]]) : '';
+      if (!vals.length && !note) return;
+      out.push(g.name + ': ' + vals.join(', ') + (note ? (vals.length ? ' (' + note + ')' : note) : ''));
+    });
+    if (has(n.labsMore)) tidy(n.labsMore).split('\n').forEach(l => out.push(l));
+    return out;
+  }
+
+  /* text that may run over several lines, under a label: the first line beside it, the rest indented */
+  const block = (label, text) => { const ls = tidy(text).split('\n'); return [label + ': ' + ls[0]].concat(ls.slice(1).map(l => '  ' + l)); };
+
+  /* a plan as dashes: a line that already starts with a dash, a bullet or a number is left as written */
+  const planLines = (text) => tidy(text).split('\n').filter(l => l.trim() !== '').map(l => '   ' + (/^\s*([-*•]|\d+[.)])\s/.test(l) ? l.trim() : '- ' + l.trim()));
+
+  /* the note as plain text. A part with nothing in it is left out, heading and all. */
+  function text(n) {
+    const T = typeOf(n.type), parts = [];
+    const sec = (head, lines) => { const ls = Array.isArray(lines) ? lines : tidy(lines).split('\n'); if (ls.some(l => l.trim() !== '')) parts.push([head].concat(ls).join('\n')); };
+    if (isEmpty(n)) return '';
+    if (T.hasHistory) sec('CHIEF COMPLAINT / REASON FOR CONSULT', n.reason);
+    sec(T.story, n.story);
+    sec('REVIEW OF SYSTEMS', rosLines(n));
+    if (T.hasHistory) HISTORY.forEach(x => sec(x[1].toUpperCase(), (n.history || {})[x[0]]));
+
+    const obj = [], v = n.vitals || {};
+    const vl = vitalsLine(n); if (vl) obj.push('Vitals: ' + vl);
+    if (has(v.io)) obj.push.apply(obj, block('I/O', v.io));
+    const ex = EXAM.filter(s => has((n.exam || {})[s.id]));
+    if (ex.length) { obj.push('Exam:'); ex.forEach(s => block(s.name, n.exam[s.id]).forEach(l => obj.push('  ' + l))); }
+    const labs = labLines(n); if (labs.length) { obj.push('Labs:'); labs.forEach(l => obj.push('  ' + l)); }
+    if (has(n.micro)) obj.push.apply(obj, block('Microbiology', n.micro));
+    const st = STUDIES.filter(x => has((n.studies || {})[x[0]]));
+    if (st.length) { obj.push('Imaging and studies:'); st.forEach(x => block(x[1], n.studies[x[0]]).forEach(l => obj.push('  ' + l))); }
+    sec('OBJECTIVE', obj);
+
+    sec('ASSESSMENT', n.assessment);
+    const probs = (n.problems || []).filter(live), plan = [];
+    probs.forEach((p, i) => { plan.push((i + 1) + '. ' + (has(p.title) ? tidy(p.title).replace(/\n+/g, ' ') : 'Problem ' + (i + 1))); planLines(p.plan).forEach(l => plan.push(l)); });
+    const close = CLOSING.filter(x => has((n.closing || {})[x[0]]));
+    if (close.length) { if (plan.length) plan.push(''); close.forEach(x => block(x[1], n.closing[x[0]]).forEach(l => plan.push(l))); }
+    sec(probs.length ? 'PLAN' : 'PLAN AND OTHER', plan);
+    return T.head + '\n\n' + parts.join('\n\n') + '\n';
+  }
+
+  /* how much of the note is filled in, for the page: the parts that have something, by name */
+  function filled(n) {
+    return { story: has(n.reason) || has(n.story), ros: rosLines(n).length > 0, history: anyOf(n.history), vitals: anyOf(n.vitals), exam: anyOf(n.exam),
+      labs: anyOf(n.labs) || has(n.labsMore) || has(n.micro), studies: anyOf(n.studies), plan: has(n.assessment) || (n.problems || []).some(live) || anyOf(n.closing) };
+  }
+
+  root.PFT_NOTE = { TYPES: TYPES, typeOf: typeOf, ROS: ROS, rosKey: rosKey, EXAM: EXAM, VITALS: VITALS, LABS: LABS, STUDIES: STUDIES, HISTORY: HISTORY, SYSTEMS: SYSTEMS, CLOSING: CLOSING,
+    blank: blank, isEmpty: isEmpty, text: text, filled: filled };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_NOTE;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ------------------------------------------------------------------ floating the Swan: the route in three dimensions
    The path a pulmonary artery catheter takes, as geometry: the neck and arm veins, the venae cavae, the right atrium, the
    tricuspid valve, the right ventricle and its outflow tract, the pulmonic valve, the pulmonary trunk, the right pulmonary
@@ -25460,7 +25729,7 @@ function navHere() {
   e.key = mode + (mode === 'learn' ? ':' + learnTopic + (learnIndex ? ':index' : '') : mode === 'side' ? ':' + sideId : ''); return e;
 }
 function navTitle(e) {
-  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators'; if (e.mode === 'rounds') return 'Rounds';
+  if (!e) return ''; if (e.mode === 'home') return 'Home'; if (e.mode === 'side') return SIDES[e.side].title; if (e.mode === 'case') return 'PFT interpreter'; if (e.mode === 'bank') return 'Case bank'; if (e.mode === 'lib') return 'Library'; if (e.mode === 'labs') return 'Labs'; if (e.mode === 'calcs') return 'Calculators'; if (e.mode === 'rounds') return 'Rounds'; if (e.mode === 'ask') return 'Ask'; if (e.mode === 'note') return 'Note writer';
   const cat = learnCatOf(e.topic); return e.index ? cat.title : ((cat.topics[e.topic] || {}).title || cat.title);
 }
 function navCan(d) { const i = NAV.idx + d; return i >= 0 && i < NAV.stack.length; }
@@ -25572,6 +25841,7 @@ function render() {
   else if (mode === 'calcs') stepCalcs();
   else if (mode === 'rounds') stepRounds();
   else if (mode === 'ask') stepAsk();
+  else if (mode === 'note') stepNote();
   else if (mode === 'learn') stepLearn();
   else if (mode === 'bank') stepBank();
   else {
@@ -25619,6 +25889,8 @@ function wireHeader() {
   const find = $('find'); if (find) find.addEventListener('click', () => { const to = ED ? 'home' : 'lib'; if (mode !== to) setMode(to); const q = $(ED ? 'home-search' : 'lib-search'); if (q) { q.focus(); q.select(); } });
   /* v8.34: the speech bubble opens Ask; there is none in an edition or in the desktop app, which never contacts the internet */
   const ask = $('ask'); if (ask) { if (!askAvail()) ask.hidden = true; else ask.addEventListener('click', () => { if (mode !== 'ask') setMode('ask'); const q = $('ask-q'); if (q) q.focus(); }); }
+  /* v8.41: the page icon opens the note writer; an edition has none */
+  const note = $('note'); if (note) { if (!noteAvail()) note.hidden = true; else note.addEventListener('click', () => { if (mode !== 'note') setMode('note'); }); }
   wireTheme(); wirePalette(); roundsProbe();
 }
 
@@ -37159,7 +37431,7 @@ function catsOfSide(sid) {
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
-function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' || mode === 'rounds' || mode === 'ask' || (mode === 'learn' && learnCatOf(learnTopic).id === 'calc') ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
+function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' || mode === 'rounds' || mode === 'ask' || mode === 'note' || (mode === 'learn' && learnCatOf(learnTopic).id === 'calc') ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
 /* a side as a walk: every tile in order, with where it leads */
 function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { if (t === 'interpret') return; const x = stopInfo(t);   // v8.33: the interpreter is a tool beside the path, not a stop on it
   if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
@@ -37297,13 +37569,13 @@ function stepHome() {
     rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]));
   const rounds = homeRoundsDoor();
   const parts = h('section', { class: 'home-sides home-parts', 'data-home-sides': '1', 'data-home-parts': rounds ? '5' : '4', 'aria-label': 'The parts of the guide' }, [homeDoor('pulm'), homeDoor('cc'), homeCalcDoor(), homeLabDoor(), rounds, homeLibDoor(nSaved)]);
-  const askRow = homeAskRow();
+  const quick = [homeNoteRow(), homeAskRow()].filter(Boolean);   // v8.41: the note writer's row sits above Ask's
   const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
     h('li', {}, [h('b', { text: 'Two sides to read.' }), ' Pulmonary and critical care: an introduction, the anatomy, the physiology, then the clinical chapters.']),
     h('li', {}, [h('b', { text: 'Two parts for doing.' }), ' Calculators to search, filter and star; a lab of cases and simulators, by domain.']),
     h('li', {}, [h('b', { text: 'On a page.' }), ' Headings fold. Contents lists the page and its neighbours; Find searches it.']),
     h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
-  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, parts, askRow ? h('div', { class: 'lib-rows home-also', 'data-home-quick': '1' }, [askRow]) : null, how,
+  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, parts, quick.length ? h('div', { class: 'lib-rows home-also', 'data-home-quick': String(quick.length) }, quick) : null, how,
     h('h3', { class: 'home-h', text: 'Your records' }), homeProgress(goLearn),
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere' + (askAvail() ? ', except a question you choose to send from Ask' : '') + '. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
 }
@@ -37546,7 +37818,7 @@ function stepCalcs() {
 }
 /* which of the phone's tabs a place belongs to */
 function tabNow() {
-  if (mode === 'home' || mode === 'lib' || mode === 'rounds' || mode === 'ask') return 'home';
+  if (mode === 'home' || mode === 'lib' || mode === 'rounds' || mode === 'ask' || mode === 'note') return 'home';
   if (mode === 'labs' || mode === 'calcs') return mode;
   if (mode === 'side') return sideId;
   if (mode === 'case' || mode === 'bank') return 'labs';
@@ -38019,6 +38291,201 @@ function homeAskRow() {
   if (!askAvail()) return null;
   return h('button', { type: 'button', class: 'lib-row home-lib home-ask', 'data-home-ask': '1', onclick: () => setMode('ask') }, [askIcon(),
     h('span', { class: 'lr-tx' }, [h('b', { text: 'Ask' }), h('span', { text: 'A quick question to an AI engine of your choosing; its answers are unchecked' })]), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]);
+}
+
+/* ========================================================================== the note writer (v8.41)
+   A page to gather a chart review on: the story, the review of systems, the history, the vital signs and examination, the
+   laboratory values, the imaging, the assessment and the plan. Beside it the same thing as one plain-text note, with a
+   button that copies it. The note itself (its parts and its text) is src/note.js.
+
+   The promise this page makes, and how it is kept:
+     - What is typed lives in NOTE below, in this page's memory, and nowhere else. This file never writes to the device's
+       storage, never makes a request and never hands the text to another part of the guide (Ask included). tests/note.test.js
+       reads this file and fails if a word for any of those appears in it.
+     - Reloading or closing the page clears the note; so does Clear. Going to another page of the guide and coming back does
+       not, so a calculator can be used half way through.
+     - The boxes are marked so that the browser does not offer to remember what was typed, and so that a browser's online
+       spelling service or a writing assistant is not sent it.
+     - There is no box for a name, a date of birth or a record number.
+   An edition has no note writer. The desktop app has it: nothing here needs the internet. */
+const NT = window.PFT_NOTE;
+const NOTE = { n: NT.blank('hp'), open: {} };
+const noteAvail = () => !ED;
+/* marks for every box: nothing remembers or reads what is typed but this page */
+const NT_QUIET = { autocomplete: 'off', spellcheck: 'false', 'data-gramm': 'false', 'data-gramm_editor': 'false', 'data-enable-grammarly': 'false', 'data-lt-active': 'false', 'data-ms-editor': 'false', 'data-lpignore': 'true', 'data-1p-ignore': 'true' };
+/* leaving with a note half written: the browser asks first. Not in the desktop app, where the same answer would keep its window from closing. */
+if (window.location.protocol !== 'pft:') window.addEventListener('beforeunload', (ev) => { if (!NT.isEmpty(NOTE.n)) { ev.preventDefault(); ev.returnValue = ''; } });
+
+function noteIcon() {
+  const svg = sv('svg', { viewBox: '0 0 64 48', class: 'ht-icon', 'aria-hidden': 'true' });
+  svg.appendChild(sv('path', { d: 'M18 5 H38 L47 14 V41 a2 2 0 0 1-2 2 H18 a2 2 0 0 1-2-2 V7 a2 2 0 0 1 2-2 Z', class: 'hi-fill' }));
+  svg.appendChild(sv('path', { d: 'M38 5 V14 H47 M22 22 H41 M22 28 H41 M22 34 H34', class: 'hi-line' })); return svg;
+}
+/* a box grows with what is in it; one inside a folded section has no height to read yet and keeps its rows */
+function ntGrow(ta) { ta.style.height = 'auto'; const sh = ta.scrollHeight; if (sh > 0) ta.style.height = Math.min(sh + 2, 640) + 'px'; else ta.style.removeProperty('height'); }
+function ntArea(o) {
+  return h('textarea', Object.assign({ class: 'nt-ta', rows: String(o.rows || 2), placeholder: o.ph || null, 'aria-label': o.aria || null, id: o.id || null, 'data-nt': o.key, value: o.get() || '',
+    oninput: (ev) => { o.set(ev.target.value); ntGrow(ev.target); if (o.after) o.after(ev.target); noteRefresh(); } }, NT_QUIET));
+}
+function ntInput(o) {
+  return h('input', Object.assign({ type: 'text', class: 'nt-in', inputmode: o.mode || null, placeholder: o.ph || null, 'aria-label': o.aria || null, id: o.id || null, 'data-nt': o.key, value: o.get() || '',
+    oninput: (ev) => { o.set(ev.target.value); noteRefresh(); } }, NT_QUIET));
+}
+const ntField = (label, control, cls) => h('label', { class: 'nt-f' + (cls ? ' ' + cls : '') }, [h('span', { class: 'nt-l', text: label }), control]);
+/* a store of named values (the history, the vital signs, the laboratory values and so on) as a box's get and set */
+const ntOf = (store, k) => ({ get: () => NOTE.n[store][k], set: (v) => { NOTE.n[store][k] = v; } });
+/* a button that asks once before it acts */
+function ntTwoStep(btn, ask, need, act) {
+  let timer = 0; const rest = btn.textContent, disarm = () => { btn.removeAttribute('data-armed'); btn.textContent = rest; };
+  btn.addEventListener('click', () => { clearTimeout(timer); if (btn.hasAttribute('data-armed') || !need()) { disarm(); act(); return; } btn.setAttribute('data-armed', '1'); btn.textContent = ask; timer = setTimeout(disarm, 4000); });
+  return btn;
+}
+
+/* ---------------------------------------------------------------- the parts of the form */
+function ntSection(id, title, hint, body) {
+  const open = NOTE.open[id] !== false;
+  return h('details', { class: 'nt-sec', id: 'nt-sec-' + id, 'data-nt-sec': id, open: open ? true : null, ontoggle: (ev) => { NOTE.open[id] = ev.target.open; if (ev.target.open) ev.target.querySelectorAll('textarea.nt-ta').forEach(ntGrow); } }, [
+    h('summary', { class: 'nt-sum' }, [h('span', { class: 'nt-dot', 'data-nt-dot': id, 'aria-hidden': 'true' }), h('span', { class: 'nt-title', text: title }), hint ? h('span', { class: 'nt-hint', text: hint }) : null]),
+    h('div', { class: 'nt-body' }, body)]);
+}
+function ntStory(T) {
+  return ntSection('story', T.hasHistory ? 'Story' : 'Interval events', T.hasHistory ? 'Why they are here, in your words' : 'What changed, and what the patient reports', [
+    T.hasHistory ? ntField('Chief complaint or reason for consult', ntInput({ key: 'reason', get: () => NOTE.n.reason, set: (v) => { NOTE.n.reason = v; } })) : null,
+    ntField(T.storyAsk, ntArea({ key: 'story', rows: 6, get: () => NOTE.n.story, set: (v) => { NOTE.n.story = v; } }))]);
+}
+const NT_ROS_SAY = { '': 'not asked', pos: 'reports', neg: 'denies' }, NT_ROS_SIGN = { '': '', pos: '+', neg: '−' }, NT_ROS_NEXT = { '': 'pos', pos: 'neg', neg: '' };
+function ntRosPaint(b, item, s) { b.setAttribute('data-s', s); b.setAttribute('aria-label', item + ': ' + NT_ROS_SAY[s]); b.firstChild.textContent = NT_ROS_SIGN[s]; }
+function ntRos() {
+  const rows = NT.ROS.map(sys => {
+    const chips = sys.items.map(item => { const k = NT.rosKey(sys.id, item), b = h('button', { type: 'button', class: 'nt-chip', 'data-nt-ros': k }, [h('span', { class: 'nt-sign', 'aria-hidden': 'true' }), item]);
+      ntRosPaint(b, item, NOTE.n.ros[k] || ''); b.addEventListener('click', () => { const s = NT_ROS_NEXT[NOTE.n.ros[k] || '']; if (s) NOTE.n.ros[k] = s; else delete NOTE.n.ros[k]; ntRosPaint(b, item, s); left(); noteRefresh(); }); return b; });
+    /* "denies the rest" is offered while a symptom of the system is still unanswered */
+    const rest = h('button', { type: 'button', class: 'lnk nt-rest', 'data-nt-rest': sys.id, text: 'denies the rest', 'aria-label': sys.name + ': mark every symptom not yet answered as denied',
+      onclick: () => { sys.items.forEach((item, i) => { const k = NT.rosKey(sys.id, item); if (!NOTE.n.ros[k]) { NOTE.n.ros[k] = 'neg'; ntRosPaint(chips[i], item, 'neg'); } }); left(); noteRefresh(); } });
+    function left() { rest.disabled = sys.items.every(item => !!NOTE.n.ros[NT.rosKey(sys.id, item)]); }
+    left();
+    return h('div', { class: 'nt-ros', role: 'group', 'aria-label': sys.name }, [h('span', { class: 'nt-l', text: sys.name }), h('div', { class: 'nt-chips' }, chips), rest]);
+  });
+  return ntSection('ros', 'Review of systems', 'Tap once for reports, twice for denies, a third time to clear', [
+    ntField('Could not be obtained because', ntInput({ key: 'rosNone', ph: 'for example: intubated and sedated', get: () => NOTE.n.rosNone, set: (v) => { NOTE.n.rosNone = v; } })),
+    h('div', { class: 'nt-ros-list' }, rows),
+    h('label', { class: 'nt-check' }, [h('input', { type: 'checkbox', autocomplete: 'off', 'data-nt': 'rosRest', checked: NOTE.n.rosRest, onchange: (ev) => { NOTE.n.rosRest = ev.target.checked; noteRefresh(); } }), h('span', { text: 'All other systems reviewed and negative' })])]);
+}
+function ntHistory() {
+  return ntSection('history', 'History', 'Past history, medications, allergies, social and family', NT.HISTORY.map(x => ntField(x[1], ntArea(Object.assign({ key: 'history.' + x[0], rows: 2 }, ntOf('history', x[0]))))));
+}
+const NT_VITAL = { t: { ph: '37.0', mode: 'decimal' }, hr: { ph: '80', mode: 'numeric' }, bp: { ph: '120/70' }, rr: { ph: '16', mode: 'numeric' }, spo2: { ph: '96', mode: 'numeric' },
+  o2: { ph: 'room air, 2 L nasal cannula, or the ventilator settings', wide: true }, wt: { ph: '70 kg' }, io: { ph: 'for example: in 2.1 L, out 1.4 L, net +0.7 L', wide: true } };
+function ntExamRow(s) {
+  const st = ntOf('exam', s.id), same = () => (st.get() || '').trim() === s.normal, any = () => (st.get() || '').trim() !== '';
+  const btn = s.normal ? h('button', { type: 'button', class: 'btn sm quiet nt-norm', 'data-nt-normal': s.id }) : null;
+  const paint = () => { if (!btn) return; btn.textContent = same() ? 'Clear' : 'Normal'; btn.disabled = any() && !same(); btn.setAttribute('aria-label', s.name + ': ' + (same() ? 'clear the normal line' : 'write the normal line')); };
+  const box = ntArea(Object.assign({ key: 'exam.' + s.id, rows: 1, aria: s.name + ' examination', after: paint }, st));
+  if (btn) btn.addEventListener('click', () => { st.set(same() ? '' : s.normal); box.value = st.get(); ntGrow(box); paint(); noteRefresh(); });
+  paint();
+  return h('div', { class: 'nt-exam', 'data-nt-exam': s.id }, [h('span', { class: 'nt-l', text: s.name }), box, btn]);
+}
+function ntObjective() {
+  return ntSection('vitals', 'Vital signs and examination', 'A normal line is written only where you tap Normal', [
+    h('div', { class: 'nt-grid nt-vitals' }, NT.VITALS.map(x => { const o = NT_VITAL[x[0]] || {}; return ntField(x[1], ntInput(Object.assign({ key: 'vitals.' + x[0], ph: o.ph, mode: o.mode }, ntOf('vitals', x[0]))), o.wide ? 'wide' : ''); })),
+    h('div', { class: 'nt-exams' }, NT.EXAM.map(ntExamRow))]);
+}
+function ntLabs() {
+  const groups = NT.LABS.map(g => h('fieldset', { class: 'nt-labs', 'data-nt-labs': g.id }, [h('legend', { class: 'nt-l', text: g.name }),
+    h('div', { class: 'nt-grid nt-lab-grid' }, g.items.map(it => ntField(it[1], ntInput(Object.assign({ key: 'labs.' + it[0], mode: 'decimal' }, ntOf('labs', it[0]))), 'lab'))
+      .concat(g.note ? [ntField(g.note[1], ntInput(Object.assign({ key: 'labs.' + g.note[0], ph: 'arterial, FiO2 0.4' }, ntOf('labs', g.note[0]))), 'wide')] : []))]));
+  return ntSection('labs', 'Laboratory values', 'Fill in what matters; an empty box is left out of the note', groups.concat([
+    ntField('Other results, one to a line', ntArea({ key: 'labsMore', rows: 2, ph: 'Anything without a box above: urinalysis, a drug level, a pasted result', get: () => NOTE.n.labsMore, set: (v) => { NOTE.n.labsMore = v; } })),
+    ntField('Microbiology', ntArea({ key: 'micro', rows: 2, ph: 'Cultures, with the date sent and the result so far', get: () => NOTE.n.micro, set: (v) => { NOTE.n.micro = v; } }))]));
+}
+function ntStudies() {
+  return ntSection('studies', 'Imaging and studies', 'Your reading, or the report in a line or two', NT.STUDIES.map(x => ntField(x[1], ntArea(Object.assign({ key: 'studies.' + x[0], rows: 2 }, ntOf('studies', x[0]))))));
+}
+function ntProblemRows() {
+  const list = NOTE.n.problems;
+  return list.map((p, i) => {
+    const used = () => (p.plan || '').trim() !== '' || ((p.title || '').trim() !== '' && !p.preset);
+    const rm = ntTwoStep(h('button', { type: 'button', class: 'btn sm quiet nt-rm', 'data-nt-rm': String(i), 'aria-label': 'Remove problem ' + (i + 1), text: 'Remove' }), 'Remove it?', used,
+      () => { list.splice(i, 1); if (!list.length) list.push({ title: '', plan: '' }); ntProblemsDraw(); noteRefresh(); });
+    return h('div', { class: 'nt-prob', 'data-nt-prob': String(i) }, [h('span', { class: 'nt-num', 'aria-hidden': 'true', text: String(i + 1) }),
+      ntInput({ key: 'problem.title', aria: 'Problem ' + (i + 1), ph: 'Problem or system', get: () => p.title, set: (v) => { p.title = v; delete p.preset; } }), rm,
+      ntArea({ key: 'problem.plan', rows: 2, aria: 'Plan for problem ' + (i + 1), ph: 'The plan, one step to a line', get: () => p.plan, set: (v) => { p.plan = v; } })]);
+  });
+}
+function ntProblemsDraw(focusLast) {
+  const box = $('nt-probs'); if (!box) return; box.textContent = ''; ntProblemRows().forEach(r => box.appendChild(r)); box.querySelectorAll('textarea.nt-ta').forEach(ntGrow);
+  if (focusLast) { const ins = box.querySelectorAll('[data-nt="problem.title"]'); if (ins.length) ins[ins.length - 1].focus(); }
+}
+function ntPlan() {
+  const list = () => NOTE.n.problems, blankOnly = () => list().every(p => !(p.title || '').trim() && !(p.plan || '').trim());
+  return ntSection('plan', 'Assessment and plan', 'By problem, or by organ system', [
+    ntField('Assessment', ntArea({ key: 'assessment', rows: 3, ph: 'One or two sentences: who this is and what is going on', get: () => NOTE.n.assessment, set: (v) => { NOTE.n.assessment = v; } })),
+    h('div', { class: 'nt-probs', id: 'nt-probs', 'data-nt-probs': '1' }, ntProblemRows()),
+    h('div', { class: 'nt-row' }, [
+      h('button', { type: 'button', class: 'btn sm', 'data-nt-add': '1', text: 'Add a problem', onclick: () => { list().push({ title: '', plan: '' }); ntProblemsDraw(true); noteRefresh(); } }),
+      h('button', { type: 'button', class: 'btn sm quiet', 'data-nt-systems': '1', text: 'Plan by system', title: 'Adds a heading for each organ system. A system is printed only once it has a plan.',
+        onclick: () => { const have = list().map(p => (p.title || '').trim().toLowerCase()); if (blankOnly()) list().length = 0;
+          NT.SYSTEMS.forEach(t => { if (have.indexOf(t.toLowerCase()) < 0) list().push({ title: t, plan: '', preset: true }); }); ntProblemsDraw(); noteRefresh(); } }),
+      h('span', { class: 'fine', text: 'A system heading is printed only once it has a plan.' })]),
+    h('div', { class: 'nt-grid nt-close' }, NT.CLOSING.map(x => ntField(x[1], ntInput(Object.assign({ key: 'closing.' + x[0] }, ntOf('closing', x[0]))))))]);
+}
+
+/* ---------------------------------------------------------------- the note beside the form */
+function noteRefresh() {
+  const t = NT.text(NOTE.n), f = NT.filled(NOTE.n), pre = $('nt-pre'), none = $('nt-none'), n = $('nt-count');
+  if (pre) { pre.textContent = t; pre.hidden = !t; } if (none) none.hidden = !!t;
+  if (n) n.textContent = t ? plural(t.replace(/\n$/, '').split('\n').length, 'line') : '';
+  document.querySelectorAll('[data-nt-copy]').forEach(b => { b.disabled = !t; });
+  document.querySelectorAll('[data-nt-dot]').forEach(d => { d.setAttribute('data-on', String(!!f[d.getAttribute('data-nt-dot')])); });
+}
+function noteCopy(btn) {
+  const t = NT.text(NOTE.n); if (!t) return;
+  const done = () => { toast('Note copied'); if (btn) { const was = btn.getAttribute('data-nt-label') || btn.textContent; btn.setAttribute('data-nt-label', was); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = was; }, 1800); } };
+  /* where the browser will not copy for the page, the note is selected so that the reader's own Copy takes it */
+  const pick = () => { const pre = $('nt-pre'); if (!pre) return; const r = document.createRange(); r.selectNodeContents(pre); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); pre.scrollIntoView({ block: 'nearest' });
+    toast('Copying is blocked here. The note is selected: press Ctrl or ⌘ with C.'); };
+  const second = () => { if (legacyCopy(t)) done(); else pick(); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, second); else second(); } catch (e) { second(); }
+}
+function noteClear() { const type = NOTE.n.type; NOTE.n = NT.blank(type); const s = window.getSelection && window.getSelection(); if (s) s.removeAllRanges(); render(); window.scrollTo(0, 0); toast('Cleared'); }
+function noteType(id) { if (NOTE.n.type === id) return; NOTE.n.type = id; render(); const b = document.querySelector('[data-nt-type="' + id + '"]'); if (b) b.focus({ preventScroll: true }); }
+function noteGo(id) { const sec = $('nt-sec-' + id); if (!sec) return; sec.open = true; sec.scrollIntoView({ block: 'start' }); const s = sec.querySelector('summary'); if (s) s.focus({ preventScroll: true }); }
+
+function stepNote() {
+  const main = $('main'), T = NT.typeOf(NOTE.n.type);
+  const copyBtn = (cls) => { const b = h('button', { type: 'button', class: 'btn ' + cls, 'data-nt-copy': '1', text: 'Copy note' }); b.addEventListener('click', () => noteCopy(b)); return b; };
+  const clearBtn = () => ntTwoStep(h('button', { type: 'button', class: 'btn sm quiet', 'data-nt-clear': '1', text: 'Clear' }), 'Clear everything?', () => !NT.isEmpty(NOTE.n), noteClear);
+  const secs = [ntStory(T), ntRos(), T.hasHistory ? ntHistory() : null, ntObjective(), ntLabs(), ntStudies(), ntPlan()].filter(Boolean);
+  const names = { story: T.hasHistory ? 'Story' : 'Interval', ros: 'ROS', history: 'History', vitals: 'Vitals and exam', labs: 'Labs', studies: 'Imaging', plan: 'Plan' };
+  const bar = h('div', { class: 'nt-bar', 'data-nt-bar': '1', 'data-noswipe': '1' }, [
+    h('nav', { class: 'nt-nav', 'aria-label': 'The parts of the note' }, secs.map(s => { const id = s.getAttribute('data-nt-sec');
+      return h('button', { type: 'button', class: 'nt-go', 'data-nt-go': id, onclick: () => noteGo(id) }, [h('span', { class: 'nt-dot', 'data-nt-dot': id, 'aria-hidden': 'true' }), names[id]]); })),
+    copyBtn('sm primary nt-bar-copy')]);
+  main.appendChild(h('div', { class: 'home lib note', 'data-note': NOTE.n.type }, [
+    h('section', { class: 'home-top lib-top' }, [h('nav', { class: 'crumbs', 'aria-label': 'Where this page sits' }, [h('button', { type: 'button', class: 'lnk', 'data-crumb': 'home', text: 'Home', onclick: () => setMode('home') })]),
+      h('p', { class: 'home-hello', text: 'Chart review' }), h('h2', { class: 'home-word lib-word' }, ['Note writer', h('i', { 'aria-hidden': 'true' })]),
+      h('p', { class: 'home-tag', text: 'Gather the chart in one place, then copy it out as a plain-text note.' })]),
+    h('ul', { class: 'ask-warn nt-warn', 'data-nt-warn': '1' }, [
+      h('li', {}, [h('b', { text: 'Nothing is kept.' }), ' What you type stays in this page’s memory. It is never saved on this device and never sent anywhere. Reloading or closing the page clears it, and so does Clear.']),
+      h('li', {}, [h('b', { text: 'No identifiers.' }), ' There is no box for a name, a date of birth or a record number, and the free text does not need them: the record adds them where the note is pasted.'])]),
+    h('div', { class: 'seg nt-types', role: 'radiogroup', 'aria-label': 'The kind of note' }, NT.TYPES.map(t => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(t.id === T.id), 'data-nt-type': t.id, text: t.name, onclick: () => noteType(t.id) }))),
+    bar,
+    h('div', { class: 'nt-cols' }, [
+      h('div', { class: 'nt-form', 'data-nt-form': '1' }, secs),
+      h('aside', { class: 'nt-out', 'aria-label': 'The note as plain text' }, [
+        h('div', { class: 'nt-out-head' }, [h('h3', { class: 'nt-out-h', text: 'The note' }), h('span', { class: 'fine', id: 'nt-count', 'aria-live': 'off' })]),
+        h('p', { class: 'nt-none', id: 'nt-none', text: 'The note appears here as you type, with only the parts you filled in.' }),
+        h('pre', { class: 'nt-pre', id: 'nt-pre', tabindex: '0', 'data-nt-pre': '1', 'data-noswipe': '1', hidden: true }),   // dragging across the note selects it; it is not the swipe that goes back
+        h('div', { class: 'nt-row nt-out-foot' }, [copyBtn('primary'), clearBtn()])])]),
+    h('p', { class: 'fine home-foot', text: 'Held in this page only, and not passed to Ask or to any other part of the guide. A phone that puts the page to sleep may clear it too. The spelling check is off in these boxes so that a browser’s online spelling service is not sent what you type. Copying puts the note on this device’s clipboard, as copying from any page does. A scratch pad, not a medical record: read the note against the chart before it is signed.' })]));
+  main.querySelectorAll('textarea.nt-ta').forEach(ntGrow);
+  noteRefresh();
+}
+/* the way in from the home page: a row beside the library's */
+function homeNoteRow() {
+  if (!noteAvail()) return null;
+  return h('button', { type: 'button', class: 'lib-row home-lib home-note', 'data-home-note': '1', onclick: () => setMode('note') }, [noteIcon(),
+    h('span', { class: 'lr-tx' }, [h('b', { text: 'Note writer' }), h('span', { text: 'Chart review to plain text; nothing kept' })]), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]);
 }
 
 /* ========================================================================== Editions (v8.20)

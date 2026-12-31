@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.40)
+## How the reading is built (version 8.41)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -972,3 +972,29 @@ changed:
 
 On a phone the number boxes are smaller again, and a section's title stays on one line (its quality link reads "Quality").
 
+Version 8.41 adds the **note writer**: a page to gather a chart review on and copy out as a plain-text note. It is a row
+on the home page (above Ask) and a page icon in the header. The form has seven parts, each of which folds: the story (chief
+complaint and history of present illness), the review of systems (tap a symptom once for "reports", twice for "denies", a
+third time to clear; "denies the rest" answers what is left in a system), the history (past history, medications,
+allergies, social, family), vital signs and examination, laboratory values (chemistry, CBC, liver, coagulation, blood gas
+and others, with a box for anything else and one for microbiology), imaging and studies, and the assessment and plan (by
+numbered problem, or by organ system). A second kind of note, the progress note, replaces the story with interval events
+and leaves the first-note history out. Beside the form (under it on a phone) is the note as plain text, with **Copy note**
+and **Clear**. A part with nothing in it is left out of the note, heading and all.
+
+- **Nothing is kept.** What is typed lives in the page's memory only. It is never written to the device's storage, never
+  sent anywhere and never passed to Ask. Reloading or closing the page clears it; so does Clear (which asks once). Going to
+  another page of the guide and coming back does not, so a calculator can be used half way through. A phone that puts the
+  page to sleep may clear it too.
+- **No identifiers.** There is no box for a name, a date of birth or a record number.
+- **Nothing is written for the reader.** An empty box is left out. A normal examination line is written only for the
+  system where Normal is tapped, and can then be edited; there is no button that fills a whole normal examination. A
+  system heading added by "Plan by system" is printed only once it has a plan.
+- **The boxes are quiet.** Each is marked so that the browser does not offer to remember what was typed and so that an
+  online spelling service or a writing assistant in the browser is not sent it (so there are no red underlines). Copying
+  puts the note on the device's clipboard, as copying from any page does.
+- It is in the desktop app as well (it needs no internet), and not in the shared edition.
+
+Whether details of a patient may be typed into a page outside the medical record, even one that keeps nothing, is for the
+owner's institution to say. The note writer is a scratch pad, not a medical record: the note is to be read against the
+chart before it is signed.

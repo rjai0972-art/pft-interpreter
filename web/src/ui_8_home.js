@@ -120,7 +120,7 @@ function catsOfSide(sid) {
   return SIDES[sid].steps.reduce((a, st) => a.concat(st.tiles), []).map(t => LEARN_CATS.filter(c => c.id === tileCat(t) && own(c).length === 1)[0]).filter((c, i, a) => c && a.indexOf(c) === i);
 }
 /* the side to show as current: the page's own, or for a page on both sides the one the reader came from */
-function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' || mode === 'rounds' || mode === 'ask' || (mode === 'learn' && learnCatOf(learnTopic).id === 'calc') ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
+function sideNow() { return mode === 'home' || mode === 'lib' || mode === 'labs' || mode === 'calcs' || mode === 'rounds' || mode === 'ask' || mode === 'note' || (mode === 'learn' && learnCatOf(learnTopic).id === 'calc') ? null : mode === 'side' ? sideId : (mode === 'case' || mode === 'bank') ? 'pulm' : (sideOfTopic(learnTopic) || lastSide); }
 /* a side as a walk: every tile in order, with where it leads */
 function sideStops(sid) { const out = []; SIDES[sid].steps.forEach((st, i) => st.tiles.forEach(t => { if (t === 'interpret') return; const x = stopInfo(t);   // v8.33: the interpreter is a tool beside the path, not a stop on it
   if (x) out.push(Object.assign({}, x, { stop: t, side: sid, step: st, stepN: i + 1 })); })); return out; }
@@ -258,13 +258,13 @@ function stepHome() {
     rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]));
   const rounds = homeRoundsDoor();
   const parts = h('section', { class: 'home-sides home-parts', 'data-home-sides': '1', 'data-home-parts': rounds ? '5' : '4', 'aria-label': 'The parts of the guide' }, [homeDoor('pulm'), homeDoor('cc'), homeCalcDoor(), homeLabDoor(), rounds, homeLibDoor(nSaved)]);
-  const askRow = homeAskRow();
+  const quick = [homeNoteRow(), homeAskRow()].filter(Boolean);   // v8.41: the note writer's row sits above Ask's
   const how = h('ul', { class: 'home-how', 'data-home-how': '1', 'aria-label': 'Getting around' }, [
     h('li', {}, [h('b', { text: 'Two sides to read.' }), ' Pulmonary and critical care: an introduction, the anatomy, the physiology, then the clinical chapters.']),
     h('li', {}, [h('b', { text: 'Two parts for doing.' }), ' Calculators to search, filter and star; a lab of cases and simulators, by domain.']),
     h('li', {}, [h('b', { text: 'On a page.' }), ' Headings fold. Contents lists the page and its neighbours; Find searches it.']),
     h('li', {}, [h('b', { text: 'Back.' }), ' Swipe right on a touch screen, or press Back, to return to where you were.'])]);
-  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, parts, askRow ? h('div', { class: 'lib-rows home-also', 'data-home-quick': '1' }, [askRow]) : null, how,
+  $('main').appendChild(h('div', { class: 'home', 'data-home': '1' }, [hero, parts, quick.length ? h('div', { class: 'lib-rows home-also', 'data-home-quick': String(quick.length) }, quick) : null, how,
     h('h3', { class: 'home-h', text: 'Your records' }), homeProgress(goLearn),
     h('p', { class: 'fine home-foot', text: 'Everything runs on this device; nothing is sent anywhere' + (askAvail() ? ', except a question you choose to send from Ask' : '') + '. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care. A fellow’s own study aid, not a publication of any hospital or university.' })]));
 }

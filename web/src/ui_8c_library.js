@@ -196,7 +196,7 @@ function stepCalcs() {
 }
 /* which of the phone's tabs a place belongs to */
 function tabNow() {
-  if (mode === 'home' || mode === 'lib' || mode === 'rounds' || mode === 'ask') return 'home';
+  if (mode === 'home' || mode === 'lib' || mode === 'rounds' || mode === 'ask' || mode === 'note') return 'home';
   if (mode === 'labs' || mode === 'calcs') return mode;
   if (mode === 'side') return sideId;
   if (mode === 'case' || mode === 'bank') return 'labs';
