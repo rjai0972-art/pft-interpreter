@@ -4353,6 +4353,81 @@ table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.
 }
 @media (max-width: 759px) { .ct-fig ol.ct-trail { display: none; } .ct-controls .btn, .ct-controls .ch { min-height: 36px; padding-inline: 12px; } }
 
+/* ========================================================================== v8.43: the ACLS buddy */
+.home-top .home-acls { width: 100%; margin-top: 10px; border: 1.5px solid var(--line-strong); border-radius: 14px; background: var(--surface); }
+.home-top .home-acls .ht-icon { color: var(--c-sev); } .home-top .home-acls .lr-go { grid-column: 4; }
+.home-top .home-acls[data-home-acls="running"] { border-color: var(--c-sev); background: var(--c-sev-bg); }
+.home.searching .home-acls { display: none; }
+.ac-fig { gap: 12px; }
+.ac-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; } .ac-num { font-variant-numeric: tabular-nums; }
+.ac-ts { display: none; }
+.ac-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; padding: 6px 0; background: var(--surface); }
+.ac-tab { display: grid; gap: 1px; justify-items: center; align-content: center; min-height: 48px; padding: 6px 8px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.ac-tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.ac-tabclock { font-size: 12px; font-weight: 500; color: var(--ink-2); } .ac-tabclock.live { color: var(--ink); font-weight: 700; } .ac-tabclock.live::before { content: '●'; color: var(--c-sev); margin-right: 4px; font-size: 9px; vertical-align: 1px; }
+.ac-fig .nod-l { color: var(--ink-2); }
+.ac-call { width: 100%; padding: 12px; border: 2px solid var(--c-sev); border-radius: 12px; background: var(--c-sev-bg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ac-panel { display: grid; gap: 12px; min-width: 0; }
+.ac-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 14px; }
+.ac-total { display: grid; gap: 0; } .ac-total b { font-size: 44px; line-height: 1.05; font-weight: 700; color: var(--ink); }
+.ac-sound { display: flex; flex-wrap: wrap; gap: 6px; } .ac-tog[aria-checked="true"] { border-color: var(--c-wnl); background: var(--c-wnl-bg); color: var(--ink); }
+.ac-now { display: grid; gap: 6px; padding: 14px; border: 2px solid var(--line-strong); border-radius: 14px; background: var(--surface-2); min-width: 0; }
+.ac-now h4 { margin: 0; font-size: 26px; line-height: 1.15; color: var(--ink); }
+.ac-now[data-ac-now="check"] { border-color: var(--c-sev); background: var(--c-sev-bg); } .ac-now[data-ac-now="rosc"] { border-color: var(--c-wnl); background: var(--c-wnl-bg); } .ac-now[data-ac-now="cpr"] { border-color: var(--accent); }
+.ac-fig .ac-sub { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink-2); max-width: none; } .ac-sub b { color: var(--ink); }
+.ac-now .ac-sub b { font-size: 20px; } .ac-fig .ac-now .ac-sub { color: var(--ink); }
+.ac-fig ul.ac-tasks, .ac-fig .ac-card ul, .ac-fig .ac-ref ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.ac-fig .ac-tasks li { font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--ink); max-width: none; }
+.ac-bar { height: 6px; border-radius: 3px; } .ac-bar > i { background: var(--accent); transition: width 1s linear; }
+.ac-rhythm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .ac-rhythm.one { grid-template-columns: minmax(0, 1fr); } .ac-rhythm.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ac-big { display: grid; gap: 2px; align-content: center; justify-items: start; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.ac-big b { font-size: 16px; line-height: 1.2; } .ac-big span { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); }
+.ac-big:hover { border-color: var(--accent); } .ac-big:active { transform: translateY(1px); }
+.ac-big[disabled] { opacity: 0.5; cursor: default; }
+.ac-big.shock { border-color: var(--c-sev); background: var(--c-sev-bg); } .ac-big.go { border-color: var(--c-wnl); background: var(--c-wnl-bg); } .ac-big.warn { border-color: var(--c-sev); }
+.ac-big.hot { border-color: var(--c-mod); background: var(--c-mod-bg); }
+.ac-rhythm[data-ac-rhythm="due"] .ac-big { border-width: 2.5px; }
+.ac-rhythm .ac-big { min-height: 76px; justify-items: center; text-align: center; } .ac-rhythm .ac-big b { font-size: 18px; }
+.ac-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ac-tile { display: grid; gap: 1px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
+.ac-tile b { font-size: 24px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; } .ac-tile span { font-size: 12px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
+.ac-tile.hot { border-color: var(--c-mod); background: var(--c-mod-bg); } .ac-tile.hot span { color: var(--ink); }
+.ac-drugs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.ac-wt { display: grid; gap: 3px; max-width: 220px; }
+.ac-fig .ac-in { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.ac-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.ac-record { display: grid; gap: 8px; min-width: 0; } .ac-record h5, .ac-group h5, .ac-after h5 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); }
+.ac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ac-fig ol.ac-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.ac-fig .ac-log li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; max-width: none; margin: 0; }
+.ac-log li:first-child { border-top: 0; } .ac-log time { font-weight: 700; color: var(--ink); } .ac-wall { font-size: 12px; color: var(--ink-2); }
+.ac-text { margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-q { display: grid; gap: 4px; min-width: 0; } .ac-seg { flex-wrap: wrap; } .ac-seg .ch { min-height: 44px; padding: 8px 16px; font-size: 15px; }
+.ac-card { display: grid; gap: 8px; padding: 14px; border: 2px solid var(--line-strong); border-radius: 14px; background: var(--surface-2); min-width: 0; }
+.ac-card h4 { margin: 0; font-size: 21px; line-height: 1.2; color: var(--ink); }
+.ac-card.act { border-color: var(--c-sev); background: var(--c-sev-bg); } .ac-card.go { border-color: var(--c-wnl); } .ac-card.warn { border-color: var(--c-mod); background: var(--c-mod-bg); } .ac-card.ask { border-style: dashed; }
+.ac-fig .ac-card li { font-size: 15.5px; line-height: 1.45; color: var(--ink); max-width: none; }
+.ac-fig .ac-warn { margin: 0; padding: 8px 10px; border: 1px solid var(--c-sev); border-radius: 8px; background: var(--c-sev-bg); font-size: 14.5px; color: var(--ink); max-width: none; }
+.ac-after { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line-strong); }
+.ac-atro { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line-strong); justify-items: start; } .ac-atro .lnk { color: var(--ink); }
+.ac-refs { display: grid; gap: 6px; min-width: 0; }
+.ac-ref { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); } .ac-ref summary { padding: 10px 12px; font-size: 14.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.ac-fig .ac-ref ul { padding: 0 12px 12px 30px; } .ac-fig .ac-ref li { font-size: 14px; line-height: 1.45; max-width: none; }
+.ac-group { display: grid; gap: 6px; min-width: 0; }
+.ac-tick { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; line-height: 1.45; text-align: left; cursor: pointer; }
+.ac-box { width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid var(--line-strong); border-radius: 6px; font-weight: 800; color: var(--c-wnl); }
+.ac-tick[aria-checked="true"] { border-color: var(--c-wnl); background: var(--c-wnl-bg); } .ac-tick[aria-checked="true"] .ac-box { border-color: var(--c-wnl); }
+@media (max-width: 759px) {
+  .ac-tl { display: none; } .ac-ts { display: inline; } .ac-tab { min-height: 46px; padding: 4px 2px; font-size: 13.5px; } .ac-tabs { gap: 4px; }
+  .ac-total b { font-size: 36px; } .ac-top { flex-wrap: nowrap; align-items: center; } .ac-sound { justify-content: flex-end; }
+  .ac-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .ac-tile { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 6px 10px; column-gap: 8px; } .ac-tile b { font-size: 20px; } .ac-tile > span:last-child:not(.nod-l) { grid-column: 1 / -1; }
+  .ac-drugs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ac-drugs .ac-big { min-height: 54px; padding: 8px 10px; } .ac-drugs .ac-big b { font-size: 15px; }
+  .ac-now { padding: 12px; } .ac-now h4 { font-size: 24px; }
+  .ac-rhythm .ac-big b { font-size: 16px; } .ac-rhythm .ac-big { padding: 8px 6px; }
+  .ac-fig .ac-log li { grid-template-columns: auto minmax(0, 1fr); } .ac-wall { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ac-bar > i { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -22877,6 +22952,212 @@ if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_H
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_CTUBE;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ------------------------------------------------------------------ the ACLS buddy (v8.43)
+   One page for the four situations of adult advanced life support: cardiac arrest, a fast rhythm with a pulse, a slow
+   rhythm with a pulse, and the care after the pulse returns. This file is the logic and the words; the page is
+   ui_4w2_acls.js.
+
+   The arrest is a record of events, each with its time: the clock started, a rhythm check that ended in a shock or in no
+   shock, a drug given, the pulse back, the code ended. state() reads the record at a given moment and says where the
+   team is: how long the arrest has run, how much of the two minutes of CPR is left, whether a rhythm check is due, how
+   many shocks and doses have been given and when epinephrine can be given again, and what this cycle is for. text() is
+   the same record as plain text, to paste into the chart. Nothing in a record names a patient.
+
+   The steps, doses and targets are those of the American Heart Association's 2025 guidelines (Part 9, adult advanced life
+   support; Part 11, post-cardiac arrest care) and its four adult algorithms, read in January 2027 and written here in
+   this guide's own words and order. The arrangement and the wording are this guide's; this is not a product of the
+   American Heart Association, and it does not replace its algorithms, a course, or the hospital's own policy. */
+(function (root) {
+  'use strict';
+
+  const CYCLE_S = 120;                 // CPR between rhythm checks
+  const EPI_LO_S = 180, EPI_HI_S = 300; // epinephrine: every 3 to 5 minutes
+  const ATRO_MAX = 3;                  // atropine: 1 mg doses to a total of 3 mg
+  const RATE = 110;                    // the metronome: compressions at 100 to 120 a minute
+
+  const blank = () => ({ ev: [], atro: [], wt: '', tick: {} });
+  const clock = (s) => { s = Math.max(0, Math.floor(s)); const m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; };
+  const wall = (t) => { const d = new Date(t), p = (n) => (n < 10 ? '0' : '') + n; return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); };
+  const num = (v) => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : null; };
+  const r5 = (x) => Math.round(x / 5) * 5;
+
+  /* ---------------------------------------------------------------- doses that depend on weight */
+  function lido(wt) { const w = num(wt); return { first: w ? r5(w) + ' to ' + r5(1.5 * w) + ' mg' : '1 to 1.5 mg/kg', second: w ? r5(0.5 * w) + ' to ' + r5(0.75 * w) + ' mg' : '0.5 to 0.75 mg/kg' }; }
+  function dopa(wt) { const w = num(wt); return w ? Math.round(5 * w) + ' to ' + Math.round(20 * w) + ' mcg/min' : '5 to 20 mcg/kg/min'; }
+  function procMax(wt) { const w = num(wt); return w ? Math.round(17 * w) + ' mg' : '17 mg/kg'; }
+
+  /* ---------------------------------------------------------------- the arrest, read from its record */
+  const MARKS = ['start', 'shock', 'noshock', 'rosc', 'rearrest'];
+  function state(rec, now) {
+    const ev = rec.ev || [], of = (k) => ev.filter(e => e.k === k), last = (a) => (a.length ? a[a.length - 1] : null);
+    const start = of('start')[0] || null, end = of('end')[0] || null, t0 = start ? start.t : null, at = end ? end.t : now;
+    const marks = ev.filter(e => MARKS.indexOf(e.k) >= 0), lm = last(marks), rosc = !!lm && lm.k === 'rosc';
+    const roscAt = rosc ? lm.t : null, stopAt = end ? end.t : roscAt;
+    const running = t0 !== null && !end && !rosc;
+    const inCycle = !!lm && (lm.k === 'shock' || lm.k === 'noshock');
+    const cycleLeft = running && inCycle ? Math.max(0, CYCLE_S - Math.floor((at - lm.t) / 1000)) : 0;
+    const checkDue = running && (!inCycle || cycleLeft === 0), first = running && !inCycle;
+    const shocks = of('shock').length, epi = of('epi'), amio = of('amio').length, lidoN = of('lido').length, anti = amio + lidoN;
+    const epiSince = epi.length ? Math.floor((at - last(epi).t) / 1000) : null;
+    /* the run of like decisions at the end of the record, and whether the arrest began shockable */
+    let run = 0; for (let i = marks.length - 1; i >= 0 && marks[i].k === (lm ? lm.k : ''); i--) run++;
+    const decisions = marks.filter(m => m.k === 'shock' || m.k === 'noshock');
+    const path = inCycle ? lm.k : null;
+    /* which step of the pathway this cycle of CPR is: access (after the first shock of an arrest that began shockable),
+       epi (epinephrine, airway), anti (antiarrhythmic, causes), causes (reversible causes) */
+    let step = null;
+    if (path === 'shock') { const fromStart = decisions.length === run, j = fromStart ? run - 1 : run; step = j === 0 ? 'access' : j % 2 === 1 ? 'epi' : 'anti'; }
+    else if (path === 'noshock') step = run % 2 === 1 ? 'epi' : 'causes';
+    const epiStatus = !running ? 'off' : !epi.length ? (path === 'shock' && step === 'access' ? 'later' : path ? 'now' : 'later') : epiSince < EPI_LO_S ? 'wait' : epiSince < EPI_HI_S ? 'window' : 'due';
+    return { started: t0 !== null, ended: !!end, rosc: rosc, running: running, t0: t0, elapsed: t0 === null ? 0 : Math.floor(((stopAt || now) - t0) / 1000), roscAt: roscAt,
+      inCycle: inCycle, cycle: decisions.length, cycleLeft: cycleLeft, checkDue: checkDue, first: first, path: path, step: step, run: run,
+      shocks: shocks, epi: epi.length, epiSince: epiSince, epiStatus: epiStatus, epiIn: epi.length && epiSince < EPI_LO_S ? EPI_LO_S - epiSince : 0, amio: amio, lido: lidoN, anti: anti,
+      airway: of('airway').length > 0, access: of('access').length > 0 };
+  }
+
+  /* what the team is doing now, and what this cycle is for */
+  function prompt(rec, now) {
+    const s = state(rec, now), L = lido(rec.wt), tasks = [];
+    if (!s.started) return { phase: 'ready', head: 'Start CPR', sub: 'Start the clock with the first compression.', tasks: ['Bag-mask ventilation with oxygen', 'Attach the monitor and defibrillator'] };
+    if (s.ended) return { phase: 'ended', head: 'Code ended', sub: 'The record below can be copied. Clear it when you are done.', tasks: [] };
+    if (s.rosc) return { phase: 'rosc', head: 'Pulse is back', sub: 'ROSC at ' + clock(s.elapsed) + '. Go to After ROSC.', tasks: ['Airway, oxygen and ventilation, blood pressure', '12-lead ECG', 'If the pulse is lost again, restart CPR here'] };
+    const epiLine = s.epiStatus === 'now' ? 'Epinephrine 1 mg' + (s.path === 'noshock' ? ' as soon as there is access' : ' now') : s.epiStatus === 'window' ? 'Epinephrine 1 mg can be repeated (3 to 5 min since the last)'
+      : s.epiStatus === 'due' ? 'Epinephrine 1 mg is due (over 5 min since the last)' : null;
+    if (s.first) return { phase: 'check', head: 'Check the rhythm', sub: 'As soon as the monitor is on. Compressions go on until it is.', tasks: ['VF or pulseless VT: shock, then CPR at once', 'Asystole or PEA: CPR at once'].concat(epiLine && s.epi ? [epiLine] : []) };
+    const line = s.access || s.epi > 0 || s.anti > 0;   // a drug given means there is a line, logged or not
+    if (s.step === 'access' && !line) tasks.push('IV access; IO if IV is not quick');
+    if (s.step === 'epi') { if (epiLine) tasks.push(epiLine); if (!line) tasks.push('IV access; IO if IV is not quick'); if (!s.airway) tasks.push('Consider an advanced airway, with capnography'); }
+    if (s.step === 'anti') { tasks.push(s.anti === 0 ? 'Amiodarone 300 mg, or lidocaine ' + L.first : s.anti === 1 ? 'Second dose if it is still VF or pulseless VT: amiodarone 150 mg, or lidocaine ' + L.second : 'Both antiarrhythmic doses are in'); tasks.push('Treat reversible causes'); }
+    if (s.step === 'causes') tasks.push('Treat reversible causes');
+    if (s.step !== 'epi' && epiLine) tasks.push(epiLine);
+    if (s.checkDue) return { phase: 'check', head: 'Rhythm check', sub: 'Two minutes are up. Change the compressor.', tasks: ['VF or pulseless VT: shock, then CPR at once', 'Asystole or PEA: CPR at once', 'An organised rhythm: feel for a pulse'] };
+    return { phase: 'cpr', head: 'CPR', sub: 'Rhythm check in ' + clock(s.cycleLeft), tasks: tasks };
+  }
+
+  /* one event in words */
+  function say(e, n) {
+    return e.k === 'start' ? 'Clock started. CPR' : e.k === 'shock' ? 'Rhythm check: VF or pulseless VT. Shock ' + n.shock + '. CPR resumed' : e.k === 'noshock' ? 'Rhythm check: asystole or PEA. No shock. CPR resumed'
+      : e.k === 'epi' ? 'Epinephrine 1 mg (dose ' + n.epi + ')' : e.k === 'amio' ? 'Amiodarone ' + (n.anti === 1 ? '300' : '150') + ' mg' : e.k === 'lido' ? 'Lidocaine, ' + (n.anti === 1 ? 'first' : 'second') + ' dose'
+      : e.k === 'access' ? 'IV or IO access' : e.k === 'airway' ? 'Advanced airway placed' : e.k === 'rosc' ? 'ROSC' : e.k === 'rearrest' ? 'Pulse lost. CPR restarted' : e.k === 'end' ? 'Code ended' : e.k === 'note' ? 'Note: ' + (e.x || '') : e.k;
+  }
+  /* the record as rows: time on the wall, time into the arrest, and the event in words */
+  function rows(rec) {
+    const ev = rec.ev || [], t0 = ev.length && ev[0].k === 'start' ? ev[0].t : (ev[0] || {}).t, n = { shock: 0, epi: 0, anti: 0 };
+    return ev.map(e => { if (e.k === 'shock') n.shock++; if (e.k === 'epi') n.epi++; if (e.k === 'amio' || e.k === 'lido') n.anti++;
+      return { t: e.t, k: e.k, wall: wall(e.t), at: clock((e.t - t0) / 1000), text: say(e, n) }; });
+  }
+  /* the record as plain text */
+  function text(rec, now) {
+    const ev = rec.ev || []; if (!ev.length) return '';
+    const s = state(rec, now), R = rows(rec), out = ['CARDIAC ARREST RECORD', ''];
+    out.push('Clock started ' + wall(s.t0));
+    out.push((s.rosc ? 'ROSC after ' : s.ended ? 'Ended after ' : 'Running for ') + clock(s.elapsed));
+    out.push('Shocks: ' + s.shocks + '. Epinephrine: ' + s.epi + (s.epi === 1 ? ' dose' : ' doses') + '. Amiodarone: ' + s.amio + '. Lidocaine: ' + s.lido + '.');
+    out.push('');
+    R.forEach(r => out.push(r.at + '  ' + r.wall + '  ' + r.text));
+    return out.join('\n') + '\n';
+  }
+
+  /* ---------------------------------------------------------------- a fast rhythm with a pulse */
+  const UNSTABLE = ['Hypotension', 'Acutely altered mental status', 'Signs of shock', 'Ischaemic chest discomfort', 'Acute heart failure'];
+  function tachy(sel, wt) {
+    sel = sel || {};
+    if (sel.stable == null) return { ask: 'stable', head: 'Is the rhythm causing any of these?', list: UNSTABLE };
+    if (sel.stable === false) return { head: 'Synchronised cardioversion', tone: 'act', lines: ['Sedate first whenever that is feasible.',
+      'Energy: what the defibrillator’s maker recommends. If that is not known, the maximum setting.', 'Atrial fibrillation: a first shock of at least 200 J. Atrial flutter: 200 J.',
+      'Regular and narrow: adenosine can be considered.', 'Polymorphic VT is defibrillated, not cardioverted: an unsynchronised shock at once.'],
+      after: { head: 'If it does not convert', lines: ['Look for the underlying cause.', 'Raise the energy for the next shock.', 'Add an antiarrhythmic drug.', 'Ask for expert help.'] } };
+    if (sel.wide == null) return { ask: 'wide', head: 'Is the QRS wide (0.12 s or more)?' };
+    if (sel.regular == null) return { ask: 'regular', head: sel.wide ? 'Is it regular and monomorphic?' : 'Is it regular?' };
+    if (!sel.wide) return sel.regular
+      ? { head: 'Narrow and regular', tone: 'go', lines: ['Vagal manoeuvres.', 'Adenosine 6 mg as a rapid push, followed by a saline flush. A second dose of 12 mg if needed.', 'Then a beta-blocker or a calcium channel blocker (diltiazem or verapamil).', 'Consider expert consultation.'] }
+      : { head: 'Narrow and irregular', tone: 'go', lines: ['Control the rate with a beta-blocker or a calcium channel blocker (diltiazem or verapamil).', 'Vagal manoeuvres and adenosine are for regular rhythms.', 'Consider expert consultation.'] };
+    return sel.regular
+      ? { head: 'Wide, regular and monomorphic', tone: 'go', lines: ['Adenosine can be considered, only because the rhythm is regular and monomorphic: 6 mg, then 12 mg.',
+          'Procainamide 20 to 50 mg/min until the rhythm is suppressed, the pressure falls, the QRS widens by more than half, or ' + procMax(wt) + ' has been given. Then 1 to 4 mg/min. Not with a long QT or heart failure.',
+          'Or amiodarone 150 mg over 10 minutes, repeated if VT recurs. Then 1 mg/min for the first 6 hours.', 'Expert consultation.'], warn: 'No verapamil or diltiazem in a wide-complex tachycardia.' }
+      : { head: 'Wide and irregular, or polymorphic', tone: 'warn', lines: ['No adenosine: it is only for a regular, monomorphic rhythm.', 'Polymorphic VT is always unstable: defibrillate at once.',
+          'Magnesium can be considered for polymorphic VT that recurs with a long QT.', 'An antiarrhythmic infusion and expert consultation.'], warn: 'No verapamil or diltiazem in a wide-complex tachycardia.' };
+  }
+  /* ---------------------------------------------------------------- a slow rhythm with a pulse */
+  function brady(sel, wt) {
+    sel = sel || {};
+    if (sel.compromise == null) return { ask: 'compromise', head: 'Is the slow rate causing any of these?', list: UNSTABLE };
+    if (sel.compromise === false) return { head: 'Find the cause and watch', tone: 'go', lines: ['Identify and treat the underlying cause.', 'Support airway, breathing and circulation. Consider oxygen.', '12-lead ECG.', 'Observe.'] };
+    return { head: 'Atropine, then pace or infuse', tone: 'act', lines: ['Airway and oxygen; assist ventilation if it is needed; monitor; watch the pulse.', 'Atropine 1 mg as a bolus. Repeat every 3 to 5 minutes, to a total of 3 mg.',
+      'If atropine does not work: transcutaneous pacing, and/or an infusion of dopamine (' + dopa(wt) + ') or epinephrine (2 to 10 mcg/min), titrated to the response.', 'Consider expert consultation and transvenous pacing.'] };
+  }
+  /* atropine given so far, and when it can be repeated */
+  function atropine(rec, now) {
+    const a = rec.atro || [], n = a.length, since = n ? Math.floor((now - a[n - 1]) / 1000) : null;
+    return { n: n, mg: n, left: ATRO_MAX - n, since: since, status: n >= ATRO_MAX ? 'max' : n === 0 ? 'now' : since < EPI_LO_S ? 'wait' : 'window', wait: n && since < EPI_LO_S ? EPI_LO_S - since : 0 };
+  }
+
+  /* ---------------------------------------------------------------- what to have at hand: the folded lists under each pathway */
+  const REF = {
+    arrest: [
+      ['High-quality CPR', ['Push hard: at least 5 cm (2 inches). Push fast: 100 to 120 a minute. Let the chest recoil fully.', 'Keep pauses in compressions as short as they can be.', 'Do not over-ventilate.',
+        'Change the compressor every 2 minutes, or sooner if tired.', 'No advanced airway: 30 compressions to 2 breaths.', 'Advanced airway in place: 1 breath every 6 seconds (10 a minute), with compressions continuous.',
+        'Waveform capnography throughout: if the end-tidal CO2 is low or falling, look again at the quality of CPR.']],
+      ['Shock energy', ['Biphasic: what the maker recommends (for example, a first shock of 120 to 200 J). If that is not known, the maximum.', 'Later shocks: the same energy; a higher one can be considered.', 'Monophasic: 360 J.',
+        'One shock, then CPR at once: not stacked shocks.']],
+      ['Drugs', ['Epinephrine 1 mg IV or IO, every 3 to 5 minutes. In asystole or PEA, as soon as it can be given. In VF or pulseless VT, once the first shocks have failed.',
+        'Amiodarone IV or IO: 300 mg as a bolus, then 150 mg.', 'Or lidocaine IV or IO: 1 to 1.5 mg/kg, then 0.5 to 0.75 mg/kg.', 'IV access first; IO if IV is not feasible or is delayed.',
+        'Calcium, sodium bicarbonate and magnesium are not given routinely in cardiac arrest.']],
+      ['Advanced airway', ['Tracheal intubation or a supraglottic airway.', 'Waveform capnography or capnometry to confirm the tube and to keep watch on it.', 'Once it is in: 1 breath every 6 seconds, compressions continuous.']],
+      ['Reversible causes', ['Hypovolaemia', 'Hypoxia', 'Hydrogen ion (acidosis)', 'Hypokalaemia or hyperkalaemia', 'Hypothermia', 'Tension pneumothorax', 'Tamponade', 'Toxins', 'Thrombosis in the lung', 'Thrombosis in a coronary artery']],
+      ['Signs the pulse is back', ['A pulse and a blood pressure.', 'An abrupt rise in the end-tidal CO2.', 'A waveform on the arterial line without compressions.']],
+      ['When it is not working', ['A change of pad position and double sequential defibrillation have no established benefit for VF that persists after three or more shocks.',
+        'Ultrasound can be used by someone experienced to look for a reversible cause, if it does not interrupt CPR.', 'In an intubated patient, an end-tidal CO2 under 10 mm Hg after 20 minutes of advanced life support can be one part of the decision to stop. It is never the only one.',
+        'Consider whether going on is appropriate.']]],
+    tachy: [
+      ['First', ['A tachyarrhythmia is typically 150 a minute or more. Ask whether the rate fits the patient’s condition.', 'Airway; help the breathing if needed; oxygen if hypoxaemic.', 'Monitor the rhythm, the blood pressure and the saturation.', 'IV access.', '12-lead ECG if one is available.']],
+      ['Doses', ['Adenosine: 6 mg as a rapid IV push with a saline flush; then 12 mg if needed.', 'Procainamide: 20 to 50 mg/min until the rhythm is suppressed, the pressure falls, the QRS widens by more than 50%, or 17 mg/kg is given. Maintenance 1 to 4 mg/min. Avoid with a long QT or heart failure.',
+        'Amiodarone: 150 mg over 10 minutes; repeat if VT recurs. Then 1 mg/min for the first 6 hours.', 'Cardioversion: the energy the maker of the defibrillator recommends; if not known, the maximum. Atrial fibrillation: at least 200 J for the first shock.']]],
+    brady: [
+      ['First', ['A bradyarrhythmia is typically under 50 a minute. Ask whether the rate fits the patient’s condition.']],
+      ['Doses', ['Atropine: 1 mg IV bolus; repeat every 3 to 5 minutes; no more than 3 mg in all.', 'Dopamine: 5 to 20 mcg/kg/min, titrated to the response; taper slowly.', 'Epinephrine: 2 to 10 mcg/min, titrated to the response.']],
+      ['Possible causes', ['Myocardial ischaemia or infarction', 'Drugs and poisons: calcium channel blockers, beta-blockers, digoxin', 'Hypoxia', 'An electrolyte disorder, such as hyperkalaemia']]]
+  };
+  /* after the pulse returns: two lists to tick, and what depends on whether the patient follows commands */
+  const ROSC = [
+    ['First minutes', [['airway', 'Airway', 'Assess it. Place an advanced airway or change the one in place if needed. Confirm its position, usually with waveform capnography.'],
+      ['oxygen', 'Oxygen and ventilation', '100% oxygen until the saturation can be trusted; then titrate to SpO2 90 to 98% (PaO2 60 to 105 mm Hg). PCO2 35 to 45 mm Hg, unless the acidaemia is severe.'],
+      ['map', 'Blood pressure', 'Mean arterial pressure 65 mm Hg or more, with fluid and vasopressors as needed.'],
+      ['ecg', '12-lead ECG', 'For ischaemia and arrhythmia.'], ['image', 'Imaging', 'Consider CT of the head, chest, abdomen or pelvis for the cause of the arrest and for injuries from CPR. Bedside ultrasound or echocardiography may help.']]],
+    ['Next', [['cause', 'Treat the cause and the complications', 'Whatever stopped the heart is still there.'],
+      ['cath', 'Emergency coronary angiography', 'Consider it, and mechanical circulatory support, for persistent ST elevation, cardiogenic shock, ventricular arrhythmias that recur or do not respond, or severe myocardial ischaemia.'],
+      ['wake', 'Following commands', 'Ask whether the patient follows commands, off sedation and neuromuscular blockade if that is possible.']]],
+    ['Not following commands, or cannot tell', [['temp', 'Temperature control', 'Start a deliberate strategy as soon as possible: a goal between 32 and 37.5 °C, kept for at least 36 hours.'],
+      ['eeg', 'EEG', 'Look for clinical seizures and get an EEG.'], ['prog', 'Prognosis', 'Not early, and not from one test: 72 hours or more after ROSC or after normothermia is reached.']]],
+    ['Throughout', [['icu', 'Critical care', 'PaO2 60 to 105 mm Hg. PCO2 35 to 45 mm Hg. Mean arterial pressure 65 or more. Glucose between 70 and 180 mg/dL.'], ['abx', 'Antibiotics', 'Consider them.'], ['angio', 'Coronary angiography', 'When appropriate, if it was not done as an emergency.']]]
+  ];
+
+  /* ---------------------------------------------------------------- the page */
+  const PK = root.PFT_PROC;
+  const TOPIC = { title: 'ACLS buddy: the arrest clock and the four pathways on one page', short: 'ACLS buddy', kicker: 'Cardiac arrest, a fast rhythm, a slow rhythm and the care after the pulse returns: one toggle, with the clock, the doses and the record',
+    blocks: [
+      { p: 'Four pathways of adult advanced life support on one page, with a toggle between them. The arrest pathway keeps the clock: the two minutes between rhythm checks, the time since the last epinephrine, the shocks and the doses. Changing pathway does not stop it. The record can be copied as text when the code is over.' },
+      { widget: 'acls', cls: 'full' },
+      { note: 'A bedside aid and a study aid, built from the American Heart Association’s 2025 guidelines and written in this guide’s own words. It is not a product of the American Heart Association and it does not replace its algorithms, an ACLS course or the hospital’s policy. The record holds times and events and no name; it is kept on this device until it is cleared, so that a reload or a sleeping phone does not lose the clock.' },
+      { go: [['proc_cv', 'Cardioversion and defibrillation', 'the pads, the energy and the sedation'], ['proc_tvp', 'Transvenous pacing', 'when atropine and the pads are not enough'], ['rsi_buddy', 'Intubation buddy', 'the airway plan after ROSC']] },
+      { src: ['Part 9: Adult Advanced Life Support. 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 suppl 2):S538–S577. doi:10.1161/CIR.0000000000001376.',
+        'Part 11: Post–Cardiac Arrest Care. 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 suppl 2). doi:10.1161/CIR.0000000000001375.',
+        'American Heart Association. Adult Cardiac Arrest Algorithm; Adult Tachyarrhythmia With a Pulse Algorithm; Adult Bradycardia With a Pulse Algorithm; Adult Post–Cardiac Arrest Care Algorithm. 2025 (cpr.heart.org; read January 2027).'] },
+      { find: 'ACLS buddy cardiac arrest code clock CPR timer rhythm check epinephrine timer shock counter amiodarone lidocaine VF pVT asystole PEA ROSC tachycardia cardioversion adenosine procainamide bradycardia atropine pacing dopamine post-arrest temperature control reversible causes Hs and Ts code record' }] };
+  if (PK && PK.learnTopics && PK.learnGroups && !PK.learnTopics.acls_buddy) {
+    PK.learnTopics.acls_buddy = TOPIC;
+    const put = (ids) => { if (ids && ids.indexOf('acls_buddy') < 0) ids.splice(ids[0] && /^proc_g_/.test(ids[0]) ? 1 : 0, 0, 'acls_buddy'); };
+    put((PK.learnGroups.filter(g => g.key === 'heart')[0] || {}).ids); put(((PK.HUBS || []).filter(x => x.key === 'heart')[0] || {}).ids);
+    PK.learnCount = Object.keys(PK.learnTopics).length;
+    const short0 = PK.short; PK.short = (id) => (id === 'acls_buddy' ? TOPIC.short : short0 ? short0(id) : id);
+  }
+
+  root.PFT_ACLS = { CYCLE_S: CYCLE_S, EPI_LO_S: EPI_LO_S, EPI_HI_S: EPI_HI_S, ATRO_MAX: ATRO_MAX, RATE: RATE, blank: blank, clock: clock, wall: wall, lido: lido, dopa: dopa, procMax: procMax,
+    state: state, prompt: prompt, rows: rows, text: text, tachy: tachy, brady: brady, atropine: atropine, UNSTABLE: UNSTABLE, REF: REF, ROSC: ROSC, topic: TOPIC };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_ACLS;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ------------------------------------------------------------------ acid-base analysis (PFT_ACID). No DOM; node-testable.
    analyse(values) works a blood gas and a chemistry panel through the physiological method: internal consistency, the primary
    disorder, expected compensation (with the bicarbonate and pH an acute and a chronic respiratory disorder should give), the anion
@@ -24638,7 +24919,7 @@ root.PFT_EXAMPLES = API;
     { id: 'echo', title: 'Echo', line: 'Find the window, name the view, measure the study.', area: 'echo',
       rows: [['echo_quiz'], ['echo_lab'], ['echo_values'], ['echo_diastology'], ['echo_valves'], ['echo_veins'], ['echo_log']] },
     { id: 'airway', title: 'Airway, sedation and procedures', line: 'The plan for one patient, the time you have, and the record of what was given.', area: 'proc',
-      rows: [['rsi_buddy', len('PFT_RSI', 'EXAMPLES'), 'examples'], ['rsi_preox'], ['sed_record'], ['proc_start']] },
+      rows: [['acls_buddy'], ['rsi_buddy', len('PFT_RSI', 'EXAMPLES'), 'examples'], ['rsi_preox'], ['sed_record'], ['proc_start']] },
     { id: 'pleura', title: 'Pleura and chest drains', line: 'Place the drain, read the unit, and decide about suction, the clamp and the day it comes out.', area: 'proc',
       rows: [['ctube_lab', len('PFT_CTUBE', 'CASES'), 'patients']] },
     { id: 'gas', title: 'Gas exchange and acid-base', line: 'A gas worked through to its causes; the curve and the alveolar equation to play with.', area: 'calc',
@@ -37250,6 +37531,175 @@ function sedRecFig() {
   return fig;
 }
 
+/* ========================================================================== the ACLS buddy (v8.43)
+   One figure for the page in src/acls.js: a toggle between four pathways (cardiac arrest, a fast rhythm, a slow rhythm,
+   after ROSC) that never stops the arrest clock.
+
+   The arrest pathway is a record of timed events (PFT_ACLS.state reads it). The page shows the time since the start, a
+   card saying what the team is doing now and what this cycle is for, the count-down to the next rhythm check, and three
+   large buttons for the outcome of a rhythm check (shock given, no shock, ROSC). Drugs, access and the airway are logged
+   with one tap each; the time since the last epinephrine runs beside its count. Under them are the record, newest first,
+   with Undo, Copy and End. A tick each second moves the clocks; when something becomes due (a rhythm check, epinephrine,
+   atropine) the card is redrawn and, if alerts are on, the device sounds and buzzes. A metronome can click at 110 a minute
+   while compressions are going.
+
+   The record holds times and events and no name. It is kept on this device (AC_KEY) so that a reload or a sleeping phone
+   does not lose the clock, until Clear empties it. The sound uses the recorder's audio (srPrime), the clock its test hook
+   (srClock), and the screen is asked to stay awake while compressions are going (srWake). */
+const ACL = window.PFT_ACLS;
+const AC_KEY = 'pcd.acls.v1', AC_SND = 'pcd.aclssound.v1';
+const ACS = { rec: null, mode: 'arrest', tachy: {}, brady: {}, snd: null, timer: 0, sig: '', metro: 0, next: 0, open: {}, kept: true };
+function acLoad() { if (ACS.rec) return ACS.rec; let r = null; try { r = JSON.parse(window.localStorage.getItem(AC_KEY) || 'null'); } catch (e) { r = null; }
+  ACS.rec = r && Array.isArray(r.ev) ? Object.assign(ACL.blank(), r) : ACL.blank(); return ACS.rec; }
+function acSave() { try { window.localStorage.setItem(AC_KEY, JSON.stringify(ACS.rec)); ACS.kept = true; } catch (e) { ACS.kept = false; } }
+function acSound() { if (!ACS.snd) { let v = null; try { v = JSON.parse(window.localStorage.getItem(AC_SND) || 'null'); } catch (e) { v = null; } ACS.snd = Object.assign({ alert: true, metro: false }, v || {}); } return ACS.snd; }
+function acSoundSet(k, on) { acSound()[k] = !!on; try { window.localStorage.setItem(AC_SND, JSON.stringify(ACS.snd)); } catch (e) { /* for this visit only */ } srPrime(); if (k === 'alert' && on) acBeep('soft'); acMetro(); render(); }
+/* a signature of everything that is not a moving clock: when it changes, the page is redrawn */
+function acSig(rec, now) { const s = ACL.state(rec, now), p = ACL.prompt(rec, now), a = ACL.atropine(rec, now); return [p.phase, p.tasks.join('|'), s.epiStatus, a.status, rec.ev.length, (rec.atro || []).length].join('~'); }
+function acBeep(kind) { if (!acSound().alert) return false;
+  try { if (navigator.vibrate) navigator.vibrate(kind === 'check' ? [260, 90, 260, 90, 260] : [200, 80, 200]); } catch (e) { /* no buzz on this device */ }
+  try { const ac = SD.ac; if (!ac || ac.state !== 'running') return false; const t0 = ac.currentTime + 0.02;
+    (kind === 'check' ? [880, 660, 880, 660, 880] : kind === 'due' ? [660, 880, 660] : [660, 880]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.22; o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.2); });
+    return true; } catch (e) { return false; } }
+/* the metronome: clicks scheduled a little ahead on the audio clock, while compressions are going and the figure is on the page */
+function acMetro() {
+  const want = () => acSound().metro && ACL.state(acLoad(), srClock()).running && !!document.querySelector('[data-acls]');
+  if (!want()) { clearInterval(ACS.metro); ACS.metro = 0; return; } if (ACS.metro) return; srPrime(); ACS.next = 0;
+  ACS.metro = setInterval(() => { if (!want()) { clearInterval(ACS.metro); ACS.metro = 0; return; } const ac = SD.ac; if (!ac || ac.state !== 'running') return;
+    if (ACS.next < ac.currentTime) ACS.next = ac.currentTime + 0.05;
+    while (ACS.next < ac.currentTime + 0.3) { try { const o = ac.createOscillator(), g = ac.createGain(), t = ACS.next; o.type = 'square'; o.frequency.value = 1000; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.05); } catch (e) { /* skip this click */ } ACS.next += 60 / ACL.RATE; } }, 100);
+}
+/* one event into the record */
+function acDo(k, x) { const rec = acLoad(), last = rec.ev[rec.ev.length - 1]; srPrime(); if (last && last.k === k && k !== 'note' && srClock() - last.t < 1500) return;   // a double tap is one event
+  rec.ev.push(x ? { t: srClock(), k: k, x: x } : { t: srClock(), k: k }); acSave(); ACS.sig = acSig(rec, srClock()); acMetro(); render(); }
+function acUndo() { const rec = acLoad(); if (!rec.ev.length) return; rec.ev.pop(); acSave(); ACS.sig = acSig(rec, srClock()); acMetro(); render(); }
+function acClear() { const keepWt = acLoad().wt; ACS.rec = ACL.blank(); ACS.rec.wt = keepWt; ACS.tachy = {}; ACS.brady = {}; acSave(); ACS.sig = ''; acMetro(); render(); toast('Record cleared'); }
+function acCopy(btn) {
+  const t = ACL.text(acLoad(), srClock()); if (!t) return;
+  const done = () => { toast('Record copied'); if (btn) { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy the record'; }, 1800); } };
+  const pick = () => { const pre = $('ac-text'); if (!pre) return; pre.hidden = false; pre.textContent = t; const r = document.createRange(); r.selectNodeContents(pre); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); toast('Copying is blocked here. The record is selected: press Ctrl or ⌘ with C.'); };
+  const second = () => { if (legacyCopy(t)) done(); else pick(); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, second); else second(); } catch (e) { second(); }
+}
+const acBig = (key, title, sub, cls, fn, attr) => h('button', Object.assign({ type: 'button', class: 'ac-big' + (cls ? ' ' + cls : ''), 'data-ac-do': key, onclick: fn }, attr || {}), [h('b', { text: title }), sub ? h('span', { text: sub }) : null]);
+const acSeg = (name, key, items, cur, set) => h('div', { class: 'ac-q' }, [h('span', { class: 'nod-l', text: name }), h('div', { class: 'seg ac-seg', role: 'radiogroup', 'aria-label': name }, items.map(it =>
+  h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(cur === it[0]), 'data-ac-pick': key + ':' + it[0], text: it[1], onclick: () => set(it[0]) })))]);
+function acWeight() { const rec = acLoad();
+  return h('label', { class: 'ac-wt' }, [h('span', { class: 'nod-l', text: 'Weight, kg (optional)' }), h('input', { type: 'text', inputmode: 'decimal', class: 'ac-in', 'data-ac-wt': '1', autocomplete: 'off', value: rec.wt || '', 'aria-label': 'Weight in kilograms, to work out doses',
+    onchange: (e) => { rec.wt = e.target.value.trim(); acSave(); render(); } })]); }
+function acRefs(kind) { return h('div', { class: 'ac-refs', 'data-ac-refs': kind }, ACL.REF[kind].map(r => { const id = kind + ':' + r[0];
+  return h('details', { class: 'ac-ref', open: ACS.open[id] ? true : null, 'data-ac-ref': r[0], ontoggle: (e) => { ACS.open[id] = e.target.open; } }, [h('summary', { text: r[0] }), h('ul', {}, r[1].map(x => h('li', { text: x })))]); })); }
+function acCard(c, extra) { return h('div', { class: 'ac-card' + (c.tone ? ' ' + c.tone : '') + (c.ask ? ' ask' : ''), 'data-ac-card': c.ask || c.head }, [h('h4', { text: c.head }),
+  c.list ? h('ul', { class: 'ac-signs' }, c.list.map(x => h('li', { text: x }))) : null, c.lines ? h('ul', {}, c.lines.map(x => h('li', { text: x }))) : null,
+  c.warn ? h('p', { class: 'ac-warn', 'data-ac-warn': '1' }, [h('b', { text: 'Do not. ' }), c.warn]) : null, extra || null,
+  c.after ? h('div', { class: 'ac-after' }, [h('h5', { text: c.after.head }), h('ul', {}, c.after.lines.map(x => h('li', { text: x })))]) : null]); }
+
+/* ---------------------------------------------------------------- the four panels */
+function acArrest(rec, now, s, p) {
+  const L = ACL.lido(rec.wt), R = ACL.rows(rec), lastRow = R[R.length - 1], epiHot = s.epiStatus === 'now' || s.epiStatus === 'window' || s.epiStatus === 'due';
+  const epiText = !s.epi ? (s.epiStatus === 'now' ? 'give now' : 'none yet') : s.epiStatus === 'wait' ? 'next in ' + ACL.clock(s.epiIn) : s.epiStatus === 'window' ? 'can be repeated' : s.epiStatus === 'due' ? 'due' : '';
+  const tile = (key, label, n, sub, hot) => h('div', { class: 'ac-tile' + (hot ? ' hot' : ''), 'data-ac-tile': key, 'data-n': String(n) }, [h('span', { class: 'nod-l', text: label }), h('b', { text: String(n) }), sub]);
+  const nowCard = h('div', { class: 'ac-now', 'data-ac-now': p.phase, role: 'status', 'aria-live': 'polite' }, [h('h4', { text: p.head }),
+    h('p', { class: 'ac-sub' }, p.phase === 'cpr' ? ['Rhythm check in ', h('b', { id: 'ac-left', class: 'ac-mono', text: ACL.clock(s.cycleLeft) })] : [p.sub]),
+    p.phase === 'cpr' || (p.phase === 'check' && !s.first) ? h('span', { class: 'sr-bar ac-bar' }, [h('i', { id: 'ac-bar', style: 'width: ' + Math.round(100 * (ACL.CYCLE_S - s.cycleLeft) / ACL.CYCLE_S) + '%' })]) : null,
+    p.tasks.length ? h('ul', { class: 'ac-tasks', 'data-ac-tasks': String(p.tasks.length) }, p.tasks.map(x => h('li', { text: x }))) : null]);
+  const rhythm = !s.started ? h('div', { class: 'ac-rhythm one' }, [acBig('start', 'Start the clock', 'with the first compression', 'go', () => acDo('start'))])
+    : s.ended ? null
+    : s.rosc ? h('div', { class: 'ac-rhythm two' }, [acBig('torosc', 'Open After ROSC', 'airway, oxygen, pressure, ECG', 'go', () => { ACS.mode = 'rosc'; render(); }), acBig('rearrest', 'Pulse lost', 'restart CPR', 'warn', () => acDo('rearrest'))])
+    : h('div', { class: 'ac-rhythm', 'data-ac-rhythm': s.checkDue ? 'due' : 'early' }, [acBig('shock', 'Shock given', 'VF or pulseless VT', 'shock', () => acDo('shock')), acBig('noshock', 'No shock', 'asystole or PEA', '', () => acDo('noshock')), acBig('rosc', 'ROSC', 'the pulse is back', 'go', () => acDo('rosc'))]);
+  const drugs = s.running ? h('div', { class: 'ac-drugs' }, [
+    acBig('epi', 'Epinephrine 1 mg', s.epi ? 'dose ' + (s.epi + 1) : 'first dose', epiHot ? 'hot' : '', () => acDo('epi')),
+    acBig('amio', 'Amiodarone ' + (s.anti === 0 ? '300' : '150') + ' mg', s.anti === 0 ? 'first dose' : 'second dose', '', () => acDo('amio'), s.anti >= 2 ? { disabled: true } : null),
+    acBig('lido', 'Lidocaine', s.anti === 0 ? L.first : L.second, '', () => acDo('lido'), s.anti >= 2 ? { disabled: true } : null),
+    acBig('access', 'IV or IO access', s.access ? 'logged' : 'log it', '', () => acDo('access'), s.access ? { disabled: true } : null),
+    acBig('airway', 'Advanced airway', s.airway ? 'logged' : 'log it', '', () => acDo('airway'), s.airway ? { disabled: true } : null)]) : null;
+  const note = s.started && !s.ended ? h('div', { class: 'ac-note' }, [h('input', { type: 'text', class: 'ac-in', id: 'ac-note', autocomplete: 'off', spellcheck: 'false', maxlength: '120', placeholder: 'A note for the record (no names)', 'aria-label': 'A note for the record' }),
+    h('button', { type: 'button', class: 'btn sm', 'data-ac-do': 'note', text: 'Add note', onclick: () => { const v = ($('ac-note').value || '').trim(); if (v) acDo('note', v); } })]) : null;
+  const snd = acSound(), tog = (k, on, off) => h('button', { type: 'button', class: 'btn sm ac-tog', role: 'switch', 'aria-checked': String(!!snd[k]), 'data-ac-sound': k, text: snd[k] ? on : off, onclick: () => acSoundSet(k, !snd[k]) });
+  const log = R.length ? h('ol', { class: 'ac-log', 'data-ac-log': String(R.length), reversed: true }, R.slice().reverse().map(r => h('li', { 'data-ac-ev': r.k }, [h('time', { class: 'ac-mono', text: r.at }), h('span', { class: 'ac-wall ac-mono', text: r.wall }), h('span', { text: r.text })]))) : null;
+  return h('div', { class: 'ac-panel', 'data-ac-panel': 'arrest' }, [
+    h('div', { class: 'ac-top' }, [h('div', { class: 'ac-total' }, [h('span', { class: 'nod-l', text: s.rosc ? 'Time to ROSC' : s.ended ? 'Length of the code' : 'Arrest clock' }), h('b', { id: 'ac-total', class: 'ac-mono', 'data-ac-total': String(s.elapsed), text: ACL.clock(s.elapsed) })]),
+      h('div', { class: 'ac-sound' }, [tog('metro', 'Metronome on', 'Metronome off'), tog('alert', 'Alerts on', 'Alerts off')])]),
+    nowCard, rhythm,
+    s.started ? h('div', { class: 'ac-tiles' }, [tile('shocks', 'Shocks', s.shocks, null), tile('epi', 'Epinephrine', s.epi, h('span', { class: 'ac-num', id: 'ac-epi', text: (s.epi && s.running ? ACL.clock(s.epiSince) + ' ago · ' : '') + epiText }), s.running && epiHot),
+      tile('anti', 'Antiarrhythmic', s.anti, s.anti ? h('span', { text: [s.amio ? 'amiodarone ' + s.amio : '', s.lido ? 'lidocaine ' + s.lido : ''].filter(Boolean).join(', ') }) : null), tile('cycle', 'Rhythm checks', s.cycle, null)]) : null,
+    drugs, s.running ? acWeight() : null, note,
+    log ? h('div', { class: 'ac-record' }, [h('div', { class: 'ac-row' }, [h('h5', { text: 'The record' }), !ACS.kept ? h('span', { class: 'fine', text: 'This device would not store it: it will not survive a reload.' }) : null]), log,
+      h('pre', { class: 'ac-text', id: 'ac-text', hidden: true }),
+      h('div', { class: 'ac-row' }, [
+        h('button', { type: 'button', class: 'btn sm', 'data-ac-undo': lastRow.k, text: 'Undo: ' + lastRow.text.split('.')[0].slice(0, 40), onclick: acUndo }),
+        (() => { const b = h('button', { type: 'button', class: 'btn sm primary', 'data-ac-copy': '1', text: 'Copy the record' }); b.addEventListener('click', () => acCopy(b)); return b; })(),
+        s.ended ? null : ntTwoStep(h('button', { type: 'button', class: 'btn sm quiet', 'data-ac-end': '1', text: 'End the code' }), 'End the code?', () => true, () => acDo('end')),
+        ntTwoStep(h('button', { type: 'button', class: 'btn sm quiet', 'data-ac-clear': '1', text: 'Clear' }), 'Clear the record?', () => true, acClear)])]) : null,
+    acRefs('arrest')]);
+}
+function acTachy(rec) {
+  const sel = ACS.tachy, set = (k) => (v) => { const order = ['stable', 'wide', 'regular'], i = order.indexOf(k); order.slice(i + 1).forEach(x => { delete sel[x]; }); sel[k] = v; render(); }, c = ACL.tachy(sel, rec.wt);
+  return h('div', { class: 'ac-panel', 'data-ac-panel': 'tachy' }, [
+    acSeg('The patient', 'stable', [[true, 'Stable'], [false, 'Unstable']], sel.stable, set('stable')),
+    sel.stable === true ? acSeg('The QRS', 'wide', [[false, 'Narrow'], [true, 'Wide, 0.12 s or more']], sel.wide, set('wide')) : null,
+    sel.stable === true && sel.wide != null ? acSeg('The rhythm', 'regular', sel.wide ? [[true, 'Regular and monomorphic'], [false, 'Irregular or polymorphic']] : [[true, 'Regular'], [false, 'Irregular']], sel.regular, set('regular')) : null,
+    acCard(c), sel.stable === true && sel.wide === true && sel.regular === true ? acWeight() : null,
+    sel.stable != null ? h('button', { type: 'button', class: 'lnk', 'data-ac-reset': 'tachy', text: 'Start again', onclick: () => { ACS.tachy = {}; render(); } }) : null, acRefs('tachy')]);
+}
+function acBrady(rec, now) {
+  const sel = ACS.brady, c = ACL.brady(sel, rec.wt), a = ACL.atropine(rec, now);
+  const atro = sel.compromise === true ? h('div', { class: 'ac-atro', 'data-ac-atro': a.status, 'data-n': String(a.n) }, [
+    acBig('atro', 'Atropine 1 mg given', a.status === 'max' ? '3 mg in all: no more' : 'dose ' + (a.n + 1) + ' of 3', a.status === 'now' || a.status === 'window' ? 'hot' : '', () => { srPrime(); rec.atro = (rec.atro || []).concat([srClock()]); acSave(); ACS.sig = acSig(rec, srClock()); render(); }, a.status === 'max' ? { disabled: true } : null),
+    h('p', { class: 'ac-sub' }, [h('b', { text: a.mg + ' mg given. ' }), h('span', { class: 'ac-num', id: 'ac-atro', text: a.status === 'wait' ? 'Can be repeated in ' + ACL.clock(a.wait) : a.status === 'window' ? 'Can be repeated now.' : a.status === 'max' ? 'Go on to pacing or an infusion.' : '' })]),
+    a.n ? h('button', { type: 'button', class: 'lnk', 'data-ac-atro-undo': '1', text: 'Undo the last dose', onclick: () => { rec.atro.pop(); acSave(); ACS.sig = acSig(rec, srClock()); render(); } }) : null]) : null;
+  return h('div', { class: 'ac-panel', 'data-ac-panel': 'brady' }, [
+    acSeg('The patient', 'compromise', [[false, 'No compromise'], [true, 'Compromised']], sel.compromise, (v) => { sel.compromise = v; render(); }),
+    acCard(c, atro), sel.compromise === true ? acWeight() : null,
+    sel.compromise != null ? h('button', { type: 'button', class: 'lnk', 'data-ac-reset': 'brady', text: 'Start again', onclick: () => { ACS.brady = {}; render(); } }) : null, acRefs('brady')]);
+}
+function acRosc(rec, now, s) {
+  const tick = rec.tick || (rec.tick = {});
+  return h('div', { class: 'ac-panel', 'data-ac-panel': 'rosc' }, [
+    s.rosc ? h('p', { class: 'ac-sub', 'data-ac-roscat': '1' }, [h('b', { text: 'ROSC at ' + ACL.wall(s.roscAt) + ', ' }), ACL.clock(s.elapsed) + ' into the arrest.']) : h('p', { class: 'ac-sub', text: 'Resuscitation goes on after the pulse returns, and most of this happens at once.' })]
+    .concat(ACL.ROSC.map(g => h('div', { class: 'ac-group', 'data-ac-group': g[0] }, [h('h5', { text: g[0] })].concat(g[1].map(it => h('button', { type: 'button', class: 'ac-tick', role: 'checkbox', 'aria-checked': String(!!tick[it[0]]), 'data-ac-tick': it[0],
+      onclick: () => { tick[it[0]] = !tick[it[0]]; acSave(); render(); } }, [h('span', { class: 'ac-box', 'aria-hidden': 'true', text: tick[it[0]] ? '✓' : '' }), h('span', {}, [h('b', { text: it[1] + '. ' }), it[2]])]))))))
+    .concat([Object.keys(tick).some(k => tick[k]) ? h('button', { type: 'button', class: 'lnk', 'data-ac-reset': 'rosc', text: 'Untick all', onclick: () => { rec.tick = {}; acSave(); render(); } }) : null]));
+}
+
+/* ---------------------------------------------------------------- the figure, and the tick that moves its clocks */
+function aclsFig() {
+  const rec = acLoad(), now = srClock(), s = ACL.state(rec, now), p = ACL.prompt(rec, now);
+  clearInterval(ACS.timer); ACS.sig = acSig(rec, now); srWake(s.running);
+  const modes = [['arrest', 'Cardiac arrest', 'Arrest'], ['tachy', 'Tachycardia', 'Tachy'], ['brady', 'Bradycardia', 'Brady'], ['rosc', 'After ROSC', 'After ROSC']];
+  const tabs = h('div', { class: 'ac-tabs', role: 'tablist', 'aria-label': 'Pathway' }, modes.map(m => h('button', { type: 'button', class: 'ac-tab', role: 'tab', 'aria-selected': String(ACS.mode === m[0]), 'aria-label': m[1], 'data-ac-mode': m[0], onclick: () => { ACS.mode = m[0]; render(); } }, [
+    h('span', { class: 'ac-tl', text: m[1] }), h('span', { class: 'ac-ts', 'aria-hidden': 'true', text: m[2] }), m[0] === 'arrest' && s.started ? h('span', { class: 'ac-tabclock ac-mono' + (s.running ? ' live' : ''), id: 'ac-tabclock', text: ACL.clock(s.elapsed) }) : null])));
+  const due = s.running && s.checkDue && ACS.mode !== 'arrest' ? h('button', { type: 'button', class: 'ac-call', 'data-ac-call': '1', text: 'Rhythm check is due: back to the arrest', onclick: () => { ACS.mode = 'arrest'; render(); } }) : null;
+  const panel = ACS.mode === 'tachy' ? acTachy(rec) : ACS.mode === 'brady' ? acBrady(rec, now) : ACS.mode === 'rosc' ? acRosc(rec, now, s) : acArrest(rec, now, s, p);
+  const fig = h('figure', { class: 'an-fig ec-fig ec-lab ac-fig', 'data-acls': ACS.mode, 'data-ac-phase': p.phase }, [tabs, due, panel]);
+  const put = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
+  ACS.timer = setInterval(() => { if (!document.body.contains(fig)) { clearInterval(ACS.timer); srWake(false); acMetro(); return; }
+    const t = srClock(), was = ACS.sig.split('~'), sig = acSig(rec, t);
+    if (sig !== ACS.sig) { const is = sig.split('~'); ACS.sig = sig;
+      if (is[0] === 'check' && was[0] === 'cpr') acBeep('check'); else if (is[2] !== was[2] && (is[2] === 'window' || is[2] === 'due')) acBeep(is[2] === 'due' ? 'due' : 'soft'); else if (is[3] === 'window' && was[3] === 'wait') acBeep('soft');
+      render(); return; }
+    const st = ACL.state(rec, t); put('ac-total', ACL.clock(st.elapsed)); put('ac-tabclock', ACL.clock(st.elapsed)); put('ac-left', ACL.clock(st.cycleLeft));
+    const bar = document.getElementById('ac-bar'); if (bar) bar.style.width = Math.round(100 * (ACL.CYCLE_S - st.cycleLeft) / ACL.CYCLE_S) + '%';
+    if (st.epi && st.running) { const e = document.getElementById('ac-epi'); if (e) { const tail = e.textContent.split(' · ')[1] || ''; put('ac-epi', ACL.clock(st.epiSince) + ' ago · ' + (st.epiStatus === 'wait' ? 'next in ' + ACL.clock(st.epiIn) : tail)); } }
+    const a = ACL.atropine(rec, t); if (a.status === 'wait') put('ac-atro', 'Can be repeated in ' + ACL.clock(a.wait)); }, 1000);
+  setTimeout(acMetro, 0);   // once the figure is on the page
+  return fig;
+}
+function aclsWidget(kind) { return ACL && kind === 'acls' ? aclsFig() : null; }
+/* the screen lock is let go when the page is hidden: ask again when it is back and a code is still running */
+document.addEventListener('visibilitychange', () => { if (ACL && document.visibilityState === 'visible' && document.querySelector('[data-acls]')) srWake(ACL.state(acLoad(), srClock()).running); });
+/* the way in from the home page: the first of the quick rows */
+function aclsIcon() { const svg = sv('svg', { viewBox: '0 0 64 48', class: 'ht-icon', 'aria-hidden': 'true' });
+  svg.appendChild(sv('path', { d: 'M32 42 C14 30 8 22 8 14 a10 10 0 0 1 24-4 a10 10 0 0 1 24 4 C56 22 50 30 32 42 Z', class: 'hi-fill' }));
+  svg.appendChild(sv('path', { d: 'M12 24 H24 L28 14 L34 32 L38 24 H52', class: 'hi-line' })); return svg; }
+function homeAclsRow() {
+  if (ED || !ACL) return null; const s = ACL.state(acLoad(), srClock());
+  return h('button', { type: 'button', class: 'lib-row home-lib home-acls', 'data-home-acls': s.running ? 'running' : '1', onclick: () => setMode('learn', { topic: 'acls_buddy' }) }, [aclsIcon(),
+    h('span', { class: 'lr-tx' }, [h('b', { text: 'ACLS buddy' }), h('span', { text: s.running ? 'A code is running: ' + ACL.clock(s.elapsed) : 'Arrest clock and the four pathways' })]), h('span', { class: 'lr-go', 'aria-hidden': 'true', text: '›' })]);
+}
+
 
 /* ========================================================================== Learn
    A reading section: topics from window.PFT_EDU, each ending with the glossary entries that belong to it. */
@@ -37427,7 +37877,7 @@ function eduBlocks(id, topic, opt) {
     if (b.eqs) out.push(eduEqs(b.eqs));
     if (b.note) out.push(h('p', { class: 'fine', text: b.note }));
     if (b.fig) { const f = eduFig(b.fig); if (f) out.push(f); }
-    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || ecmoWidget2(b.widget) || ecmoWidget3(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || ctubeWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
+    if (b.widget) { const w = anatWidget(b.widget) || ecgWidget(b.widget) || nodWidget(b.widget) || ctWidget(b.widget) || physWidget(b.widget) || ventWidget(b.widget) || ecmoWidget(b.widget) || ecmoWidget2(b.widget) || ecmoWidget3(b.widget) || hemoWidget(b.widget) || dripWidget(b.widget, b) || echoWidget(b.widget) || monWidget(b.widget) || condWidget(b.widget) || leadsWidget(b.widget) || nodRealWidget(b.widget) || hkWidget(b.widget) || lnWidget(b.widget) || procWidget(b.widget) || ctubeWidget(b.widget) || aclsWidget(b.widget) || rsiWidget(b.widget) || calcWidget(b.widget) || buddyWidget(b.widget) || sedWidget(b.widget); if (w) out.push(w); }
     if (b.go) out.push(h('div', { class: 'edu-go' }, b.go.map(l => h('span', { class: 'edu-go-i' }, [h('button', { type: 'button', class: 'btn sm', 'data-go-topic': l[0], text: l[1] + ' →', onclick: () => setMode('learn', { topic: l[0] }) }), l[2] ? h('span', { class: 'fine', text: l[2] }) : null]))));
     if (b.links) out.push(h('ul', { class: 'edu-links' }, b.links.map(l => h('li', {}, [h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] }), l[2] ? h('span', { class: 'fine', text: ' — ' + l[2] }) : null]))));
   });
@@ -38086,7 +38536,7 @@ function sideTile(t, sid, step) {
   return homeTile({ id: a.id, setting: step && step.key, tag: tag, kind: 'learn', icon: a.icon, title: a.title || cat.title, badge: n + (n === 1 ? ' topic' : ' topics'), sub: a.sub, go: () => { learnTerm = ''; setMode('learn', { topic: first, index: true }); }, links: links });
 }
 /* the labs and tools, each on its side (or on both) */
-const HOME_LABS = [['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'O₂ dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_check', 'ECMO bedside check'], ['ecmo_console', 'ECMO console'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Output monitors'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['rsi_buddy', 'Intubation buddy'], ['sed_record', 'Sedation recorder'], ['proc_start', 'Checklists'], ['ctube_lab', 'Chest tube lab'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung axis']];
+const HOME_LABS = [['calc_acid', 'Acid-base analyser'], ['heartlung', 'Heart–lung lab'], ['transport', 'O₂ dissociation lab'], ['ventilation', 'Spirometer & A–a'], ['tree', 'Bronchial tree 3D'], ['ct', 'CT anatomy'], ['stations', 'EBUS stations'], ['vent_waves', 'Ventilator waveforms'], ['vent_sim', 'Ventilator simulator'], ['ecmo_check', 'ECMO bedside check'], ['ecmo_console', 'ECMO console'], ['ecmo_lab', 'ECMO circuit lab'], ['ecmo_cases', 'ECMO scenarios'], ['hemo_lab', 'Swan–Ganz lab'], ['hemo_float', 'Float the Swan (3D)'], ['hemo_calc', 'Hemos calculator'], ['mon_co', 'Output monitors'], ['mon_flotrac', 'FloTrac & HemoSphere'], ['mon_tptd', 'PiCCO curve'], ['ln_fix', 'Fix the line'], ['ln_us', 'Vascular ultrasound'], ['rsi_buddy', 'Intubation buddy'], ['sed_record', 'Sedation recorder'], ['proc_start', 'Checklists'], ['ctube_lab', 'Chest tube lab'], ['acls_buddy', 'ACLS buddy'], ['rsi_preox', 'Safe apnoea time'], ['hemo_cases', 'Shock scenarios'], ['drips_calc', 'Drip calculator'], ['drips_cases', 'Drip scenarios'], ['echo_lab', 'Echo scanning lab'], ['echo_quiz', 'Echo quiz'], ['echo_log', 'Echo logbook'], ['echo_values', 'Chamber sizes'], ['echo_diastology', 'Diastology'], ['echo_valves', 'Valve calculators'], ['echo_veins', 'Venous Doppler'], ['mon_art', 'Arterial-line lab'], ['mon_screen', 'Haemodynamic screen'], ['mon_capno', 'Capnography lab'], ['ecglab', 'ECG lab'], ['conduction', 'Conduction bench'], ['leads', 'Lead placement'], ['nodules', 'Nodule advisor'], ['histo', 'Airway quiz'], ['hl_union', 'Heart–lung axis']];
 function homeLabs() { const al = (window.PFT_PROC || {}).alias || {};
   return HOME_LABS.filter(x => (LEARN_CATS.some(c => c.topics[x[0]]) || al[x[0]]) && edHas(al[x[0]] ? al[x[0]][0] : x[0])).map(x => ({ id: x[0], label: x[1], side: sideOfTopic(al[x[0]] ? al[x[0]][0] : x[0]) })); }
 function homeSearchBox(goLearn) {
@@ -38158,7 +38608,7 @@ function stepHome() {
     h('h2', { class: 'home-word' }, ['PulmCrit Daddy', h('i', { 'aria-hidden': 'true' })]),
     h('p', { class: 'home-tag', text: 'An approach to pulmonary and critical care medicine.' }),
     lead, more
-  ].concat(homeSearchBox(goLearn), [
+  ].concat(homeSearchBox(goLearn), [homeAclsRow(),   // v8.43: the ACLS buddy is one tap from the top of the home page
     lastOk ? h('button', { type: 'button', class: 'home-continue', 'data-home-resume': last.topic, onclick: goLearn(last.topic) }, [h('span', { class: 'k', text: 'Continue' }), h('b', { text: last.title })]) : null,
     rec.length ? h('div', { class: 'hq-recent', 'data-home-recent': String(rec.length) }, [h('span', { class: 'rs-lab', text: 'Recently read' }), h('div', { class: 'home-chips' }, rec.map(id => h('button', { type: 'button', class: 'ch home-chip', 'data-home-recent-go': id, text: topicRow(id).title, onclick: goLearn(id) })))]) : null]));
   const rounds = homeRoundsDoor();

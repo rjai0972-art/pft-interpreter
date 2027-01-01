@@ -1,0 +1,110 @@
+// v8.43: the ACLS buddy. The arrest read from its record at chosen moments: the two minutes between rhythm checks, what
+// each cycle is for on the shockable and the non-shockable side and when the two cross, epinephrine's three-to-five-minute
+// window, the antiarrhythmic doses, ROSC and a second arrest; the record as text; the doses that depend on weight; the fast
+// and slow pathways for every answer; the lists. Every figure is checked against the numbers of the 2025 algorithms.
+global.window = global;
+['proc', 'proc2', 'proc3', 'rsi', 'rsi2', 'rsi3', 'sed', 'sed2', 'ctube'].forEach(f => require('../src/' + f + '.js'));
+const A = require('../src/acls.js'), K = global.PFT_PROC;
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
+const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ' — got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b));
+const T0 = new Date(2027, 0, 1, 14, 2, 10).getTime(), at = (s) => T0 + s * 1000;
+const rec = (list) => { const r = A.blank(); list.forEach(x => r.ev.push({ t: at(x[0]), k: x[1], x: x[2] })); return r; };
+const S = (list, s) => A.state(rec(list), at(s)), P = (list, s, wt) => { const r = rec(list); if (wt) r.wt = wt; return A.prompt(r, at(s)); };
+
+/* ---------------------------------------------------------------- the constants are the guideline's */
+ok(A.CYCLE_S === 120 && A.EPI_LO_S === 180 && A.EPI_HI_S === 300 && A.ATRO_MAX === 3 && A.RATE >= 100 && A.RATE <= 120, 'two minutes of CPR, epinephrine every 3 to 5 minutes, atropine to 3 mg, a metronome between 100 and 120');
+eq([A.clock(0), A.clock(59), A.clock(60), A.clock(754), A.clock(-3), A.clock(3600)], ['00:00', '00:59', '01:00', '12:34', '00:00', '60:00'], 'the clock reads minutes and seconds');
+eq(A.wall(T0), '14:02:10', 'the time on the wall');
+
+/* ---------------------------------------------------------------- before the start, and the first rhythm check */
+let p = A.prompt(A.blank(), T0); ok(p.phase === 'ready' && p.head === 'Start CPR' && p.tasks.length === 2, 'before the clock: start CPR, ventilate, attach the monitor');
+let s = S([[0, 'start']], 20); ok(s.running && s.first && s.checkDue && s.elapsed === 20 && s.cycle === 0 && s.path === null && s.epiStatus === 'later', 'after the start the rhythm check is due as soon as the monitor is on');
+ok(P([[0, 'start']], 20).phase === 'check' && /Check the rhythm/.test(P([[0, 'start']], 20).head), 'and the page asks for it');
+
+/* ---------------------------------------------------------------- the shockable side */
+const VF = [[0, 'start'], [30, 'shock']];
+s = S(VF, 31); ok(s.inCycle && !s.checkDue && s.cycleLeft === 119 && s.shocks === 1 && s.step === 'access' && s.epiStatus === 'later' && s.cycle === 1, 'first shock: two minutes of CPR begin, and this cycle is for access');
+p = P(VF, 60); ok(p.phase === 'cpr' && p.sub === 'Rhythm check in 01:30' && p.tasks.join('|') === 'IV access; IO if IV is not quick', 'the page counts down and names the job');
+s = S(VF, 150); ok(s.cycleLeft === 0 && s.checkDue && !s.first, 'at two minutes the rhythm check is due'); ok(S(VF, 149).cycleLeft === 1 && !S(VF, 149).checkDue && S(VF, 400).cycleLeft === 0, 'not a second early, and it stays due');
+ok(P(VF, 150).phase === 'check' && /Change the compressor/.test(P(VF, 150).sub), 'with a reminder to change the compressor');
+const VF2 = VF.concat([[152, 'shock']]); s = S(VF2, 160); ok(s.shocks === 2 && s.step === 'epi' && s.epiStatus === 'now' && s.cycleLeft === 112, 'second shock: epinephrine now');
+p = P(VF2, 160); eq(p.tasks, ['Epinephrine 1 mg now', 'IV access; IO if IV is not quick', 'Consider an advanced airway, with capnography'], 'the second cycle: epinephrine and the airway, and access if none has been logged');
+ok(P(VF.concat([[60, 'access']]), 61).tasks.length === 0 && P(VF.concat([[60, 'access'], [152, 'shock']]), 160).tasks.join('|') === 'Epinephrine 1 mg now|Consider an advanced airway, with capnography', 'once access is logged it is not asked for again');
+const VF2e = VF2.concat([[170, 'epi'], [200, 'airway']]); p = P(VF2e, 210); ok(p.tasks.length === 0 && S(VF2e, 210).epi === 1 && S(VF2e, 210).epiStatus === 'wait' && S(VF2e, 210).epiIn === 140 && S(VF2e, 210).airway, 'once both are done the cycle asks for nothing more, and epinephrine waits 3 minutes');
+const VF3 = VF2e.concat([[275, 'shock']]); s = S(VF3, 280); ok(s.shocks === 3 && s.step === 'anti' && s.anti === 0, 'third shock: the antiarrhythmic');
+eq(P(VF3, 280).tasks, ['Amiodarone 300 mg, or lidocaine 1 to 1.5 mg/kg', 'Treat reversible causes'], 'first dose, and the causes');
+eq(P(VF3, 280, '80').tasks[0], 'Amiodarone 300 mg, or lidocaine 80 to 120 mg', 'with a weight the lidocaine dose is worked out');
+ok(S(VF3, 349).epiStatus === 'wait' && S(VF3, 350).epiStatus === 'window' && S(VF3, 469).epiStatus === 'window' && S(VF3, 470).epiStatus === 'due', 'epinephrine: waiting under 3 minutes, can be repeated from 3, due at 5');
+ok(/can be repeated \(3 to 5 min since the last\)/.test(P(VF3, 360).tasks.join('|')) && /Amiodarone 300 mg/.test(P(VF3, 360).tasks[0]), 'the reminder joins the cycle’s own job');
+const VF4 = VF3.concat([[300, 'amio'], [360, 'epi'], [398, 'shock']]); s = S(VF4, 400); ok(s.shocks === 4 && s.step === 'epi' && s.amio === 1 && s.epi === 2 && s.epiStatus === 'wait', 'fourth shock: back to the epinephrine cycle');
+const VF5 = VF4.concat([[520, 'shock']]); ok(S(VF5, 521).step === 'anti' && /Second dose if it is still VF or pulseless VT: amiodarone 150 mg, or lidocaine 0.5 to 0.75 mg\/kg/.test(P(VF5, 521).tasks[0]), 'fifth shock: the second antiarrhythmic dose');
+const VF7 = VF5.concat([[530, 'lido'], [640, 'shock'], [760, 'shock']]); ok(S(VF7, 761).step === 'anti' && S(VF7, 761).anti === 2 && S(VF7, 761).lido === 1 && P(VF7, 761).tasks[0] === 'Both antiarrhythmic doses are in', 'after two doses no third is offered');
+
+/* ---------------------------------------------------------------- the non-shockable side */
+const PEA = [[0, 'start'], [25, 'noshock']];
+s = S(PEA, 26); ok(s.path === 'noshock' && s.step === 'epi' && s.epiStatus === 'now' && s.shocks === 0, 'asystole or PEA: epinephrine straight away');
+eq(P(PEA, 26).tasks, ['Epinephrine 1 mg as soon as there is access', 'IV access; IO if IV is not quick', 'Consider an advanced airway, with capnography'], 'the first cycle: epinephrine, access, airway');
+const PEA2 = PEA.concat([[40, 'access'], [45, 'epi'], [146, 'noshock']]); ok(S(PEA2, 150).step === 'causes' && P(PEA2, 150).tasks.join() === 'Treat reversible causes', 'the second cycle: reversible causes');
+const PEA3 = PEA2.concat([[268, 'noshock']]); ok(S(PEA3, 270).step === 'epi' && S(PEA3, 270).epiStatus === 'window' && /can be repeated/.test(P(PEA3, 270).tasks[0]) && P(PEA3, 270).tasks.indexOf('IV access; IO if IV is not quick') < 0, 'the third: epinephrine again, and access is not asked for twice');
+/* crossing over */
+const X1 = PEA3.concat([[390, 'shock']]); s = S(X1, 392); ok(s.path === 'shock' && s.run === 1 && s.step === 'epi' && s.shocks === 1, 'a shockable rhythm after asystole joins the shock side at its epinephrine cycle, not at access');
+const X2 = X1.concat([[512, 'shock']]); ok(S(X2, 513).step === 'anti', 'and the next shock is followed by the antiarrhythmic');
+const X3 = VF2.concat([[275, 'noshock']]); ok(S(X3, 276).path === 'noshock' && S(X3, 276).step === 'epi' && S(X3, 276).epiStatus === 'now', 'VF that becomes asystole joins the other side at epinephrine');
+
+/* ---------------------------------------------------------------- the pulse returns, is lost, and the code ends */
+const R1 = VF3.concat([[395, 'rosc']]); s = S(R1, 500); ok(s.rosc && !s.running && !s.checkDue && s.elapsed === 395 && s.roscAt === at(395) && s.epiStatus === 'off', 'ROSC stops the arrest clock at the moment it was pressed');
+ok(A.prompt(rec(R1), at(500)).phase === 'rosc' && /ROSC at 06:35/.test(A.prompt(rec(R1), at(500)).sub), 'and the page points to the care after ROSC');
+const R2 = R1.concat([[620, 'rearrest']]); s = S(R2, 625); ok(!s.rosc && s.running && s.first && s.checkDue && s.elapsed === 625 && s.shocks === 3, 'a second arrest restarts CPR with the rhythm check due, and the clock counts from the first start');
+const R3 = R2.concat([[640, 'noshock'], [700, 'end']]); s = S(R3, 9999); ok(s.ended && !s.running && s.elapsed === 700 && !s.checkDue && A.prompt(rec(R3), at(9999)).phase === 'ended', 'ending the code stops everything at that time');
+
+/* ---------------------------------------------------------------- the record */
+const rows = A.rows(rec(VF4)); eq(rows.map(r => r.at + ' ' + r.text), ['00:00 Clock started. CPR', '00:30 Rhythm check: VF or pulseless VT. Shock 1. CPR resumed', '02:32 Rhythm check: VF or pulseless VT. Shock 2. CPR resumed', '02:50 Epinephrine 1 mg (dose 1)',
+  '03:20 Advanced airway placed', '04:35 Rhythm check: VF or pulseless VT. Shock 3. CPR resumed', '05:00 Amiodarone 300 mg', '06:00 Epinephrine 1 mg (dose 2)', '06:38 Rhythm check: VF or pulseless VT. Shock 4. CPR resumed'], 'each event in words, with its time into the arrest');
+ok(rows[0].wall === '14:02:10' && rows[3].wall === '14:05:00', 'and its time on the wall');
+const txt = A.text(rec(R3.concat([[650, 'note', 'family at bedside']]).sort((a, b) => a[0] - b[0])), at(9999));
+ok(txt.indexOf('CARDIAC ARREST RECORD\n\nClock started 14:02:10\nEnded after 11:40\nShocks: 3. Epinephrine: 1 dose. Amiodarone: 0. Lidocaine: 0.\n\n00:00  14:02:10  Clock started. CPR\n') === 0, 'the text opens with the start, the length and the counts');
+ok(/06:35 {2}14:08:45 {2}ROSC\n10:20 {2}14:12:30 {2}Pulse lost\. CPR restarted\n10:40 {2}14:12:50 {2}Rhythm check: asystole or PEA\. No shock\. CPR resumed\n10:50 {2}14:13:00 {2}Note: family at bedside\n11:40 {2}14:13:50 {2}Code ended\n$/.test(txt), 'and lists every event to the end');
+ok(A.text(A.blank(), T0) === '' && /^ROSC after 06:35$/m.test(A.text(rec(R1), at(999))) && /^Running for 00:31$/m.test(A.text(rec(VF), at(31))), 'no record, no text; a record says whether it ended, reached ROSC or is still running');
+eq(A.rows(rec(VF7)).filter(r => r.k === 'amio' || r.k === 'lido').map(r => r.text), ['Amiodarone 300 mg', 'Lidocaine, second dose'], 'the second antiarrhythmic is named as the second whichever drug it is');
+
+/* ---------------------------------------------------------------- doses by weight */
+eq([A.lido('70'), A.lido(''), A.lido('abc')], [{ first: '70 to 105 mg', second: '35 to 55 mg' }, { first: '1 to 1.5 mg/kg', second: '0.5 to 0.75 mg/kg' }, { first: '1 to 1.5 mg/kg', second: '0.5 to 0.75 mg/kg' }], 'lidocaine: 1 to 1.5 mg/kg, then 0.5 to 0.75, rounded to 5 mg');
+eq([A.dopa('70'), A.dopa(''), A.procMax('70'), A.procMax('')], ['350 to 1400 mcg/min', '5 to 20 mcg/kg/min', '1190 mg', '17 mg/kg'], 'dopamine 5 to 20 mcg/kg/min; procainamide to 17 mg/kg');
+
+/* ---------------------------------------------------------------- a fast rhythm */
+ok(A.tachy({}).ask === 'stable' && A.tachy({}).list.length === 5 && A.UNSTABLE.join('|') === 'Hypotension|Acutely altered mental status|Signs of shock|Ischaemic chest discomfort|Acute heart failure', 'the first question is stability, by the five signs');
+let t = A.tachy({ stable: false }); ok(t.head === 'Synchronised cardioversion' && /Sedate first/.test(t.lines[0]) && /maximum setting/.test(t.lines[1]) && /at least 200 J/.test(t.lines[2]) && /Polymorphic VT is defibrillated/.test(t.lines[4]) && t.after.lines.length === 4, 'unstable: cardioversion, with the energy and what to do if it fails');
+ok(A.tachy({ stable: true }).ask === 'wide' && A.tachy({ stable: true, wide: false }).ask === 'regular' && /regular and monomorphic/.test(A.tachy({ stable: true, wide: true }).head), 'stable: width, then regularity');
+t = A.tachy({ stable: true, wide: false, regular: true }); ok(/Vagal/.test(t.lines[0]) && /Adenosine 6 mg.*12 mg/.test(t.lines[1]) && /beta-blocker or a calcium channel blocker/.test(t.lines[2]) && !t.warn, 'narrow and regular: vagal manoeuvres, adenosine 6 then 12, then rate control');
+t = A.tachy({ stable: true, wide: false, regular: false }); ok(/Control the rate/.test(t.lines[0]) && !/Adenosine \d/.test(t.lines.join(' ')), 'narrow and irregular: rate control, and no adenosine dose');
+t = A.tachy({ stable: true, wide: true, regular: true }, '70'); ok(/only because the rhythm is regular and monomorphic: 6 mg, then 12 mg/.test(t.lines[0]) && /20 to 50 mg\/min/.test(t.lines[1]) && /1190 mg has been given/.test(t.lines[1]) && /1 to 4 mg\/min/.test(t.lines[1]) && /150 mg over 10 minutes.*1 mg\/min for the first 6 hours/.test(t.lines[2]) && /No verapamil or diltiazem/.test(t.warn), 'wide, regular, monomorphic: adenosine allowed, procainamide or amiodarone by the numbers, no verapamil or diltiazem');
+t = A.tachy({ stable: true, wide: true, regular: false }); ok(/^No adenosine/.test(t.lines[0]) && /defibrillate at once/.test(t.lines[1]) && /Magnesium/.test(t.lines[2]) && t.tone === 'warn' && /No verapamil or diltiazem/.test(t.warn), 'wide and irregular or polymorphic: no adenosine, defibrillate polymorphic VT');
+
+/* ---------------------------------------------------------------- a slow rhythm */
+ok(A.brady({}).ask === 'compromise' && /Find the cause/.test(A.brady({ compromise: false }).head) && A.brady({ compromise: false }).lines.length === 4, 'the first question is compromise; without it, find the cause and watch');
+let b = A.brady({ compromise: true }, '70'); ok(/Atropine 1 mg as a bolus\. Repeat every 3 to 5 minutes, to a total of 3 mg/.test(b.lines[1]) && /dopamine \(350 to 1400 mcg\/min\) or epinephrine \(2 to 10 mcg\/min\)/.test(b.lines[2]) && /transvenous pacing/.test(b.lines[3]), 'with it: atropine, then pacing or an infusion, by the numbers');
+const atro = (times, now) => { const r = A.blank(); r.atro = times.map(at); return A.atropine(r, at(now)); };
+eq([atro([], 0).status, atro([0], 100).status, atro([0], 100).wait, atro([0], 180).status, atro([0, 200], 300).mg, atro([0, 200, 400], 401).status, atro([0, 200, 400], 401).left], ['now', 'wait', 80, 'window', 2, 'max', 0], 'atropine: now, wait three minutes, again, and no more after 3 mg');
+
+/* ---------------------------------------------------------------- the lists */
+const flat = JSON.stringify(A.REF), R = (k, name) => A.REF[k].filter(x => x[0] === name)[0][1];
+ok(R('arrest', 'Reversible causes').length === 10 && R('arrest', 'High-quality CPR').length === 7 && A.REF.arrest.length === 7 && A.REF.tachy.length === 2 && A.REF.brady.length === 3, 'the lists are whole: ten reversible causes among them');
+[/at least 5 cm \(2 inches\)/, /100 to 120 a minute/, /30 compressions to 2 breaths/, /1 breath every 6 seconds \(10 a minute\)/, /120 to 200 J/, /Monophasic: 360 J/, /Epinephrine 1 mg IV or IO, every 3 to 5 minutes/, /300 mg as a bolus, then 150 mg/, /1 to 1\.5 mg\/kg, then 0\.5 to 0\.75 mg\/kg/,
+  /under 10 mm Hg after 20 minutes/, /6 mg as a rapid IV push with a saline flush; then 12 mg/, /17 mg\/kg/, /150 mg over 10 minutes/, /1 mg IV bolus; repeat every 3 to 5 minutes; no more than 3 mg/, /5 to 20 mcg\/kg\/min/, /2 to 10 mcg\/min/, /typically 150 a minute or more/, /typically under 50 a minute/]
+  .forEach(re => ok(re.test(flat), 'the lists hold ' + re));
+const rosc = JSON.stringify(A.ROSC), keys = A.ROSC.reduce((a, g) => a.concat(g[1].map(x => x[0])), []);
+ok(A.ROSC.length === 4 && keys.length === 14 && new Set(keys).size === 14, 'after ROSC: four groups, fourteen things to tick, each with its own key');
+[/SpO2 90 to 98% \(PaO2 60 to 105 mm Hg\)/, /PCO2 35 to 45 mm Hg/, /65 mm Hg or more/, /between 32 and 37\.5 °C, kept for at least 36 hours/, /72 hours or more/, /between 70 and 180 mg\/dL/, /persistent ST elevation, cardiogenic shock/].forEach(re => ok(re.test(rosc), 'after ROSC holds ' + re));
+
+/* ---------------------------------------------------------------- the page */
+const T = A.topic, body = JSON.stringify(T.blocks.filter(x => !x.src)) + flat + rosc;
+ok(T.blocks.filter(x => x.widget).map(x => x.widget).join() === 'acls' && T.blocks.filter(x => x.src)[0].src.length === 3 && /10\.1161\/CIR\.0000000000001376/.test(T.blocks.filter(x => x.src)[0].src[0]), 'one figure and three sources, the guideline by its DOI');
+ok(/not a product of the American Heart Association/.test(body) && !/AHA ACLS|©/.test(body), 'the page says whose it is not, and does not carry the Association’s mark');
+ok(/holds times and events and no name/.test(body) && /kept on this device until it is cleared/.test(body), 'and says what the record holds and where it is kept');
+ok(K.learnTopics.acls_buddy === T && K.short('acls_buddy') === 'ACLS buddy' && K.short('ctube_lab') === 'Chest tube lab' && K.short('proc_cv').length > 3, 'the page is in the procedures area under its short name, and the others keep theirs');
+eq(K.HUBS.filter(x => x.key === 'heart')[0].ids, ['acls_buddy', 'proc_peri', 'proc_cv', 'proc_tvp'], 'first in the heart hub');
+ok(K.learnGroups.filter(g => g.key === 'heart')[0].ids[1] === 'acls_buddy' && /^proc_g_/.test(K.learnGroups.filter(g => g.key === 'heart')[0].ids[0]) && K.learnCount === Object.keys(K.learnTopics).length, 'and after the hub’s own page in the list');
+ok(T.blocks.filter(x => x.go)[0].go.every(l => K.learnTopics[l[0]]), 'its links lead to pages that exist');
+console.log('acls', pass, 'passed,', fail, 'failed');
+if (fail) process.exit(1);

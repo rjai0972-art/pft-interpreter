@@ -1235,3 +1235,20 @@ custom properties `--ct-mid`, `--ct-a`, `--ct-b` on the water, set through the s
 by a dangerous setting, and every unfinished setting gets an answer. `e2e41.js` (51) walks the first patient to the end in the browser, then the ventilated patient, the unit on its own, a phone,
 reduced motion, dark theme and the shared edition. Older suites that count the guide were brought up to date: twelve lab domains, 46 lab pages, 152 cases, 224 library pages, 27 procedure pages
 (e2e16, 17, 19, 20, 21, 27, 33), and the shared edition's size guard moved from 8.8 to 8.9 MB (e2e23), because the edition carries the guide's code.
+
+v8.43, the ACLS buddy. `src/acls.js` (new; `PFT_ACLS`, in the page after `ctube.js`): the arrest is a record of timed events (`{t, k, x}`; `k` is start, shock, noshock, rosc, rearrest, epi, amio, lido,
+access, airway, note or end) and `state(rec, now)` reads it: `elapsed`, `cycleLeft` and `checkDue` (two minutes, `CYCLE_S`), `path` (shock or noshock), `step` (access, epi, anti or causes: what this
+cycle is for), the counts, and `epiStatus` (later, now, wait, window from `EPI_LO_S` 180 s, due from `EPI_HI_S` 300 s). `prompt(rec, now)` words the "now" card (`phase` ready, check, cpr, rosc or
+ended; `tasks`); access is asked for until it is logged or a drug has been given. `rows(rec)` and `text(rec, now)` are the record; `lido`, `dopa` and `procMax` work a dose out from a weight;
+`tachy(sel, wt)` and `brady(sel, wt)` return the card for the answers so far (`ask` names the next question); `atropine(rec, now)` counts to `ATRO_MAX`. `REF` holds the folded lists, `ROSC` the ticks.
+The page (`topic`) joins `PFT_PROC.learnTopics` and is first in the heart group and hub. `src/ui_4w2_acls.js` (new, after `ui_4z_sed.js`, whose `srClock`, `srPrime`, `srWake` and `SD.ac` it uses):
+`ACS` holds the pathway shown and the answers; the record is in `localStorage` (`pcd.acls.v1`: `ev`, `atro`, `tick`, `wt`), the two sound choices in `pcd.aclssound.v1`. `aclsFig()` draws the toggle
+and one panel (`acArrest`, `acTachy`, `acBrady`, `acRosc`); a one-second tick moves the clocks in place and redraws only when `acSig()` changes (the phase, the tasks, epinephrine's or atropine's
+status), which is also when `acBeep()` sounds. `acMetro()` schedules clicks on the audio clock and is started after the figure is on the page (a call made during a redraw finds no figure and would
+stop it). `acDo()` drops a second event of the same kind within 1.5 s. `homeAclsRow()` is in the home page's top section, after the search box; it says when a code is running. CSS: the "v8.43"
+block (`.ac-*`); secondary text is `--ink-2`, not `--muted`, so that it passes 4.5:1 on the tinted cards in both themes; on a phone the toggle shows short names and the card, the rhythm buttons
+and the drugs fit one screen. `tests/acls.test.js` (new; 86) runs scripted codes through `state` and `prompt` second by second and checks every number of the lists against the 2025 algorithms.
+`e2e42.js` (87) runs a code in the browser against a clock the test owns: both sides of the algorithm, the two-minute call, epinephrine's window, a double tap, the other pathways with the clock
+running, a reload in the middle, ROSC and a second arrest, Copy, End and Clear, what is kept and that nothing is sent, the metronome and alerts (a stand-in audio context counts the tones), a
+phone, both themes' contrast, and the shared edition. Older suites that count the guide were brought up to date: 47 lab pages, 225 library pages, 28 procedure pages, five entries in the heart
+group, 37 labs on the critical care side (e2e16, 17, 19, 20, 21, 33).

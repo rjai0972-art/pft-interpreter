@@ -21,7 +21,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ home → the area as groups
   await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await D.click('[data-side-more="proc"]'); await page.waitForSelector('[data-learn-index="proc"]');
-  ok(await D.txt('.ix-count') === '8 groups · 27 pages' && await D.attr('.ix-count', 'data-ix-count') === '36', 'the area opens as seven groups holding 24 pages');
+  ok(await D.txt('.ix-count') === '8 groups · 28 pages' && await D.attr('.ix-count', 'data-ix-count') === '37', 'the area opens as seven groups holding 24 pages');
   const rows = await page.$$eval('#learn-nav .ln-btn', a => a.filter(e => e.offsetParent !== null).map(e => e.getAttribute('data-topic')));
   ok(rows.join() === ['proc_start'].concat(K.hubs.map(h => h.id)).join(), 'the list shows Before you start, then one row for each group: ' + rows.join());
   ok(/Central line · Dialysis catheter · Arterial line/.test(await D.txt('[data-ln-group="lines"] .ln-sub')) && await D.txt('[data-ln-group="lines"] .ln-n') === '5' && await D.txt('[data-ln-group="airway"] .ln-n') === '4' && await page.$eval('[data-ln-group="lines"] .ln-sub', e => getComputedStyle(e).display !== 'none'), 'each group row says what is inside it and how many');

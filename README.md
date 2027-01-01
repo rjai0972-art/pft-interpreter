@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.42)
+## How the reading is built (version 8.43)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -1027,3 +1027,39 @@ The unit's numbers are illustrative; the directions are right. The clinical stat
 statement and guideline, a maker's setup and troubleshooting guides for how such a unit is run, and the trials and reviews
 listed on the page. They were read as extracts in January 2027, and six trials are quoted from the reviews that cite them
 (the page says which). The owner reviews the clinical content.
+
+Version 8.43 adds the **ACLS buddy**: one page for a code, with a toggle between four pathways (cardiac arrest,
+tachycardia, bradycardia, after ROSC) that never stops the arrest clock. It is the first row of the home page, under the
+search box; it is in the Lab under "Airway, sedation and procedures", and first in the heart group of the Procedures area.
+It is built from the American Heart Association's 2025 guidelines in this guide's own words and layout. It is not a product
+of the Association, and it copies neither its app nor its algorithm charts.
+
+- **Cardiac arrest.** Start the clock with the first compression. A card says what the team is doing now. Three buttons
+  record a rhythm check: Shock given, No shock, ROSC. Each of the first two starts two minutes of CPR with a count-down;
+  at two minutes the card calls the rhythm check and the change of compressor. The card names the job of each cycle. After
+  a shock: access, then epinephrine and the airway, then amiodarone or lidocaine, and so on in turn. After no shock:
+  epinephrine and access, then the reversible causes, in turn. A rhythm that changes sides joins the other side.
+- **The drugs.** One tap logs epinephrine 1 mg; its count and the time since the last dose run beside the count-down. It can
+  be repeated from three minutes and is marked due at five. Amiodarone is offered as 300 mg, then 150 mg; lidocaine as
+  1 to 1.5 mg/kg, then 0.5 to 0.75 mg/kg, in milligrams once a weight is entered. Access and the airway are logged the same
+  way. A double tap counts once, and Undo takes back the last entry.
+- **Sound.** Alerts (a buzz and tones at the rhythm check, and when epinephrine can be repeated) start on; a metronome at
+  110 a minute can be switched on. The screen is asked to stay awake while compressions go on.
+- **The record.** Every event, with its time into the arrest and its time on the clock, newest first. Copy gives it as plain
+  text. End closes the code; Clear empties the record; both ask first. The record holds times and events and no name. It is
+  kept on this device until it is cleared, so that a reload or a sleeping phone does not lose the clock.
+- **Tachycardia.** Three questions (stable or not, narrow or wide, regular or not) lead to one card: cardioversion and its
+  energy; vagal manoeuvres and adenosine; rate control; procainamide or amiodarone by the numbers; what not to give.
+- **Bradycardia.** One question (compromised or not), then atropine 1 mg with a counter to 3 mg and a three-minute wait,
+  then pacing or an infusion of dopamine or epinephrine.
+- **After ROSC.** Fourteen things to tick in four groups, with their targets: oxygen and carbon dioxide, blood pressure,
+  the ECG and the catheter laboratory, temperature, the EEG, and when to judge the outlook.
+- Under each pathway are folded lists: CPR quality, shock energy, the drugs, the airway, the reversible causes, the signs
+  that the pulse is back, and what to think about when it is not working.
+- The shared edition does not have it.
+
+The doses, times and targets follow Part 9 (adult advanced life support) and Part 11 (post–cardiac arrest care) of the 2025
+guidelines and the four adult algorithms. They were read as extracts in January 2027, not in full text. Three things are
+this guide's own and not the guideline's: which job the card names in which cycle, the "due at five minutes" mark on
+epinephrine, and the metronome's 110 a minute (the guideline gives 100 to 120). The owner reviews the clinical content.
+It is a bedside aid and a study aid; the hospital's own policy and the team leader govern the code.

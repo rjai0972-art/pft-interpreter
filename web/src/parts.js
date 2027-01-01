@@ -143,7 +143,7 @@
     { id: 'echo', title: 'Echo', line: 'Find the window, name the view, measure the study.', area: 'echo',
       rows: [['echo_quiz'], ['echo_lab'], ['echo_values'], ['echo_diastology'], ['echo_valves'], ['echo_veins'], ['echo_log']] },
     { id: 'airway', title: 'Airway, sedation and procedures', line: 'The plan for one patient, the time you have, and the record of what was given.', area: 'proc',
-      rows: [['rsi_buddy', len('PFT_RSI', 'EXAMPLES'), 'examples'], ['rsi_preox'], ['sed_record'], ['proc_start']] },
+      rows: [['acls_buddy'], ['rsi_buddy', len('PFT_RSI', 'EXAMPLES'), 'examples'], ['rsi_preox'], ['sed_record'], ['proc_start']] },
     { id: 'pleura', title: 'Pleura and chest drains', line: 'Place the drain, read the unit, and decide about suction, the clamp and the day it comes out.', area: 'proc',
       rows: [['ctube_lab', len('PFT_CTUBE', 'CASES'), 'patients']] },
     { id: 'gas', title: 'Gas exchange and acid-base', line: 'A gas worked through to its causes; the curve and the alveolar equation to play with.', area: 'calc',
