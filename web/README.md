@@ -1221,3 +1221,17 @@ note sticky; 16px boxes under 760px). `tests/note.test.js` (new, in the unit lis
 single parts, the plan by system, and reads `note.js` and `ui_8h_note.js` for any word of storage or of a request (`localStorage`, `prefSet`, `fetch(`,
 `claude.use` and the rest) and fails if one appears. `e2e40.js` writes a note in the browser, reads it back, copies it, and
 checks that nothing typed is in the device's storage, a cookie, the address or the history entry and that no request was made.
+
+v8.42, the chest tube lab. `src/ctube.js` (new; `PFT_CTUBE`, in the page after `sed2.js`): `unit(o)` (what the reader controls: `water`, `tube`, `suction`, `wall` 0 to 3, `dial`, `clamp`), `scene(o)`
+(the patient and the tubing: `leak` 0 to 7, `mode` spont or ppv, `blocked`, `up`, `ml`, `fluid`, `sys`), and `read(u, s)`, which returns `float`, `applied`, `meter`, `pattern`, `swing`, `level`,
+`negativity`, `portShut`, `danger` (`noseal`, `tension`, `blocked`) and `says` (the read-out, as pairs). `CASES` are the four patients; a step has `phase`, `ask`, `learn`, `src` and either `opts`
+(`v`: best, ok or no) or, for a job, `goal(u, r)`, `hint(u, r)` and `done`; `unit: null` means no unit is in use yet; `after` is laid over the unit or the scene once the step is answered. `SRC` is
+the short name of each source. The page (`topic`) joins `PFT_PROC.learnTopics`, the pleura group and the pleura hub after `proc_ctube`, and is put first in that page's links. `src/ui_4v2_ctube.js`
+(new, after `ui_4v_proc.js`): `CTS` holds the walk for the visit; `ctubeLabFig()` is the walk, `ctubeUnitFig()` the unit on its own, `ctUnitSvg()` the drawing (the water's level and swing are CSS
+custom properties `--ct-mid`, `--ct-a`, `--ct-b` on the water, set through the style object; bubbles and swing stop under reduced motion), `ctSiteSvg()` the chest, `ctControls()` the buttons,
+`ctSays()` the read-out and warnings; `ctubeWidget()` is in the widget chain of `ui_4_learn.js`. The lab is in `HOME_LABS` and in a new domain of `LAB_DOMAINS` (`parts.js`). CSS: the "v8.42" block
+(`.ct-*`); on a narrow screen a choice reads question, options, answer, unit, and a job reads question, unit, buttons, answer, read-out (`display: contents` on `.ct-left`, with `order`).
+`tests/ctube.test.js` (new, in the unit list; 264) checks the model over its settings and, for every job, all 320 settings of the unit: the job can be done, is not done at the start, is never done
+by a dangerous setting, and every unfinished setting gets an answer. `e2e41.js` (51) walks the first patient to the end in the browser, then the ventilated patient, the unit on its own, a phone,
+reduced motion, dark theme and the shared edition. Older suites that count the guide were brought up to date: twelve lab domains, 46 lab pages, 152 cases, 224 library pages, 27 procedure pages
+(e2e16, 17, 19, 20, 21, 27, 33), and the shared edition's size guard moved from 8.8 to 8.9 MB (e2e23), because the edition carries the guide's code.

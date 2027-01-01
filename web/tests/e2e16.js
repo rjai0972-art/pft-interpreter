@@ -54,7 +54,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(hitLp === 1 && await D.count('[data-home-hit="proc_cvc"]') === 1, 'and by a landmark or a checklist line inside its page');
   await page.fill('#home-search', ''); await page.waitForTimeout(80);
   await toSide(page, 'cc'); await page.click('[data-side-more="proc"]'); await page.waitForSelector('[data-learn-index="proc"]');
-  ok(/Procedures/.test(await D.txt('.ix-title')) && await D.txt('.ix-count') === '8 groups · 26 pages' && await D.count('.learn-body') === 0, 'the card opens the area as a list of its seven groups (v8.16)');
+  ok(/Procedures/.test(await D.txt('.ix-title')) && await D.txt('.ix-count') === '8 groups · 27 pages' && await D.count('.learn-body') === 0, 'the card opens the area as a list of its seven groups (v8.16)');
 
   // ================================================================ the area in Learn
   await D.go('proc_start');

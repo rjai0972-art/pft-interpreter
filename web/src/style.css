@@ -4257,3 +4257,88 @@ table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.
   .nt-body { padding: 2px 12px 12px; }
 }
 @media print { .nt-form, .nt-bar, .nt-types, .nt-warn, .nt-out-foot { display: none !important; } .nt-pre { max-height: none; border: 0; padding: 0; } }
+
+/* ========================================================================== v8.42: the chest tube lab */
+.ct-fig { gap: 12px; }
+.ct-fig ol.ct-trail { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; max-width: none; }
+.ct-fig ol.ct-trail li { margin: 0; flex: none; }
+.ct-trail li { font-size: 11.5px; line-height: 1.3; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface); }
+.ct-trail li.done { color: var(--c-wnl); border-color: var(--c-wnl); }
+.ct-trail li.done::before { content: '✓ '; }
+.ct-trail li.now { color: var(--ink); border-color: var(--accent); font-weight: 700; }
+.ct-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0; }
+.ct-left { display: grid; gap: 10px; min-width: 0; }
+.ct-card { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.ct-phase { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ct-ask { margin: 0; font-size: 16px; line-height: 1.35; color: var(--ink); }
+.ct-opts { display: grid; gap: 8px; min-width: 0; }
+.ct-opt { min-width: 0; }
+.ct-pick { width: 100%; justify-content: flex-start; align-items: flex-start; gap: 10px; text-align: left; white-space: normal; line-height: 1.35; padding: 9px 12px; }
+.ct-let { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); font-size: 12px; }
+.ct-opt.best .ct-pick { border-color: var(--c-wnl); } .ct-opt.ok .ct-pick { border-color: var(--c-mild); } .ct-opt.no .ct-pick { border-color: var(--c-sev); }
+.ct-say { margin: 4px 0 0; padding: 8px 10px; border-radius: var(--r-sm); font-size: 13.5px; line-height: 1.5; color: var(--ink); background: var(--surface-2); }
+.ct-say[data-ct-fb="best"] { background: var(--c-wnl-bg); } .ct-say[data-ct-fb="ok"] { background: var(--c-mild-bg); } .ct-say[data-ct-fb="no"] { background: var(--c-sev-bg); }
+.ct-hint { margin: 0; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: var(--r-sm); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.ct-hint.bad { border: 1px solid var(--c-sev); background: var(--c-sev-bg); color: var(--ink); }
+.ct-learn p, .ct-end p { margin: 0; }
+.ct-points { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; line-height: 1.45; }
+.ct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ct-controls { display: grid; gap: 8px; min-width: 0; }
+.ct-controls[data-ct-controls="set"] { opacity: 0.6; }
+.ct-controls .btn[data-on="true"] { border-color: var(--c-wnl); color: var(--c-wnl); opacity: 1; }
+.ct-ctl { display: grid; gap: 3px; min-width: 0; }
+.ct-ctl .seg { flex-wrap: wrap; }
+.ct-says { display: grid; gap: 8px; min-width: 0; }
+.ct-danger { margin: 0; padding: 8px 10px; border: 1px solid var(--c-sev); border-radius: var(--r-sm); background: var(--c-sev-bg); font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.ct-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 13px; line-height: 1.45; }
+.ct-dl dt { font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.ct-dl dd { margin: 0; color: var(--ink); }
+.an-fig svg.ct-svg { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; max-width: 600px; }
+.an-fig svg.ct-site { max-width: 420px; }
+.ct-body { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1.5; }
+.ct-handle { fill: none; stroke: var(--line-strong); stroke-width: 6; stroke-linecap: round; }
+.ct-port { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.ct-hose { fill: none; stroke: var(--muted); stroke-width: 7; stroke-linecap: round; opacity: 0.75; }
+.ct-hose.pt { stroke: var(--accent); }
+.ct-dial { fill: var(--surface); stroke: var(--line-strong); stroke-width: 2; }
+.ct-tick { stroke: var(--muted); stroke-width: 1.2; }
+.ct-pointer { stroke: var(--c-sev); stroke-width: 5; stroke-linecap: round; }
+.ct-hub { fill: var(--ink-2); }
+.ct-win { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.ct-float { fill: var(--c-mod); stroke: var(--ink-2); stroke-width: 1; }
+.ct-col { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+.ct-mcol { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.ct-mcol.wet { fill: var(--c-high-bg); }
+.ct-mcol.on { stroke: var(--c-high); stroke-width: 2; }
+.ct-bub { fill: var(--surface); stroke: var(--c-high); stroke-width: 1.2; transform-box: fill-box; animation: ct-bub 1.2s linear infinite; }
+.ct-bub.gap { animation-name: ct-bub-gap; animation-duration: 3.2s; }
+.ct-water { fill: var(--c-high); opacity: 0.8; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--ct-mid, 0.05)); }
+.ct-water.swing { animation: ct-tide 3.2s ease-in-out infinite alternate; }
+.ct-fluid { opacity: 0.85; } .ct-fluid.serous { fill: var(--c-mild); } .ct-fluid.blood { fill: var(--c-sev); }
+.ct-clamp { fill: var(--c-sev); }
+.ct-t { font-size: 13px; fill: var(--ink-2); font-family: inherit; }
+.ct-t.sm { font-size: 12px; fill: var(--muted); } .ct-t.hd { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: var(--muted); }
+.ct-t.on { fill: var(--ink); font-weight: 700; } .ct-t.warn { fill: var(--c-sev); font-weight: 700; } .ct-t.mk { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.ct-torso { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1.5; }
+.ct-arm { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.ct-rib { fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; }
+.ct-tri { fill: var(--c-wnl-bg); stroke: var(--c-wnl); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.9; }
+.ct-muscle { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.ct-nipple { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.ct-mark { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2; }
+.ct-mark.best { fill: var(--c-wnl-bg); stroke: var(--c-wnl); } .ct-mark.no { fill: var(--c-sev-bg); stroke: var(--c-sev); } .ct-mark.ok { fill: var(--c-mild-bg); stroke: var(--c-mild); }
+@keyframes ct-tide { from { transform: scaleY(var(--ct-b)); } to { transform: scaleY(var(--ct-a)); } }
+@keyframes ct-bub { from { transform: translateY(0); opacity: 0.95; } to { transform: translateY(-44px); opacity: 0.15; } }
+@keyframes ct-bub-gap { 0%, 55% { transform: translateY(0); opacity: 0; } 62% { opacity: 0.95; } 100% { transform: translateY(-44px); opacity: 0.1; } }
+@media (prefers-reduced-motion: reduce) { .ct-water.swing, .ct-bub, .ct-bub.gap { animation: none; } }
+/* wide: the unit on the left, the step and its answer on the right. Narrow: one column in reading order. A choice is answered
+   under its options, before the unit; a job is answered under the unit's controls, before the unit's read-out. */
+.ct-main > .ct-card { order: 0; } .ct-main > .ct-result { order: 1; } .ct-main.do > .ct-result { order: 3; }
+.ct-main > .ct-left { display: contents; } .ct-left > * { order: 2; } .ct-left > .ct-says { order: 4; }
+.ct-result:empty { display: none; }
+@media (min-width: 980px) {
+  .ct-main { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .ct-main > .ct-left { display: grid; gap: 10px; grid-column: 1; grid-row: 1 / span 2; align-content: start; } .ct-main > .ct-card { grid-column: 2; }
+  .ct-main.solo { grid-template-columns: minmax(0, 720px); } .ct-main.solo > .ct-card { grid-column: 1; }
+}
+@media (max-width: 759px) { .ct-fig ol.ct-trail { display: none; } .ct-controls .btn, .ct-controls .ch { min-height: 36px; padding-inline: 12px; } }

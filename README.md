@@ -3,7 +3,7 @@
 An approach to pulmonary and critical care medicine, in four parts, in its own window. Two are sides to read: **Pulmonary**
 (introduction, anatomy, physiology, then lung function, the nodule, bronchoscopy and the pleura) and **Critical care**
 (introduction, anatomy, physiology, then airway, breathing, circulation, drugs, ECMO, lines and procedures). Two are for
-doing: **Calculators** (fifty, to search, filter by purpose and star) and the **Lab** (cases and simulators in eleven domains,
+doing: **Calculators** (fifty, to search, filter by purpose and star) and the **Lab** (cases and simulators in twelve domains,
 from the ventilator and the ECMO circuit to echo and the PFT interpreter). It runs fully
 offline and never contacts the internet. Your case bank stays on the computer it was saved on.
 
@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.41)
+## How the reading is built (version 8.42)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -998,3 +998,32 @@ and **Clear**. A part with nothing in it is left out of the note, heading and al
 Whether details of a patient may be typed into a page outside the medical record, even one that keeps nothing, is for the
 owner's institution to say. The note writer is a scratch pad, not a medical record: the note is to be read against the
 chart before it is signed.
+
+Version 8.42 adds the **chest tube lab**: one drain followed from the decision to place it to the day it comes out. It is
+in the Lab under a new domain, "Pleura and chest drains", in the Procedures area after the chest tube page (which now
+points to it), and in the pleura hub. Four patients are walked step by step: a pneumothorax on a COPD lung (ten steps), a
+large malignant effusion on apixaban (six), a pneumothorax on a ventilator (six) and a traumatic haemothorax (four).
+The stages are: choose the drain, place it (a drawing of the chest with three marked sites), connect the unit, read the
+unit, suction or not, apply suction, transport, water seal, the clamp, trouble, and removal.
+
+- A step is a **choice** or a **job on the unit**. Every option of a choice answers back: right, defensible (accepted, with
+  the first choice named) or no (with the reason; the step stays open). A job is done on the drainage unit's own buttons:
+  fill the water seal, connect the patient tube, clamp, attach or take off the suction tubing, the wall suction (off, low,
+  medium, high) and the dial (−10, −15, −20, −30, −40). Each step ends on a take-away and the short names of its sources.
+- **The unit** is drawn as a generic three-chamber drain with dry suction and a water seal: the dial and the float in its
+  window, the water-seal scale with water that swings with the breath, the air-leak meter with columns 1 to 7 that bubble,
+  and a four-column collection chamber. It carries no maker's name. Under it, a read-out says in words what it shows.
+- **What the model teaches by doing.** Connecting a patient before the seal is filled, clamping a leaking lung (also for
+  transport), and leaving the suction tubing on a wall outlet that is switched off each raise a warning. The float needs
+  enough flow from the wall, and more for a large leak; once it shows, more wall suction does not pull harder than the
+  dial. On a ventilator the swing reverses. A loose connector bubbles in all seven columns, steadily.
+- **The unit on its own** is a second figure: set the leak, the breathing, the tube, the lung and a connector, and work
+  the same buttons.
+- Below the two figures the page has the three chambers, how to read the water seal, suction or water seal, the clamp,
+  taking it out, a table of what the trials found, and sixteen sources.
+- Nothing of a walk is kept: it lasts for the visit. The tally is of steps answered right the first time.
+
+The unit's numbers are illustrative; the directions are right. The clinical statements follow the British Thoracic Society
+statement and guideline, a maker's setup and troubleshooting guides for how such a unit is run, and the trials and reviews
+listed on the page. They were read as extracts in January 2027, and six trials are quoted from the reviews that cite them
+(the page says which). The owner reviews the clinical content.

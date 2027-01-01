@@ -36,7 +36,7 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0]; if (PAG
       ok(Object.keys(have).length > 150 && off.length === 0, 'every tagged topic is in the Rounds page published with the site, under the same title (' + off.slice(0, 4).join(', ') + ')');
       ok(/href="#a_'\+/.test(r) && /addEventListener\('hashchange',route\)/.test(r), 'Rounds still routes by a fragment of the form #a_<topic>'); }
     const labRows = PARTS.LAB_DOMAINS.reduce((a, d) => a.concat(d.rows.map(r => r[0])), []);
-    ok(PARTS.LAB_DOMAINS.length === 11 && labRows.length === 45 && new Set(labRows).size === 45, 'the lab has eleven domains and each of its 45 pages is in one of them');
+    ok(PARTS.LAB_DOMAINS.length === 12 && labRows.length === 46 && new Set(labRows).size === 46, 'the lab has twelve domains and each of its 46 pages is in one of them (v8.42: the pleura domain and the chest tube lab)');
     ok(PARTS.PURPOSES.length === 5 && Object.keys(PARTS.CALC_PURPOSE).every(k => PARTS.CALC_PURPOSE[k].length && PARTS.CALC_PURPOSE[k].every(p => PARTS.PURPOSES.some(x => x[0] === p))), 'every purpose given to a calculator is one of the five');
     ok(/intro_pulm/.test(JSON.stringify(PARTS.groups)) && PARTS.topics.intro_pulm.blocks.length >= 8 && PARTS.topics.intro_cc.blocks.length >= 8 && !/—/.test(JSON.stringify(PARTS.topics)), 'an introduction to each side, written without dashes');
 
@@ -50,7 +50,7 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0]; if (PAG
     const homeText = await A.text('[data-home]');
     ok(!/function lab|Case bank: |Straight to a lab/.test(homeText) && /PFT case bank/.test(homeText) && (homeText.match(/PFT/g) || []).length <= 3 && /four parts/.test(homeText), 'the home page no longer leads with the function lab: PFT is named for its tile and its case bank only');
     ok(await A.all('[data-home-way]', 'data-home-way') === 'calcs,labs,lib' && await A.over() <= 0, 'the calculators, the lab and the library are each one tap from home');
-    ok(/ in 11 domains\..* Domains: \S/.test(await A.text('[data-door="labs"] .door-lead')), 'the lab’s door counts its cases and names its domains');
+    ok(/ in 12 domains\..* Domains: \S/.test(await A.text('[data-door="labs"] .door-lead')), 'the lab’s door counts its cases and names its domains');
     const labCount = await A.attr('[data-home-lab-count]', 'data-home-lab-count');
     await A.click('[data-door-go="pulm"]');
     ok(await A.mode() === 'side' && await A.pg.$$eval('[data-side="pulm"] [data-side-step]', a => a.length) === 7, 'a door’s button opens its side, with its seven chapters');
@@ -76,8 +76,8 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0]; if (PAG
     await A.view('labs');
     const dom = await A.pg.$$eval('[data-lab-domain]', a => a.map(s => ({ id: s.getAttribute('data-lab-domain'), n: Number(s.getAttribute('data-lab-domain-cases')), rows: [...s.querySelectorAll('.lib-row')].map(r => Number(r.getAttribute('data-lab-cases') || 0)) })));
     const sum = dom.reduce((a, d) => a + d.rows.reduce((x, y) => x + y, 0), 0), nRows = dom.reduce((a, d) => a + d.rows.length, 0);
-    ok(await A.attr('[data-labs]', 'data-labs') === '45' && dom.length === 11 && nRows === 45 && dom.map(d => d.id).join() === PARTS.LAB_DOMAINS.map(d => d.id).join(), 'the lab lists its 45 pages in eleven domains, in the order given');
-    ok(sum === 148 && String(sum) === await A.attr('[data-labs]', 'data-lab-cases-all') && labCount === sum + ':45' && dom.every(d => d.n === d.rows.reduce((x, y) => x + y, 0)), 'the cases add up: ' + sum + ' in all, the same number on the home page and on each domain');
+    ok(await A.attr('[data-labs]', 'data-labs') === '46' && dom.length === 12 && nRows === 46 && dom.map(d => d.id).join() === PARTS.LAB_DOMAINS.map(d => d.id).join(), 'the lab lists its 46 pages in twelve domains, in the order given');
+    ok(sum === 152 && String(sum) === await A.attr('[data-labs]', 'data-lab-cases-all') && labCount === sum + ':46' && dom.every(d => d.n === d.rows.reduce((x, y) => x + y, 0)), 'the cases add up: ' + sum + ' in all, the same number on the home page and on each domain');
     ok(dom.every(d => { const first0 = d.rows.findIndex(x => !x); return first0 < 0 || d.rows.slice(first0).every(x => !x); }) && dom.filter(d => d.id === 'vent')[0].rows[0] === 8 && dom.filter(d => d.id === 'ecmo')[0].rows[0] === 34, 'in each domain the pages with cases come first (the ventilator’s 8 patients, the circuit’s 34 cases)');
     ok(await A.pg.$eval('[data-lab-domain="lung"]', s => [...s.querySelectorAll('.lib-row')].map(r => r.getAttribute('data-lib-row')).join()) === 'lab:interpret,lab:nodules,lab:tree,lab:ct,lab:stations,lab:histo', 'the PFT interpreter is one row of the lung domain');
     await A.pg.fill('[data-lib-filter="labs"]', 'ecmo'); await A.pg.waitForTimeout(150);
@@ -105,7 +105,7 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0]; if (PAG
     await A.view('home');
     ok(await A.pg.$$eval('[data-home-calc], [data-part-chips]', a => a.length) === 0 && await A.pg.$$eval('[data-door-go="calcs"]', a => a.length) === 1, 'the home page’s calculators door is a count and a button; the starred ones are on the calculators page');
     await A.click('[data-home-way="lib"]');
-    ok(/14 areas, 223 pages/.test(await A.text('[data-lib]')) && await A.count('[data-lib-row="area:intro"]') === 1, 'the library counts the two introductions: 14 areas, 223 pages');
+    ok(/14 areas, 224 pages/.test(await A.text('[data-lib]')) && await A.count('[data-lib-row="area:intro"]') === 1, 'the library counts the two introductions: 14 areas, 224 pages');
     await A.ctx.close();
 
     /* ---------------------------------------------------------------- on a phone */

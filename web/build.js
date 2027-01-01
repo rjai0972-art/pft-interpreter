@@ -35,7 +35,7 @@ const pageOf = (omit) => tpl
   .replace('/*MONITOR*/', () => safe(rd('src/monitor.js')))
   .replace('/*CMON*/', () => safe(rd('src/cmon.js')))
   .replace('/*LINES*/', () => safe(rd('src/lines.js')))
-  .replace('/*PROC*/', () => safe(rd('src/proc.js') + '\n' + rd('src/proc2.js') + '\n' + rd('src/proc3.js') + '\n' + rd('src/rsi.js') + '\n' + rd('src/rsi2.js') + '\n' + rd('src/rsi3.js') + '\n' + rd('src/sed.js') + '\n' + rd('src/sed2.js') + '\n' + rd('src/acid.js') + '\n' + rd('src/calc.js') + '\n' + rd('src/calc2.js')))
+  .replace('/*PROC*/', () => safe(rd('src/proc.js') + '\n' + rd('src/proc2.js') + '\n' + rd('src/proc3.js') + '\n' + rd('src/rsi.js') + '\n' + rd('src/rsi2.js') + '\n' + rd('src/rsi3.js') + '\n' + rd('src/sed.js') + '\n' + rd('src/sed2.js') + '\n' + rd('src/ctube.js') + '\n' + rd('src/acid.js') + '\n' + rd('src/calc.js') + '\n' + rd('src/calc2.js')))
   .replace('/*WAVEREAL*/', () => safe(rd('src/wave_real.js')))
   .replace('/*USREAL*/', () => (omit.indexOf('USREAL') >= 0 ? GONE('USREAL') : safe(rd('src/us_real.js'))))
   .replace('/*CONDUCTION*/', () => safe(rd('src/conduction.js')))
