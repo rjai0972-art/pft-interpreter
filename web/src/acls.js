@@ -32,6 +32,21 @@
   function dopa(wt) { const w = num(wt); return w ? Math.round(5 * w) + ' to ' + Math.round(20 * w) + ' mcg/min' : '5 to 20 mcg/kg/min'; }
   function procMax(wt) { const w = num(wt); return w ? Math.round(17 * w) + ' mg' : '17 mg/kg'; }
 
+  /* ---------------------------------------------------------------- shock energy
+     The guideline gives no single number for a biphasic shock: it is the dose the defibrillator's maker recommends (for
+     example a first shock of 120 to 200 J), the maximum if that is not known, and the same or a higher dose for later
+     shocks; a monophasic shock is 360 J. So the page shows that range until the reader enters the energies their own
+     defibrillator is set for (one number, or a rising list such as 200, 300, 360). Then it names the energy of the next
+     shock. The list is put in rising order, because a later shock is never weaker than an earlier one. */
+  const J_MIN = 50, J_MAX = 360;
+  function joules(v) { return String(v == null ? '' : v).split(/[^0-9.]+/).map(x => Math.round(parseFloat(x))).filter((x, i, a) => isFinite(x) && x >= J_MIN && x <= J_MAX && a.indexOf(x) === i).sort((a, b) => a - b).slice(0, 6); }
+  function energy(v, n) {
+    const list = joules(v); n = Math.max(1, n || 1);
+    if (!list.length) return { set: false, j: null, text: '', short: '120–200 J, or 360 J mono', fine: 'Biphasic: the dose the defibrillator’s maker recommends, for example 120 to 200 J; the maximum if that is not known. Monophasic: 360 J. Later shocks: the same or higher.' };
+    const j = list[Math.min(n, list.length) - 1];
+    return { set: true, j: j, text: j + ' J', short: 'next shock ' + j + ' J', fine: 'Shock ' + n + ', from the energies entered for this defibrillator (' + list.join(', ') + ' J). Later shocks: the same or higher.' };
+  }
+
   /* ---------------------------------------------------------------- the arrest, read from its record */
   const MARKS = ['start', 'shock', 'noshock', 'rosc', 'rearrest'];
   function state(rec, now) {
@@ -135,7 +150,45 @@
     const ev = rec.ev || [], s = state(rec, now), seen = { s1: 0, s2: 0, s3: 0, n1: 0, n2: 0 };
     ev.forEach((e, i) => { if (e.k === 'shock' || e.k === 'noshock') { const n = treeNode(state({ ev: ev.slice(0, i + 1) }, e.t)); if (n) seen[n]++; } });
     const cur = treeNode(s), at = !s.started ? 'start' : s.ended ? 'end' : s.rosc ? 'rosc' : s.checkDue ? 'check' : cur;
-    return { at: at, seen: seen, left: s.cycleLeft, checks: s.cycle, from: at === 'check' ? cur : null, name: TREE.names[at] || '' };
+    const L = lido(rec.wt), s3 = s.anti >= 2 ? ['Both antiarrhythmic', 'doses are in.', 'Reversible causes'] : ['Amiodarone ' + (s.anti === 0 ? '300' : '150') + ' mg', 'or lidocaine', (s.anti === 0 ? L.first : L.second) + '.', 'Reversible causes'];
+    return { at: at, seen: seen, left: s.cycleLeft, checks: s.cycle, from: at === 'check' ? cur : null, name: TREE.names[at] || '', lines: { s3: s3 } };
+  }
+
+  /* ---------------------------------------------------------------- what to say
+     Suggested words for the team leader at the moment the code is at, short enough to say aloud, with the energy and the
+     dose in them. The wording is this guide's own. The guideline gives the steps; the team teaching that goes with it
+     asks for a named leader, named jobs, orders that are repeated back and reported done, and a summary said aloud.
+     `pre` is true in the last thirty seconds before a rhythm check, when the next compressor is called. */
+  const ROLES = ['compressions', 'airway', 'monitor and defibrillator', 'access and drugs', 'timer and recorder'];
+  const PRE_S = 30, STOP_ASK_S = 1200;
+  const spoken = (sec) => { const m = Math.floor(Math.max(0, sec) / 60); return m < 1 ? 'under a minute' : m === 1 ? '1 minute' : m + ' minutes'; };
+  const times = (n) => (n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times');
+  function recap(rec, now) {
+    const s = state(rec, now); if (!s.started) return '';
+    return ['Recap: ' + spoken(s.elapsed) + ' in', s.shocks ? s.shocks + (s.shocks === 1 ? ' shock' : ' shocks') : 'no shocks', s.epi ? 'epinephrine ' + times(s.epi) + ', the last ' + spoken(s.epiSince) + ' ago' : 'no epinephrine yet',
+      s.amio ? 'amiodarone ' + times(s.amio) : '', s.lido ? 'lidocaine ' + times(s.lido) : '', s.access || s.epi || s.anti ? 'access is in' : 'no access yet', s.airway ? 'an advanced airway is in' : 'no advanced airway'].filter(Boolean).join('; ') + '.';
+  }
+  function calls(rec, now, own, jv) {
+    const s = state(rec, now), L = lido(rec.wt), E = energy(jv, s.shocks + 1), told = 'Tell me when it is in.';
+    const shockLine = 'If VF or pulseless VT: “Charging' + (E.set ? ' to ' + E.text : '') + '. Keep compressing until I say clear. Everyone clear. Shock. Back on the chest.”';
+    if (!s.started) return { pre: false, lines: ['I am leading this code. Tell me your name and your job: ' + ROLES.join(', ') + '.', 'If you do not have a job, please step back from the bed.',
+      'Repeat every order back to me, and tell me when it is done. If you see a problem, say so.', 'Start compressions. Pads on. Tell me when the monitor is ready.'] };
+    if (s.ended) return { pre: false, lines: ['The code has ended. Thank you, everyone.', 'Recorder: read back the times of the start, the shocks and the drugs.'] };
+    if (s.rosc) return { pre: false, lines: ['We have a pulse. Stop compressions. Time of ROSC: ' + wall(s.roscAt) + '.', 'Blood pressure and a 12-lead ECG now. Check the airway, the oxygen and the saturation.', 'The pads stay on. If the pulse is lost, compressions start again at once.'] };
+    if (s.first) return { pre: false, lines: ['Is the monitor on? Stop compressions. Rhythm check.', shockLine, 'If asystole or PEA: “No shock. Back on the chest. Epinephrine 1 mg, IV or IO, as soon as there is access.”'] };
+    if (s.checkDue) return { pre: false, lines: ['Stop compressions. Rhythm check. Feel for a pulse only if the rhythm is organised, and keep the pause short.', shockLine, 'If asystole or PEA: “No shock. Back on the chest.”', 'New compressor on the chest.', recap(rec, now)]
+      .concat(s.elapsed >= STOP_ASK_S ? ['If stopping is being considered: ask the room for anything left to try, and for any objection, before the decision.'] : []) };
+    const out = [], pre = s.cycleLeft <= PRE_S, epiNow = s.epiStatus === 'now' || s.epiStatus === 'window' || s.epiStatus === 'due', line = s.access || s.epi > 0 || s.anti > 0;
+    const shut = {}; (rec.ev || []).forEach(e => { if (e.k === 'skip' || e.k === 'task') shut[e.x] = true; });
+    if (pre) out.push('Thirty seconds to the rhythm check. Next compressor, get ready.');
+    if (!line && (s.step === 'access' || s.step === 'epi') && !shut.access) out.push('Access: IV now; IO if it is not quick. ' + told);
+    if (epiNow && s.step !== 'access') out.push('Epinephrine 1 mg, IV or IO, now. ' + told);
+    else if (s.epiStatus === 'wait') out.push('The next epinephrine can be given from ' + clock(s.elapsed + s.epiIn) + ' on the arrest clock.');
+    if (s.step === 'epi' && !s.airway && !shut.airway) out.push('Airway: is the bag moving the chest? Capnography on. Do we need an advanced airway?');
+    if (s.step === 'anti' && s.anti < 2) out.push('Amiodarone ' + (s.anti === 0 ? '300' : '150') + ' mg, IV or IO, now; or lidocaine ' + (s.anti === 0 ? L.first : L.second) + '. ' + told);
+    if (s.step === 'anti' || s.step === 'causes') out.push('What could be causing this? Go through the Hs and Ts with me.');
+    if (!out.length) out.push('Compressions go on. Rhythm check at ' + clock(s.elapsed + s.cycleLeft) + ' on the arrest clock.');
+    return { pre: pre, lines: out };
   }
 
   /* what the team is doing now, and what this cycle is for */
@@ -261,14 +314,14 @@
   const PK = root.PFT_PROC;
   const TOPIC = { title: 'ACLS buddy: the arrest clock and the four pathways on one page', short: 'ACLS buddy', kicker: 'Cardiac arrest, a fast rhythm, a slow rhythm and the care after the pulse returns: one toggle, with the clock, the doses and the record',
     blocks: [
-      { p: 'Four pathways of adult advanced life support on one page, with a toggle between them. The arrest pathway keeps the clock: the two minutes between rhythm checks, the time since the last epinephrine, the shocks and the doses. Changing pathway does not stop it. The algorithm can be shown as a tree with the step the code is at lit up. A to-do list and the ten reversible causes are ticked off as they are dealt with, and what is still open is named again at each rhythm check. The record can be copied as text when the code is over.' },
+      { p: 'Four pathways of adult advanced life support on one page, with a toggle between them. The arrest pathway keeps the clock: the two minutes between rhythm checks, the time since the last epinephrine, the shocks and the doses. Changing pathway does not stop it. The algorithm can be shown as a tree with the step the code is at lit up. A to-do list and the ten reversible causes are ticked off as they are dealt with, and what is still open is named again at each rhythm check. Under the rhythm buttons are suggested words to say aloud at that moment, with the shock energy and the dose in them. The record can be copied as text when the code is over.' },
       { widget: 'acls', cls: 'full' },
-      { note: 'A bedside aid and a study aid, built from the American Heart Association’s 2025 guidelines and written in this guide’s own words. It is not a product of the American Heart Association and it does not replace its algorithms, an ACLS course or the hospital’s policy. The record holds times and events and no name; it is kept on this device until it is cleared, so that a reload or a sleeping phone does not lose the clock.' },
+      { note: 'A bedside aid and a study aid, built from the American Heart Association’s 2025 guidelines and written in this guide’s own words. It is not a product of the American Heart Association and it does not replace its algorithms, an ACLS course or the hospital’s policy. The record holds times and events and no name; it is kept on this device until it is cleared, so that a reload or a sleeping phone does not lose the clock. The words under “What to say”, the times at which a to-do item counts as overdue and the line under each reversible cause are this guide’s suggestions, not the guideline’s. A shock energy is named only from the numbers entered for the defibrillator in use.' },
       { go: [['proc_cv', 'Cardioversion and defibrillation', 'the pads, the energy and the sedation'], ['proc_tvp', 'Transvenous pacing', 'when atropine and the pads are not enough'], ['rsi_buddy', 'Intubation buddy', 'the airway plan after ROSC']] },
       { src: ['Part 9: Adult Advanced Life Support. 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 suppl 2):S538–S577. doi:10.1161/CIR.0000000000001376.',
         'Part 11: Post–Cardiac Arrest Care. 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 suppl 2). doi:10.1161/CIR.0000000000001375.',
         'American Heart Association. Adult Cardiac Arrest Algorithm; Adult Tachyarrhythmia With a Pulse Algorithm; Adult Bradycardia With a Pulse Algorithm; Adult Post–Cardiac Arrest Care Algorithm. 2025 (cpr.heart.org; read January 2027).'] },
-      { find: 'ACLS buddy cardiac arrest code clock CPR timer rhythm check epinephrine timer shock counter amiodarone lidocaine VF pVT asystole PEA ROSC tachycardia cardioversion adenosine procainamide bradycardia atropine pacing dopamine post-arrest temperature control reversible causes Hs and Ts code record algorithm tree flowchart checklist to-do list' }] };
+      { find: 'ACLS buddy cardiac arrest code clock CPR timer rhythm check epinephrine timer shock counter amiodarone lidocaine VF pVT asystole PEA ROSC tachycardia cardioversion adenosine procainamide bradycardia atropine pacing dopamine post-arrest temperature control reversible causes Hs and Ts code record algorithm tree flowchart checklist to-do list joules shock energy biphasic monophasic what to say call-outs closed-loop team leader roles recap' }] };
   if (PK && PK.learnTopics && PK.learnGroups && !PK.learnTopics.acls_buddy) {
     PK.learnTopics.acls_buddy = TOPIC;
     const put = (ids) => { if (ids && ids.indexOf('acls_buddy') < 0) ids.splice(ids[0] && /^proc_g_/.test(ids[0]) ? 1 : 0, 0, 'acls_buddy'); };
@@ -278,6 +331,6 @@
   }
 
   root.PFT_ACLS = { CYCLE_S: CYCLE_S, EPI_LO_S: EPI_LO_S, EPI_HI_S: EPI_HI_S, ATRO_MAX: ATRO_MAX, RATE: RATE, blank: blank, clock: clock, wall: wall, lido: lido, dopa: dopa, procMax: procMax,
-    state: state, prompt: prompt, rows: rows, text: text, TODO: TODO, CAUSES: CAUSES, TREE: TREE, OWN_MAX: OWN_MAX, OWN_LEN: OWN_LEN, OWN_DUE_S: OWN_DUE_S, CAUSE_DUE_S: CAUSE_DUE_S, ownItems: ownItems, todo: todo, causes: causes, still: still, tree: tree, tachy: tachy, brady: brady, atropine: atropine, UNSTABLE: UNSTABLE, REF: REF, ROSC: ROSC, topic: TOPIC };
+    state: state, prompt: prompt, rows: rows, text: text, TODO: TODO, CAUSES: CAUSES, TREE: TREE, ROLES: ROLES, PRE_S: PRE_S, STOP_ASK_S: STOP_ASK_S, joules: joules, energy: energy, recap: recap, calls: calls, OWN_MAX: OWN_MAX, OWN_LEN: OWN_LEN, OWN_DUE_S: OWN_DUE_S, CAUSE_DUE_S: CAUSE_DUE_S, ownItems: ownItems, todo: todo, causes: causes, still: still, tree: tree, tachy: tachy, brady: brady, atropine: atropine, UNSTABLE: UNSTABLE, REF: REF, ROSC: ROSC, topic: TOPIC };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_ACLS;
 })(typeof window !== 'undefined' ? window : globalThis);

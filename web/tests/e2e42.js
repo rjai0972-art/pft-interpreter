@@ -76,8 +76,8 @@ const INIT = () => { const d = new Date(); d.setHours(14, 2, 10, 0); const t0 = 
     await act(pg, 'shock'); s = await at(pg);
     ok(s.shocks === 3 && s.tasks[0] === 'Amiodarone 300 mg, or lidocaine 1 to 1.5 mg/kg' && s.tasks[1] === 'Treat reversible causes' && await pg.$eval('[data-ac-do="amio"] b', e => e.textContent) === 'Amiodarone 300 mg', 'shock 3: the antiarrhythmic, first dose');
     await pg.fill('[data-ac-wt]', '80'); await pg.$eval('[data-ac-wt]', e => e.dispatchEvent(new Event('change', { bubbles: true }))); await pg.waitForTimeout(60); s = await at(pg);
-    ok(s.tasks[0] === 'Amiodarone 300 mg, or lidocaine 80 to 120 mg' && await pg.$eval('[data-ac-do="lido"] span', e => e.textContent) === '80 to 120 mg' && await pg.inputValue('[data-ac-wt]') === '80', 'a weight turns the lidocaine dose into milligrams');
-    await act(pg, 'amio'); s = await at(pg); ok(s.anti === 1 && await pg.$eval('[data-ac-do="amio"] b', e => e.textContent) === 'Amiodarone 150 mg' && await pg.$eval('[data-ac-do="lido"] span', e => e.textContent) === '40 to 60 mg' && /^04:20.*Amiodarone 300 mg$/.test(s.first), 'amiodarone 300 mg given: the buttons move to the second dose');
+    ok(s.tasks[0] === 'Amiodarone 300 mg, or lidocaine 80 to 120 mg' && await pg.$eval('[data-ac-do="lido"] span', e => e.textContent) === '80 to 120 mg · IV or IO' && await pg.inputValue('[data-ac-wt]') === '80', 'a weight turns the lidocaine dose into milligrams');
+    await act(pg, 'amio'); s = await at(pg); ok(s.anti === 1 && await pg.$eval('[data-ac-do="amio"] b', e => e.textContent) === 'Amiodarone 150 mg' && await pg.$eval('[data-ac-do="lido"] span', e => e.textContent) === '40 to 60 mg · IV or IO' && /^04:20.*Amiodarone 300 mg$/.test(s.first), 'amiodarone 300 mg given: the buttons move to the second dose');
     /* epinephrine's window: given at 02:20; can be repeated from 05:20; due at 07:20 */
     await adv(pg, 59); s = await at(pg); ok(s.total === '05:19' && !s.epiHot && /next in 00:01/.test(s.epiText), 'a second before three minutes epinephrine still waits');
     await adv(pg, 1); s = await at(pg); ok(s.epiHot && s.epiBtnHot && /can be repeated$/.test(s.epiText) && s.tasks.some(x => /Epinephrine 1 mg can be repeated \(3 to 5 min since the last\)/.test(x)), 'at three minutes it can be repeated, and the page says so');
@@ -136,7 +136,7 @@ const INIT = () => { const d = new Date(); d.setHours(14, 2, 10, 0); const t0 = 
     const k = await kept(pg); ok(k && Object.keys(k).sort().join() === 'atro,ev,tick,wt' && k.ev.length === 14 && k.ev.every(e => Object.keys(e).every(x => x === 't' || x === 'k' || x === 'x')) && k.wt === '80', 'what is kept on the device: events and their times, the atropine times, the ticks and the weight');
     eq(await pg.evaluate(() => Object.keys(localStorage).filter(x => /acls/i.test(x)).sort()), ['pcd.acls.v1'], 'under one key');
     await tap(pg, '[data-ac-clear]'); ok(await pg.$eval('[data-ac-clear]', e => e.textContent === 'Clear the record?'), 'Clear asks first'); await tap(pg, '[data-ac-clear]'); s = await at(pg);
-    ok(s.phase === 'ready' && s.log === 0 && s.does === 'start' && (await kept(pg)).ev.length === 0 && (await kept(pg)).atro.length === 0 && (await kept(pg)).wt === '80', 'and then empties the record, on the page and on the device');
+    ok(s.phase === 'ready' && s.log === 0 && s.does === 'start' && (await kept(pg)).ev.length === 0 && (await kept(pg)).atro.length === 0 && (await kept(pg)).wt === '', 'and then empties the record, on the page and on the device, the weight with it (v8.45: the next patient is someone else)');
     ok(reqs.length === 0, 'nothing was sent anywhere: ' + reqs.slice(0, 3).join(' '));
 
     /* ---------------------------------------------------------------- the sound */

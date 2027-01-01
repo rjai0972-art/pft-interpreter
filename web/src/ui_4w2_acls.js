@@ -16,6 +16,11 @@
    is tapped or set aside, marked when overdue and named again in the card at every rhythm check; the reader's own items
    are kept on the device (AC_OWN) for every code. And the ten reversible causes as a list to tick off (acCauses).
 
+   v8.45 adds the numbers and the words. The energy of the next shock is on the Shock button, in the rhythm-check card
+   and in the tree: the guideline's range until the reader enters the energies their defibrillator is set for (acJoules,
+   kept on the device with the sound choices). The tree's antiarrhythmic step carries the dose that is next. And under
+   the rhythm buttons, "What to say" (acSay): suggested words for the team leader at that moment, from PFT_ACLS.calls.
+
    The record holds times and events and no name. It is kept on this device (AC_KEY) so that a reload or a sleeping phone
    does not lose the clock, until Clear empties it. The sound uses the recorder's audio (srPrime), the clock its test hook
    (srClock), and the screen is asked to stay awake while compressions are going (srWake). */
@@ -34,7 +39,8 @@ const acWide = (q) => { try { return !!(window.matchMedia && window.matchMedia(q
 function acTreeOn() { const v = acSound().tree; return v == null ? acWide('(min-width: 760px)') : !!v; }
 /* a signature of everything that is not a moving clock: when it changes, the page is redrawn */
 function acSig(rec, now) { const s = ACL.state(rec, now), p = ACL.prompt(rec, now, acOwn()), a = ACL.atropine(rec, now), late = ACL.todo(rec, now, acOwn()).overdue.map(x => encodeURIComponent(x.id)).concat(ACL.causes(rec, now).due ? ['causes'] : []);
-  return [p.phase, p.tasks.join('|'), s.epiStatus, a.status, rec.ev.length, (rec.atro || []).length, late.join('|')].join('~'); }
+  const c = ACL.calls(rec, now, acOwn(), acSound().j);
+  return [p.phase, p.tasks.join('|'), s.epiStatus, a.status, rec.ev.length, (rec.atro || []).length, late.join('|'), c.pre ? '1' : '0', encodeURIComponent(c.lines.join('|'))].join('~'); }
 function acBeep(kind) { if (!acSound().alert) return false;
   try { if (navigator.vibrate) navigator.vibrate(kind === 'check' ? [260, 90, 260, 90, 260] : [200, 80, 200]); } catch (e) { /* no buzz on this device */ }
   try { const ac = SD.ac; if (!ac || ac.state !== 'running') return false; const t0 = ac.currentTime + 0.02;
@@ -58,7 +64,8 @@ function acBack(match) { const rec = acLoad(); for (let i = rec.ev.length - 1; i
 const acTodoBack = (id) => acBack(e => ((e.k === 'task' || e.k === 'skip') && e.x === id) || ((id === 'access' || id === 'airway') && e.k === id));
 const acCauseBack = (id) => acBack(e => e.k === 'cause' && e.x === id);
 function acUndo() { const rec = acLoad(); if (!rec.ev.length) return; rec.ev.pop(); acSave(); ACS.sig = acSig(rec, srClock()); acMetro(); render(); }
-function acClear() { const keepWt = acLoad().wt; ACS.rec = ACL.blank(); ACS.rec.wt = keepWt; ACS.tachy = {}; ACS.brady = {}; acSave(); ACS.sig = ''; acMetro(); render(); toast('Record cleared'); }
+function acClear() { ACS.rec = ACL.blank(); ACS.tachy = {}; ACS.brady = {};   // the weight goes too: the next patient is someone else
+  acSave(); ACS.sig = ''; acMetro(); render(); toast('Record cleared'); }
 function acCopy(btn) {
   const t = ACL.text(acLoad(), srClock()); if (!t) return;
   const done = () => { toast('Record copied'); if (btn) { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy the record'; }, 1800); } };
@@ -80,40 +87,52 @@ function acCard(c, extra) { return h('div', { class: 'ac-card' + (c.tone ? ' ' +
   c.after ? h('div', { class: 'ac-after' }, [h('h5', { text: c.after.head }), h('ul', {}, c.after.lines.map(x => h('li', { text: x })))]) : null]); }
 
 /* ---------------------------------------------------------------- the four panels */
+/* the energies this defibrillator is set for: one number or a rising list, kept on the device */
+function acJoules() { const snd = acSound();
+  return h('label', { class: 'ac-wt ac-j' }, [h('span', { class: 'nod-l', text: 'Defibrillator energies, J (optional)' }), h('input', { type: 'text', inputmode: 'numeric', class: 'ac-in', 'data-ac-j': '1', autocomplete: 'off', value: snd.j || '', placeholder: 'for example 200, 300, 360',
+    'aria-label': 'The energies this defibrillator is set for, in joules, first shock first', onchange: (e) => { snd.j = ACL.joules(e.target.value).join(', '); if (!snd.j) delete snd.j; try { window.localStorage.setItem(AC_SND, JSON.stringify(snd)); } catch (err) { /* for this visit only */ } render(); } })]); }
+/* suggested words for the team leader at this moment */
+function acSay(rec, now) { const c = ACL.calls(rec, now, acOwn(), acSound().j), snd = acSound(), open = snd.say !== false;
+  return h('details', { class: 'ac-say', 'data-ac-say': String(c.lines.length), 'data-ac-pre': c.pre ? '1' : '0', open: open ? true : null,
+    ontoggle: (e) => { if ((snd.say !== false) !== e.target.open) { snd.say = e.target.open; try { window.localStorage.setItem(AC_SND, JSON.stringify(snd)); } catch (err) { /* for this visit only */ } } } }, [
+    h('summary', {}, [h('b', { text: 'What to say' }), h('span', { class: 'ac-fine', text: 'suggested words, aloud' })]),
+    h('div', { class: 'ac-saybody' }, c.lines.map((x, i) => h('p', { class: 'ac-line' + (c.pre && i === 0 ? ' pre' : ''), text: x })))]); }
+
 /* the algorithm as a tree: this guide's own drawing. Two sides under the rhythm check, each a short loop of cycles with
    the job of each; the step the code is at is lit and carries the count-down; steps already passed are ticked or counted. */
-function acTreeSvg(T) {
-  const D = ACL.TREE, W = 340, H = 496, svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'ac-tree', role: 'img', 'aria-label': 'The arrest algorithm as a tree. The code is at: ' + T.name + '.', 'data-ac-tree': T.at });
+function acTreeSvg(T, E) {
+  const D = ACL.TREE, W = 340, H = 524, svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'ac-tree', role: 'img', 'aria-label': 'The arrest algorithm as a tree. The code is at: ' + T.name + '.', 'data-ac-tree': T.at });
   const defs = sv('defs', {}), mk = sv('marker', { id: 'ac-arr', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
   mk.appendChild(sv('path', { d: 'M0 0 L10 5 L0 10 Z', class: 'ac-arrow' })); defs.appendChild(mk); svg.appendChild(defs);
   const edge = (d, arrow) => svg.appendChild(sv('path', Object.assign({ d: d, class: 'ac-edge' }, arrow ? { 'marker-end': 'url(#ac-arr)' } : {})));
   const dia = (x, y) => svg.appendChild(sv('path', { d: 'M' + x + ' ' + (y - 5) + ' L' + (x + 5) + ' ' + y + ' L' + x + ' ' + (y + 5) + ' L' + (x - 5) + ' ' + y + ' Z', class: 'ac-dia' }));
   const side = (T.at === 's1' || T.at === 's2' || T.at === 's3' || T.from === 's1' || T.from === 's2' || T.from === 's3') ? 'shock' : (T.at === 'n1' || T.at === 'n2' || T.from === 'n1' || T.from === 'n2') ? 'noshock' : '';
   /* the lines first, so the boxes sit on them */
-  edge('M170 46 V57', true); edge('M92 82 H87 V114'); edge('M248 82 H253 V114'); edge('M87 132 V143', true); edge('M253 132 V143', true);
-  edge('M87 190 V211', true); dia(87, 199); edge('M87 286 V307', true); dia(87, 295); edge('M14 345 H5 V249 H13', true); dia(5, 297);
-  edge('M253 218 V239', true); dia(253, 227); edge('M326 263 H335 V181 H327', true); dia(335, 222);
-  edge('M170 106 V411', true);
+  edge('M170 46 V57', true); edge('M92 82 H87 V114'); edge('M248 82 H253 V114'); edge('M87 146 V155', true); edge('M253 132 V155', true);
+  edge('M87 202 V223', true); dia(87, 211); edge('M87 298 V319', true); dia(87, 307); edge('M14 364 H5 V261 H13', true); dia(5, 312);
+  edge('M253 230 V251', true); dia(253, 239); edge('M326 275 H335 V193 H327', true); dia(335, 234);
+  edge('M170 106 V437', true);
   svg.appendChild(svt(87, 127, D.sides.shock, { class: 'ac-side' + (side === 'shock' ? ' on' : ''), 'data-ac-side': 'shock' })); svg.appendChild(svt(253, 127, D.sides.noshock, { class: 'ac-side' + (side === 'noshock' ? ' on' : ''), 'data-ac-side': 'noshock' }));
-  svg.appendChild(svt(178, 404, D.sides.pulse, { class: 'ac-key' }));
+  svg.appendChild(svt(87, 141, E.short, { class: 'ac-key ac-j', 'text-anchor': 'middle', 'data-ac-tree-j': E.set ? String(E.j) : 'range' }));
+  svg.appendChild(svt(178, 430, D.sides.pulse, { class: 'ac-key' }));
   const title = (g, x, y, text, seen, cur) => { const t = svt(x, y, text, { class: 'ac-nt' }); if (seen && !cur) { const m = sv('tspan', { class: 'ac-ns' }); m.textContent = seen > 1 ? '  ×' + seen : '  ✓'; t.appendChild(m); } g.appendChild(t); };
-  const box = (id, x, y, w, h) => { const d = D[id], cur = T.at === id, seen = T.seen[id] || 0, g = sv('g', { class: 'ac-node' + (cur ? ' cur' : seen ? ' seen' : ''), 'data-ac-node': id, 'data-seen': String(seen) });
+  const box = (id, x, y, w, h) => { const d = D[id], lines = (T.lines && T.lines[id]) || d.lines, cur = T.at === id, seen = T.seen[id] || 0, g = sv('g', { class: 'ac-node' + (cur ? ' cur' : seen ? ' seen' : ''), 'data-ac-node': id, 'data-seen': String(seen) });
     g.appendChild(sv('rect', { x: x, y: y, width: w, height: h, rx: 10 })); title(g, x + 10, y + 19, d.title, seen, cur);
     g.appendChild(svt(x + w - 10, y + 19, cur ? ACL.clock(T.left) : D.time, Object.assign({ class: 'ac-nc', 'text-anchor': 'end' }, cur ? { id: 'ac-tree-left' } : {})));
-    d.lines.forEach((ln, i) => g.appendChild(svt(x + 10, y + 35 + i * 14, ln, { class: 'ac-nl' }))); svg.appendChild(g); };
+    lines.forEach((ln, i) => g.appendChild(svt(x + 10, y + 35 + i * 14, ln, { class: 'ac-nl' }))); svg.appendChild(g); };
   const pill = (id, x, y, w, h, cls) => { const d = D[id], cur = T.at === id, g = sv('g', { class: 'ac-node' + (cls ? ' ' + cls : '') + (cur ? ' cur' : ''), 'data-ac-node': id });
     g.appendChild(sv('rect', { x: x, y: y, width: w, height: h, rx: h / 2 })); g.appendChild(svt(x + w / 2, y + 17, d.title, { class: 'ac-nt', 'text-anchor': 'middle' })); g.appendChild(svt(x + w / 2, y + 31, d.lines[0], { class: 'ac-nl', 'text-anchor': 'middle' })); svg.appendChild(g); };
   pill('start', 80, 6, 180, 40);
   const ck = sv('g', { class: 'ac-node check' + (T.at === 'check' ? ' cur' : ''), 'data-ac-node': 'check', 'data-seen': String(T.checks) });
   ck.appendChild(sv('path', { d: 'M92 82 L112 58 H228 L248 82 L228 106 H112 Z' })); ck.appendChild(svt(170, 80, D.check.title, { class: 'ac-nt', 'text-anchor': 'middle' }));
   ck.appendChild(svt(170, 95, T.at === 'check' ? 'now' : D.check.lines[0], { class: 'ac-nl', 'text-anchor': 'middle' })); svg.appendChild(ck);
-  box('s1', 14, 144, 146, 46); box('s2', 14, 212, 146, 74); box('s3', 14, 308, 146, 74); box('n1', 180, 144, 146, 74); box('n2', 180, 240, 146, 46);
-  pill('rosc', 70, 412, 200, 40, 'go');
-  D.key.forEach((ln, i) => svg.appendChild(svt(14, 468 + i * 12, ln, { class: 'ac-key' })));
+  box('s1', 14, 156, 146, 46); box('s2', 14, 224, 146, 74); box('s3', 14, 320, 146, 88); box('n1', 180, 156, 146, 74); box('n2', 180, 252, 146, 46);
+  pill('rosc', 70, 438, 200, 40, 'go');
+  D.key.forEach((ln, i) => svg.appendChild(svt(14, 494 + i * 12, ln, { class: 'ac-key' })));
   return svg;
 }
-function acTreeBox(rec, now) { const T = ACL.tree(rec, now);
-  return h('div', { class: 'ac-treebox', 'data-ac-treebox': T.at }, [h('div', { class: 'ac-row ac-treehead' }, [h('h5', { text: 'The algorithm' }), h('span', { class: 'fine', text: 'You are at the lit step.' })]), acTreeSvg(T)]); }
+function acTreeBox(rec, now) { const T = ACL.tree(rec, now), E = ACL.energy(acSound().j, ACL.state(rec, now).shocks + 1);
+  return h('div', { class: 'ac-treebox', 'data-ac-treebox': T.at }, [h('div', { class: 'ac-row ac-treehead' }, [h('h5', { text: 'The algorithm' }), h('span', { class: 'fine', text: 'You are at the lit step.' })]), acTreeSvg(T, E)]); }
 
 /* the to-do list: things done once. A tap and the item is gone (and in the record); overdue items are marked */
 function acTodo(rec, now) {
@@ -147,22 +166,23 @@ function acCauses(rec, now) {
       h('p', { class: 'fine', text: 'The ten causes are the guideline’s. The line under each is this guide’s prompt of where to look, not a treatment.' })])]);
 }
 function acArrest(rec, now, s, p) {
-  const L = ACL.lido(rec.wt), R = ACL.rows(rec), lastRow = R[R.length - 1], epiHot = s.epiStatus === 'now' || s.epiStatus === 'window' || s.epiStatus === 'due', treeOn = acTreeOn();
+  const L = ACL.lido(rec.wt), R = ACL.rows(rec), lastRow = R[R.length - 1], epiHot = s.epiStatus === 'now' || s.epiStatus === 'window' || s.epiStatus === 'due', treeOn = acTreeOn(), E = ACL.energy(acSound().j, s.shocks + 1);
   const epiText = !s.epi ? (s.epiStatus === 'now' ? 'give now' : 'none yet') : s.epiStatus === 'wait' ? 'next in ' + ACL.clock(s.epiIn) : s.epiStatus === 'window' ? 'can be repeated' : s.epiStatus === 'due' ? 'due' : '';
   const tile = (key, label, n, sub, hot) => h('div', { class: 'ac-tile' + (hot ? ' hot' : ''), 'data-ac-tile': key, 'data-n': String(n) }, [h('span', { class: 'nod-l', text: label }), h('b', { text: String(n) }), sub]);
   const nowCard = h('div', { class: 'ac-now', 'data-ac-now': p.phase, role: 'status', 'aria-live': 'polite' }, [h('h4', { text: p.head }),
     h('p', { class: 'ac-sub' }, p.phase === 'cpr' ? ['Rhythm check in ', h('b', { id: 'ac-left', class: 'ac-mono', text: ACL.clock(s.cycleLeft) })] : [p.sub]),
     p.phase === 'cpr' || (p.phase === 'check' && !s.first) ? h('span', { class: 'sr-bar ac-bar' }, [h('i', { id: 'ac-bar', style: 'width: ' + Math.round(100 * (ACL.CYCLE_S - s.cycleLeft) / ACL.CYCLE_S) + '%' })]) : null,
     p.tasks.length ? h('ul', { class: 'ac-tasks', 'data-ac-tasks': String(p.tasks.length) }, p.tasks.map(x => h('li', { text: x }))) : null,
+    p.phase === 'check' ? h('p', { class: 'ac-energy', 'data-ac-energy': E.set ? String(E.j) : 'range' }, [h('b', { text: 'Shock energy: ' + (E.set ? E.text + '. ' : '') }), E.fine]) : null,
     p.phase === 'check' && p.still && p.still.length ? h('p', { class: 'ac-still', 'data-ac-still': String(p.still.length) }, [h('b', { text: 'Still to do: ' }), p.still.join(' · ')]) : null]);
   const rhythm = !s.started ? h('div', { class: 'ac-rhythm one' }, [acBig('start', 'Start the clock', 'with the first compression', 'go', () => acDo('start'))])
     : s.ended ? null
     : s.rosc ? h('div', { class: 'ac-rhythm two' }, [acBig('torosc', 'Open After ROSC', 'airway, oxygen, pressure, ECG', 'go', () => { ACS.mode = 'rosc'; render(); }), acBig('rearrest', 'Pulse lost', 'restart CPR', 'warn', () => acDo('rearrest'))])
-    : h('div', { class: 'ac-rhythm', 'data-ac-rhythm': s.checkDue ? 'due' : 'early' }, [acBig('shock', 'Shock given', 'VF or pulseless VT', 'shock', () => acDo('shock')), acBig('noshock', 'No shock', 'asystole or PEA', '', () => acDo('noshock')), acBig('rosc', 'ROSC', 'the pulse is back', 'go', () => acDo('rosc'))]);
+    : h('div', { class: 'ac-rhythm', 'data-ac-rhythm': s.checkDue ? 'due' : 'early' }, [acBig('shock', 'Shock given', 'VF or pulseless VT' + (E.set ? ' · ' + E.text : ''), 'shock', () => acDo('shock')), acBig('noshock', 'No shock', 'asystole or PEA', '', () => acDo('noshock')), acBig('rosc', 'ROSC', 'the pulse is back', 'go', () => acDo('rosc'))]);
   const drugs = s.running ? h('div', { class: 'ac-drugs' }, [
-    acBig('epi', 'Epinephrine 1 mg', s.epi ? 'dose ' + (s.epi + 1) : 'first dose', epiHot ? 'hot' : '', () => acDo('epi')),
-    acBig('amio', 'Amiodarone ' + (s.anti === 0 ? '300' : '150') + ' mg', s.anti === 0 ? 'first dose' : 'second dose', '', () => acDo('amio'), s.anti >= 2 ? { disabled: true } : null),
-    acBig('lido', 'Lidocaine', s.anti === 0 ? L.first : L.second, '', () => acDo('lido'), s.anti >= 2 ? { disabled: true } : null)]) : null;
+    acBig('epi', 'Epinephrine 1 mg', (s.epi ? 'dose ' + (s.epi + 1) : 'first dose') + ' · IV or IO', epiHot ? 'hot' : '', () => acDo('epi')),
+    acBig('amio', 'Amiodarone ' + (s.anti === 0 ? '300' : '150') + ' mg', (s.anti === 0 ? 'first dose' : 'second dose') + ' · IV or IO bolus', '', () => acDo('amio'), s.anti >= 2 ? { disabled: true } : null),
+    acBig('lido', 'Lidocaine', (s.anti === 0 ? L.first : L.second) + ' · IV or IO', '', () => acDo('lido'), s.anti >= 2 ? { disabled: true } : null)]) : null;
   const note = s.started && !s.ended ? h('div', { class: 'ac-note' }, [h('input', { type: 'text', class: 'ac-in', id: 'ac-note', autocomplete: 'off', spellcheck: 'false', maxlength: '120', placeholder: 'A note for the record (no names)', 'aria-label': 'A note for the record' }),
     h('button', { type: 'button', class: 'btn sm', 'data-ac-do': 'note', text: 'Add note', onclick: () => { const v = ($('ac-note').value || '').trim(); if (v) acDo('note', v); } })]) : null;
   const snd = acSound(), tog = (k, on, off, val) => h('button', { type: 'button', class: 'btn sm ac-tog', role: 'switch', 'aria-checked': String(!!val), 'data-ac-sound': k, text: val ? on : off, onclick: () => acSoundSet(k, !val) });
@@ -171,13 +191,12 @@ function acArrest(rec, now, s, p) {
     h('div', { class: 'ac-top' }, [h('div', { class: 'ac-total' }, [h('span', { class: 'nod-l', text: s.rosc ? 'Time to ROSC' : s.ended ? 'Length of the code' : 'Arrest clock' }), h('b', { id: 'ac-total', class: 'ac-mono', 'data-ac-total': String(s.elapsed), text: ACL.clock(s.elapsed) })]),
       h('div', { class: 'ac-sound' }, [tog('tree', 'Tree on', 'Tree off', treeOn), tog('metro', 'Metronome on', 'Metronome off', snd.metro), tog('alert', 'Alerts on', 'Alerts off', snd.alert)])]),
     h('div', { class: 'ac-main' + (treeOn ? ' tree' : ''), 'data-ac-view': treeOn ? 'tree' : 'card' }, [
-      h('div', { class: 'ac-left' }, [nowCard, rhythm,
+      h('div', { class: 'ac-left' }, [nowCard, rhythm, acSay(rec, now), drugs,
         s.started ? h('div', { class: 'ac-tiles' }, [tile('shocks', 'Shocks', s.shocks, null), tile('epi', 'Epinephrine', s.epi, h('span', { class: 'ac-num', id: 'ac-epi', text: (s.epi && s.running ? ACL.clock(s.epiSince) + ' ago · ' : '') + epiText }), s.running && epiHot),
-          tile('anti', 'Antiarrhythmic', s.anti, s.anti ? h('span', { text: [s.amio ? 'amiodarone ' + s.amio : '', s.lido ? 'lidocaine ' + s.lido : ''].filter(Boolean).join(', ') }) : null), tile('cycle', 'Rhythm checks', s.cycle, null)]) : null,
-        drugs]),
+          tile('anti', 'Antiarrhythmic', s.anti, s.anti ? h('span', { text: [s.amio ? 'amiodarone ' + s.amio : '', s.lido ? 'lidocaine ' + s.lido : ''].filter(Boolean).join(', ') }) : null), tile('cycle', 'Rhythm checks', s.cycle, null)]) : null]),
       treeOn ? acTreeBox(rec, now) : null]),
     s.running ? h('div', { class: 'ac-lists' }, [acTodo(rec, now), acCauses(rec, now)]) : null,
-    s.running ? acWeight() : null, note,
+    !s.ended && !s.rosc ? h('div', { class: 'ac-setup' }, [acJoules(), acWeight()]) : null, note,
     log ? h('div', { class: 'ac-record' }, [h('div', { class: 'ac-row' }, [h('h5', { text: 'The record' }), !ACS.kept ? h('span', { class: 'fine', text: 'This device would not store it: it will not survive a reload.' }) : null]), log,
       h('pre', { class: 'ac-text', id: 'ac-text', hidden: true }),
       h('div', { class: 'ac-row' }, [
@@ -230,7 +249,7 @@ function aclsFig() {
   ACS.timer = setInterval(() => { if (!document.body.contains(fig)) { clearInterval(ACS.timer); srWake(false); acMetro(); return; }
     const t = srClock(), was = ACS.sig.split('~'), sig = acSig(rec, t);
     if (sig !== ACS.sig) { const is = sig.split('~'); ACS.sig = sig;
-      if (is[0] === 'check' && was[0] === 'cpr') acBeep('check'); else if (is[2] !== was[2] && (is[2] === 'window' || is[2] === 'due')) acBeep(is[2] === 'due' ? 'due' : 'soft'); else if (is[3] === 'window' && was[3] === 'wait') acBeep('soft'); else if ((is[6] || '') !== (was[6] || '') && (is[6] || '').length > (was[6] || '').length) acBeep('soft');
+      if (is[0] === 'check' && was[0] === 'cpr') acBeep('check'); else if (is[2] !== was[2] && (is[2] === 'window' || is[2] === 'due')) acBeep(is[2] === 'due' ? 'due' : 'soft'); else if (is[3] === 'window' && was[3] === 'wait') acBeep('soft'); else if ((is[6] || '') !== (was[6] || '') && (is[6] || '').length > (was[6] || '').length) acBeep('soft'); else if (is[7] === '1' && was[7] === '0') acBeep('soft');
       render(); return; }
     const st = ACL.state(rec, t); put('ac-total', ACL.clock(st.elapsed)); put('ac-tabclock', ACL.clock(st.elapsed)); put('ac-left', ACL.clock(st.cycleLeft)); put('ac-tree-left', ACL.clock(st.cycleLeft));
     const bar = document.getElementById('ac-bar'); if (bar) bar.style.width = Math.round(100 * (ACL.CYCLE_S - st.cycleLeft) / ACL.CYCLE_S) + '%';

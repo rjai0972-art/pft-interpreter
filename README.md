@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.44)
+## How the reading is built (version 8.45)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -1087,3 +1087,30 @@ Version 8.44 adds three things to the ACLS buddy's arrest pathway.
 Two things here are this guide's own and not the guideline's: the times from which an item counts as overdue (one minute
 for oxygen and the pads, two for access, four for capnography, the airway and the causes, five for the reader's own
 items), and the line of where to look under each cause, which is a prompt and not a treatment. The owner reviews both.
+
+Version 8.45 adds the numbers and the words to the ACLS buddy's arrest pathway.
+
+- **Shock energy.** The guideline gives no single number for a biphasic shock: it is the dose the defibrillator's maker
+  recommends (for example 120 to 200 J), the maximum if that is not known, the same or higher for later shocks, and 360 J
+  for a monophasic shock. The rhythm-check card and the tree show that range. A field, "Defibrillator energies, J", takes
+  the energies the defibrillator in use is set for: one number, or a list such as 200, 300, 360. From then on the card,
+  the Shock button, the tree and the words name the energy of the next shock, and the last number of the list stays for
+  the shocks after it. Numbers outside 50 to 360 J are not taken, and a list is used in rising order. The energies are
+  kept on the device; the record does not state an energy, because the page does not know what was delivered.
+- **Doses.** The drug buttons carry dose and route (epinephrine 1 mg IV or IO; amiodarone 300 mg, then 150 mg, as an IV or
+  IO bolus; lidocaine 1 to 1.5 mg/kg, then 0.5 to 0.75 mg/kg, in milligrams once a weight is entered). The tree's
+  antiarrhythmic step shows the dose that is next.
+- **What to say.** Under the rhythm buttons, suggested words for the team leader at that moment. Before the start: who
+  leads, the five jobs (compressions, airway, monitor and defibrillator, access and drugs, timer and recorder), room for
+  the team, orders repeated back and reported done. At a rhythm check: the words for a shock, with the energy, and for no
+  shock; the new compressor; and a recap made from the record (minutes, shocks, epinephrine and when, antiarrhythmics,
+  access, airway). During CPR: the order for that cycle with its dose and route, and when the next epinephrine can be
+  given. Thirty seconds before a rhythm check the next compressor is called, with the alert sound. From twenty minutes
+  the rhythm check adds a question for the room before any decision to stop. At ROSC: the time for the recorder and the
+  first orders. The strip can be folded away, and stays folded.
+- **Clear** now empties the weight as well: the next patient is someone else. The energies stay, as they are the
+  defibrillator's.
+
+The words are this guide's own suggestions. They follow the team teaching that goes with the guideline (a named leader,
+named jobs, closed-loop orders, a summary said aloud), and one of them, compressing while the defibrillator charges, is
+the long-taught method rather than a sentence read in the 2025 text. The owner reviews them.

@@ -1266,3 +1266,14 @@ drops a double tap. Access and the airway left the drug buttons for the to-do li
 `tests/acls.test.js` (now 125) adds the list, the causes, `still` and the tree over scripted codes. `e2e43.js` (new; 50) runs them in the browser: the tree through a code that changes sides, the
 overdue alert and the card's "Still to do", set aside and put back, own items across a reload, the ten causes, a phone, and the contrast of every word of the drawing and the lists in both themes.
 `e2e42.js` was brought up to date (87), and the shared edition's size guard moved from 8.9 to 9.0 MB (e2e23).
+
+v8.45, the ACLS buddy's energies and words. `src/acls.js`: `joules(v)` reads a typed list (50 to 360 J, each once, rising, six at most) and `energy(v, n)` returns the energy of shock `n` (`set`,
+`j`, `text`, `short` for the tree, `fine` for the card), or the guideline's range when nothing is entered. `calls(rec, now, own, jv)` returns the words for the moment (`lines`) and `pre`, true in the
+last `PRE_S` seconds before a rhythm check; `recap(rec, now)` is the summary sentence; after `STOP_ASK_S` the rhythm check adds the question for the room. An order is not repeated for an item set
+aside on the to-do list. `tree()` now also returns `lines.s3`, the antiarrhythmic step with the dose that is next. `src/ui_4w2_acls.js`: `acJoules()` is the field (its value is `j` in
+`pcd.aclssound.v1`); `acSay()` the strip, a `details` whose fold is `say` in the same place (stored only when the reader changes it); `acTreeSvg(T, E)` is 340 by 524 with the energy under the shock
+side's name and a four-line third step. `acSig()` carries `pre` and the words, so the page redraws when they change and sounds once at thirty seconds. `acClear()` no longer keeps the weight. The
+left column is now card, rhythm buttons, words, drugs, counters; under 760px the drugs come before the words, and with the tree on below 1100px the order is card, buttons, tree, drugs, words,
+counters. CSS: the "v8.45" block. `tests/acls.test.js` (now 156) adds the energies, every set of words over scripted codes, the recap and the tree's doses. `e2e44.js` (new; 39) enters energies,
+runs a code and reads the card, the button, the tree and the words at each step, the thirty-second call and its alert, the fold, Clear, a reload, twenty minutes, a phone and both themes.
+`e2e42.js` was brought up to date for the drug buttons' routes and the cleared weight.

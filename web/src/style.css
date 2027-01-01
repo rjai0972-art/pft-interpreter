@@ -4461,3 +4461,15 @@ table.ct th.ct-grp.pri .db .db-t { width: 86px; padding: 1px 4px; font-size: 11.
   .ac-main.tree .ac-tasks { display: none; } .ac-treebox { padding: 6px 4px; } .ac-treehead { padding: 0 6px; }
   .ac-drugs .ac-big:first-child { grid-column: 1 / -1; } .ac-sound { gap: 4px; }
 }
+
+/* ========================================================================== v8.45: the ACLS buddy's energies and words to say */
+.ac-fig .ac-energy { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--ink); max-width: none; }
+.ac-say { border: 1.5px solid var(--line-strong); border-left: 5px solid var(--accent); border-radius: 12px; background: var(--surface); min-width: 0; }
+.ac-say > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 9px 12px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.ac-saybody { display: grid; gap: 6px; padding: 0 12px 12px; }
+.ac-fig .ac-line { margin: 0; font-size: 15.5px; line-height: 1.4; color: var(--ink); max-width: none; } .ac-fig .ac-line.pre { font-weight: 700; }
+.ac-setup { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; } .ac-setup .ac-j { max-width: 280px; flex: 1 1 220px; }
+.ac-fig text.ac-j { font-size: 10.5px; }
+/* on a narrow screen the buttons come first: card, rhythm, (tree,) drugs, then the words, then the counters */
+@media (max-width: 1099px) { .ac-main.tree .ac-treebox { order: 3; } .ac-main.tree .ac-drugs { order: 4; } .ac-main.tree .ac-say { order: 5; } .ac-main.tree .ac-tiles { order: 6; } }
+@media (max-width: 759px) { .ac-left .ac-now { order: 1; } .ac-left .ac-rhythm { order: 2; } .ac-left .ac-drugs { order: 3; } .ac-left .ac-say { order: 4; } .ac-left .ac-tiles { order: 5; } }

@@ -4,6 +4,8 @@
 // and slow pathways for every answer; the lists. Every figure is checked against the numbers of the 2025 algorithms.
 // v8.44: the to-do list (open, overdue, closed by a tick, by being set aside or by the record itself), the reversible causes
 // as a list to tick, what the rhythm-check card names as still to do, and where the code is on the tree.
+// v8.45: the energy of the next shock (the guideline's range, or the reader's own list), the words to say at each moment
+// of a code, the recap, and the tree's next antiarrhythmic dose.
 global.window = global;
 ['proc', 'proc2', 'proc3', 'rsi', 'rsi2', 'rsi3', 'sed', 'sed2', 'ctube'].forEach(f => require('../src/' + f + '.js'));
 const A = require('../src/acls.js'), K = global.PFT_PROC;
@@ -158,5 +160,45 @@ ok(TR(R1, 500).at === 'rosc' && TR(R2, 625).at === 'check' && TR(R3, 9999).at ==
 const TN = A.TREE; ok(['start', 'check', 's1', 's2', 's3', 'n1', 'n2', 'rosc'].every(k => TN[k].title && TN[k].lines.length >= 1 && TN[k].lines.every(l => l.length <= (/^[sn]\d$/.test(k) ? 24 : 30))) && TN.time === '2 min' && TN.key.length === 3 && Object.keys(TN.names).length === 9, 'every step of the tree has a title and lines short enough for its box');
 ok(/IV or IO access/.test(TN.s1.lines.join(' ')) && /Epinephrine 1 mg, every 3 to 5 min\./.test(TN.s2.lines.join(' ')) && /Amiodarone or lidocaine\. Reversible causes/.test(TN.s3.lines.join(' ')) && /Epinephrine 1 mg now, then every 3 to 5 min\./.test(TN.n1.lines.join(' ')) && TN.n2.lines.join() === 'Reversible causes', 'and its jobs are those the card names for the same step');
 ok(!/AHA|©|American Heart/.test(JSON.stringify(TN)), 'the tree carries no mark of the Association');
+
+/* ---------------------------------------------------------------- v8.45: shock energy */
+eq([A.joules(''), A.joules('200'), A.joules('360, 200 J; 300'), A.joules('abc, 20, 999, 49, 361'), A.joules('200, 200, 150.4'), A.joules('120 150 200 250 300 360 360')], [[], [200], [200, 300, 360], [], [150, 200], [120, 150, 200, 250, 300, 360]], 'energies: numbers from 50 to 360 J, each once, in rising order, six at most');
+let en = A.energy('', 1); ok(!en.set && en.j === null && en.text === '' && /for example 120 to 200 J; the maximum if that is not known\. Monophasic: 360 J\. Later shocks: the same or higher\./.test(en.fine) && en.short === '120–200 J, or 360 J mono', 'with nothing entered the page gives the guideline’s range, not a number of its own');
+eq([1, 2, 3, 4, 9].map(n => A.energy('200, 300, 360', n).j), [200, 300, 360, 360, 360], 'with a list entered, each shock takes the next energy and the last one stays');
+en = A.energy('150', 3); ok(en.set && en.text === '150 J' && en.short === 'next shock 150 J' && /^Shock 3, from the energies entered for this defibrillator \(150 J\)/.test(en.fine), 'one number serves every shock');
+ok(A.energy('360,200', 1).j === 200 && A.energy('360,200', 2).j === 360, 'a list entered the wrong way round is used in rising order: a later shock is never the weaker');
+
+/* ---------------------------------------------------------------- v8.45: what to say */
+const SAY = (list, sec, j, wt) => { const r = rec(list); if (wt) r.wt = wt; return A.calls(r, at(sec), [], j); };
+let sy = A.calls(A.blank(), T0, [], ''); ok(sy.lines.length === 4 && !sy.pre && /Tell me your name and your job: compressions, airway, monitor and defibrillator, access and drugs, timer and recorder\./.test(sy.lines[0]) && /step back from the bed/.test(sy.lines[1]) && /Repeat every order back to me, and tell me when it is done/.test(sy.lines[2]) && /^Start compressions\. Pads on\./.test(sy.lines[3]), 'before the start: the leader, the five jobs, room for the team, orders repeated back, and the first order');
+eq(A.ROLES, ['compressions', 'airway', 'monitor and defibrillator', 'access and drugs', 'timer and recorder'], 'the five jobs');
+sy = SAY([[0, 'start']], 10, '200,300,360'); ok(sy.lines.length === 3 && /Rhythm check\.$/.test(sy.lines[0]) && /“Charging to 200 J\. Keep compressing until I say clear\. Everyone clear\. Shock\. Back on the chest\.”/.test(sy.lines[1]) && /“No shock\. Back on the chest\. Epinephrine 1 mg, IV or IO, as soon as there is access\.”/.test(sy.lines[2]), 'the first rhythm check: the words for a shock, with the energy, and the words for no shock');
+ok(/“Charging\. Keep compressing/.test(SAY([[0, 'start']], 10, '').lines[1]), 'with no energy entered the words name none');
+sy = SAY(VF, 40, ''); eq(sy.lines, ['Access: IV now; IO if it is not quick. Tell me when it is in.'], 'after the first shock: the order for access, to be reported done');
+sy = SAY(VF.concat([[60, 'access']]), 100, ''); eq(sy.lines, ['Compressions go on. Rhythm check at 02:30 on the arrest clock.'], 'with nothing to order, the time of the next check');
+sy = SAY(VF.concat([[60, 'access']]), 119, ''); ok(!sy.pre && SAY(VF.concat([[60, 'access']]), 120, '').pre, 'the last thirty seconds begin at thirty');
+sy = SAY(VF.concat([[60, 'access']]), 125, ''); ok(sy.pre && sy.lines[0] === 'Thirty seconds to the rhythm check. Next compressor, get ready.', 'and open with the call for the next compressor');
+sy = SAY(VF.concat([[60, 'access']]), 150, '200,300,360'); ok(!sy.pre && sy.lines.length === 5 && /^Stop compressions\. Rhythm check\./.test(sy.lines[0]) && /keep the pause short/.test(sy.lines[0]) && /Charging to 300 J/.test(sy.lines[1]) && sy.lines[2] === 'If asystole or PEA: “No shock. Back on the chest.”' && sy.lines[3] === 'New compressor on the chest.' && sy.lines[4] === 'Recap: 2 minutes in; 1 shock; no epinephrine yet; access is in; no advanced airway.', 'a later rhythm check: stop, the two answers with the second energy, the new compressor, and the recap');
+sy = SAY(VF2, 160, ''); eq(sy.lines, ['Access: IV now; IO if it is not quick. Tell me when it is in.', 'Epinephrine 1 mg, IV or IO, now. Tell me when it is in.', 'Airway: is the bag moving the chest? Capnography on. Do we need an advanced airway?'], 'after the second shock: access if there is none, epinephrine with its dose and route, and the airway');
+sy = SAY(VF2e, 210, ''); eq(sy.lines, ['The next epinephrine can be given from 05:50 on the arrest clock.'], 'once it is in: when the next can be given');
+sy = SAY(VF3, 280, ''); ok(sy.lines.indexOf('Amiodarone 300 mg, IV or IO, now; or lidocaine 1 to 1.5 mg/kg. Tell me when it is in.') >= 0 && sy.lines[sy.lines.length - 1] === 'What could be causing this? Go through the Hs and Ts with me.', 'after the third shock: the antiarrhythmic with its dose, and the causes');
+ok(SAY(VF3, 280, '', '80').lines.indexOf('Amiodarone 300 mg, IV or IO, now; or lidocaine 80 to 120 mg. Tell me when it is in.') >= 0, 'with a weight the lidocaine dose is in milligrams');
+ok(SAY(VF5, 521, '').lines.some(x => /^Amiodarone 150 mg, IV or IO, now; or lidocaine 0\.5 to 0\.75 mg\/kg\./.test(x)) && !SAY(VF7, 761, '').lines.some(x => /Amiodarone|lidocaine/.test(x)), 'the second dose is 150 mg, and after two doses none is ordered');
+sy = SAY(PEA, 26, ''); eq(sy.lines.slice(0, 2), ['Access: IV now; IO if it is not quick. Tell me when it is in.', 'Epinephrine 1 mg, IV or IO, now. Tell me when it is in.'], 'without a shock: access and epinephrine at once');
+ok(SAY(PEA2, 150, '').lines.join('|') === 'The next epinephrine can be given from 03:45 on the arrest clock.|What could be causing this? Go through the Hs and Ts with me.', 'then the causes');
+ok(!SAY(VF2.concat([[155, 'skip', 'airway']]), 160, '').lines.some(x => /^Airway/.test(x)) && !SAY(VF.concat([[35, 'skip', 'access']]), 40, '').lines.some(x => /^Access/.test(x)), 'what has been set aside on the to-do list is not ordered again');
+const long = [[0, 'start'], [20, 'noshock'], [30, 'epi'], [140, 'noshock']];
+ok(!SAY(long, 1199, '').lines.some(x => /stopping/.test(x)) && /^If stopping is being considered: ask the room for anything left to try, and for any objection, before the decision\.$/.test(SAY(long, 1260, '').lines[5]), 'from twenty minutes the rhythm check adds a question for the room before any decision to stop');
+eq(A.recap(rec(long), at(1260)), 'Recap: 21 minutes in; no shocks; epinephrine once, the last 20 minutes ago; access is in; no advanced airway.', 'the recap counts from the record');
+eq(A.recap(rec(VF4.concat([[410, 'lido']])), at(430)), 'Recap: 7 minutes in; 4 shocks; epinephrine twice, the last 1 minute ago; amiodarone once; lidocaine once; access is in; an advanced airway is in.', 'with every drug given and the airway in');
+ok(A.recap(A.blank(), T0) === '', 'and is empty before the start');
+sy = SAY(R1, 500, ''); ok(sy.lines.length === 3 && sy.lines[0] === 'We have a pulse. Stop compressions. Time of ROSC: 14:08:45.' && /12-lead ECG/.test(sy.lines[1]) && /compressions start again at once/.test(sy.lines[2]), 'ROSC: the time, the first orders, and what to do if the pulse is lost');
+ok(SAY(R3, 9999, '').lines[0] === 'The code has ended. Thank you, everyone.', 'the end');
+const everySay = [A.calls(A.blank(), T0, [], ''), SAY([[0, 'start']], 10, '200'), SAY(VF, 40, ''), SAY(VF, 150, ''), SAY(VF2, 160, ''), SAY(VF3, 280, ''), SAY(PEA, 26, ''), SAY(PEA2, 150, ''), SAY(R1, 500, ''), SAY(R3, 9999, ''), SAY(long, 1260, '')];
+ok(everySay.every(c => c.lines.length >= 1 && c.lines.length <= 6 && c.lines.every(l => l.length <= 150 && !/AHA|American Heart|©/.test(l))), 'every set of words is one to six lines, each short enough to say, with no mark of the Association');
+
+/* ---------------------------------------------------------------- v8.45: the tree's antiarrhythmic step carries the next dose */
+eq([TR(VF, 60).lines.s3, A.tree((() => { const r = rec(VF4); r.wt = '80'; return r; })(), at(400)).lines.s3, TR(VF7, 761).lines.s3], [['Amiodarone 300 mg', 'or lidocaine', '1 to 1.5 mg/kg.', 'Reversible causes'], ['Amiodarone 150 mg', 'or lidocaine', '40 to 60 mg.', 'Reversible causes'], ['Both antiarrhythmic', 'doses are in.', 'Reversible causes']], 'first dose, second dose by the weight, and none after two');
+ok([TR(VF, 60), TR(VF7, 761)].every(t => t.lines.s3.length <= 4 && t.lines.s3.every(l => l.length <= 24)), 'in lines that fit its box');
 console.log('acls', pass, 'passed,', fail, 'failed');
 if (fail) process.exit(1);
