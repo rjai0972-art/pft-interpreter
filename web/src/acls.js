@@ -61,9 +61,86 @@
       airway: of('airway').length > 0, access: of('access').length > 0 };
   }
 
+  /* ---------------------------------------------------------------- the to-do list of a code
+     Things that are done once. Each is open until it is ticked (or set aside), and overdue once the arrest has run for
+     `due` seconds: an overdue item is marked on the page and named again at every rhythm check until it is dealt with.
+     Two of them are the record's own events (access, airway) and two close by themselves: the pads once a rhythm has
+     been read, access once a drug has gone in. The reader's own items are called from five minutes. The times are this
+     guide's, chosen so that a reminder comes at the rhythm check after the job was first asked for; the guideline gives
+     no times for them. */
+  const OWN_DUE_S = 300, CAUSE_DUE_S = 240, OWN_MAX = 12, OWN_LEN = 40;
+  const TODO = [
+    { id: 'o2', label: 'Oxygen and bag-mask ventilation', due: 60 },
+    { id: 'pads', label: 'Monitor and defibrillator pads on', due: 60 },
+    { id: 'access', label: 'IV or IO access', fine: 'IO if IV is not quick', due: 120, ev: 'access' },
+    { id: 'capno', label: 'Waveform capnography connected', due: 240 },
+    { id: 'airway', label: 'Advanced airway placed', fine: 'or set aside, if the bag and mask are enough', due: 240, ev: 'airway' }];
+  const ownItems = (own) => (own || []).map(x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, OWN_LEN)).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, OWN_MAX);
+  const todoLabel = (x) => { const d = TODO.filter(t => t.id === x)[0]; return d ? d.label : /^own:/.test(String(x)) ? String(x).slice(4) : String(x || ''); };
+  function todo(rec, now, own) {
+    const s = state(rec, now), ev = rec.ev || [], done = {}, skip = {}, auto = {};
+    ev.forEach(e => { if (e.k === 'task') done[e.x] = e.t; else if (e.k === 'skip') skip[e.x] = e.t; else if (e.k === 'access' || e.k === 'airway') done[e.k] = e.t; });
+    const read = ev.filter(e => e.k === 'shock' || e.k === 'noshock')[0], drug = ev.filter(e => e.k === 'epi' || e.k === 'amio' || e.k === 'lido')[0];
+    if (read && done.pads == null && skip.pads == null) { done.pads = read.t; auto.pads = true; }
+    if (drug && done.access == null && skip.access == null) { done.access = drug.t; auto.access = true; }
+    const items = TODO.concat(ownItems(own).map(x => ({ id: 'own:' + x, label: x, due: OWN_DUE_S, own: true }))).map(it => {
+      const d = done[it.id] != null, k = !d && skip[it.id] != null;
+      return { id: it.id, label: it.label, fine: it.fine || '', due: it.due, ev: it.ev || null, own: !!it.own, done: d, skipped: k, auto: !!auto[it.id], at: d ? done[it.id] : k ? skip[it.id] : null,
+        overdue: !d && !k && s.running && s.elapsed >= it.due }; });
+    return { open: items.filter(x => !x.done && !x.skipped), closed: items.filter(x => x.done || x.skipped), overdue: items.filter(x => x.overdue) };
+  }
+
+  /* ---------------------------------------------------------------- the reversible causes, as a list to tick off
+     The ten causes are the guideline's. The line under each is this guide's own prompt of what to look at; it is not a
+     treatment and it is not from the guideline. */
+  const CAUSES = [
+    ['hypovol', 'Hypovolaemia', 'Bleeding or fluid loss in the history; an empty heart on ultrasound'],
+    ['hypoxia', 'Hypoxia', 'Airway open, oxygen on, chest rising on both sides, tube in place'],
+    ['acid', 'Hydrogen ion (acidosis)', 'Blood gas; is the ventilation enough'],
+    ['potassium', 'Hypokalaemia or hyperkalaemia', 'Potassium on the gas; kidney failure, dialysis, drugs'],
+    ['cold', 'Hypothermia', 'Core temperature'],
+    ['tension', 'Tension pneumothorax', 'Breath sounds, a bag that is hard to squeeze, lung sliding on ultrasound'],
+    ['tamponade', 'Tamponade', 'Fluid around the heart on ultrasound; a recent cardiac procedure or operation'],
+    ['toxins', 'Toxins', 'Drugs taken or given; infusions that are running'],
+    ['pe', 'Thrombosis in the lung', 'Clot risk in the history; a large right ventricle on ultrasound'],
+    ['mi', 'Thrombosis in a coronary artery', 'Chest pain before the arrest; the ECG before it or after ROSC']];
+  const causeName = (x) => { const c = CAUSES.filter(c => c[0] === x)[0]; return c ? c[1] : String(x || ''); };
+  function causes(rec, now) {
+    const ev = rec.ev || [], at = {}; let from = 0; ev.forEach((e, i) => { if (e.k === 'causes0') from = i + 1; });
+    ev.slice(from).forEach(e => { if (e.k === 'cause') at[e.x] = e.t; });
+    const all = CAUSES.map(c => ({ id: c[0], name: c[1], look: c[2], done: at[c[0]] != null, at: at[c[0]] != null ? at[c[0]] : null })), open = all.filter(c => !c.done), s = state(rec, now === undefined ? 0 : now);
+    return { open: open, done: all.filter(c => c.done), all: open.length === 0, lastAt: open.length ? null : Math.max.apply(null, all.map(c => c.at)), due: now !== undefined && s.running && open.length > 0 && s.elapsed >= CAUSE_DUE_S };
+  }
+  /* what is overdue, as the names the rhythm-check card lists */
+  function still(rec, now, own) { const out = todo(rec, now, own).overdue.map(x => x.label), c = causes(rec, now); if (c.due) out.push('Reversible causes (' + c.open.length + ' left)'); return out; }
+
+  /* ---------------------------------------------------------------- the algorithm as a tree, and where the code is on it
+     The steps and their order are the guideline's; the drawing, its words and its arrangement are this guide's. */
+  const TREE = {
+    start: { title: 'Start CPR', lines: ['Oxygen. Monitor and pads.'] },
+    check: { title: 'Rhythm check', lines: ['every 2 minutes'] },
+    s1: { title: 'Shock. CPR', lines: ['IV or IO access'] },
+    s2: { title: 'Shock. CPR', lines: ['Epinephrine 1 mg,', 'every 3 to 5 min.', 'Airway, capnography'] },
+    s3: { title: 'Shock. CPR', lines: ['Amiodarone or', 'lidocaine.', 'Reversible causes'] },
+    n1: { title: 'CPR', lines: ['Epinephrine 1 mg now,', 'then every 3 to 5 min.', 'Access. Airway'] },
+    n2: { title: 'CPR', lines: ['Reversible causes'] },
+    time: '2 min',
+    rosc: { title: 'Pulse back: ROSC', lines: ['go to After ROSC'] },
+    sides: { shock: 'VF or pulseless VT', noshock: 'Asystole or PEA', pulse: 'organised rhythm and a pulse' },
+    key: ['◆ is a rhythm check: the rhythm picks the side.', 'A rhythm that changes sides joins the other', 'side at its epinephrine step.'],
+    names: { start: 'before the start', check: 'a rhythm check', s1: 'CPR after the first shock: access', s2: 'CPR after a shock: epinephrine and the airway', s3: 'CPR after a shock: amiodarone or lidocaine, and the causes',
+      n1: 'CPR without a shock: epinephrine, access and the airway', n2: 'CPR without a shock: the reversible causes', rosc: 'the pulse is back', end: 'the code has ended' } };
+  const treeNode = (st) => (st.path === 'shock' ? (st.step === 'access' ? 's1' : st.step === 'epi' ? 's2' : 's3') : st.path === 'noshock' ? (st.step === 'epi' ? 'n1' : 'n2') : null);
+  function tree(rec, now) {
+    const ev = rec.ev || [], s = state(rec, now), seen = { s1: 0, s2: 0, s3: 0, n1: 0, n2: 0 };
+    ev.forEach((e, i) => { if (e.k === 'shock' || e.k === 'noshock') { const n = treeNode(state({ ev: ev.slice(0, i + 1) }, e.t)); if (n) seen[n]++; } });
+    const cur = treeNode(s), at = !s.started ? 'start' : s.ended ? 'end' : s.rosc ? 'rosc' : s.checkDue ? 'check' : cur;
+    return { at: at, seen: seen, left: s.cycleLeft, checks: s.cycle, from: at === 'check' ? cur : null, name: TREE.names[at] || '' };
+  }
+
   /* what the team is doing now, and what this cycle is for */
-  function prompt(rec, now) {
-    const s = state(rec, now), L = lido(rec.wt), tasks = [];
+  function prompt(rec, now, own) {
+    const s = state(rec, now), L = lido(rec.wt), tasks = [], open = s.running ? still(rec, now, own) : [];
     if (!s.started) return { phase: 'ready', head: 'Start CPR', sub: 'Start the clock with the first compression.', tasks: ['Bag-mask ventilation with oxygen', 'Attach the monitor and defibrillator'] };
     if (s.ended) return { phase: 'ended', head: 'Code ended', sub: 'The record below can be copied. Clear it when you are done.', tasks: [] };
     if (s.rosc) return { phase: 'rosc', head: 'Pulse is back', sub: 'ROSC at ' + clock(s.elapsed) + '. Go to After ROSC.', tasks: ['Airway, oxygen and ventilation, blood pressure', '12-lead ECG', 'If the pulse is lost again, restart CPR here'] };
@@ -76,15 +153,16 @@
     if (s.step === 'anti') { tasks.push(s.anti === 0 ? 'Amiodarone 300 mg, or lidocaine ' + L.first : s.anti === 1 ? 'Second dose if it is still VF or pulseless VT: amiodarone 150 mg, or lidocaine ' + L.second : 'Both antiarrhythmic doses are in'); tasks.push('Treat reversible causes'); }
     if (s.step === 'causes') tasks.push('Treat reversible causes');
     if (s.step !== 'epi' && epiLine) tasks.push(epiLine);
-    if (s.checkDue) return { phase: 'check', head: 'Rhythm check', sub: 'Two minutes are up. Change the compressor.', tasks: ['VF or pulseless VT: shock, then CPR at once', 'Asystole or PEA: CPR at once', 'An organised rhythm: feel for a pulse'] };
-    return { phase: 'cpr', head: 'CPR', sub: 'Rhythm check in ' + clock(s.cycleLeft), tasks: tasks };
+    if (s.checkDue) return { phase: 'check', head: 'Rhythm check', sub: 'Two minutes are up. Change the compressor.', tasks: ['VF or pulseless VT: shock, then CPR at once', 'Asystole or PEA: CPR at once', 'An organised rhythm: feel for a pulse'], still: open };
+    return { phase: 'cpr', head: 'CPR', sub: 'Rhythm check in ' + clock(s.cycleLeft), tasks: tasks, still: open };
   }
 
   /* one event in words */
   function say(e, n) {
     return e.k === 'start' ? 'Clock started. CPR' : e.k === 'shock' ? 'Rhythm check: VF or pulseless VT. Shock ' + n.shock + '. CPR resumed' : e.k === 'noshock' ? 'Rhythm check: asystole or PEA. No shock. CPR resumed'
       : e.k === 'epi' ? 'Epinephrine 1 mg (dose ' + n.epi + ')' : e.k === 'amio' ? 'Amiodarone ' + (n.anti === 1 ? '300' : '150') + ' mg' : e.k === 'lido' ? 'Lidocaine, ' + (n.anti === 1 ? 'first' : 'second') + ' dose'
-      : e.k === 'access' ? 'IV or IO access' : e.k === 'airway' ? 'Advanced airway placed' : e.k === 'rosc' ? 'ROSC' : e.k === 'rearrest' ? 'Pulse lost. CPR restarted' : e.k === 'end' ? 'Code ended' : e.k === 'note' ? 'Note: ' + (e.x || '') : e.k;
+      : e.k === 'access' ? 'IV or IO access' : e.k === 'airway' ? 'Advanced airway placed' : e.k === 'rosc' ? 'ROSC' : e.k === 'rearrest' ? 'Pulse lost. CPR restarted' : e.k === 'end' ? 'Code ended' : e.k === 'note' ? 'Note: ' + (e.x || '')
+      : e.k === 'task' ? 'Done: ' + todoLabel(e.x) : e.k === 'skip' ? 'Set aside: ' + todoLabel(e.x) : e.k === 'cause' ? 'Reversible cause checked: ' + causeName(e.x) : e.k === 'causes0' ? 'Reversible causes: checking again' : e.k;
   }
   /* the record as rows: time on the wall, time into the arrest, and the event in words */
   function rows(rec) {
@@ -183,14 +261,14 @@
   const PK = root.PFT_PROC;
   const TOPIC = { title: 'ACLS buddy: the arrest clock and the four pathways on one page', short: 'ACLS buddy', kicker: 'Cardiac arrest, a fast rhythm, a slow rhythm and the care after the pulse returns: one toggle, with the clock, the doses and the record',
     blocks: [
-      { p: 'Four pathways of adult advanced life support on one page, with a toggle between them. The arrest pathway keeps the clock: the two minutes between rhythm checks, the time since the last epinephrine, the shocks and the doses. Changing pathway does not stop it. The record can be copied as text when the code is over.' },
+      { p: 'Four pathways of adult advanced life support on one page, with a toggle between them. The arrest pathway keeps the clock: the two minutes between rhythm checks, the time since the last epinephrine, the shocks and the doses. Changing pathway does not stop it. The algorithm can be shown as a tree with the step the code is at lit up. A to-do list and the ten reversible causes are ticked off as they are dealt with, and what is still open is named again at each rhythm check. The record can be copied as text when the code is over.' },
       { widget: 'acls', cls: 'full' },
       { note: 'A bedside aid and a study aid, built from the American Heart Association’s 2025 guidelines and written in this guide’s own words. It is not a product of the American Heart Association and it does not replace its algorithms, an ACLS course or the hospital’s policy. The record holds times and events and no name; it is kept on this device until it is cleared, so that a reload or a sleeping phone does not lose the clock.' },
       { go: [['proc_cv', 'Cardioversion and defibrillation', 'the pads, the energy and the sedation'], ['proc_tvp', 'Transvenous pacing', 'when atropine and the pads are not enough'], ['rsi_buddy', 'Intubation buddy', 'the airway plan after ROSC']] },
       { src: ['Part 9: Adult Advanced Life Support. 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 suppl 2):S538–S577. doi:10.1161/CIR.0000000000001376.',
         'Part 11: Post–Cardiac Arrest Care. 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 suppl 2). doi:10.1161/CIR.0000000000001375.',
         'American Heart Association. Adult Cardiac Arrest Algorithm; Adult Tachyarrhythmia With a Pulse Algorithm; Adult Bradycardia With a Pulse Algorithm; Adult Post–Cardiac Arrest Care Algorithm. 2025 (cpr.heart.org; read January 2027).'] },
-      { find: 'ACLS buddy cardiac arrest code clock CPR timer rhythm check epinephrine timer shock counter amiodarone lidocaine VF pVT asystole PEA ROSC tachycardia cardioversion adenosine procainamide bradycardia atropine pacing dopamine post-arrest temperature control reversible causes Hs and Ts code record' }] };
+      { find: 'ACLS buddy cardiac arrest code clock CPR timer rhythm check epinephrine timer shock counter amiodarone lidocaine VF pVT asystole PEA ROSC tachycardia cardioversion adenosine procainamide bradycardia atropine pacing dopamine post-arrest temperature control reversible causes Hs and Ts code record algorithm tree flowchart checklist to-do list' }] };
   if (PK && PK.learnTopics && PK.learnGroups && !PK.learnTopics.acls_buddy) {
     PK.learnTopics.acls_buddy = TOPIC;
     const put = (ids) => { if (ids && ids.indexOf('acls_buddy') < 0) ids.splice(ids[0] && /^proc_g_/.test(ids[0]) ? 1 : 0, 0, 'acls_buddy'); };
@@ -200,6 +278,6 @@
   }
 
   root.PFT_ACLS = { CYCLE_S: CYCLE_S, EPI_LO_S: EPI_LO_S, EPI_HI_S: EPI_HI_S, ATRO_MAX: ATRO_MAX, RATE: RATE, blank: blank, clock: clock, wall: wall, lido: lido, dopa: dopa, procMax: procMax,
-    state: state, prompt: prompt, rows: rows, text: text, tachy: tachy, brady: brady, atropine: atropine, UNSTABLE: UNSTABLE, REF: REF, ROSC: ROSC, topic: TOPIC };
+    state: state, prompt: prompt, rows: rows, text: text, TODO: TODO, CAUSES: CAUSES, TREE: TREE, OWN_MAX: OWN_MAX, OWN_LEN: OWN_LEN, OWN_DUE_S: OWN_DUE_S, CAUSE_DUE_S: CAUSE_DUE_S, ownItems: ownItems, todo: todo, causes: causes, still: still, tree: tree, tachy: tachy, brady: brady, atropine: atropine, UNSTABLE: UNSTABLE, REF: REF, ROSC: ROSC, topic: TOPIC };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PFT_ACLS;
 })(typeof window !== 'undefined' ? window : globalThis);

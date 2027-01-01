@@ -1252,3 +1252,17 @@ and the drugs fit one screen. `tests/acls.test.js` (new; 86) runs scripted codes
 running, a reload in the middle, ROSC and a second arrest, Copy, End and Clear, what is kept and that nothing is sent, the metronome and alerts (a stand-in audio context counts the tones), a
 phone, both themes' contrast, and the shared edition. Older suites that count the guide were brought up to date: 47 lab pages, 225 library pages, 28 procedure pages, five entries in the heart
 group, 37 labs on the critical care side (e2e16, 17, 19, 20, 21, 33).
+
+v8.44, the ACLS buddy's tree and checklists. `src/acls.js`: `TODO` (five items done once: `id`, `label`, `due` in seconds of the arrest, and `ev` for the two that are the record's own events, access and
+airway) and `todo(rec, now, own)`, which returns `open`, `closed` and `overdue`; an item is closed by a `task` event (`x` is its id, or `own:<text>` for the reader's own), by a `skip` event, by its
+own event, or by the record itself (`auto`: the pads once a shock or no-shock is logged, access once a drug is). `CAUSES` (id, name, where to look) and `causes(rec, now)`: ticked by `cause` events since
+the last `causes0`; `due` from `CAUSE_DUE_S`. `still(rec, now, own)` names what is overdue, and `prompt()` carries it as `still` while the code runs. `TREE` holds the words of the drawing and
+`tree(rec, now)` says where the code is (`at`: start, check, s1 to s3, n1, n2, rosc or end), how often each step has been passed (`seen`) and the count-down. `ownItems()` tidies the reader's list
+(twelve at most, forty letters each). `src/ui_4w2_acls.js`: `acTreeSvg()` draws the tree in a 340 by 496 box (lines first, then the steps; the lit step holds `#ac-tree-left`, which the tick moves);
+`acTodo()` and `acCauses()` are the lists; `acBack()` takes an entry out of the record to put an item back; the reader's own items are in `localStorage` (`pcd.aclslist.v1`) and the tree switch is
+`tree` in `pcd.aclssound.v1` (unset: shown from 760px). `acSig()` now includes what is overdue, so the page redraws and sounds when an item falls due. `acDo()` compares `x` as well as `k` before it
+drops a double tap. Access and the airway left the drug buttons for the to-do list and keep `data-ac-do`. CSS: the "v8.44" block (`.ac-main`, `.ac-tree`, `.ac-node`, `.ac-todo`, `.ac-causes`); from
+1100px the tree is a second column; below that `.ac-left` is `display: contents` and the order is card, rhythm buttons, tree; under 760px the card's task list is hidden while the tree is on.
+`tests/acls.test.js` (now 125) adds the list, the causes, `still` and the tree over scripted codes. `e2e43.js` (new; 50) runs them in the browser: the tree through a code that changes sides, the
+overdue alert and the card's "Still to do", set aside and put back, own items across a reload, the ten causes, a phone, and the contrast of every word of the drawing and the lists in both themes.
+`e2e42.js` was brought up to date (87), and the shared edition's size guard moved from 8.9 to 9.0 MB (e2e23).

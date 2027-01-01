@@ -60,7 +60,7 @@ const INIT = () => { const d = new Date(); d.setHours(14, 2, 10, 0); const t0 = 
     await act(pg, 'shock'); s = await at(pg);
     ok(s.phase === 'cpr' && s.head === 'CPR' && s.left === '02:00' && s.tasks.join('|') === 'IV access; IO if IV is not quick' && s.shocks === 1 && s.cycle === 1 && s.rhythm === 'early' && s.log === 2 && /^00:20.*Shock 1\. CPR resumed$/.test(s.first), 'shock 1: two minutes of CPR, and this cycle is for access');
     await adv(pg, 45); s = await at(pg); ok(s.left === '01:15' && s.total === '01:05' && await pg.$eval('#ac-bar', e => Math.abs(parseFloat(e.style.width) - 38) <= 1), 'the two minutes count down and the bar fills');
-    await act(pg, 'access'); s = await at(pg); ok(s.tasks.length === 0 && /access-/.test(s.does) && s.log === 3, 'access logged: the job is done and its button rests');
+    await act(pg, 'access'); s = await at(pg); ok(s.tasks.length === 0 && !/access/.test(s.does) && s.log === 3, 'access logged: the job is done and its row has left the to-do list (v8.44)');
     await adv(pg, 74); ok((await at(pg)).phase === 'cpr' && (await at(pg)).left === '00:01', 'one second before the two minutes the page still says CPR');
     const vib0 = await pg.evaluate(() => window.__vib), osc0 = await pg.evaluate(() => window.__osc);
     await adv(pg, 1); s = await at(pg);
@@ -71,7 +71,7 @@ const INIT = () => { const d = new Date(); d.setHours(14, 2, 10, 0); const t0 = 
     await act(pg, 'epi'); s = await at(pg); ok(s.epi === 1 && !s.epiHot && !s.epiBtnHot && s.epiText === '00:00 ago · next in 03:00' && /Epinephrine 1 mg \(dose 1\)/.test(s.first), 'epinephrine given: counted, timed, and not asked for again for three minutes');
     await act(pg, 'epi'); ok((await at(pg)).epi === 1 && (await at(pg)).log === 5, 'a double tap is one dose');
     await adv(pg, 10); s = await at(pg); ok(s.epiText === '00:10 ago · next in 02:50' && s.left === '01:50', 'the time since epinephrine runs beside the count-down');
-    await act(pg, 'airway'); ok((await at(pg)).tasks.length === 0 && /airway-/.test((await at(pg)).does), 'airway logged');
+    await act(pg, 'airway'); ok((await at(pg)).tasks.length === 0 && !/airway/.test((await at(pg)).does), 'airway logged');
     await adv(pg, 110); ok((await at(pg)).phase === 'check', 'two minutes later: check again');
     await act(pg, 'shock'); s = await at(pg);
     ok(s.shocks === 3 && s.tasks[0] === 'Amiodarone 300 mg, or lidocaine 1 to 1.5 mg/kg' && s.tasks[1] === 'Treat reversible causes' && await pg.$eval('[data-ac-do="amio"] b', e => e.textContent) === 'Amiodarone 300 mg', 'shock 3: the antiarrhythmic, first dose');
@@ -140,7 +140,7 @@ const INIT = () => { const d = new Date(); d.setHours(14, 2, 10, 0); const t0 = 
     ok(reqs.length === 0, 'nothing was sent anywhere: ' + reqs.slice(0, 3).join(' '));
 
     /* ---------------------------------------------------------------- the sound */
-    eq(await pg.$$eval('[data-ac-sound]', a => a.map(x => x.getAttribute('data-ac-sound') + ':' + x.getAttribute('aria-checked') + ':' + x.textContent)), ['metro:false:Metronome off', 'alert:true:Alerts on'], 'alerts start on, the metronome off');
+    eq(await pg.$$eval('[data-ac-sound]', a => a.map(x => x.getAttribute('data-ac-sound') + ':' + x.getAttribute('aria-checked') + ':' + x.textContent)), ['tree:true:Tree on', 'metro:false:Metronome off', 'alert:true:Alerts on'], 'alerts start on, the metronome off; on a wide screen the tree is shown (v8.44)');
     await act(pg, 'start'); await act(pg, 'noshock'); const o1 = await pg.evaluate(() => window.__osc); await pg.waitForTimeout(1200);
     ok(await pg.evaluate(() => window.__osc) === o1, 'no metronome until it is switched on');
     await tap(pg, '[data-ac-sound="metro"]'); await pg.waitForTimeout(2300); const o2 = await pg.evaluate(() => window.__osc);

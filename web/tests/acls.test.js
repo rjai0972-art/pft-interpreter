@@ -2,6 +2,8 @@
 // each cycle is for on the shockable and the non-shockable side and when the two cross, epinephrine's three-to-five-minute
 // window, the antiarrhythmic doses, ROSC and a second arrest; the record as text; the doses that depend on weight; the fast
 // and slow pathways for every answer; the lists. Every figure is checked against the numbers of the 2025 algorithms.
+// v8.44: the to-do list (open, overdue, closed by a tick, by being set aside or by the record itself), the reversible causes
+// as a list to tick, what the rhythm-check card names as still to do, and where the code is on the tree.
 global.window = global;
 ['proc', 'proc2', 'proc3', 'rsi', 'rsi2', 'rsi3', 'sed', 'sed2', 'ctube'].forEach(f => require('../src/' + f + '.js'));
 const A = require('../src/acls.js'), K = global.PFT_PROC;
@@ -106,5 +108,55 @@ ok(K.learnTopics.acls_buddy === T && K.short('acls_buddy') === 'ACLS buddy' && K
 eq(K.HUBS.filter(x => x.key === 'heart')[0].ids, ['acls_buddy', 'proc_peri', 'proc_cv', 'proc_tvp'], 'first in the heart hub');
 ok(K.learnGroups.filter(g => g.key === 'heart')[0].ids[1] === 'acls_buddy' && /^proc_g_/.test(K.learnGroups.filter(g => g.key === 'heart')[0].ids[0]) && K.learnCount === Object.keys(K.learnTopics).length, 'and after the hub’s own page in the list');
 ok(T.blocks.filter(x => x.go)[0].go.every(l => K.learnTopics[l[0]]), 'its links lead to pages that exist');
+
+/* ---------------------------------------------------------------- v8.44: the to-do list */
+const TD = (list, sec, own) => A.todo(rec(list), at(sec), own), ids = (a) => a.map(x => x.id).join();
+eq(A.TODO.map(x => x.id + ':' + x.due), ['o2:60', 'pads:60', 'access:120', 'capno:240', 'airway:240'], 'five things done once, each with the time from which it is overdue');
+let td = TD([[0, 'start']], 30); ok(ids(td.open) === 'o2,pads,access,capno,airway' && td.closed.length === 0 && td.overdue.length === 0, 'at the start all five are open and none is overdue');
+td = TD([[0, 'start']], 60); ok(ids(td.overdue) === 'o2,pads', 'at one minute oxygen and the pads are overdue'); ok(ids(TD([[0, 'start']], 59).overdue) === '', 'not a second before');
+td = TD([[0, 'start'], [30, 'shock']], 125); ok(ids(td.open) === 'o2,access,capno,airway' && ids(td.overdue) === 'o2,access' && td.closed[0].id === 'pads' && td.closed[0].auto, 'a rhythm that has been read closes the pads by itself; access is overdue at two minutes');
+td = TD([[0, 'start'], [30, 'noshock'], [50, 'epi']], 130); ok(ids(td.overdue) === 'o2' && td.closed.filter(x => x.id === 'access')[0].auto, 'a drug that has gone in closes access by itself');
+td = TD([[0, 'start'], [20, 'task', 'o2'], [30, 'shock'], [60, 'access'], [200, 'task', 'capno'], [210, 'skip', 'airway']], 400);
+ok(td.open.length === 0 && td.overdue.length === 0 && td.closed.length === 5 && td.closed.filter(x => x.skipped).map(x => x.id).join() === 'airway' && td.closed.filter(x => x.id === 'access')[0].at === at(60) && !td.closed.filter(x => x.id === 'access')[0].auto, 'ticked or set aside, an item is closed and is never overdue');
+td = TD([[0, 'start'], [30, 'shock']], 250); ok(ids(td.overdue) === 'o2,access,capno,airway', 'at four minutes capnography and the airway join the overdue');
+td = TD([[0, 'start']], 299, ['Family updated', 'Labs sent']); ok(ids(td.open) === 'o2,pads,access,capno,airway,own:Family updated,own:Labs sent' && td.overdue.filter(x => x.own).length === 0 && TD([[0, 'start']], 300, ['Family updated']).overdue.filter(x => x.own).length === 1, 'the reader’s own items join the list and are called from five minutes');
+td = TD([[0, 'start'], [100, 'task', 'own:Family updated']], 400, ['Family updated', 'Labs sent']); ok(td.closed.filter(x => x.own).map(x => x.label).join() === 'Family updated' && td.overdue.filter(x => x.own).map(x => x.label).join() === 'Labs sent', 'and are ticked like the others');
+eq(A.ownItems(['  Family   updated ', '', 'Family updated', 'x'.repeat(60), null].concat(new Array(20).fill(0).map((x, i) => 'item ' + i))).slice(0, 3), ['Family updated', 'x'.repeat(40), 'item 0'], 'own items are trimmed, cut to forty letters and not repeated');
+ok(A.ownItems(new Array(20).fill(0).map((x, i) => 'item ' + i)).length === A.OWN_MAX && A.OWN_MAX === 12, 'and there are twelve at most');
+ok(TD([[0, 'start'], [30, 'shock'], [100, 'rosc']], 500).overdue.length === 0 && TD([[0, 'start'], [30, 'shock'], [100, 'end']], 500).overdue.length === 0, 'nothing is overdue once the pulse is back or the code has ended');
+
+/* ---------------------------------------------------------------- v8.44: the reversible causes as a list */
+const CS = (list, sec) => A.causes(rec(list), at(sec));
+ok(A.CAUSES.length === 10 && new Set(A.CAUSES.map(c => c[0])).size === 10 && A.CAUSES.every(c => c[1] && c[2] && !/\d+ ?(mg|mL|J|mcg)/.test(c[2])), 'ten causes, each with a line of where to look and no dose');
+eq(A.CAUSES.map(c => c[1]), R('arrest', 'Reversible causes'), 'the same ten, in the same order, as the folded list');
+let cs = CS([[0, 'start']], 100); ok(cs.open.length === 10 && cs.done.length === 0 && !cs.all && !cs.due, 'all ten are open at the start, and not yet called');
+ok(CS([[0, 'start']], 239).due === false && CS([[0, 'start']], 240).due === true, 'from four minutes the open causes are called');
+cs = CS([[0, 'start'], [100, 'cause', 'hypoxia'], [110, 'cause', 'tension']], 300); ok(cs.open.length === 8 && cs.done.map(c => c.id).join() === 'hypoxia,tension' && cs.due && cs.open[0].id === 'hypovol', 'a cause that is ticked leaves the open list');
+const allTen = [[0, 'start']].concat(A.CAUSES.map((c, i) => [200 + i, 'cause', c[0]]));
+cs = CS(allTen, 400); ok(cs.all && cs.open.length === 0 && !cs.due && cs.lastAt === at(209), 'all ten ticked: nothing is open, nothing is called, and the time of the last is kept');
+cs = CS(allTen.concat([[500, 'causes0']]), 600); ok(cs.open.length === 10 && cs.due, 'Check again opens all ten once more');
+cs = CS(allTen.concat([[500, 'causes0'], [520, 'cause', 'toxins']]), 600); ok(cs.open.length === 9 && cs.done[0].id === 'toxins', 'and they are ticked afresh');
+eq(A.still(rec([[0, 'start'], [30, 'shock'], [100, 'cause', 'hypoxia']]), at(250), ['Labs sent']), ['Oxygen and bag-mask ventilation', 'IV or IO access', 'Waveform capnography connected', 'Advanced airway placed', 'Reversible causes (9 left)'], 'what is overdue, by name, with the causes last');
+p = A.prompt(rec([[0, 'start'], [30, 'shock'], [60, 'access'], [65, 'task', 'o2']]), at(150)); ok(p.phase === 'check' && p.still.length === 0, 'at the first two-minute call nothing is named if the early jobs are done');
+p = A.prompt(rec([[0, 'start'], [30, 'shock']]), at(150)); eq(p.still, ['Oxygen and bag-mask ventilation', 'IV or IO access'], 'at a rhythm check the card names what is overdue');
+ok(A.prompt(rec([[0, 'start'], [30, 'shock'], [100, 'rosc']]), at(600)).still === undefined && A.prompt(A.blank(), T0).still === undefined, 'and names nothing before the start or after ROSC');
+eq(A.rows(rec([[0, 'start'], [10, 'task', 'capno'], [20, 'skip', 'airway'], [30, 'task', 'own:Family updated'], [40, 'cause', 'pe'], [50, 'causes0']])).slice(1).map(r => r.text),
+  ['Done: Waveform capnography connected', 'Set aside: Advanced airway placed', 'Done: Family updated', 'Reversible cause checked: Thrombosis in the lung', 'Reversible causes: checking again'], 'the ticks are in the record, in words');
+s = S([[0, 'start'], [10, 'task', 'o2'], [20, 'cause', 'pe'], [30, 'shock'], [40, 'skip', 'capno']], 50); ok(s.cycle === 1 && s.shocks === 1 && s.inCycle && s.cycleLeft === 100 && s.step === 'access', 'ticks do not move the clock or the cycle');
+
+/* ---------------------------------------------------------------- v8.44: the algorithm as a tree */
+const TR = (list, sec) => A.tree(rec(list), at(sec));
+ok(TR([], 0).at === 'start' && TR([[0, 'start']], 10).at === 'check' && TR([[0, 'start']], 10).from === null, 'the tree: before the start, then at the rhythm check');
+let tr = TR(VF, 60); ok(tr.at === 's1' && tr.left === 90 && tr.seen.s1 === 1 && tr.checks === 1, 'after the first shock: the access step, with its count-down');
+tr = TR(VF, 150); ok(tr.at === 'check' && tr.from === 's1', 'when the two minutes are up: the rhythm check, come from that step');
+ok(TR(VF2, 160).at === 's2' && TR(VF3, 280).at === 's3' && TR(VF4, 400).at === 's2' && TR(VF5, 521).at === 's3', 'then epinephrine, the antiarrhythmic, and the two in turn');
+eq(TR(VF7, 761).seen, { s1: 1, s2: 3, s3: 3, n1: 0, n2: 0 }, 'each step counts how often the code has been through it');
+ok(TR(PEA, 26).at === 'n1' && TR(PEA2, 150).at === 'n2' && TR(PEA3, 270).at === 'n1', 'without a shock: epinephrine, the causes, and the two in turn');
+tr = TR(X1, 392); ok(tr.at === 's2' && tr.seen.s1 === 0 && tr.seen.n1 === 2 && tr.seen.n2 === 1 && tr.seen.s2 === 1, 'a rhythm that turns shockable joins the shock side at its epinephrine step, not at access');
+ok(TR(X3, 276).at === 'n1', 'and one that stops being shockable joins the other side at epinephrine');
+ok(TR(R1, 500).at === 'rosc' && TR(R2, 625).at === 'check' && TR(R3, 9999).at === 'end', 'ROSC, a second arrest, the end');
+const TN = A.TREE; ok(['start', 'check', 's1', 's2', 's3', 'n1', 'n2', 'rosc'].every(k => TN[k].title && TN[k].lines.length >= 1 && TN[k].lines.every(l => l.length <= (/^[sn]\d$/.test(k) ? 24 : 30))) && TN.time === '2 min' && TN.key.length === 3 && Object.keys(TN.names).length === 9, 'every step of the tree has a title and lines short enough for its box');
+ok(/IV or IO access/.test(TN.s1.lines.join(' ')) && /Epinephrine 1 mg, every 3 to 5 min\./.test(TN.s2.lines.join(' ')) && /Amiodarone or lidocaine\. Reversible causes/.test(TN.s3.lines.join(' ')) && /Epinephrine 1 mg now, then every 3 to 5 min\./.test(TN.n1.lines.join(' ')) && TN.n2.lines.join() === 'Reversible causes', 'and its jobs are those the card names for the same step');
+ok(!/AHA|©|American Heart/.test(JSON.stringify(TN)), 'the tree carries no mark of the Association');
 console.log('acls', pass, 'passed,', fail, 'failed');
 if (fail) process.exit(1);

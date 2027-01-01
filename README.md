@@ -85,7 +85,7 @@ and the single-file browser version (`PulmCritDaddy_standalone.html`) always wor
 - Code signing is optional and not set up. For Windows add a signing certificate to the build; for Mac add an Apple Developer ID and notarization.
   Until then the first-launch steps above are needed.
 
-## How the reading is built (version 8.43)
+## How the reading is built (version 8.44)
 
 The rules layer computes every measurement state before any wording is chosen (ERS/ATS 2022 z-scores and the LLN;
 a reviewed adult phrase catalog anchored to the ERS/ATS 2022, ATS/ERS 2019, ERS/ATS 2023, ERS/ATS 2017, ERS 2019 and
@@ -1063,3 +1063,27 @@ guidelines and the four adult algorithms. They were read as extracts in January 
 this guide's own and not the guideline's: which job the card names in which cycle, the "due at five minutes" mark on
 epinephrine, and the metronome's 110 a minute (the guideline gives 100 to 120). The owner reviews the clinical content.
 It is a bedside aid and a study aid; the hospital's own policy and the team leader govern the code.
+
+Version 8.44 adds three things to the ACLS buddy's arrest pathway.
+
+- **The algorithm as a tree.** A drawing of the arrest algorithm: the rhythm check at the top, the shockable side on the
+  left (shock and CPR with access; then epinephrine and the airway; then amiodarone or lidocaine and the causes, the last
+  two in turn), the non-shockable side on the right (epinephrine, access and the airway; then the causes, in turn), and
+  ROSC at the foot. The step the code is at is lit and carries the count-down; steps already passed are ticked, or counted
+  when passed more than once. On a wide screen the tree stands beside the card; on a phone it is off until "Tree on" is
+  tapped, and then sits under the card and the three rhythm buttons. The drawing, its words and its arrangement are this
+  guide's own; it is not the Association's chart.
+- **A to-do list.** Five things that are done once: oxygen and bag-mask ventilation, monitor and pads, IV or IO access,
+  waveform capnography, an advanced airway. A tap and the item is gone and written in the record with its time; "Set
+  aside" closes one that is not needed. The pads close by themselves once a rhythm has been read, and access once a drug
+  has been given. An item left open is marked overdue (with the alert sound), and every rhythm-check card names what is
+  still to do until it is dealt with. "Dealt with" lists what was closed and can put an item back.
+- **Your own items.** Up to twelve short items of the reader's own (for example "family updated") can be added. They are
+  kept on the device, join the list of every code, and are called from five minutes if still open.
+- **The reversible causes as a list.** The ten causes, each with a line of where to look. A tap ticks one off; ticked
+  causes are listed and can be put back; when all ten are ticked the list says so with the time, and "Check again" opens
+  them once more. From four minutes the causes still open are named in the rhythm-check card with the rest.
+
+Two things here are this guide's own and not the guideline's: the times from which an item counts as overdue (one minute
+for oxygen and the pads, two for access, four for capnography, the airway and the causes, five for the reader's own
+items), and the line of where to look under each cause, which is a prompt and not a treatment. The owner reviews both.
