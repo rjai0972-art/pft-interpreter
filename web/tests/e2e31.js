@@ -61,7 +61,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await D.click('[data-ecx-ex]');
   ok(await D.attr('[data-ecx-need]', 'data-ecx-need') === '0' && /V′O2 across the membrane/.test(await D.txt('[data-ecx-d="xfer"]')) && /159/.test(await D.txt('[data-ecx-d="xfer"]')), 'the example is complete and gives the oxygen uptake across the membrane');
   ok(await D.attr('[data-ecx-wean]', 'data-ecx-wean') === 'fix' && await D.attr('[data-ecx-wean]', 'data-wn-cls') === 'hold' && /Fix the circuit before weaning/.test(await D.txt('[data-wn-big]')) && await D.count('[data-wn-ok]') === 7, 'its weaning read: fix the circuit first, with seven criteria marked');
-  ok(await D.count('[data-wn-ok="n"]') === 2 && await D.count('[data-wn-next]') === 1 && +(await D.attr('[data-wn-opt]', 'data-wn-opt')) >= 3, 'two not met; a next step and things to optimise');
+  ok(await D.count('[data-wn-ok="n"]') === 2 && await D.count('[data-wn-next]') === 1 && +(await D.attr('[data-wn-opt]', 'data-wn-opt')) >= 3, 'two not met; a next step and things to optimize');
   ok(+(await D.attr('[data-ecx-say]', 'data-ecx-say')) >= 8 && /^Flow/.test(await D.txt('.say-dl dt')) && /sweep 4 L\/min, FdO2 1\.00/.test(await D.txt('.say-dl')), 'the numbers are set out in the order they are said');
   await D.click('[data-ecx-clearall]');
   for (const kv of [['sweep', '1.5'], ['fdo2', '21'], ['sao2', '95'], ['ph', '7.40'], ['paco2', '42']]) await D.fill(kv[0], kv[1]);

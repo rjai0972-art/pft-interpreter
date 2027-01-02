@@ -15,16 +15,16 @@
   R.SCEN = [
     { id: 'std', name: 'No lung disease', hint: 'Airway protection, overdose, a procedure', vt: 7, vtLo: 6, vtHi: 8, rr: 16, rrLo: 14, rrHi: 18, peep: 5, ie: '1:2', sat: '92–96%',
       notes: ['Normal lungs are still injured by large breaths: stay at 6–8 mL/kg of predicted weight.', 'Blood gas at 15–30 minutes; adjust the rate for the PaCO₂, not the volume.'] },
-    { id: 'ards', name: 'Hypoxaemic, ARDS likely', hint: 'Pneumonia, aspiration, sepsis with bilateral infiltrates', vt: 6, vtLo: 4, vtHi: 6, rr: 22, rrLo: 20, rrHi: 30, peep: 10, ie: '1:1.5 to 1:2', sat: '88–95%',
+    { id: 'ards', name: 'Hypoxemic, ARDS likely', hint: 'Pneumonia, aspiration, sepsis with bilateral infiltrates', vt: 6, vtLo: 4, vtHi: 6, rr: 22, rrLo: 20, rrHi: 30, peep: 10, ie: '1:1.5 to 1:2', sat: '88–95%',
       notes: ['Plateau pressure above 30: step down toward 4 mL/kg and accept a higher PaCO₂, to a pH of about 7.20–7.25.', 'Rate up to 35 to keep the minute ventilation the patient had; watch the flow trace for breath stacking.', 'PEEP by the FiO₂ table: 8–10 at an FiO₂ of 0.5–0.6, 10–14 at 0.7–0.8, more above that.', 'P/F still under 150 after the first hours: think about turning prone.'] },
     { id: 'obs', name: 'Asthma or COPD', hint: 'Air trapping is the danger', vt: 7, vtLo: 6, vtHi: 8, rr: 10, rrLo: 8, rrHi: 12, peep: 5, peepTxt: '0–5', ie: '1:4 or longer', sat: '88–92% in COPD, 92–96% in asthma',
       notes: ['Time to breathe out is the treatment: a low rate, a short inspiration (flow 60–80 L/min or more), I:E 1:4 or longer.', 'Accept a high PaCO₂ while the pH stays above about 7.20.', 'Check that expiratory flow returns to zero before each breath, and measure intrinsic PEEP with an expiratory hold.', 'Sudden hypotension: disconnect the circuit and let the chest empty, then think of a pneumothorax.'] },
     { id: 'acid', name: 'Severe metabolic acidosis', hint: 'Ketoacidosis, salicylate, lactic acidosis', vt: 8, vtLo: 6, vtHi: 8, rr: 28, rrLo: 24, rrHi: 32, peep: 5, ie: '1:2', sat: '92–96%',
       notes: ['The patient was breathing 20–30 L/min to hold the pH. An ordinary rate lets the PaCO₂ climb and the pH collapse.', 'Blood gas at 15 minutes. Raise the rate first, then the volume.', 'At rates above 30 watch for breath stacking.'] },
-    { id: 'neuro', name: 'Brain injury', hint: 'Stroke, haemorrhage, trauma, raised intracranial pressure', vt: 7, vtLo: 6, vtHi: 8, rr: 16, rrLo: 14, rrHi: 20, peep: 5, ie: '1:2', sat: '94–98%',
+    { id: 'neuro', name: 'Brain injury', hint: 'Stroke, hemorrhage, trauma, raised intracranial pressure', vt: 7, vtLo: 6, vtHi: 8, rr: 16, rrLo: 14, rrHi: 20, peep: 5, ie: '1:2', sat: '94–98%',
       notes: ['Aim for a PaCO₂ of 35–40: a high value raises intracranial pressure, and hyperventilation cuts blood flow to the brain.', 'Head up 30°, and tie the tube without compressing the neck veins.', 'Hyperventilate only as a bridge while herniation is being treated.'] }];
   R.scen = (id) => R.SCEN.filter(s => s.id === id)[0] || R.SCEN[0];
-  /* tube depth at the upper teeth from height (the "Chula" formula), to the nearest half centimetre; and the older rule by sex */
+  /* tube depth at the upper teeth from height (the "Chula" formula), to the nearest half centimeter; and the older rule by sex */
   R.depth = (cm) => half(num(cm) / 10 + 4);
   R.depthRule = (sex) => (sex === 'f' ? 21 : 23);
   /* i-gel by the maker's weight bands: 3 for 30–60 kg, 4 for 50–90, 5 above 90 */
@@ -34,7 +34,7 @@
     { id: 'shock', label: 'Septic shock, 130 kg', v: { sex: 'm', cm: '175', kg: '130', spo2: '94', sbp: '84', hr: '124', scen: 'ards', shock: true } },
     { id: 'asthma', label: 'Asthma, 58 kg woman', v: { sex: 'f', cm: '160', kg: '58', spo2: '91', sbp: '134', hr: '128', scen: 'obs' } },
     { id: 'dka', label: 'Ketoacidosis, pH 7.02', v: { sex: 'f', cm: '168', kg: '64', spo2: '98', sbp: '102', hr: '118', ph: '7.02', hco3: '5', scen: 'acid' } },
-    { id: 'ich', label: 'Brain haemorrhage', v: { sex: 'm', cm: '183', kg: '90', spo2: '97', sbp: '196', hr: '72', scen: 'neuro' } }];
+    { id: 'ich', label: 'Brain hemorrhage', v: { sex: 'm', cm: '183', kg: '90', spo2: '97', sbp: '196', hr: '72', scen: 'neuro' } }];
 
   R.buddy = function (o) {
     o = o || {}; const blank = (x) => x === undefined || x === null || String(x).trim() === '';
@@ -51,8 +51,8 @@
     if (shock) A('shock', 'Pressure first', (isFinite(sbp) ? 'Systolic ' + sbp + (isFinite(P.si) ? ', shock index ' + fx(P.si) : '') + '. ' : '') + 'Have a vasopressor running and a push-dose syringe in a hand before induction. The induction doses below are reduced; the paralytic is not.');
     if (risk) A('risk', 'The pressure is likely to fall', 'Shock index ' + fx(P.si) + ' (heart rate ÷ systolic; above 0.8 predicts hypotension after the tube). Norepinephrine connected, a push-dose syringe in a hand, and the lower end of the induction range. Tick “in shock” if the patient is already on a pressor.');
     if (sc.id === 'neuro' && isFinite(sbp) && sbp >= 160) A('htn', 'Laryngoscopy will push the pressure higher', 'Systolic ' + sbp + '. Fentanyl three minutes before induction blunts the surge; have a short-acting antihypertensive drawn up.');
-    if (acid) A('acid', 'The breathing is holding the pH', 'pH ' + num(o.ph) + '. Keep the apnoea as short as you can, and set the ventilator to the minute ventilation the patient had.');
-    if (big) A('obese', 'Ramp', 'BMI ' + Math.round(W.bmi) + '. Build the ramp until the ear is level with the sternal notch, and preoxygenate sitting up with CPAP or non-invasive ventilation. The safe apnoea time is short.');
+    if (acid) A('acid', 'The breathing is holding the pH', 'pH ' + num(o.ph) + '. Keep the apnea as short as you can, and set the ventilator to the minute ventilation the patient had.');
+    if (big) A('obese', 'Ramp', 'BMI ' + Math.round(W.bmi) + '. Build the ramp until the ear is level with the sternal notch, and preoxygenate sitting up with CPAP or non-invasive ventilation. The safe apnea time is short.');
     if (o.diff) A('diff', 'Difficult anatomy expected', 'Ask whether this can be done awake. Second operator in the room, front-of-neck kit open, and the failed-airway plan said aloud.');
     if (isFinite(age) && age >= 70) A('age', 'Over 70', 'Induction agents act for longer and drop the pressure further: use the lower end of each range.');
 
@@ -83,7 +83,7 @@
 
     /* ventilator */
     const vt = ten(sc.vt * W.ibw), rr = sc.rr; let peep = sc.peep, peepTxt = sc.peepTxt || String(sc.peep); const vn = sc.notes.slice();
-    if ((big || hypox) && sc.id !== 'ards' && sc.id !== 'obs') { peep = 8; peepTxt = '8–10'; vn.unshift((big ? 'Obesity' : 'Hypoxaemia') + ': start with more PEEP, 8–10, if the blood pressure allows.'); }
+    if ((big || hypox) && sc.id !== 'ards' && sc.id !== 'obs') { peep = 8; peepTxt = '8–10'; vn.unshift((big ? 'Obesity' : 'Hypoxemia') + ': start with more PEEP, 8–10, if the blood pressure allows.'); }
     if (shock && peep >= 8) { peep = sc.id === 'ards' ? 8 : 5; peepTxt = String(peep); vn.unshift('In shock, PEEP and a large breath both cut venous return: start at ' + peep + ' and go up toward ' + (sc.id === 'ards' ? '10–14' : '8–10') + ' as the pressure is secured.'); }
     if (sc.id === 'acid' && !blank(o.hco3)) vn.unshift('With a bicarbonate of ' + num(o.hco3) + ' the PaCO₂ to aim for is about ' + Math.round(1.5 * num(o.hco3) + 8) + ' (1.5 × bicarbonate + 8), until the acidosis is treated.');
     out.vent = { mode: 'Volume control (assist-control)', perKg: sc.vt, vt: vt, vtLo: ten(sc.vtLo * W.ibw), vtHi: ten(sc.vtHi * W.ibw), rr: rr, rrLo: sc.rrLo, rrHi: sc.rrHi, mv: r1(vt * rr / 1000), peep: peep, peepTxt: peepTxt, fio2: '1.0', ie: sc.ie, sat: sc.sat, notes: vn,
@@ -94,14 +94,14 @@
     const prop = { id: 'prop', name: 'Propofol', dose: '5–50 mcg/kg/min', rate: mlh(5 * kg * 60 / 1000, 50 * kg * 60 / 1000, 10), bag: '10 mg/mL', note: shock ? 'Start low, once the pressure is held.' : 'No bolus in a patient whose pressure is soft.' };
     const ket = { id: 'ket', name: 'Ketamine', dose: '0.5–2 mg/kg/h', rate: mlh(0.5 * kg, 2 * kg, 4), bag: '4 mg/mL', note: (sc.id === 'obs' ? 'Bronchodilates; a reasonable first sedative here.' : 'Holds the pressure better than propofol.') + ' Bag: 1,000 mg in 250 mL.' };
     out.after = [{ id: 'fent', name: 'Fentanyl', dose: '25–100 mcg bolus, then 25–200 mcg/h', rate: mlh(25, 200, 10), bag: '10 mcg/mL', note: 'Analgesia first.' }].concat(shock || sc.id === 'obs' ? [ket, prop] : [prop, ket]);
-    out.afterNote = nmb === 'roc' ? 'Rocuronium outlasts the induction agent by nearly an hour. Start these as soon as the tube is tied; dexmedetomidine alone is not deep enough while the patient is paralysed.' : 'Start these as soon as the tube is tied.';
+    out.afterNote = nmb === 'roc' ? 'Rocuronium outlasts the induction agent by nearly an hour. Start these as soon as the tube is tied; dexmedetomidine alone is not deep enough while the patient is paralyzed.' : 'Start these as soon as the tube is tied.';
 
     /* the briefing, to be read aloud before the drugs */
     const pick = (rows, id) => rows.filter(x => x.id === id)[0], amt = (d) => (d.lo === d.hi ? d.lo : d.lo + '–' + d.hi) + ' ' + d.unit, ml = (d) => (d.mlLo === d.mlHi ? d.mlLo : d.mlLo + '–' + d.mlHi) + ' mL';
     const di = pick(out.ind.rows, ind), dn = pick(out.nmb.rows, nmb);
     out.brief = [
       ['Oxygen', hypox || big ? 'Non-invasive ventilation or high flow, head up, three minutes; oxygen stays on through the attempt.' : 'Tight mask at 15 L/min or more, head up, three minutes; nasal oxygen stays on through the attempt.'],
-      ['Pressure', shock ? 'Norepinephrine running. Push-dose phenylephrine 50–200 mcg in a hand.' : risk ? 'Norepinephrine connected. Push-dose phenylephrine 50–200 mcg in a hand.' : 'Push-dose phenylephrine 50–200 mcg drawn up and labelled.'],
+      ['Pressure', shock ? 'Norepinephrine running. Push-dose phenylephrine 50–200 mcg in a hand.' : risk ? 'Norepinephrine connected. Push-dose phenylephrine 50–200 mcg in a hand.' : 'Push-dose phenylephrine 50–200 mcg drawn up and labeled.'],
       ['Drugs', (out.pre && isFinite(sbp) && sbp >= 160 ? 'Fentanyl ' + amt(out.pre) + ' three minutes ahead. ' : '') + di.name + ' ' + amt(di) + ' (' + ml(di) + '), then ' + dn.name.toLowerCase() + ' ' + amt(dn) + ' (' + ml(dn) + ').'],
       ['Plan A', out.blade.first + '; ' + out.tube.size + ' tube ' + out.blade.with + '; ' + fx(dep).replace('.0', '') + ' cm at the teeth. Three attempts at most.'],
       ['Plan B', out.rescue.sga + ', or a two-person mask with airways.'],
@@ -137,13 +137,13 @@
     ['Before the drugs', [
       sec('means', 'What “rapid sequence” means now', 'The definition has moved; what the guideline says', body('rsi_start', b => b.widget === 'rsitime' || b === T.rsi_start.blocks[0])),
       sec('assess', 'Assess: how hard will this be', T.rsi_assess.kicker, body('rsi_assess')),
-      sec('preox', 'Preoxygenate, and the safe apnoea time', T.rsi_preox.kicker, body('rsi_preox')),
+      sec('preox', 'Preoxygenate, and the safe apnea time', T.rsi_preox.kicker, body('rsi_preox')),
       sec('haemo', 'Blood pressure: resuscitate first', T.rsi_haemo.kicker, body('rsi_haemo')),
       sec('plan', 'The plan and the kit', 'Video or direct, awake or asleep, and what must be on the bed', cut('The plan', 'The procedure, in order'))]],
     ['The drugs', [
       sec('induct', 'Induction agent', T.rsi_induct.kicker, body('rsi_induct')),
       sec('nmb', 'Paralytic', T.rsi_nmb.kicker, body('rsi_nmb')),
-      sec('dose', 'Doses by weight', 'Which weight each drug follows; the buddy does the arithmetic', [{ p: 'Every dose in the sequence is by weight, and not all by the same weight. The table gives the range and the weight each drug follows; the intubation buddy turns them into milligrams and millilitres for one patient.' }, NUMS, { go: BUD }].concat(body('rsi_dose', b => b.widget === 'rsidose' || b === T.rsi_dose.blocks[0])))]],
+      sec('dose', 'Doses by weight', 'Which weight each drug follows; the buddy does the arithmetic', [{ p: 'Every dose in the sequence is by weight, and not all by the same weight. The table gives the range and the weight each drug follows; the intubation buddy turns them into milligrams and milliliters for one patient.' }, NUMS, { go: BUD }].concat(body('rsi_dose', b => b.widget === 'rsidose' || b === T.rsi_dose.blocks[0])))]],
     ['The tube', [
       sec('tube', 'Laryngoscopy and passing the tube', T.rsi_tube.kicker, body('rsi_tube')),
       sec('confirm', 'Confirm, and the first ten minutes', T.rsi_confirm.kicker, body('rsi_confirm')),
@@ -152,13 +152,13 @@
       sec('special', 'Special situations', T.rsi_special.kicker, body('rsi_special')),
       sec('trials', 'The trials in one table', T.rsi_trials.kicker, body('rsi_trials'))]],
     ['At the bedside', [
-      sec('check', 'Steps, checklist, monitoring, complications', 'The sequence to follow and tick through, and what to watch afterwards', cut('The procedure, in order', 'One-pager')),
+      sec('check', 'Steps, checklist, monitoring, complications', 'The sequence to follow and tick through, and what to watch afterward', cut('The procedure, in order', 'One-pager')),
       sec('sheet', 'One-pager', 'A single sheet to save and print', cut('One-pager'))]]];
   const UNI = { title: 'Tracheal intubation', short: 'Intubation', alt: 'RSI rapid sequence intubation', kicker: 'Rapid sequence intubation on one page, in the order you do it', blocks: [
     { p: 'In the ICU the danger is rarely the view. It is the fall in oxygen and pressure around induction. Each step below opens in place; the timeline shows where it sits in the sequence.' },
     { go: BUD }, { widget: 'rsitime', cls: 'full' }, { widget: 'procglance:proc_rsi', cls: 'full' }, { secctl: 'proc_rsi' }]
     .concat(SECS.reduce((a, g) => a.concat([{ h: g[0] }], g[1]), []), [
-      { go: [['rsi_buddy', 'Intubation buddy', 'this patient’s plan'], ['proc_cric', 'Front-of-neck airway', 'when you cannot intubate and cannot oxygenate'], ['drips_sed', 'Sedation', 'what to run afterwards'], ['vent_settings', 'The settings, one by one', 'the ventilator after the tube']] },
+      { go: [['rsi_buddy', 'Intubation buddy', 'this patient’s plan'], ['proc_cric', 'Front-of-neck airway', 'when you cannot intubate and cannot oxygenate'], ['drips_sed', 'Sedation', 'what to run afterward'], ['vent_settings', 'The settings, one by one', 'the ventilator after the tube']] },
       NOTE, { find: 'RSI rapid sequence intubation induction paralytic etomidate ketamine propofol rocuronium succinylcholine sugammadex preoxygenation MACOCHA laryngoscopy bougie stylet capnography failed airway' }]) };
   R.SECS = SECS.reduce((a, g) => a.concat(g[1].map(s => s.sec)), []);
   /* old page ids open the section that now holds them */
@@ -181,7 +181,7 @@
       ['Sedation', 'Fentanyl, then propofol or ketamine, as mL/h at the usual bag strengths', 'The same ranges as the infusions area.']] } },
     { fold: 'First ventilator settings, by situation', blocks: [
       { table: { head: ['Situation', 'Volume, mL/kg predicted', 'Rate', 'PEEP', 'I:E', 'Saturation'], rows: R.SCEN.map(s => [s.name, s.vt + ' (' + s.vtLo + '–' + s.vtHi + ')', s.rr + ' (' + s.rrLo + '–' + s.rrHi + ')', s.peepTxt || String(s.peep), s.ie, s.sat]) } },
-      { p: 'These are starting values for the first minutes. A blood gas at 15 to 30 minutes, the plateau pressure and the flow trace decide what happens next. Obesity or hypoxaemia moves the starting PEEP to 8–10 when the blood pressure allows.' }] },
+      { p: 'These are starting values for the first minutes. A blood gas at 15 to 30 minutes, the plateau pressure and the flow trace decide what happens next. Obesity or hypoxemia moves the starting PEEP to 8–10 when the blood pressure allows.' }] },
     { fold: 'Tube depth: height, not sex', blocks: [
       { p: 'The 21 cm for women and 23 cm for men rule came from 83 adults in one US hospital. Later work found that height is what predicts the distance from teeth to mid-trachea, and that sex adds nothing once height is in the model. The rule puts the tube too deep in short patients: in one series of 240 adults, fixing the tube at 21 or 23 cm placed it too deep in 36%.' },
       { p: 'The height formula puts a 150 cm patient at 19 cm and a 190 cm patient at 23 cm. Whatever the number, the cuff should sit just past the cords under vision, both sides of the chest should move, and the film should show the tip 3–5 cm above the carina with the head neutral.' }] },
@@ -214,7 +214,7 @@
     ['bronch', 'Bronchoscopy', 'Looking, washing, sampling the airway and the nodes beside it', 'The route in, the lavage, the biopsy and the staging examination, each with what to check before and what to watch after.', ['proc_bronch', 'proc_bx', 'proc_ebus']],
     ['abdo', 'Abdomen and spine', 'Ascites and cerebrospinal fluid', 'Two needles where the landmarks are reliable and ultrasound makes them more so.', ['proc_para', 'proc_lp']],
     ['heart', 'Heart', 'Draining the pericardium, shocking and pacing', 'The procedures that cannot wait for someone else to arrive.', ['proc_peri', 'proc_cv', 'proc_tvp']],
-    ['bedside', 'At the bedside', 'Turning the patient prone, and the apnoea test', 'Two team procedures in which the checklist does most of the work.', ['proc_prone', 'proc_apnea']]];
+    ['bedside', 'At the bedside', 'Turning the patient prone, and the apnea test', 'Two team procedures in which the checklist does most of the work.', ['proc_prone', 'proc_apnea']]];
   const LINES_EXTRA = [
     { h: 'Which line for the job' },
     { table: { head: ['You need', 'Line', 'First site'], rows: [
@@ -223,11 +223,11 @@
       ['Beat-to-beat pressure, frequent blood gases, a vasoactive drug being titrated', 'Arterial line', 'Radial; femoral in shock when the radial cannot be felt'],
       ['Pulmonary pressures, cardiac output or mixed venous saturation that will change what you do', 'Pulmonary artery catheter', 'Right internal jugular, through an introducer sheath'],
       ['Arrest or near-arrest with no vein', 'Intraosseous needle', 'Proximal humerus or proximal tibia; replace within a day'],
-      ['Litres of fluid or blood, fast', 'Two large peripheral cannulas, or an introducer sheath', 'A triple-lumen catheter is long and narrow, and slow']] } },
+      ['Liters of fluid or blood, fast', 'Two large peripheral cannulas, or an introducer sheath', 'A triple-lumen catheter is long and narrow, and slow']] } },
     { h: 'The three central veins, side by side' }, { table: K.compare('proc_cvc') }];
   const short = (id) => (K.P[id] ? K.P[id].short : id === 'rsi_buddy' ? 'Intubation buddy' : id);
   const hubTopic = (hb) => ({ title: hb[1], short: hb[1], kicker: hb[2], hub: hb[0], blocks: [{ p: hb[3] }, { widget: 'prochub:' + hb[0], cls: 'full' }].concat(hb[0] === 'lines' ? LINES_EXTRA : [],
-    [{ go: [['proc_start', 'Before you start', 'consent, time-out, local anaesthetic, bleeding risk']] }, { find: hb[4].map(short).join(' · ') }]) });
+    [{ go: [['proc_start', 'Before you start', 'consent, time-out, local anesthetic, bleeding risk']] }, { find: hb[4].map(short).join(' · ') }]) });
 
   if (K && K.topics) {
     const rec = K.P.proc_rsi; rec.links = rec.links.filter(l => l[0] !== 'rsi_start'); rec.links.unshift(['rsi_buddy', 'Intubation buddy', 'the plan for this patient']);

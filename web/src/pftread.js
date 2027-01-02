@@ -1,6 +1,6 @@
 /* v8.35: reading a lung function report. Text in (pasted, or the words a picture was read into), numbers out, ready for the form.
    Nothing here touches the network or the page. It keeps only what the form has a field for: the rows of the results table, and
-   age, sex, height, weight and haemoglobin. Names and dates of birth are never looked for; a record number only by findMrn, which
+   age, sex, height, weight and hemoglobin. Names and dates of birth are never looked for; a record number only by findMrn, which
    runs when the reader scans one on purpose.
    Two checks decide which number in a row is which: the column headings where there are any, and arithmetic (a row's
    percent of predicted must equal its value over its predicted). A number that passes neither is marked for checking. */
@@ -15,7 +15,7 @@
     { id: 'rvtlc', label: 'RV/TLC', re: /\bRV\s*[\/%Il|]\s*TLC\b/i },
     { id: 'frctlc', label: 'FRC/TLC', re: /\bFRC\s*[\/%Il|]\s*TLC\b/i, skip: true },
     { id: 'kco', label: 'DLCO/VA (KCO)', re: /\b(?:DLCO|TLCO|DL)\s*[\/Il|]\s*VA\b|\bKCO\b/i },
-    { id: 'dlco_adj', label: 'DLCO adjusted for haemoglobin', re: /\b(?:DLCO|TLCO)\s*[-_ ]?\s*[\[(]?\s*(?:adj|corr?|Hb)|\bDLCO\s?c\b|\bDLadj\b/i },
+    { id: 'dlco_adj', label: 'DLCO adjusted for hemoglobin', re: /\b(?:DLCO|TLCO)\s*[-_ ]?\s*[\[(]?\s*(?:adj|corr?|Hb)|\bDLCO\s?c\b|\bDLadj\b/i },
     { id: 'dlco', label: 'DLCO', re: /\b(?:DLCO|TLCO|DsbHb|DLco)(?:\s*[-_ ]?(?:SB|unc|sb))?\b/i },
     { id: 'va', label: 'VA', re: /\bVA\b|\bAlveolar volume\b/i },
     { id: 'fev1', label: 'FEV1', re: /\bFEV\s?[1Il|](?:\.0)?(?![\w.])(?!\s*[\/%]\s*[FVS])/i },
@@ -112,7 +112,7 @@
     if ((m = /\b(?:Sex|Gender)\b\W{0,6}(M(?:ale)?|F(?:emale)?)\b/i.exec(all))) add('ctx', 'sex', 'sel', /^m/i.test(m[1]) ? 'M' : 'F', 'Sex', true, m[0]);
     if ((m = /\b(?:Height|Ht)\b[^0-9\n]{0,12}(\d{2,3}(?:\.\d+)?)\s*(?:cm|in(?:ch(?:es)?)?\b|")?/i.exec(all))) { const v = +m[1], said = /cm/i.test(m[0]) ? 'cm' : (/\bin\b|inch|"/i.test(m[0]) ? 'in' : ''), u = said || (v >= 100 ? 'cm' : (v >= 40 && v <= 90 ? 'in' : '')); if ((u === 'cm' && v >= 90 && v <= 230) || (u === 'in' && v >= 36 && v <= 90)) { out.units.len = u; add('ctx', 'ht', 'num', v, 'Height (' + u + ')', !!said, m[0]); } }
     if ((m = /\b(?:Weight|Wt)\b[^0-9\n]{0,12}(\d{2,3}(?:\.\d+)?)\s*(?:kg|lbs?\b|pounds)?/i.exec(all))) { const v = +m[1], said = /kg/i.test(m[0]) ? 'kg' : (/lb|pound/i.test(m[0]) ? 'lb' : ''), u = said || 'kg'; if (v >= 20 && v <= 700) { out.units.wt = u; add('ctx', 'wt', 'num', v, 'Weight (' + u + ')', !!said, m[0]); } }
-    if ((m = /\bH(?:b|gb|emoglobin)\b[^0-9\n]{0,14}(\d{1,2}(?:\.\d)?)(?!\d)/i.exec(all)) && +m[1] >= 3 && +m[1] <= 25) add('dlco', 'hb', 'num', +m[1], 'Haemoglobin (g/dL)', true, m[0]);
+    if ((m = /\bH(?:b|gb|emoglobin)\b[^0-9\n]{0,14}(\d{1,2}(?:\.\d)?)(?!\d)/i.exec(all)) && +m[1] >= 3 && +m[1] <= 25) add('dlco', 'hb', 'num', +m[1], 'Hemoglobin (g/dL)', true, m[0]);
     if (/mmol\s*\/\s*(?:min|\(min)|\/\s*kPa/i.test(all)) out.units.dlco = 'si';
 
     lines.forEach((line, li) => {
@@ -129,7 +129,7 @@
       if (postSection && (id === 'fev1' || id === 'fvc' || id === 'ratio')) { if (!seen['post.' + id] && v.val !== undefined) { seen['post.' + id] = 1; add(to.post[0], to.post[1], 'num', v.val, r.rule.label + ', ' + WHAT.post, v.how === 'sum' || v.how === 'cols', src); } return; }
       if (seen[id]) return; seen[id] = 1;
       out.rows.push({ id: id, line: src, how: v.how });
-      /* a volume in litres that no lung holds (a lost decimal point: 227 for 2.27) is never passed as read */
+      /* a volume in liters that no lung holds (a lost decimal point: 227 for 2.27) is never passed as read */
       const odd = VOL[id] && v.val !== undefined && (v.val > 15 || v.val < 0.1);
       const sure = (v.how === 'sum' || v.how === 'cols') && !odd;
       let val = v.val; if (id === 'rvtlc' && val !== undefined && val <= 1.5) val = Math.round(val * 1000) / 10;
@@ -138,9 +138,9 @@
       if (to.z) add(to.z[0], to.z[1], 'z', v.z, r.rule.label + ', ' + WHAT.z, v.z !== undefined && !v.zGuess && !v.zDoubt, src);
       if (to.post && v.post !== undefined) { add(to.post[0], to.post[1], 'num', v.post, r.rule.label + ', ' + WHAT.post, v.postHow !== 'cols', src); if (to.pred) add(to.pred[0], to.pred[1], 'num', v.pred, r.rule.label + ', ' + WHAT.pred, v.how === 'sum', src); }
     });
-    /* a report that gives only the haemoglobin-adjusted DLCO: it is the DLCO, and the form is told which */
+    /* a report that gives only the hemoglobin-adjusted DLCO: it is the DLCO, and the form is told which */
     if (!seen.dlco && seen.dlco_adj) { const row = out.rows.filter(x => x.id === 'dlco_adj')[0]; const li = lines.filter(l => { const r = rowOf(l); return r && r.rule.id === 'dlco_adj'; })[0]; const r = rowOf(li), v = readRow(nums(' ' + rest(li, r)), roles);
-      out.fields = out.fields.filter(f => f.key !== 'dlco.dlco_adj'); const good = v.how === 'sum' || v.how === 'cols'; add('dlco', 'dlco_abs', 'num', v.val, 'DLCO (adjusted for haemoglobin)', good, row.line); add('dlco', 'dlco_pct', 'num', v.pct, 'DLCO, % predicted', good, row.line); add('dlco', 'dlco', 'z', v.z, 'DLCO, z-score', v.z !== undefined && !v.zGuess, row.line); add('dlco', 'basis', 'sel', 'adj', 'DLCO is the adjusted value', true, row.line); }
+      out.fields = out.fields.filter(f => f.key !== 'dlco.dlco_adj'); const good = v.how === 'sum' || v.how === 'cols'; add('dlco', 'dlco_abs', 'num', v.val, 'DLCO (adjusted for hemoglobin)', good, row.line); add('dlco', 'dlco_pct', 'num', v.pct, 'DLCO, % predicted', good, row.line); add('dlco', 'dlco', 'z', v.z, 'DLCO, z-score', v.z !== undefined && !v.zGuess, row.line); add('dlco', 'basis', 'sel', 'adj', 'DLCO is the adjusted value', true, row.line); }
     out.tests = {}; out.fields.forEach(f => { if (f.mod !== 'ctx') out.tests[f.mod] = true; });
     return out;
   }

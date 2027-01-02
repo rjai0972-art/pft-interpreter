@@ -45,8 +45,8 @@ const kinds = (r) => r.checks.map(c => c.level + ':' + c.k);
 
 /* ---- entries ---- */
 ok(C.check('hb', '').state === 'empty' && C.check('hb', '11.4').state === 'ok' && C.check('hb', '11,4').v === 11.4 && C.check('hb', '5.1').state === 'warn' && C.check('hb', 'abc').state === 'bad' && C.check('hb', '1e3').state === 'bad', 'an entry is empty, good, unusual or rejected');
-ok(/110 g\/L is 11\.0/.test(C.check('hb', '110').msg) && C.check('hb', '110').v === undefined && /dropped digit/.test(C.check('hb', '1.7').msg), 'haemoglobin: g/L and a dropped digit are named');
-ok(/1\.78 m is 178/.test(C.check('ht', '1.78').msg) && /70 in is 178 cm/.test(C.check('ht', '70').msg) && /0\.58 is 58/.test(C.check('svo2', '0.58').msg) && /400 lb is 181 kg/.test(C.check('wt', '400').msg) && /above 100/.test(C.check('sao2', '104').msg), 'height in metres or inches, a fraction for a percentage, pounds, a saturation over 100');
+ok(/110 g\/L is 11\.0/.test(C.check('hb', '110').msg) && C.check('hb', '110').v === undefined && /dropped digit/.test(C.check('hb', '1.7').msg), 'hemoglobin: g/L and a dropped digit are named');
+ok(/1\.78 m is 178/.test(C.check('ht', '1.78').msg) && /70 in is 178 cm/.test(C.check('ht', '70').msg) && /0\.58 is 58/.test(C.check('svo2', '0.58').msg) && /400 lb is 181 kg/.test(C.check('wt', '400').msg) && /above 100/.test(C.check('sao2', '104').msg), 'height in meters or inches, a fraction for a percentage, pounds, a saturation over 100');
 ok(C.FIELDS.filter(F => F.set === 'chart').map(F => F.k).join() === 'wt,ht,hb,sao2,svo2,cvp,map,pas,pad,pcwp', 'the ten inputs in the chart’s order');
 ok(C.FIELDS.every(F => F.hard[0] < F.soft[0] + 1e-9 && F.soft[1] <= F.hard[1] && F.eg >= F.soft[0] && F.eg <= F.soft[1] && F.unit && F.label), 'every field has a rejected span, a queried span and an example inside both');
 ok(C.FIELDS.every(F => !/name|room|bed|mrn|ssn|dob|birth|note|id$/i.test(F.k + ' ' + F.label)), 'there is nowhere to type a name, a bed or a record number');
@@ -115,9 +115,9 @@ ok(C.FIELDS.every(F => !/name|room|bed|mrn|ssn|dob|birth|note|id$/i.test(F.k + '
 {
   const e = C.compute({});
   ok(e.rows.every(x => x.value === null && x.text === '—' && (x.need.length > 0)) && e.checks.length === 0 && e.read.lines.length === 0 && e.read.filled === 0, 'an empty sheet: every row says what it needs, nothing is flagged');
-  ok(e.by.bsa.need.join() === 'Weight,Height' && e.by.papi.need.join() === 'PA systolic,PA diastolic,CVP' && /Weight/.test(e.by.co.need.join()) && /Haemoglobin/.test(e.by.co.need.join()), 'what each row is waiting for');
+  ok(e.by.bsa.need.join() === 'Weight,Height' && e.by.papi.need.join() === 'PA systolic,PA diastolic,CVP' && /Weight/.test(e.by.co.need.join()) && /Hemoglobin/.test(e.by.co.need.join()), 'what each row is waiting for');
   const a = C.compute({ wt: '82', ht: '178' });
-  ok(a.by.bsa.value !== null && a.by.vo2.value === 287 && a.by.co.value === null && a.by.co.need.join() === 'Haemoglobin,Arterial O2 saturation,ScvO2 or SvO2', 'weight and height alone give BSA and the assumed VO2');
+  ok(a.by.bsa.value !== null && a.by.vo2.value === 287 && a.by.co.value === null && a.by.co.need.join() === 'Hemoglobin,Arterial O2 saturation,ScvO2 or SvO2', 'weight and height alone give BSA and the assumed VO2');
   const b = C.compute({ pas: '48', pad: '24', cvp: '14' });
   ok(b.by.papi.value !== null && b.by.mpap.value === 32 && b.by.pvr.value === null, 'three pressures alone give PAPi and the mean PA');
   const c = C.compute({ wt: '82', hb: '11.4', sao2: '96', svo2: '58' });
@@ -170,7 +170,7 @@ ok(C.FIELDS.every(F => !/name|room|bed|mrn|ssn|dob|birth|note|id$/i.test(F.k + '
   const nf = C.compute(withRaw({ svo2: '', tdco: '3.4' }));
   ok(nf.by.co.value === null && /thermodilution value of 3\.4 L\/min is typed/.test(nf.by.co.hint) && C.compute(withRaw({ svo2: '', tdco: '3.4' }), { co: 'td' }).by.svr.value > 0 && C.compute(BASE).by.co.hint === '', 'no Fick but a thermodilution value typed: the row says how to use it');
   const en = C.compute(withRaw({ hb: '110', svo2: '0.58' }));
-  ok(en.checks.some(c => c.t === 'Haemoglobin is in g/dL here: 110 g/L is 11.0.') && en.checks.some(c => c.t === 'ScvO2 or SvO2: enter a percentage: 0.58 is 58.'), 'a rejected entry is named once');
+  ok(en.checks.some(c => c.t === 'Hemoglobin is in g/dL here: 110 g/L is 11.0.') && en.checks.some(c => c.t === 'ScvO2 or SvO2: enter a percentage: 0.58 is 58.'), 'a rejected entry is named once');
 }
 /* ---- blood pressure and a measured mean ---- */
 {
@@ -214,7 +214,7 @@ ok(C.ORDER.slice().sort().join() === Object.keys(C.DEF).sort().join() && C.GROUP
 /* ---- the pages ---- */
 {
   const T = H.topics;
-  ok(T.hemo_calc && T.hemo_limits && T.hemo_calc.blocks.some(b => b.widget === 'hemocalc') && T.hemo_calc.blocks.some(b => b.src) && Object.keys(T).length === 12, 'two pages join the haemodynamics area: twelve topics');
+  ok(T.hemo_calc && T.hemo_limits && T.hemo_calc.blocks.some(b => b.widget === 'hemocalc') && T.hemo_calc.blocks.some(b => b.src) && Object.keys(T).length === 12, 'two pages join the hemodynamics area: twelve topics');
   ok(H.groups.filter(g => g.title === 'The numbers')[0].ids.join() === 'hemo_numbers,hemo_calc,hemo_limits,hemo_pulm', 'beside the derived numbers');
   const rowsN = T.hemo_limits.blocks.filter(b => b.table).reduce((n, b) => n + b.table.rows.length, 0);
   ok(rowsN === 26 && T.hemo_limits.blocks.filter(b => b.table).every(b => b.table.head.length === 4 && b.table.rows.every(r => r.length === 4 && r.every(c => c.length > 0))), 'the reading page tabulates all twenty-six with formula, normal range and main limit');
@@ -243,7 +243,7 @@ ok(C.ORDER.slice().sort().join() === Object.keys(C.DEF).sort().join() && C.GROUP
   ok(C.EXAMPLES.length === 10 && C.EXAMPLES.every(E => ex[E.id].r.checks.filter(c => c.level === 'bad').length === 0 && ex[E.id].r.by.co.value > 0 && ex[E.id].L.truth.co > 0 && ex[E.id].L.say.length > 20), 'ten example patients from the lab, each a clean sheet with the model’s truth beside it');
   const sheetCi = (id) => ex[id].r.by.ci.value, trueCi = (id) => ex[id].L.truth.co / ex[id].L.truth.bsa;
   ok(Math.abs(sheetCi('normal') - trueCi('normal')) / trueCi('normal') < 0.15 && Math.abs(sheetCi('lv') - trueCi('lv')) / trueCi('lv') < 0.15, 'where the assumption holds the sheet is within 15% of the truth');
-  ok(trueCi('lvsed') < 2.2 && sheetCi('lvsed') >= 2.5 && ex.lvsed.r.read.forrester === 'II' && ex.lv.r.read.forrester === 'IV', 'sedated and paralysed: the true index is under 2.2 and the sheet reads 2.5 or more, moving the patient from cold to warm');
+  ok(trueCi('lvsed') < 2.2 && sheetCi('lvsed') >= 2.5 && ex.lvsed.r.read.forrester === 'II' && ex.lv.r.read.forrester === 'IV', 'sedated and paralyzed: the true index is under 2.2 and the sheet reads 2.5 or more, moving the patient from cold to warm');
   ok(sheetCi('lvcv') > sheetCi('lv') * 1.15 && ex.lvcv.L.venous === 'cv' && +ex.lvcv.L.raw.svo2 === ex.lvcv.L.truth.svo2 + 7, 'a central venous sample 7 points above the mixed venous one: the sheet reads 15% or more higher');
   ok(sheetCi('obese') > trueCi('obese') * 1.3 && ex.obese.r.checks.some(c => c.k === 'bmi-high'), 'at 129 kg the per-kilogram assumption overestimates by a third or more, and is queried');
   ok(sheetCi('sepsis') < trueCi('sepsis') * 0.9, 'febrile sepsis: the sheet under-reads a high output');

@@ -76,7 +76,7 @@ function ldTorso() {
     const grp = sv('g', { class: 'ld-el' + (off ? ' off' : '') + (LDS.sel === e.id ? ' sel' : '') + (e.limb ? ' limb' : ''), 'data-ld-el': e.id, transform: 'translate(' + pos[0] + ' ' + pos[1] + ')', tabindex: '0', role: 'button', 'aria-label': e.name + (cable !== e.id ? ', plugged into the ' + cable + ' cable' : '') + (off ? ', detached' : '') });
     if (off) grp.appendChild(sv('path', { d: 'M0 0 l10 16', class: 'ld-dangle' }));
     grp.appendChild(sv('circle', { r: 13, class: 'ld-ring' }));
-    grp.appendChild(sv('circle', { r: 10, fill: e.colour, class: 'ld-dot' }));
+    grp.appendChild(sv('circle', { r: 10, fill: e.color, class: 'ld-dot' }));
     grp.appendChild(svt(0, 3.5, e.id, { class: 'ld-id', 'text-anchor': 'middle', fill: ['LA'].indexOf(e.id) >= 0 || e.id === 'V6' || e.id === 'V4' || e.id === 'LL' || e.id === 'V1' || e.id === 'V5' ? '#fff' : '#111' }));
     if (cable !== e.id) grp.appendChild(svt(0, 24, 'on ' + cable + ' cable', { class: 'ld-cable', 'text-anchor': 'middle' }));
     if (off) grp.appendChild(svt(0, 24, 'off', { class: 'ld-cable', 'text-anchor': 'middle' }));
@@ -162,7 +162,7 @@ function leadsLab() {
   const root = h('div', { class: 'ld-lab', 'data-leadslab': '1', 'data-ld-state': LDS.mishap }, [
     h('div', { class: 'ecg-ctl' }, [h('label', { class: 'ecg-pick' }, [h('span', { class: 'lbl', text: 'Mishap ' }), mishapSel]), h('label', { class: 'ecg-pick' }, [h('span', { class: 'lbl', text: 'The heart ' }), srcSel]), h('button', { type: 'button', class: 'lnk', 'data-ld-reset': '1', text: 'Correct placement', onclick: () => { LDS.mishap = 'ok'; LDS.s = LD.setup(); LDS.sel = null; LDS.swapWith = null; ldRefresh(true); } })]),
     h('div', { class: 'ld-grid' }, [
-      h('div', { class: 'ld-left' }, [h('figure', { class: 'an-fig ld-fig' }, [h('div', { 'data-ld-torsoslot': '1' }, [ldTorso()]), h('figcaption', { text: 'Anterior view. The chest is drawn unrolled: the edge of the silhouette is the mid-axillary line, and the shaded strip beyond it goes round the back for V7–V9. Electrode colours are the AHA code.' })]), h('div', { 'data-ld-elslot': '1' }, [ldElPanel()])]),
+      h('div', { class: 'ld-left' }, [h('figure', { class: 'an-fig ld-fig' }, [h('div', { 'data-ld-torsoslot': '1' }, [ldTorso()]), h('figcaption', { text: 'Anterior view. The chest is drawn unrolled: the edge of the silhouette is the mid-axillary line, and the shaded strip beyond it goes round the back for V7–V9. Electrode colors are the AHA code.' })]), h('div', { 'data-ld-elslot': '1' }, [ldElPanel()])]),
       h('div', { class: 'ld-right' }, [h('div', { class: 'ecg-wrap', 'data-ld-paper': '1' }, [ldPaper()]), h('p', { class: 'fine ld-teach', 'data-ld-teach': '1', text: LD.MISHAPS[0].teach }), h('div', { 'data-ld-readingslot': '1' }, [ldReading()])])
     ])
   ]);

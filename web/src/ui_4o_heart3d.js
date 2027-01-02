@@ -4,13 +4,13 @@
    cross-section the plane makes is the one on the screen. Three users: the views atlas (the plane follows the card you are
    reading), the scanning lab (the plane follows the sliders) and the real-volume lab (the real picture on the model plane). */
 const H3 = { K: 12, period: 0.9, cell: 0.22, zMin: -12, builds: {}, insts: [], order: [0, 6, 3, 9, 1, 2, 4, 5, 7, 8, 10, 11],
-  /* v8.7: the colours of the thing itself — myocardium, the thinner darker atria, the great arteries and veins, fat in the grooves, bone */
+  /* v8.7: the colors of the thing itself — myocardium, the thinner darker atria, the great arteries and veins, fat in the grooves, bone */
   COL: { lv: 0x9a3a30, rv: 0xa14438, la: 0xab564c, ra: 0x97505a, ao: 0xc7604f, pa: 0x6f88ba, cavae: 0x52679f, eff: 0xd8c27a, liver: 0x6b3a2a,
     coronary: 0xb8231b, artery: 0xc7604f, pv: 0xc0665c, fat: 0xd6b26a, valve: 0xf1e3d0, bone: 0xe9dfcc, skin: 0xe6c4ae, endo: 0xd9a096 },
   LABEL: { lv: 'LV', rv: 'RV', la: 'LA', ra: 'RA', ao: 'Aorta', pa: 'PA', cavae: 'IVC', eff: 'Effusion', liver: 'Liver' },
   SHORT: { 12: 'LV', 13: 'RV', 14: 'LA', 15: 'RA', 16: 'Ao', 17: 'PA', 18: 'IVC', 19: 'DAo', 20: 'SVC', 6: 'Effusion', 21: 'Pleural' } };
 const h3Col = (hex) => new THREE.Color(hex).convertSRGBToLinear();
-/* a software rasteriser (a headless browser, a machine without a GPU) gets the plain materials and no shadows; window.__h3Quality forces either */
+/* a software rasterizer (a headless browser, a machine without a GPU) gets the plain materials and no shadows; window.__h3Quality forces either */
 function h3Quality(renderer) {
   if (window.__h3Quality) return window.__h3Quality;
   try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|software|softpipe/i.test(name)) return 'lite'; } catch (e) { /* unknown: assume a real one */ }
@@ -254,10 +254,10 @@ function h3Wire(inst) {
 /* tissue: a clear-coated surface (wet), mottled, with the grain of muscle running obliquely round the ventricles, and a paler lining where the
    inside of a chamber shows. The grain and the mottle are computed in the shader from the position, so they need no texture and no seams. */
 const H3_GLSL = 'varying vec3 vH3P;\nfloat h3h(vec3 p){p=fract(p*0.3183099+vec3(0.1,0.2,0.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat h3n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3h(i),h3h(i+vec3(1,0,0)),f.x),mix(h3h(i+vec3(0,1,0)),h3h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3h(i+vec3(0,0,1)),h3h(i+vec3(1,0,1)),f.x),mix(h3h(i+vec3(0,1,1)),h3h(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
-/* on a software rasteriser: the plain material (no clear coat), and only the lining tint from the shader */
+/* on a software rasterizer: the plain material (no clear coat), and only the lining tint from the shader */
 function h3Phys(o) { if (!H3.lite) return new THREE.MeshPhysicalMaterial(o); const q = Object.assign({}, o); delete q.clearcoat; delete q.clearcoatRoughness; delete q.envMapIntensity; return new THREE.MeshStandardMaterial(q); }
-function h3Tissue(mat, fibre, bump, lining) {
-  mat.defines = Object.assign({}, mat.defines || {}, { H3_FIB: fibre.toFixed(2), H3_BUMP: bump.toFixed(2), H3_LIN: lining.toFixed(2) });
+function h3Tissue(mat, fiber, bump, lining) {
+  mat.defines = Object.assign({}, mat.defines || {}, { H3_FIB: fiber.toFixed(2), H3_BUMP: bump.toFixed(2), H3_LIN: lining.toFixed(2) });
   if (H3.lite) { mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tif (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.33, 0.29), H3_LIN) * 0.82;'); }; return mat; }
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vH3P;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvH3P = position;');
@@ -313,7 +313,7 @@ function h3SetModel(inst, pathId) {
     const mesh = new THREE.Mesh(g, valveMat); mesh.renderOrder = 29; mesh.frustumCulled = false; inst.heart.add(mesh); inst.valves[v.id] = mesh;
   });
   inst.valveT = -1; inst.modelObj = model;
-  const c = model.lvc; inst.centre = h3V([c[0] - 1.2, c[1] + 1.0, c[2] + 0.4]);
+  const c = model.lvc; inst.center = h3V([c[0] - 1.2, c[1] + 1.0, c[2] + 0.4]);
   inst.phaseShown = -1; h3Status(inst);
   if (typeof inst.onModel === 'function') inst.onModel();
 }
@@ -416,7 +416,7 @@ function h3LerpSpec(a, b, k) {
   const r = (x, y) => x + (y - x) * e;
   return { P: L(a.P, b.P), d: d, l: l, n: V.unit(V.cross(d, l)), depth: r(a.depth, b.depth), fan: k < 0.5 ? (a.fan || 0) : (b.fan || 0), rect: { along: [r(a.rect.along[0], b.rect.along[0]), r(a.rect.along[1], b.rect.along[1])], across: [r(a.rect.across[0], b.rect.across[0]), r(a.rect.across[1], b.rect.across[1])] }, title: b.title, square: b.square };
 }
-/* the picture: a grey image with a mask (1 = inside the sector), painted into the plane's texture */
+/* the picture: a gray image with a mask (1 = inside the sector), painted into the plane's texture */
 function h3SetImage(inst, gray, W, H, mask, regs) {
   if (inst.visible === false && inst.hasImage) return;   // nothing to paint for while the panel is off the screen
   inst.regs = regs ? { W: W, H: H, list: regs } : null;
@@ -445,10 +445,10 @@ function h3Place(inst, S) {
   inst.outline.geometry.dispose(); inst.outline.geometry = new THREE.BufferGeometry().setFromPoints(pts);
   // the picture plane: the canvas rectangle in the plane (image top = along[0], image left = across[0])
   const a0 = S.rect.along[0], a1 = S.rect.along[1], b0 = S.rect.across[0], b1 = S.rect.across[1];
-  const centre = P.clone().addScaledVector(d, (a0 + a1) / 2).addScaledVector(l, (b0 + b1) / 2);
+  const center = P.clone().addScaledVector(d, (a0 + a1) / 2).addScaledVector(l, (b0 + b1) / 2);
   // keep the picture a hair on the camera's side of the cut so it never fights the caps
   const side = inst.clipSign || 1;
-  inst.plane.position.copy(centre).addScaledVector(n, 0.06 * side);
+  inst.plane.position.copy(center).addScaledVector(n, 0.06 * side);
   inst.plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(l, d.clone().negate(), n));
   inst.plane.scale.set(b1 - b0, a1 - a0, 1);
   inst.plane.visible = inst.opts.image && inst.hasImage; inst.plane.material.opacity = inst.opts.cut ? 1 : 0.62;
@@ -494,7 +494,7 @@ function h3Labels(inst, S) {
 function h3Resize(inst) {
   const cv = inst.cv, w = Math.max(200, Math.floor(cv.parentElement.getBoundingClientRect().width));
   let hgt = Math.round(Math.max(260, Math.min(inst.maxH || 440, w * 0.7)));
-  /* beside a neighbour (inst.matchEl, the echo screen in the lab): take its height, so the two columns end on one line */
+  /* beside a neighbor (inst.matchEl, the echo screen in the lab): take its height, so the two columns end on one line */
   const mt = inst.matchEl;
   if (mt && mt.isConnected && inst.el) {
     const a = mt.getBoundingClientRect(), b = inst.el.getBoundingClientRect();
@@ -523,7 +523,7 @@ function h3Frame(inst) {
     // the camera
     if (inst.aimTween) { if (inst.drag) inst.aimTween = null; else { const A = inst.aimTween, k = Math.min(1, (now - A.t0) / A.dur), e = k * k * (3 - 2 * k); inst.orbit.th = A.th0 + (A.th1 - A.th0) * e; inst.orbit.ph = A.ph0 + (A.ph1 - A.ph0) * e; if (k >= 1) inst.aimTween = null; } }
     if (inst.opts.spin && !inst.drag) inst.orbit.th += 0.0035;
-    const o = inst.orbit, c = inst.centre || new THREE.Vector3();
+    const o = inst.orbit, c = inst.center || new THREE.Vector3();
     inst.camera.position.set(c.x + o.d * Math.sin(o.ph) * Math.sin(o.th), c.y + o.d * Math.cos(o.ph), c.z + o.d * Math.sin(o.ph) * Math.cos(o.th));
     inst.camera.up.copy(inst.opts.screen && inst.planeSpec ? h3V(inst.planeSpec.d).negate().normalize() : new THREE.Vector3(0, 1, 0));
     inst.camera.lookAt(c);

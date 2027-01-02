@@ -198,7 +198,7 @@ function buildFacts(st) {
     effort: sp.effort || (loop === 'weak' ? 'weak' : (loop === 'effort' ? 'poor' : '')), loop: loop, repro: !!fv.loop_repro
   };
   f.sp.ratioCalc = (has(f.sp.fev1L) && has(f.sp.fvcL) && f.sp.fvcL > 0) ? f.sp.fev1L / f.sp.fvcL : NaN;
-  // a typed FEV1/FVC (0.72 or 72) takes precedence over the one calculated from the litres
+  // a typed FEV1/FVC (0.72 or 72) takes precedence over the one calculated from the liters
   const ratioTyped = num(sp.ratio_abs);
   f.sp.ratioV = has(ratioTyped) ? (ratioTyped > 1.5 ? ratioTyped / 100 : ratioTyped) : f.sp.ratioCalc;
   f.sp.any = f.sp.ratio.measured || f.sp.fev1.measured || f.sp.fvc.measured || f.sp.fef.measured || has(f.sp.fev1L) || has(f.sp.fvcL) || has(f.sp.ratioV);
@@ -249,7 +249,7 @@ function buildFacts(st) {
   else if (b.assessedF && b.assessedV) b.response = 'negative';
   else if (b.any) b.response = 'indeterminate';
   else b.response = 'not_performed';
-  // legacy 2005 profile (≥ 12% of baseline and ≥ 200 mL), computed only when all four volumes are present; kept labelled, never merged with the current criterion
+  // legacy 2005 profile (≥ 12% of baseline and ≥ 200 mL), computed only when all four volumes are present; kept labeled, never merged with the current criterion
   b.legacyAvail = has(b.dFbase) && has(b.dVbase);
   b.legacyF = b.legacyAvail && b.dFbase >= 12 && b.dFmL >= 200;
   b.legacyV = b.legacyAvail && b.dVbase >= 12 && b.dVmL >= 200;
@@ -516,7 +516,7 @@ function spiroPattern(f) {
   const P_ = { code: null, codes: [], kind: 'none', lowFVC: false, lowFEV1: false, obstruct: false, noVolSuggest: false,
                normal: false, obstruction: false, preservedFev1: false, lowFvcUnconfirmed: false, nonspecific: false, mixed: false,
                obstLowFvcUnconfirmed: false, obstLowFvcNoRestr: false, restrictionSuggested: false, highTlcReview: false, indeterminate: false, reason: '' };
-  /* something was entered (FEF25-75%, or a value in litres) but no graded ratio, FEV1 or FVC: the ratio is missing, never "no obstruction" (v8.40) */
+  /* something was entered (FEF25-75%, or a value in liters) but no graded ratio, FEV1 or FVC: the ratio is missing, never "no obstruction" (v8.40) */
   if (!(R.measured || A.measured || B.measured)) { if (s.any) { P_.kind = 'noratio'; P_.reason = 'FEV1/FVC was not entered'; } return P_; }
   const tlcKnown = T.measured && !T.invalid, tlcLow = tlcKnown && T.low, tlcNormal = tlcKnown && T.wnl, tlcHigh = tlcKnown && T.high;
   P_.lowFEV1 = A.low; P_.lowFVC = B.low;
@@ -644,7 +644,7 @@ function volPattern(f) {
     if (rvtlcHigh && (restHigh || !restKnown)) { P_.kind = 'hyperTlc'; P_.hyperTlc = true; P_.hyperinflation = true; P_.code = 'V20'; }
     else if (rvtlcHigh) { P_.kind = 'airtrapHighTlc'; P_.airTrapping = true; P_.code = 'V20'; }
     else if (rvtlcNormal && restNormal) { P_.kind = 'large'; P_.largeLungs = true; }
-    // RV/TLC entered and not raised, FRC not entered: there is no air trapping, which favours large lungs; the report says FRC is missing
+    // RV/TLC entered and not raised, FRC not entered: there is no air trapping, which favors large lungs; the report says FRC is missing
     else if (rvtlcNormal && !restKnown) { P_.kind = 'largeNoFrc'; P_.largeLungs = true; P_.restMissing = true; }
     // a raised FRC (or FRC/TLC) with a TLC above the ULN is hyperinflation, with or without an RV/TLC to go with it
     else if (restHigh) { P_.kind = 'highTlcHighFrc'; P_.hyperFrc = true; P_.fractionsMissing = !v.rvtlc.measured; }
@@ -892,7 +892,7 @@ function deriveFacts(f) {
     }
   }
 
-  /* FeNO (adult ATS 2011 categories; children use the separate paediatric cut-points and are not given an adult category) */
+  /* FeNO (adult ATS 2011 categories; children use the separate pediatric cut-points and are not given an adult category) */
   if (f.on.feno && f.feno.any) {
     const fb = fenoBand(f);
     if (!f.feno.child) put('feno.adult_category', fb.cat);

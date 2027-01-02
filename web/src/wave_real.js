@@ -1,4 +1,4 @@
-/* Real recordings: short strips from the sample records distributed with the WFDB Python package (MIT-LCP, MIT licence), which come from PhysioNet:
+/* Real recordings: short strips from the sample records distributed with the WFDB Python package (MIT-LCP, MIT license), which come from PhysioNet:
    the MIMIC Database (record 041: ECG, arterial and pulmonary artery pressure, respiration), the MIMIC-III Waveform Database Matched Subset
    (s00001, record 3975656: a radial arterial line being zeroed and flushed, then its trace) and the Physiologic Response to Changes in Posture
    database (record 12726: finger-cuff arterial pressure). Pressures are int16 little-endian in tenths of a mmHg, ECG and respiration in
@@ -8,6 +8,6 @@
   function dec(s, k) { const b = typeof atob === "function" ? atob(s) : Buffer.from(s, "base64").toString("binary"); const n = b.length >> 1, o = new Float32Array(n); for (let i = 0; i < n; i++) { let v = b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; o[i] = v / k; } return o; }
   const cache = {};
   function strip(id) { if (cache[id]) return cache[id]; const d = D[id]; if (!d) return null; const o = { id: id, fs: d.fs, n: d.n, art: dec(d.art, 10), ecg: dec(d.ecg, 1000) }; if (d.pa) o.pa = dec(d.pa, 10); if (d.resp) o.resp = dec(d.resp, 1000); cache[id] = o; return o; }
-  root.PFT_WAVEREAL = { ids: Object.keys(D), strip: strip, credit: "Strips from the sample records of the WFDB Python package (MIT Laboratory for Computational Physiology, MIT licence), from the MIMIC Database, the MIMIC-III Waveform Database Matched Subset and the PRCP database on PhysioNet." };
+  root.PFT_WAVEREAL = { ids: Object.keys(D), strip: strip, credit: "Strips from the sample records of the WFDB Python package (MIT Laboratory for Computational Physiology, MIT license), from the MIMIC Database, the MIMIC-III Waveform Database Matched Subset and the PRCP database on PhysioNet." };
   if (typeof module !== "undefined" && module.exports) module.exports = root.PFT_WAVEREAL;
 })(typeof window !== "undefined" ? window : globalThis);

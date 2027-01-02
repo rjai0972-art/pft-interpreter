@@ -142,8 +142,8 @@ const DX_GROUPS = [
     dx: (f) => {
       const L = f.fvl.loop;
       const ex = ['extrathoracic', 'variable extrathoracic obstruction (inducible laryngeal obstruction / vocal-cord dysfunction, vocal-cord paralysis, goiter)'];
-      const inr = ['intrathoracic', 'variable intrathoracic obstruction (tracheomalacia, intrathoracic tracheal tumour)'];
-      const fx = ['fixed', 'fixed obstruction (post-intubation tracheal stenosis, fixed tumour, bilateral vocal-cord paralysis)'];
+      const inr = ['intrathoracic', 'variable intrathoracic obstruction (tracheomalacia, intrathoracic tracheal tumor)'];
+      const fx = ['fixed', 'fixed obstruction (post-intubation tracheal stenosis, fixed tumor, bilateral vocal-cord paralysis)'];
       return L === 'inspflat' ? [ex, inr, fx] : (L === 'expflat' ? [inr, ex, fx] : (L === 'bothflat' ? [fx, ex, inr] : [ex, inr, fx]));
     },
     studies: ['study.laryngo'] },

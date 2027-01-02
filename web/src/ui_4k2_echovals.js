@@ -80,7 +80,7 @@ function echoStartFig() {
 const EV_CH_GROUPS = [['body', 'Body size'], ['lv', 'Left ventricle'], ['atria', 'Atria'], ['rv', 'Right ventricle'], ['aorta', 'Aorta']];
 const EV_CH_EX = { ht: '175', wt: '80', lvidd: '5.9', lvids: '4.2', ivs: '1.3', pw: '1.2', lavi: '44', raArea: '21', rvBasal: '45', aoSinus: '4.2' };
 const EV_GCLS = { '-1': 'lo', 0: 'g0', 1: 'g1', 2: 'g2', 3: 'g3' };
-const EV_GEO = [['conc_rem', 'Concentric remodelling', 15, 7.5], ['conc_hyp', 'Concentric hypertrophy', 19, 10], ['normal', 'Normal geometry', 15, 10.5], ['ecc_hyp', 'Eccentric hypertrophy', 19, 14.5]];
+const EV_GEO = [['conc_rem', 'Concentric remodeling', 15, 7.5], ['conc_hyp', 'Concentric hypertrophy', 19, 10], ['normal', 'Normal geometry', 15, 10.5], ['ecc_hyp', 'Eccentric hypertrophy', 19, 14.5]];
 function evRangeLine(r) {
   if (r.kind !== 'graded') return 'Normal ' + r.normal;
   const G = EV.GRADED[r.id], dp = G ? G.dp : 1, p = r.parts, f = (v) => EV.fmt(v, dp);

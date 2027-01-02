@@ -21,7 +21,7 @@ function ecCompute() {
   ECS.out = EC.run(ECS.p, ECS.s); return ECS.out;
 }
 
-/* ---- colours: blood by its saturation, from the dark red of venous blood to the bright red of arterial ---- */
+/* ---- colors: blood by its saturation, from the dark red of venous blood to the bright red of arterial ---- */
 function ecBlood(sat) {
   const t = Math.max(0, Math.min(1, (sat - 0.35) / 0.65));
   const a = [92, 20, 52], b = [226, 40, 34];   // deoxygenated → oxygenated
@@ -29,7 +29,7 @@ function ecBlood(sat) {
   return 'rgb(' + c.join(',') + ')';
 }
 
-/* ---- the drawing: a patient and the circuit, coloured by the model ---- */
+/* ---- the drawing: a patient and the circuit, colored by the model ---- */
 let EC_GID = 0;
 function ecSvg(o, s, p, opts) {
   opts = opts || {};
@@ -57,7 +57,7 @@ function ecSvg(o, s, p, opts) {
   // lungs
   svg.appendChild(sv('path', { d: 'M150 120 C 120 118 104 150 104 190 C 104 230 118 262 150 262 Z', class: 'ec-lung', fill: lungFill }));
   svg.appendChild(sv('path', { d: 'M190 120 C 220 118 236 150 236 190 C 236 230 222 262 190 262 Z', class: 'ec-lung', fill: lungFill }));
-  if (o && !vv && o.oedema) [[122, 230], [138, 246], [202, 246], [218, 230], [128, 206]].forEach(c => svg.appendChild(sv('circle', { cx: c[0], cy: c[1], r: 6, class: 'ec-oedema' })));
+  if (o && !vv && o.edema) [[122, 230], [138, 246], [202, 246], [218, 230], [128, 206]].forEach(c => svg.appendChild(sv('circle', { cx: c[0], cy: c[1], r: 6, class: 'ec-edema' })));
   // vessels: SVC, IVC, RA/RV, PA, LV, aorta
   svg.appendChild(sv('path', { d: 'M178 84 L178 150', class: 'ec-vessel', stroke: venCol, 'stroke-width': 9 }));                 // SVC
   svg.appendChild(sv('path', { d: 'M178 210 L178 372 M178 372 L150 384 M178 372 L206 384', class: 'ec-vessel', stroke: venCol, 'stroke-width': 9 }));  // IVC and iliac veins
@@ -86,7 +86,7 @@ function ecSvg(o, s, p, opts) {
   }
   // the circuit: cannulas in the patient and the tubing outside
   const circuit = sv('g', { class: 'ec-circuit' });
-  /* v8.23: tubing drawn as tubing. A clear wall, the blood inside it in the colour of its saturation, a line of light along
+  /* v8.23: tubing drawn as tubing. A clear wall, the blood inside it in the color of its saturation, a line of light along
      it, and the blood seen to move: pale and dark streaks travel at a pace set by the flow and stop when it stops. */
   const still = o && o.flow < 0.2 ? ';animation-play-state:paused' : '';
   const tube = (d, col, cls, extra, shake) => {
@@ -118,7 +118,7 @@ function ecSvg(o, s, p, opts) {
   circuit.appendChild(pump);
   // pump → membrane lung (inlet at the bottom), membrane → return
   tube('M442 470 L480 470 L480 330', preCol, 'ec-prepump');
-  /* the membrane lung: blood comes in dark at the bottom and leaves bright at the top, through a mat of hollow fibres that carry the sweep gas */
+  /* the membrane lung: blood comes in dark at the bottom and leaves bright at the top, through a mat of hollow fibers that carry the sweep gas */
   const gid = 'ecg' + (++EC_GID), sweepOn = s.sweep === undefined || s.sweep > 0, gasDur = (3.2 / Math.max(0.5, s.sweep === undefined ? 3 : s.sweep)).toFixed(2) + 's';
   const defs = sv('defs', {}), grad = sv('linearGradient', { id: gid, x1: 0, y1: 1, x2: 0, y2: 0 });
   [[0, preCol], [0.25, preCol], [0.8, postCol], [1, postCol]].forEach(st => grad.appendChild(sv('stop', { offset: st[0], 'stop-color': st[1] })));
@@ -126,7 +126,7 @@ function ecSvg(o, s, p, opts) {
   const ox = sv('g', { class: 'ec-oxy', transform: 'translate(452 220)' });
   ox.appendChild(sv('rect', { x: 0, y: 0, width: 56, height: 110, rx: 8, class: 'ec-oxybody' }));
   ox.appendChild(sv('rect', { x: 5, y: 5, width: 46, height: 100, rx: 5, class: 'ec-oxyblood', fill: 'url(#' + gid + ')' }));
-  for (let k = 0; k < 17; k++) ox.appendChild(sv('line', { x1: 7, y1: 10 + k * 5.6, x2: 49, y2: 10 + k * 5.6, class: 'ec-fibre', opacity: (0.3 + 0.6 * (s.oxy === undefined ? 1 : s.oxy)).toFixed(2) }));
+  for (let k = 0; k < 17; k++) ox.appendChild(sv('line', { x1: 7, y1: 10 + k * 5.6, x2: 49, y2: 10 + k * 5.6, class: 'ec-fiber', opacity: (0.3 + 0.6 * (s.oxy === undefined ? 1 : s.oxy)).toFixed(2) }));
   ox.appendChild(sv('path', { d: 'M9 6 L9 104', class: 'ec-oxyshine' }));
   ox.appendChild(sv('path', { d: 'M56 30 L64 30 M56 46 L64 46', class: 'ec-water' }));
   if (s.oxy !== undefined && s.oxy < 0.7) for (let k = 0; k < Math.round((0.7 - s.oxy) * 10); k++) ox.appendChild(sv('circle', { cx: 10 + ((k * 37) % 36), cy: 14 + ((k * 23) % 86), r: 3.5, class: 'ec-clot' }));
@@ -182,12 +182,12 @@ function ecSvg(o, s, p, opts) {
 /* ---- the circuit page: the drawing with a key ---- */
 function ecmoCircuitFig() {
   const pr = EC.preset('vv_run'); const o = EC.run(pr.p, pr.s);
-  const parts = [['1', 'Drainage cannula', 'in the IVC through the femoral vein; the limb to the pump is under suction'], ['2', 'Centrifugal pump', 'speed set, flow earned'], ['3', 'Membrane lung', 'blood outside the fibres, sweep gas inside; heat exchanger built in'], ['4', 'Return cannula', 'into the right atrium through the jugular (VV) or an artery (VA)'], ['5', 'Pressures', 'drainage (negative), pre-membrane, post-membrane; ΔP across the membrane'], ['6', 'Sweep and FdO2', 'from the blender into the gas side; exhaust to air']];
+  const parts = [['1', 'Drainage cannula', 'in the IVC through the femoral vein; the limb to the pump is under suction'], ['2', 'Centrifugal pump', 'speed set, flow earned'], ['3', 'Membrane lung', 'blood outside the fibers, sweep gas inside; heat exchanger built in'], ['4', 'Return cannula', 'into the right atrium through the jugular (VV) or an artery (VA)'], ['5', 'Pressures', 'drainage (negative), pre-membrane, post-membrane; ΔP across the membrane'], ['6', 'Sweep and FdO2', 'from the blender into the gas side; exhaust to air']];
   const svg = ecSvg(o, pr.s, pr.p, { numbers: true });
   [[150, 455, '1'], [392, 445, '2'], [452, 208, '3'], [252, 44, '4'], [372, 470, '5'], [470, 184, '6']].forEach(n => { const g = sv('g', { class: 'ec-num' }); g.appendChild(sv('circle', { cx: n[0], cy: n[1], r: 9 })); g.appendChild(svt(n[0], n[1] + 4, n[2], { 'text-anchor': 'middle' })); svg.appendChild(g); });
   return h('figure', { class: 'an-fig ec-fig', 'data-ecmocircuit': '1' }, [
     h('div', { class: 'ec-circuit-grid' }, [svg, h('ol', { class: 'ec-key' }, parts.map(x => h('li', {}, [h('b', { text: x[1] + '. ' }), x[2]])))]),
-    h('figcaption', { text: 'A femoro-jugular VV circuit on a patient with severe ARDS, drawn from the lab’s model: the blood is coloured by its saturation (dark venous, bright red after the membrane), the dashes move with the flow, the impeller turns with the speed. Pressures in mm Hg.' })
+    h('figcaption', { text: 'A femoro-jugular VV circuit on a patient with severe ARDS, drawn from the lab’s model: the blood is colored by its saturation (dark venous, bright red after the membrane), the dashes move with the flow, the impeller turns with the speed. Pressures in mm Hg.' })
   ]);
 }
 
@@ -203,7 +203,7 @@ const EC_SLIDERS = {
     ['recirc', 'Recirculation', 0, 0.6, 0.05, '', 'VV only: the fraction of the returned blood drawn straight back into the drainage.']
   ],
   patient: [
-    ['hb', 'Haemoglobin', 6, 15, 0.5, 'g/dL', 'Content per litre: 1.34 mL per gram.'],
+    ['hb', 'Hemoglobin', 6, 15, 0.5, 'g/dL', 'Content per liter: 1.34 mL per gram.'],
     ['vo2', 'Oxygen consumption (VO2)', 150, 450, 10, 'mL/min', 'Fever, shivering, agitation, sepsis raise it; the CO2 production follows (RQ 0.82).'],
     ['co', 'Cardiac output', 2, 12, 0.25, 'L/min', 'VV: what the heart pumps; the circuit sees only a fraction of it.'],
     ['contr', 'LV contractility', 0, 1, 0.05, '', 'VA: 1 is a normal ventricle (5 L/min unloaded), 0 is none.'],
@@ -231,7 +231,7 @@ function ecDripReadout() {
     h('b', { text: 'What the drips do: ' }), 'SVR ' + f2(fx.svr) + ' · contractility ' + f2(fx.contr) + ' · heart rate ' + (fx.hr >= 0 ? '+' : '') + Math.round(fx.hr) + ' → ' + o.hr + '/min · venous tone ' + (fx.cvp >= 0 ? '+' : '') + fx.cvp.toFixed(1) + ' mm Hg · PVR ' + f2(fx.pvr) + (vv ? ' · native output ' + o.co.toFixed(1) + ' L/min (set ' + o.coSet + ')' : ' · native ejection ' + o.qn.toFixed(1) + ' L/min') + ' · MAP ' + o.map + ' · norepinephrine-equivalent ' + fx.nee.toFixed(2) + ' mcg/kg/min' + (fx.lactate > 0.3 ? ' · β-lactate' : '') + (fx.arr > 0.5 ? ' · arrhythmia risk' : '')
   ]);
 }
-const EC_SHORT = { rpm: 'Pump speed', sweep: 'Sweep gas', fdo2: 'FdO2', oxy: 'Membrane condition', recirc: 'Recirculation', hb: 'Haemoglobin', vo2: 'VO2', co: 'Cardiac output', contr: 'LV contractility', shunt: 'Lung shunt', fio2: 'Ventilator FiO2', va: 'Alveolar ventilation', cvp: 'CVP (volume)', hco3: 'Bicarbonate', svr: 'SVR', hr: 'Heart rate', pvr: 'PVR' };
+const EC_SHORT = { rpm: 'Pump speed', sweep: 'Sweep gas', fdo2: 'FdO2', oxy: 'Membrane condition', recirc: 'Recirculation', hb: 'Hemoglobin', vo2: 'VO2', co: 'Cardiac output', contr: 'LV contractility', shunt: 'Lung shunt', fio2: 'Ventilator FiO2', va: 'Alveolar ventilation', cvp: 'CVP (volume)', hco3: 'Bicarbonate', svr: 'SVR', hr: 'Heart rate', pvr: 'PVR' };
 const EC_ORDER_SHORT = { hb: 'Transfuse to Hb', vo2: 'Lower VO2', fio2: 'Ventilator FiO2', va: 'Ventilator V̇A', cvp: 'Volume (CVP)' };
 const EC_UNIT = { rpm: ' rpm', sweep: ' L/min', hb: ' g/dL', vo2: ' mL/min', co: ' L/min', va: ' L/min', cvp: ' mm Hg', hr: '/min', pvr: '×' };
 function ecFmt(k, v) {
@@ -314,7 +314,7 @@ function ecGases() {
       site('fem', 'Femoral', 'Circuit blood, straight from the return cannula.', [cell('Femoral PaO2', 'PO2', f0(o.femO2), 'mm Hg', o.femO2 > 300 ? 'warn' : ''), cell('Femoral PaCO2', 'PCO2', f0(o.paco2Fem), 'mm Hg'), cell('Coronary PO2', 'Coronary PO2', f0(o.corO2), 'mm Hg', o.corO2 < 60 ? 'bad' : '')])];
     status = [cell('MAP', 'MAP', f0(o.map), 'mm Hg', o.map < 60 ? 'bad' : ''), cell('Pulse pressure', 'Pulse pressure', f0(o.pp), 'mm Hg', o.pp < 10 ? 'bad' : ''), cell('LVEDP', 'LVEDP', f0(o.lvedp), 'mm Hg', o.distension ? 'bad' : (o.lvedp > 18 ? 'warn' : '')), cell('Aortic valve', 'Aortic valve', o.avOpens ? 'opens' : 'closed', '', o.avOpens ? '' : 'bad'),
       cell('Native output', 'Native output', o.qn.toFixed(1) + (o.qnTot > o.qn + 0.1 ? ' + ' + (o.qnTot - o.qn).toFixed(1) + ' device' : ''), 'L/min'), cell('Total flow', 'Total flow', o.qt.toFixed(1), 'L/min'), cell('SvO2', 'SvO2', pc(o.svo2)), cell('DO2 : VO2', 'DO2 : VO2', o.do2vo2.toFixed(1), '', o.do2vo2 < 2.5 ? 'bad' : ''), cell('Lactate', 'Lactate', o.lactate), cell('Heart rate', 'Heart rate', f0(o.hr), '/min', o.hr > 130 ? 'bad' : '')];
-    note = (o.central ? 'Antegrade return: the branches share one mixture. ' : 'The mixing zone sits ' + (o.mixing < 1 ? 'at the aortic root: the whole aorta is circuit blood. ' : (o.mixing < 2 ? 'at the innominate: the coronaries get native blood, the right arm a mixture. ' : (o.mixing < 4 ? 'in the arch: head and arms native, the descending aorta circuit blood. ' : 'low in the descending aorta: nearly everything native. ')))) + (o.harlequin ? 'Differential hypoxaemia. ' : '') + (o.distension ? 'The ventricle is distended behind a closed valve' + (o.oedema ? ' and the lung is flooding' : '') + '. ' : (o.oedema ? 'Pulmonary oedema from a high left-sided filling pressure. ' : '')) + 'Limb risk ' + o.limbRisk + '.';
+    note = (o.central ? 'Antegrade return: the branches share one mixture. ' : 'The mixing zone sits ' + (o.mixing < 1 ? 'at the aortic root: the whole aorta is circuit blood. ' : (o.mixing < 2 ? 'at the innominate: the coronaries get native blood, the right arm a mixture. ' : (o.mixing < 4 ? 'in the arch: head and arms native, the descending aorta circuit blood. ' : 'low in the descending aorta: nearly everything native. ')))) + (o.harlequin ? 'Differential hypoxemia. ' : '') + (o.distension ? 'The ventricle is distended behind a closed valve' + (o.edema ? ' and the lung is flooding' : '') + '. ' : (o.edema ? 'Pulmonary edema from a high left-sided filling pressure. ' : '')) + 'Limb risk ' + o.limbRisk + '.';
   }
   return h('div', { class: 'ec-gases' }, [h('div', { class: 'ec-sites n' + sites.length }, sites), h('div', { class: 'ec-status' }, status), h('p', { class: 'fine ec-gasnote', text: note })]);
 }

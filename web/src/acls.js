@@ -109,10 +109,10 @@
      The ten causes are the guideline's. The line under each is this guide's own prompt of what to look at; it is not a
      treatment and it is not from the guideline. */
   const CAUSES = [
-    ['hypovol', 'Hypovolaemia', 'Bleeding or fluid loss in the history; an empty heart on ultrasound'],
+    ['hypovol', 'Hypovolemia', 'Bleeding or fluid loss in the history; an empty heart on ultrasound'],
     ['hypoxia', 'Hypoxia', 'Airway open, oxygen on, chest rising on both sides, tube in place'],
     ['acid', 'Hydrogen ion (acidosis)', 'Blood gas; is the ventilation enough'],
-    ['potassium', 'Hypokalaemia or hyperkalaemia', 'Potassium on the gas; kidney failure, dialysis, drugs'],
+    ['potassium', 'Hypokalemia or hyperkalemia', 'Potassium on the gas; kidney failure, dialysis, drugs'],
     ['cold', 'Hypothermia', 'Core temperature'],
     ['tension', 'Tension pneumothorax', 'Breath sounds, a bag that is hard to squeeze, lung sliding on ultrasound'],
     ['tamponade', 'Tamponade', 'Fluid around the heart on ultrasound; a recent cardiac procedure or operation'],
@@ -141,7 +141,7 @@
     n2: { title: 'CPR', lines: ['Reversible causes'] },
     time: '2 min',
     rosc: { title: 'Pulse back: ROSC', lines: ['go to After ROSC'] },
-    sides: { shock: 'VF or pulseless VT', noshock: 'Asystole or PEA', pulse: 'organised rhythm and a pulse' },
+    sides: { shock: 'VF or pulseless VT', noshock: 'Asystole or PEA', pulse: 'organized rhythm and a pulse' },
     key: ['◆ is a rhythm check: the rhythm picks the side.', 'A rhythm that changes sides joins the other', 'side at its epinephrine step.'],
     names: { start: 'before the start', check: 'a rhythm check', s1: 'CPR after the first shock: access', s2: 'CPR after a shock: epinephrine and the airway', s3: 'CPR after a shock: amiodarone or lidocaine, and the causes',
       n1: 'CPR without a shock: epinephrine, access and the airway', n2: 'CPR without a shock: the reversible causes', rosc: 'the pulse is back', end: 'the code has ended' } };
@@ -176,7 +176,7 @@
     if (s.ended) return { pre: false, lines: ['The code has ended. Thank you, everyone.', 'Recorder: read back the times of the start, the shocks and the drugs.'] };
     if (s.rosc) return { pre: false, lines: ['We have a pulse. Stop compressions. Time of ROSC: ' + wall(s.roscAt) + '.', 'Blood pressure and a 12-lead ECG now. Check the airway, the oxygen and the saturation.', 'The pads stay on. If the pulse is lost, compressions start again at once.'] };
     if (s.first) return { pre: false, lines: ['Is the monitor on? Stop compressions. Rhythm check.', shockLine, 'If asystole or PEA: “No shock. Back on the chest. Epinephrine 1 mg, IV or IO, as soon as there is access.”'] };
-    if (s.checkDue) return { pre: false, lines: ['Stop compressions. Rhythm check. Feel for a pulse only if the rhythm is organised, and keep the pause short.', shockLine, 'If asystole or PEA: “No shock. Back on the chest.”', 'New compressor on the chest.', recap(rec, now)]
+    if (s.checkDue) return { pre: false, lines: ['Stop compressions. Rhythm check. Feel for a pulse only if the rhythm is organized, and keep the pause short.', shockLine, 'If asystole or PEA: “No shock. Back on the chest.”', 'New compressor on the chest.', recap(rec, now)]
       .concat(s.elapsed >= STOP_ASK_S ? ['If stopping is being considered: ask the room for anything left to try, and for any objection, before the decision.'] : []) };
     const out = [], pre = s.cycleLeft <= PRE_S, epiNow = s.epiStatus === 'now' || s.epiStatus === 'window' || s.epiStatus === 'due', line = s.access || s.epi > 0 || s.anti > 0;
     const shut = {}; (rec.ev || []).forEach(e => { if (e.k === 'skip' || e.k === 'task') shut[e.x] = true; });
@@ -206,7 +206,7 @@
     if (s.step === 'anti') { tasks.push(s.anti === 0 ? 'Amiodarone 300 mg, or lidocaine ' + L.first : s.anti === 1 ? 'Second dose if it is still VF or pulseless VT: amiodarone 150 mg, or lidocaine ' + L.second : 'Both antiarrhythmic doses are in'); tasks.push('Treat reversible causes'); }
     if (s.step === 'causes') tasks.push('Treat reversible causes');
     if (s.step !== 'epi' && epiLine) tasks.push(epiLine);
-    if (s.checkDue) return { phase: 'check', head: 'Rhythm check', sub: 'Two minutes are up. Change the compressor.', tasks: ['VF or pulseless VT: shock, then CPR at once', 'Asystole or PEA: CPR at once', 'An organised rhythm: feel for a pulse'], still: open };
+    if (s.checkDue) return { phase: 'check', head: 'Rhythm check', sub: 'Two minutes are up. Change the compressor.', tasks: ['VF or pulseless VT: shock, then CPR at once', 'Asystole or PEA: CPR at once', 'An organized rhythm: feel for a pulse'], still: open };
     return { phase: 'cpr', head: 'CPR', sub: 'Rhythm check in ' + clock(s.cycleLeft), tasks: tasks, still: open };
   }
 
@@ -236,19 +236,19 @@
   }
 
   /* ---------------------------------------------------------------- a fast rhythm with a pulse */
-  const UNSTABLE = ['Hypotension', 'Acutely altered mental status', 'Signs of shock', 'Ischaemic chest discomfort', 'Acute heart failure'];
+  const UNSTABLE = ['Hypotension', 'Acutely altered mental status', 'Signs of shock', 'Ischemic chest discomfort', 'Acute heart failure'];
   function tachy(sel, wt) {
     sel = sel || {};
     if (sel.stable == null) return { ask: 'stable', head: 'Is the rhythm causing any of these?', list: UNSTABLE };
-    if (sel.stable === false) return { head: 'Synchronised cardioversion', tone: 'act', lines: ['Sedate first whenever that is feasible.',
+    if (sel.stable === false) return { head: 'Synchronized cardioversion', tone: 'act', lines: ['Sedate first whenever that is feasible.',
       'Energy: what the defibrillator’s maker recommends. If that is not known, the maximum setting.', 'Atrial fibrillation: a first shock of at least 200 J. Atrial flutter: 200 J.',
-      'Regular and narrow: adenosine can be considered.', 'Polymorphic VT is defibrillated, not cardioverted: an unsynchronised shock at once.'],
+      'Regular and narrow: adenosine can be considered.', 'Polymorphic VT is defibrillated, not cardioverted: an unsynchronized shock at once.'],
       after: { head: 'If it does not convert', lines: ['Look for the underlying cause.', 'Raise the energy for the next shock.', 'Add an antiarrhythmic drug.', 'Ask for expert help.'] } };
     if (sel.wide == null) return { ask: 'wide', head: 'Is the QRS wide (0.12 s or more)?' };
     if (sel.regular == null) return { ask: 'regular', head: sel.wide ? 'Is it regular and monomorphic?' : 'Is it regular?' };
     if (!sel.wide) return sel.regular
-      ? { head: 'Narrow and regular', tone: 'go', lines: ['Vagal manoeuvres.', 'Adenosine 6 mg as a rapid push, followed by a saline flush. A second dose of 12 mg if needed.', 'Then a beta-blocker or a calcium channel blocker (diltiazem or verapamil).', 'Consider expert consultation.'] }
-      : { head: 'Narrow and irregular', tone: 'go', lines: ['Control the rate with a beta-blocker or a calcium channel blocker (diltiazem or verapamil).', 'Vagal manoeuvres and adenosine are for regular rhythms.', 'Consider expert consultation.'] };
+      ? { head: 'Narrow and regular', tone: 'go', lines: ['Vagal maneuvers.', 'Adenosine 6 mg as a rapid push, followed by a saline flush. A second dose of 12 mg if needed.', 'Then a beta-blocker or a calcium channel blocker (diltiazem or verapamil).', 'Consider expert consultation.'] }
+      : { head: 'Narrow and irregular', tone: 'go', lines: ['Control the rate with a beta-blocker or a calcium channel blocker (diltiazem or verapamil).', 'Vagal maneuvers and adenosine are for regular rhythms.', 'Consider expert consultation.'] };
     return sel.regular
       ? { head: 'Wide, regular and monomorphic', tone: 'go', lines: ['Adenosine can be considered, only because the rhythm is regular and monomorphic: 6 mg, then 12 mg.',
           'Procainamide 20 to 50 mg/min until the rhythm is suppressed, the pressure falls, the QRS widens by more than half, or ' + procMax(wt) + ' has been given. Then 1 to 4 mg/min. Not with a long QT or heart failure.',
@@ -282,28 +282,28 @@
         'Amiodarone IV or IO: 300 mg as a bolus, then 150 mg.', 'Or lidocaine IV or IO: 1 to 1.5 mg/kg, then 0.5 to 0.75 mg/kg.', 'IV access first; IO if IV is not feasible or is delayed.',
         'Calcium, sodium bicarbonate and magnesium are not given routinely in cardiac arrest.']],
       ['Advanced airway', ['Tracheal intubation or a supraglottic airway.', 'Waveform capnography or capnometry to confirm the tube and to keep watch on it.', 'Once it is in: 1 breath every 6 seconds, compressions continuous.']],
-      ['Reversible causes', ['Hypovolaemia', 'Hypoxia', 'Hydrogen ion (acidosis)', 'Hypokalaemia or hyperkalaemia', 'Hypothermia', 'Tension pneumothorax', 'Tamponade', 'Toxins', 'Thrombosis in the lung', 'Thrombosis in a coronary artery']],
+      ['Reversible causes', ['Hypovolemia', 'Hypoxia', 'Hydrogen ion (acidosis)', 'Hypokalemia or hyperkalemia', 'Hypothermia', 'Tension pneumothorax', 'Tamponade', 'Toxins', 'Thrombosis in the lung', 'Thrombosis in a coronary artery']],
       ['Signs the pulse is back', ['A pulse and a blood pressure.', 'An abrupt rise in the end-tidal CO2.', 'A waveform on the arterial line without compressions.']],
       ['When it is not working', ['A change of pad position and double sequential defibrillation have no established benefit for VF that persists after three or more shocks.',
         'Ultrasound can be used by someone experienced to look for a reversible cause, if it does not interrupt CPR.', 'In an intubated patient, an end-tidal CO2 under 10 mm Hg after 20 minutes of advanced life support can be one part of the decision to stop. It is never the only one.',
         'Consider whether going on is appropriate.']]],
     tachy: [
-      ['First', ['A tachyarrhythmia is typically 150 a minute or more. Ask whether the rate fits the patient’s condition.', 'Airway; help the breathing if needed; oxygen if hypoxaemic.', 'Monitor the rhythm, the blood pressure and the saturation.', 'IV access.', '12-lead ECG if one is available.']],
+      ['First', ['A tachyarrhythmia is typically 150 a minute or more. Ask whether the rate fits the patient’s condition.', 'Airway; help the breathing if needed; oxygen if hypoxemic.', 'Monitor the rhythm, the blood pressure and the saturation.', 'IV access.', '12-lead ECG if one is available.']],
       ['Doses', ['Adenosine: 6 mg as a rapid IV push with a saline flush; then 12 mg if needed.', 'Procainamide: 20 to 50 mg/min until the rhythm is suppressed, the pressure falls, the QRS widens by more than 50%, or 17 mg/kg is given. Maintenance 1 to 4 mg/min. Avoid with a long QT or heart failure.',
         'Amiodarone: 150 mg over 10 minutes; repeat if VT recurs. Then 1 mg/min for the first 6 hours.', 'Cardioversion: the energy the maker of the defibrillator recommends; if not known, the maximum. Atrial fibrillation: at least 200 J for the first shock.']]],
     brady: [
       ['First', ['A bradyarrhythmia is typically under 50 a minute. Ask whether the rate fits the patient’s condition.']],
       ['Doses', ['Atropine: 1 mg IV bolus; repeat every 3 to 5 minutes; no more than 3 mg in all.', 'Dopamine: 5 to 20 mcg/kg/min, titrated to the response; taper slowly.', 'Epinephrine: 2 to 10 mcg/min, titrated to the response.']],
-      ['Possible causes', ['Myocardial ischaemia or infarction', 'Drugs and poisons: calcium channel blockers, beta-blockers, digoxin', 'Hypoxia', 'An electrolyte disorder, such as hyperkalaemia']]]
+      ['Possible causes', ['Myocardial ischemia or infarction', 'Drugs and poisons: calcium channel blockers, beta-blockers, digoxin', 'Hypoxia', 'An electrolyte disorder, such as hyperkalemia']]]
   };
   /* after the pulse returns: two lists to tick, and what depends on whether the patient follows commands */
   const ROSC = [
     ['First minutes', [['airway', 'Airway', 'Assess it. Place an advanced airway or change the one in place if needed. Confirm its position, usually with waveform capnography.'],
-      ['oxygen', 'Oxygen and ventilation', '100% oxygen until the saturation can be trusted; then titrate to SpO2 90 to 98% (PaO2 60 to 105 mm Hg). PCO2 35 to 45 mm Hg, unless the acidaemia is severe.'],
+      ['oxygen', 'Oxygen and ventilation', '100% oxygen until the saturation can be trusted; then titrate to SpO2 90 to 98% (PaO2 60 to 105 mm Hg). PCO2 35 to 45 mm Hg, unless the acidemia is severe.'],
       ['map', 'Blood pressure', 'Mean arterial pressure 65 mm Hg or more, with fluid and vasopressors as needed.'],
-      ['ecg', '12-lead ECG', 'For ischaemia and arrhythmia.'], ['image', 'Imaging', 'Consider CT of the head, chest, abdomen or pelvis for the cause of the arrest and for injuries from CPR. Bedside ultrasound or echocardiography may help.']]],
+      ['ecg', '12-lead ECG', 'For ischemia and arrhythmia.'], ['image', 'Imaging', 'Consider CT of the head, chest, abdomen or pelvis for the cause of the arrest and for injuries from CPR. Bedside ultrasound or echocardiography may help.']]],
     ['Next', [['cause', 'Treat the cause and the complications', 'Whatever stopped the heart is still there.'],
-      ['cath', 'Emergency coronary angiography', 'Consider it, and mechanical circulatory support, for persistent ST elevation, cardiogenic shock, ventricular arrhythmias that recur or do not respond, or severe myocardial ischaemia.'],
+      ['cath', 'Emergency coronary angiography', 'Consider it, and mechanical circulatory support, for persistent ST elevation, cardiogenic shock, ventricular arrhythmias that recur or do not respond, or severe myocardial ischemia.'],
       ['wake', 'Following commands', 'Ask whether the patient follows commands, off sedation and neuromuscular blockade if that is possible.']]],
     ['Not following commands, or cannot tell', [['temp', 'Temperature control', 'Start a deliberate strategy as soon as possible: a goal between 32 and 37.5 °C, kept for at least 36 hours.'],
       ['eeg', 'EEG', 'Look for clinical seizures and get an EEG.'], ['prog', 'Prognosis', 'Not early, and not from one test: 72 hours or more after ROSC or after normothermia is reached.']]],

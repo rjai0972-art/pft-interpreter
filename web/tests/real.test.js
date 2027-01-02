@@ -9,19 +9,19 @@ const CT = g.PFT_CTREAL, ER = g.PFT_ECHOREAL;
 ok(CT && CT.series.length === 4 && CT.series.map(s => s.id).join() === 'chest,cta,cor,sag', 'four CT series: chest, cardiac CTA, coronal, sagittal');
 const chest = CT.series[0], cta = CT.series[1];
 ok(chest.slices.length >= 50 && cta.slices.length >= 25 && chest.plane === 'axial' && chest.w === 448 && chest.h > 300, 'the chest stack has 50+ axial slices at 448 px');
-ok(chest.slices.every(s => /^data:image\/jpeg;base64,/.test(s.img) && typeof s.mm === 'number') && chest.slices.some(s => s.mm === 0 && /Carina/.test(s.level)), 'every slice is a JPEG data URL with its level from the carina; the carina slice is labelled');
-const labelled = chest.slices.filter(s => s.labels);
-ok(labelled.length >= 11 && labelled.every(s => s.labels.length >= 8 && s.labels.every(L => L.length === 4 && L[1] >= 0 && L[1] <= chest.w && L[2] >= 0 && L[2] <= chest.h && L[3] > 0)), 'eleven or more labelled chest levels, each with 8+ labels inside the picture');
-const names = [].concat.apply([], labelled.map(s => s.labels.map(L => L[0])));
-ok(['Trachea', 'Ascending aorta', 'Descending aorta', 'Main pulmonary artery', 'Superior vena cava', 'Left atrium', 'Right ventricle', 'Oesophagus', 'Liver', 'Aortic arch'].every(n => names.indexOf(n) >= 0), 'the landmarks are among the labels');
-ok(cta.slices.filter(s => s.labels).length >= 7 && CT.series[2].slices.filter(s => s.labels).length >= 2 && CT.series[3].slices.filter(s => s.labels).length >= 2, 'the CTA and the reformats carry labelled levels');
+ok(chest.slices.every(s => /^data:image\/jpeg;base64,/.test(s.img) && typeof s.mm === 'number') && chest.slices.some(s => s.mm === 0 && /Carina/.test(s.level)), 'every slice is a JPEG data URL with its level from the carina; the carina slice is labeled');
+const labeled = chest.slices.filter(s => s.labels);
+ok(labeled.length >= 11 && labeled.every(s => s.labels.length >= 8 && s.labels.every(L => L.length === 4 && L[1] >= 0 && L[1] <= chest.w && L[2] >= 0 && L[2] <= chest.h && L[3] > 0)), 'eleven or more labeled chest levels, each with 8+ labels inside the picture');
+const names = [].concat.apply([], labeled.map(s => s.labels.map(L => L[0])));
+ok(['Trachea', 'Ascending aorta', 'Descending aorta', 'Main pulmonary artery', 'Superior vena cava', 'Left atrium', 'Right ventricle', 'Esophagus', 'Liver', 'Aortic arch'].every(n => names.indexOf(n) >= 0), 'the landmarks are among the labels');
+ok(cta.slices.filter(s => s.labels).length >= 7 && CT.series[2].slices.filter(s => s.labels).length >= 2 && CT.series[3].slices.filter(s => s.labels).length >= 2, 'the CTA and the reformats carry labeled levels');
 const total = JSON.stringify(CT).length; ok(total < 3.2e6, 'the CT stack stays under 3.2 MB (' + (total / 1e6).toFixed(2) + ')');
-ok(/Slicer/.test(CT.credit) && /licen/i.test(CT.credit), 'the credit names 3D Slicer and the licence');
+ok(/Slicer/.test(CT.credit) && /licen/i.test(CT.credit), 'the credit names 3D Slicer and the license');
 ok(chest.slices.map(s => s.z).every((z, i, a) => i === 0 || z > a[i - 1]), 'slices are in ascending order');
 // ---- the echo volume
 ok(ER && ER.frames.length === 18 && ER.phases === 18 && ER.dims.length === 3 && ER.frames.every(f => /^data:image\/webp;base64,/.test(f)), 'the phases of the real volume as WebP mosaics');
 ok(ER.dims[0] === 224 && ER.dims[1] === 176 && ER.dims[2] === 208 && Math.abs(ER.sp[0] - 0.833) < 0.002 && ER.cols * ER.rows >= ER.dims[2] && Math.abs(ER.period - 0.86) < 0.03, 'the volume at the acquisition’s full resolution (v8.3), the mosaic layout and the cardiac period');
-ok(ER.views.length === 7 && ER.views.every(v => v.labels.length >= 2 && v.note.length > 40) && ER.views.filter(v => v.c !== undefined).length === 3 && ER.views.filter(v => v.phi !== undefined).length === 4, 'seven real views: four long axes and three short axes, each labelled and explained');
+ok(ER.views.length === 7 && ER.views.every(v => v.labels.length >= 2 && v.note.length > 40) && ER.views.filter(v => v.c !== undefined).length === 3 && ER.views.filter(v => v.phi !== undefined).length === 4, 'seven real views: four long axes and three short axes, each labeled and explained');
 ok(JSON.stringify(ER).length < 5.0e6 && ER.phases === 18 && ER.frames.length === 18 && /SlicerHeart/.test(ER.credit), 'all eighteen phases of the echo volume under 5 MB, crediting SlicerHeart');
 // ---- the logbook logic
 const E = require('../src/echo.js'), L = E.LOG;

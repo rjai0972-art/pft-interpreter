@@ -44,9 +44,9 @@ ok(rc.preSat > 0.75 && rc.spo2 < vv.spo2 - 4 && rc.qeff < vv.qeff && near(rc.flo
 const hc = runP('vv_highco');
 ok(hc.spo2 < vv.spo2 - 4 && hc.flowRatio < 0.5 && hc.postO2 > 400, 'a cardiac output of 10 with the same circuit: lower saturation with a perfect membrane');
 const hb = [7, 10, 13].map(x => runP('vv_run', { hb: x }).do2vo2);
-ok(hb[0] < hb[1] && hb[1] < hb[2] && hb[0] < 2.5, 'haemoglobin carries the delivery: at 7 g/dL the DO2:VO2 is supply-limited');
+ok(hb[0] < hb[1] && hb[1] < hb[2] && hb[0] < 2.5, 'hemoglobin carries the delivery: at 7 g/dL the DO2:VO2 is supply-limited');
 const of = runP('vv_oxyfail');
-ok(of.postO2 < 200 && of.pump.dP > 60 && of.spo2 < vv.spo2 && of.paco2 > vv.paco2 + 8 && E.alarms(of, P('vv_oxyfail').s).filter(a => a.k === 'oxy').length >= 2, 'a failing membrane: low post-membrane PO2, rising ΔP, the patient hypoxaemic and hypercapnic, two membrane alarms');
+ok(of.postO2 < 200 && of.pump.dP > 60 && of.spo2 < vv.spo2 && of.paco2 > vv.paco2 + 8 && E.alarms(of, P('vv_oxyfail').s).filter(a => a.k === 'oxy').length >= 2, 'a failing membrane: low post-membrane PO2, rising ΔP, the patient hypoxemic and hypercapnic, two membrane alarms');
 const ch = runP('vv_chatter');
 ok(ch.pump.chatter && ch.flow < 3.5 && ch.spo2 < vv.spo2 && E.alarms(ch, P('vv_chatter').s).some(a => a.k === 'drain'), 'chatter after diuresis: flow falls and the drainage alarm fires');
 const wn = runP('vv_wean');
@@ -57,11 +57,11 @@ ok(runP('vv_run', { hco3: 14 }).ph < runP('vv_run').ph - 0.15, 'the bicarbonate 
 const va = runP('va_shock');
 ok(va.mode === 'va' && va.map >= 65 && va.map <= 95 && va.qn > 0.4 && va.qn < 1.5 && va.pp >= 10 && va.femO2 > 300 && va.rrO2 > 60 && va.corO2 < va.femO2 && !va.harlequin && va.mixing > 1 && va.mixing < 3, 'the default VA run: MAP restored, a little native ejection, the femoral gas is circuit blood, the coronaries native blood');
 const hq = runP('va_harlequin');
-ok(hq.harlequin && hq.rrO2 < 60 && hq.femO2 > 150 && hq.corO2 < 60 && hq.mixing > 3 && E.alarms(hq, P('va_harlequin').s).some(a => /Differential/.test(a.t)), 'Harlequin: a recovering heart and wet lungs give a hypoxaemic right arm and a hyperoxic leg');
+ok(hq.harlequin && hq.rrO2 < 60 && hq.femO2 > 150 && hq.corO2 < 60 && hq.mixing > 3 && E.alarms(hq, P('va_harlequin').s).some(a => /Differential/.test(a.t)), 'Harlequin: a recovering heart and wet lungs give a hypoxemic right arm and a hyperoxic leg');
 ok(!runP('va_harlequin', {}, { config: 'ce' }).harlequin && near(runP('va_harlequin', {}, { config: 'ce' }).rrO2, runP('va_harlequin', {}, { config: 'ce' }).femO2, 1), 'central return: the branches share one blend and the Harlequin is gone');
 ok(runP('va_harlequin', { shunt: 0.1 }).rrO2 > 80, 'with the lungs better the right arm is pink again');
 const ds = runP('va_distension');
-ok(ds.distension && !ds.avOpens && ds.pp < 10 && ds.lvedp > 20 && ds.oedema && E.alarms(ds, P('va_distension').s).some(a => a.k === 'lv'), 'a non-ejecting ventricle at full flow: closed valve, no pulse pressure, high LVEDP, oedema, the LV alarm');
+ok(ds.distension && !ds.avOpens && ds.pp < 10 && ds.lvedp > 20 && ds.edema && E.alarms(ds, P('va_distension').s).some(a => a.k === 'lv'), 'a non-ejecting ventricle at full flow: closed valve, no pulse pressure, high LVEDP, edema, the LV alarm');
 const un = runP('va_unloaded');
 ok(!un.distension && un.lvedp < ds.lvedp - 6 && un.qnTot > un.qn + 2, 'an Impella empties the ventricle and adds forward flow');
 ok(runP('va_distension', {}, { rpm: 2600 }).lvedp < ds.lvedp && runP('va_distension', { contr: 0.5 }).avOpens, 'less flow or more contractility opens the valve');
@@ -77,7 +77,7 @@ const walk = (c) => { let p = Object.assign({}, E.PATIENT, c.p), s = Object.assi
 const L = {}; E.LABCASES.forEach(c => { L[c.id] = walk(c); });
 ok(L.lab_recirc[0].recirc > 0.4 && L.lab_recirc[0].spo2 < 90 && L.lab_recirc[1].spo2 >= 94 && L.lab_recirc[1].paco2 > 48 && L.lab_recirc[2].paco2 < 42 && L.lab_recirc[2].spo2 >= 94, 'recirculation: repositioning restores the saturation, the sweep then clears the CO2');
 ok(L.lab_chatter[0].pump.chatter && L.lab_chatter[0].pump.pDrain < -75 && !L.lab_chatter[1].pump.chatter && L.lab_chatter[2].flow > 4.5 && L.lab_chatter[2].spo2 >= 95, 'chatter: speed down quiets the line, volume then restores the flow');
-ok(L.lab_highco[0].flowRatio < 0.55 && L.lab_highco[1].flowRatio >= 0.58 && L.lab_highco[1].spo2 > L.lab_highco[0].spo2 + 3 && L.lab_highco[2].svo2 > L.lab_highco[1].svo2 + 0.04, 'high output: more drainage lifts the ratio and the saturation, haemoglobin lifts the SvO2');
+ok(L.lab_highco[0].flowRatio < 0.55 && L.lab_highco[1].flowRatio >= 0.58 && L.lab_highco[1].spo2 > L.lab_highco[0].spo2 + 3 && L.lab_highco[2].svo2 > L.lab_highco[1].svo2 + 0.04, 'high output: more drainage lifts the ratio and the saturation, hemoglobin lifts the SvO2');
 ok(L.lab_oxyfail[0].postO2 < 150 && L.lab_oxyfail[0].pump.dP > 60 && L.lab_oxyfail[1].postO2 > 400 && L.lab_oxyfail[1].spo2 > L.lab_oxyfail[0].spo2 + 3, 'the failing membrane: a change restores the post-membrane PO2');
 ok(L.lab_co2[0].paco2 > 70 && L.lab_co2[0].ph < 7.2 && L.lab_co2[1].paco2 < 45 && L.lab_co2[1].paco2 > 34 && Math.abs(L.lab_co2[1].pao2 - L.lab_co2[0].pao2) < 10, 'CO2: the sweep clears it without overshooting, the PaO2 does not move');
 ok(L.lab_harlequin[0].harlequin && L.lab_harlequin[0].rrO2 < 60 && !L.lab_harlequin[1].harlequin && L.lab_harlequin[1].rrO2 > 100 && Math.abs(L.lab_harlequin[1].rrO2 - L.lab_harlequin[1].femO2) < 2, 'Harlequin: an axillary return gives the arch circuit blood');

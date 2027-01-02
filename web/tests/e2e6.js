@@ -192,7 +192,7 @@ let pageRef = null;
   await six.locator('[data-unit="walk"]').first().click();
   await six.locator('[data-cell="sixmw.dist"] input').fill('1000');
   ok(await six.locator('[data-field="sixmw.dist_cat"] .ch[aria-checked="true"]').innerText() === 'Below the LLN', 'distance in feet classified against the calculated LLN');
-  ok(/Walked 305 m \(1000 ft\)/.test(await pv('six')), 'feet beside metres: ' + await pv('six'));
+  ok(/Walked 305 m \(1000 ft\)/.test(await pv('six')), 'feet beside meters: ' + await pv('six'));
   await six.locator('[data-cell="sixmw.spo2_base"] input').fill('97');
   await six.locator('[data-cell="sixmw.spo2_nadir"] input').fill('91');
   ok(await six.locator('[data-field="sixmw.desat"] .ch[aria-checked="true"]').innerText() === 'Fall of 4 points or more, nadir above 88%', 'desaturation from the typed values');

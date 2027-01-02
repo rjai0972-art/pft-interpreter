@@ -17,7 +17,7 @@ function rdParse(text, from) {
 }
 const RD_WHY = { start: 'Reading a picture needs the website copy of this guide, where the reader’s engine is kept. Here, paste the report’s text instead.', 'old-browser': 'This browser is too old for the picture reader. Paste the report’s text instead.', image: 'That file could not be opened as a picture. Use a photo or a screenshot (JPEG or PNG).', slow: 'Reading took too long and was stopped. Try a picture of the results table alone.' };
 const rdWhy = (e) => { const k = String((e && e.message) || e); return RD_WHY[k] || (/^missing/.test(k) || k === 'init' ? RD_WHY.start : RD_WHY.image); };
-/* the picture as the reader wants it: upright, grey, dark letters on a light ground, the lighting evened out (each point is
+/* the picture as the reader wants it: upright, gray, dark letters on a light ground, the lighting evened out (each point is
    set against the brightest paper near it, so a shadow or a dim corner does not swallow the print), and scaled so letters are a readable size */
 async function rdBitmap(file) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { return await createImageBitmap(file); } catch (e2) { throw new Error('image'); } } }
 const rdScale = (bmp) => { const long = Math.max(bmp.width, bmp.height); return long > 2600 ? 2600 / long : (long < 1500 ? Math.min(2.5, 1800 / long) : 1); };

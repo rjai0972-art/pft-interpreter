@@ -23,14 +23,14 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
     K.press = async (sel) => { await page.evaluate((s) => document.querySelector(s).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })), sel); await K.frames(2); };
     K.at = () => page.locator('.an-tree').getAttribute('data-at');
     K.depth = async () => { const t = await page.locator('[data-3d-depth]').textContent(); const m = /([\d.]+) cm into/.exec(t); return m ? parseFloat(m[1]) : NaN; };
-    K.centre = async (sel) => { const b = await page.locator(sel || '[data-3d-stick]').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width]; };
+    K.center = async (sel) => { const b = await page.locator(sel || '[data-3d-stick]').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width]; };
     K.knob = () => page.evaluate(() => { const k = document.querySelector('.an-stick-knob'); return [parseFloat(k.style.left), parseFloat(k.style.top), document.querySelector('[data-3d-stick]').classList.contains('on')]; });
     K.aim = () => page.evaluate(() => window.__pft.t3Aim());
     K.seq = () => page.evaluate(() => window.__seq.slice());
     K.mark = () => page.evaluate(() => { window.__log = []; });
     // cm per frame drawn while the joystick was held, over the frames since the mark, within one airway
     K.rate = () => page.evaluate(() => { const L = window.__log.filter(r => r[2] && r[1] !== null); if (L.length < 3 || L.some(r => r[0] !== L[0][0])) return { n: L.length, rate: NaN, at: L.length ? L[L.length - 1][0] : null }; return { n: L.length, rate: (L[L.length - 1][1] - L[0][1]) / (L.length - 1), at: L[0][0], from: L[0][1], to: L[L.length - 1][1] }; });
-    K.hold = async (dx, dy, n) => { const [cx, cy] = await K.centre(); await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + dx, cy + dy, { steps: 4 }); if (n) await K.frames(n); };
+    K.hold = async (dx, dy, n) => { const [cx, cy] = await K.center(); await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + dx, cy + dy, { steps: 4 }); if (n) await K.frames(n); };
     K.push = async (dx, dy, n) => { await K.mark(); await K.hold(dx, dy, n); const r = await K.rate(); await page.mouse.up(); await K.frames(2); return r; };
     K.until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await page.waitForTimeout(250); } return false; };
     K.restart = async () => { await K.press('[data-3d-restart]'); await page.waitForSelector('.an-tree[data-at="trachea"]'); await page.evaluate(() => { window.__seq = ['trachea']; }); await K.frames(2); };
@@ -45,11 +45,11 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
   ok(ui.fwd === 1 && ui.back === 1 && ui.fwdUp && ui.backDown && !ui.inv && !ui.invS, 'its upper arrow advances and its lower arrow withdraws; both invert switches start off');
   ok(ui.tips === 0, 'nothing on the joystick opens a hover note over it');
   // ---- a tap on an arrow is one step, however slow the tap
-  const tap = async (sel, ms) => { const [x, y] = await K.centre(sel); await page.mouse.move(x, y); await page.mouse.down(); if (ms) await page.waitForTimeout(ms); await page.mouse.up(); await K.frames(2); };
+  const tap = async (sel, ms) => { const [x, y] = await K.center(sel); await page.mouse.move(x, y); await page.mouse.down(); if (ms) await page.waitForTimeout(ms); await page.mouse.up(); await K.frames(2); };
   const n0 = (await K.aim()).steps, d0 = await K.depth(); await tap('[data-3d-fwd]'); const d1 = await K.depth(); await tap('[data-3d-fwd]', 1500); const d2 = await K.depth(); await tap('[data-3d-back]'); await tap('[data-3d-back]'); const d3 = await K.depth();
-  ok(Math.abs(d1 - d0 - 0.5) < 0.06 && Math.abs(d2 - d1 - 0.5) < 0.06 && Math.abs(d3 - d0) < 0.06 && (await K.aim()).steps === n0 + 4, 'a tap on an arrow is one step of half a centimetre, and a slow tap is still one step and no glide (' + [d0, d1, d2, d3].join(' → ') + ')');
+  ok(Math.abs(d1 - d0 - 0.5) < 0.06 && Math.abs(d2 - d1 - 0.5) < 0.06 && Math.abs(d3 - d0) < 0.06 && (await K.aim()).steps === n0 + 4, 'a tap on an arrow is one step of half a centimeter, and a slow tap is still one step and no glide (' + [d0, d1, d2, d3].join(' → ') + ')');
   // ---- a slide that starts on an arrow takes the joystick, and its end adds no step
-  { const [ax, ay] = await K.centre('[data-3d-fwd]'); const dq = await K.depth(); await page.mouse.move(ax, ay); await page.mouse.down(); await page.mouse.move(ax + 12, ay + 2, { steps: 3 }); await page.mouse.move(ax, ay, { steps: 3 }); await K.frames(4); const on = (await K.knob())[2], dh = await K.depth(); await page.mouse.up(); await K.frames(3); const a = await K.aim();
+  { const [ax, ay] = await K.center('[data-3d-fwd]'); const dq = await K.depth(); await page.mouse.move(ax, ay); await page.mouse.down(); await page.mouse.move(ax + 12, ay + 2, { steps: 3 }); await page.mouse.move(ax, ay, { steps: 3 }); await K.frames(4); const on = (await K.knob())[2], dh = await K.depth(); await page.mouse.up(); await K.frames(3); const a = await K.aim();
     ok(on && dh > dq + 0.8 && a.steps === n0 + 4, 'a slide from an arrow takes the joystick and glides; letting go on the arrow adds no step (' + dq + ' → ' + dh + ', steps ' + (a.steps - n0) + ')'); }
   await K.restart();
   // ---- push and hold: it glides, faster when pushed further, and stops when let go
@@ -67,7 +67,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
   ok(await K.until(async () => /Steer into an opening/.test(await page.locator('[data-3d-hint]').textContent()) && !(await page.locator('[data-3d-hint]').isHidden()), 60000), 'at the carina, held straight, it stops and asks for an opening');
   ok(await K.at() === 'trachea', 'and stays in the trachea');
   await page.evaluate(() => { window.__seq = ['trachea']; });
-  { const [cx, cy] = await K.centre(); await page.mouse.move(cx + 22, cy - 22, { steps: 3 }); }
+  { const [cx, cy] = await K.center(); await page.mouse.move(cx + 22, cy - 22, { steps: 3 }); }
   ok(await K.until(async () => (await K.seq()).length > 1, 40000), 'tilted up and to the right it aims the tip and enters an opening');
   const k4 = await K.knob();
   ok((await K.seq())[1] === 'rmb', 'the right main bronchus: right on the joystick is right on the screen (' + (await K.seq()).join(' → ') + ')');
@@ -95,7 +95,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
   const f0 = await K.depth(); await tap('[data-3d-fwd]'); ok(Math.abs((await K.depth()) - f0 - 0.5) < 0.06, 'the arrow that advances still advances by one step');
   await page.evaluate(() => document.querySelector('.an-3d-wrap.scope canvas').focus()); const g0 = await K.depth(); await page.keyboard.press('ArrowUp'); await K.frames(2); ok((await K.depth()) > g0, 'the ↑ key still advances');
   // ---- invert the steering: the pad's knob goes down to look up
-  { const [px, py, pw] = await K.centre('[data-3d-pad]'); const dragPad = async (dy) => { await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px, py + dy, { steps: 3 }); await page.mouse.up(); await K.frames(1); return (await K.aim()).pitch; };
+  { const [px, py, pw] = await K.center('[data-3d-pad]'); const dragPad = async (dy) => { await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px, py + dy, { steps: 3 }); await page.mouse.up(); await K.frames(1); return (await K.aim()).pitch; };
     const padTop = () => page.evaluate(() => parseFloat(document.querySelector('.an-pad-knob').style.top));
     const pUp = await dragPad(-pw * 0.25), pDown = await dragPad(pw * 0.25), top0 = await padTop();
     await K.press('[data-3d-invert-steer]');
@@ -117,7 +117,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
   await ph.evaluate(() => document.querySelector('[data-3d-stick]').scrollIntoView({ block: 'center' })); await P.frames(2);
   const fit = await ph.evaluate(() => { const r = document.querySelector('[data-3d-stick]').getBoundingClientRect(), p = document.querySelector('[data-3d-pad]').getBoundingClientRect(), e = document.querySelector('[data-3d-ebus]').getBoundingClientRect(); return { over: document.documentElement.scrollWidth - window.innerWidth, w: r.width, in: r.left >= 0 && r.right <= window.innerWidth && e.left >= 0 && e.right <= window.innerWidth, apart: r.left >= p.right || p.left >= r.right || r.top >= p.bottom }; });
   ok(fit.over <= 1 && fit.in && fit.w >= 72 && fit.apart, 'on a phone the joystick is whole, beside the pad, with the EBUS button, and the page does not scroll sideways');
-  const cdp = await ph.context().newCDPSession(ph); const [tx, ty] = await P.centre(); const h0 = await P.depth(); const y0 = await ph.evaluate(() => window.scrollY);
+  const cdp = await ph.context().newCDPSession(ph); const [tx, ty] = await P.center(); const h0 = await P.depth(); const y0 = await ph.evaluate(() => window.scrollY);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tx, y: ty }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: tx, y: ty - 14 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: tx, y: ty - 30 }] });
   await P.frames(3); const h1 = await P.depth(); const held = (await P.knob())[2];

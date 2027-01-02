@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------ scores and calculators: the widgets
    calc:<id>  one calculator (fields, live result, Example and Clear)     calcdir  the directory, with a filter
-   acid       the acid-base analyser: inputs, the reading, a PaCO2–bicarbonate map, the steps, the causes.
+   acid       the acid-base analyzer: inputs, the reading, a PaCO2–bicarbonate map, the steps, the causes.
    acidtime   acute or chronic? One gas (arterial or venous), the pH and bicarbonate each would give, and where this one sits.
    Everything typed lives in CKS for the session and nowhere else. */
 const CK = window.PFT_CALC, AB = window.PFT_ACID;
@@ -52,7 +52,7 @@ function calcDirFig() {
   const fig = h('figure', { class: 'an-fig pr-fig pr-dir ck-dir', 'data-ck-dir': String(CK.ORDER.length) });
   const row = (tid, title, sub, words) => h('button', { type: 'button', class: 'ix-row', 'data-ck-go': tid, 'data-ck-text': (title + ' ' + sub + ' ' + (words || '')).toLowerCase(), onclick: () => setMode('learn', { topic: tid }) }, [h('span', { class: 'ix-tx' }, [h('span', { class: 'ix-t', text: title }), h('span', { class: 'ix-s', text: sub })])]);
   const sec = (title, rows) => h('section', { class: 'pr-dir-g' }, [h('h4', { text: title }), h('div', { class: 'ix-list' }, rows)]);
-  const secs = [sec('Acid-base', [row('calc_acid', 'Acid-base analyser', 'A gas and a chemistry panel, worked step by step to the likely causes', 'abg anion gap delta winters compensation ph')])]
+  const secs = [sec('Acid-base', [row('calc_acid', 'Acid-base analyzer', 'A gas and a chemistry panel, worked step by step to the likely causes', 'abg anion gap delta winters compensation ph')])]
     .concat(CK.GROUPS.map(g => sec(g[1], CK.ORDER.filter(id => CK.DEF[id].g === g[0]).map(id => row(CK.tid(id), CK.DEF[id].title, CK.DEF[id].kicker, CK.DEF[id].short + ' ' + g[1] + ' ' + CK.DEF[id].lead)))));
   const none = h('p', { class: 'ck-none', text: 'Nothing matches. Try another word.' }); none.hidden = true;
   const filter = (q) => { q = q.trim().toLowerCase(); let n = 0;
@@ -64,7 +64,7 @@ function calcDirFig() {
   return fig;
 }
 
-/* -------------------------------------------------------------------- the acid-base analyser */
+/* -------------------------------------------------------------------- the acid-base analyzer */
 /* PaCO2 against bicarbonate: lines of equal pH fan out from the origin; each band is where one simple disorder should sit */
 function acidMap(o) {
   const W = 360, H = 272, L = 36, R = 26, T = 20, B = 30, kx = (W - L - R) / 90, ky = (H - T - B) / 50, x = (p) => L + (Math.min(100, Math.max(10, p)) - 10) * kx, y = (b) => H - B - Math.min(50, Math.max(0, b)) * ky;
@@ -74,7 +74,7 @@ function acidMap(o) {
   [20, 40, 60, 80, 100].forEach(p => { el('line', { x1: x(p), x2: x(p), y1: T, y2: H - B, class: 'cm-grid' }); el('text', { x: x(p), y: H - B + 13, class: 'cm-ax', 'text-anchor': 'middle' }, String(p)); });
   el('text', { x: (L + W - R) / 2, y: H - 3, class: 'cm-ax', 'text-anchor': 'middle' }, 'PaCO₂, mm Hg');
   el('text', { x: 10, y: (T + H - B) / 2, class: 'cm-ax', 'text-anchor': 'middle', transform: 'rotate(-90 10 ' + (T + H - B) / 2 + ')' }, 'Bicarbonate, mEq/L');
-  /* lines of equal pH, labelled in the margin where each leaves the plot */
+  /* lines of equal pH, labeled in the margin where each leaves the plot */
   [7.0, 7.2, 7.4, 7.6].forEach(ph => { const k = 0.03 * Math.pow(10, ph - 6.1), pe = Math.min(100, 50 / k), top = pe < 100; el('line', { x1: x(10), y1: y(10 * k), x2: x(pe), y2: y(pe * k), class: 'ab-iso' + (ph === 7.4 ? ' mid' : '') });
     el('text', { x: top ? x(pe) : W - R + 3, y: top ? T - 6 : y(100 * k) + 3.5, class: 'cm-ax ab-isot', 'text-anchor': top ? 'middle' : 'start' }, (top ? 'pH ' : '') + ph.toFixed(1)); });
   const band = (cls, pts, title) => { const g = el('polygon', { points: pts.map(q => pt(q[0], q[1])).join(' '), class: 'ab-band ' + cls }); rsEl(g, 'title', {}, title); };
@@ -108,7 +108,7 @@ function acidScale(o) {
 }
 function acidFig() {
   const st = CKS.ab, fig = h('figure', { class: 'an-fig pr-fig ab-fig', 'data-ab': '1' }), out = h('div', { class: 'ab-out', 'data-ab-out': '1', 'aria-live': 'polite' });
-  const paint = () => { const o = AB.analyse(st); ['data-ab-sum', 'data-ab-ids'].forEach(a => out.removeAttribute(a));
+  const paint = () => { const o = AB.analyze(st); ['data-ab-sum', 'data-ab-ids'].forEach(a => out.removeAttribute(a));
     if (o.need) { out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', text: 'Enter a pH and a PaCO₂ to begin, or pick an example.' })]); return; }
     if (o.error) { out.setAttribute('data-state', 'error'); evFill(out, [h('p', { class: 'pr-err', text: o.error + '.' })]); return; }
     out.setAttribute('data-state', 'ok'); out.setAttribute('data-ab-sum', o.summary); out.setAttribute('data-ab-ids', o.disorders.map(d => d.id).join(','));
@@ -131,7 +131,7 @@ function acidFig() {
 /* -------------------------------------------------------------------- acute or chronic? (v8.27)
    One gas, arterial or venous, with a bicarbonate and the patient's usual bicarbonate if they are known. The answer is a
    verdict, a small table of the pH and bicarbonate an acute and a chronic disorder would give at this PCO2 beside the
-   patient's own, the same scale the analyser draws, and the working. */
+   patient's own, the same scale the analyzer draws, and the working. */
 function acidTimeFig() {
   const st = CKS.at, fig = h('figure', { class: 'an-fig pr-fig ab-fig at-fig', 'data-at': '1' }), out = h('div', { class: 'ab-out at-out', 'data-at-out': '1', 'aria-live': 'polite' });
   const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, ''), n2 = (x) => x.toFixed(2);
@@ -157,7 +157,7 @@ function acidTimeFig() {
   const again = (vals, ex) => { Object.keys(st).forEach(k => delete st[k]); Object.assign(st, { sample: 'art' }, vals); st.__ex = ex || ''; fig.replaceWith(acidTimeFig()); };
   const input = (f) => { const iid = uid('at'); return h('div', { class: 'ck-f' }, [h('label', { for: iid, text: f[1] }), h('span', { class: 'ck-in' }, [h('input', { type: 'text', inputmode: 'decimal', id: iid, value: st[f[0]] === undefined ? '' : String(st[f[0]]), placeholder: f[5] || '', 'data-at-in': f[0], autocomplete: 'off', oninput: (e) => { st[f[0]] = e.target.value; paint(); } }), f[2] ? h('span', { class: 'ck-u', text: f[2] }) : null])]); };
   const fromAbove = () => { const a = CKS.ab || {}; if (String(a.ph || '').trim() && String(a.pco2 || '').trim()) { again({ sample: 'art', ph: a.ph, pco2: a.pco2, hco3: a.hco3 === undefined ? '' : a.hco3 }); return; }
-    out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', 'data-at-none': '1', text: 'There is no gas in the analyser above yet. Enter one there, or type it here.' })]); };
+    out.setAttribute('data-state', 'need'); evFill(out, [h('p', { class: 'ck-need', 'data-at-none': '1', text: 'There is no gas in the analyzer above yet. Enter one there, or type it here.' })]); };
   evFill(fig, [h('div', { class: 'ab-ex' }, [h('span', { class: 'ck-lab', text: 'Examples' })].concat(AB.TEX.map(x => h('button', { type: 'button', class: 'ch', 'aria-pressed': String(st.__ex === x.id), 'data-at-ex': x.id, text: x.label, onclick: () => again(Object.assign({}, x.v), x.id) })),
       [h('button', { type: 'button', class: 'btn sm quiet', 'data-at-above': '1', text: 'Use the gas above', onclick: fromAbove }), h('button', { type: 'button', class: 'btn sm quiet', 'data-at-clear': '1', text: 'Clear', onclick: () => again({}) })])),
     h('fieldset', { class: 'ab-g at-g' }, [h('legend', { text: 'The gas' }),

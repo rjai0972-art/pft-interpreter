@@ -154,7 +154,7 @@ VEC.machine_checkable_fixtures.forEach(fx => {
   ok(/PD20 exceeds 400 µg|not reached through 400 µg/.test(r.text) && !/PD20 is 400/.test(r.text), 'censored PD20 printed as greater than', r.text);
   // metha_shared_category_endpoint
   r = run(mk(['bronch'], 'bronch.type=mch', 'bronch.unit=pd20', 'bronch.mch_val=100'));
-  ok(r.F['observations.methacholine_ahr_category'] === undefined, 'shared endpoint not auto-categorised');
+  ok(r.F['observations.methacholine_ahr_category'] === undefined, 'shared endpoint not auto-categorized');
   ok(r.headsup.some(h => h.id === 'PH50'), 'shared endpoint flagged');
   ok(/boundary/.test(r.text), 'boundary stated in the report');
   eq(P._internal.mchAutoCategory('pd20', 99).cat, 'mild', 'PD20 99 mild'); eq(P._internal.mchAutoCategory('pd20', 101).cat, 'borderline', 'PD20 101 borderline');
@@ -164,7 +164,7 @@ VEC.machine_checkable_fixtures.forEach(fx => {
   ok(autoIds(r).indexOf('pattern.mixed') >= 0, 'mixed offered with normal fractions');
   // ratio_normalizes_without_significant_bdr
   r = run(mk(['spiro', 'bd'], 'spiro.ratio=low', 'spiro.fev1=mild', 'spiro.fvc=wnl', 'bd.resp=none', 'bd.post_ratio=wnl'));
-  ok(autoIds(r).indexOf('bd.normalized') >= 0 && autoIds(r).indexOf('bd.negative') >= 0, 'normalised ratio with negative response both offered');
+  ok(autoIds(r).indexOf('bd.normalized') >= 0 && autoIds(r).indexOf('bd.negative') >= 0, 'normalized ratio with negative response both offered');
   // positive_bdr_persistent_obstruction
   r = run(mk(['spiro', 'bd'], 'spiro.ratio=low', 'spiro.fev1=mild', 'spiro.fvc=wnl', 'bd.resp=fev1', 'bd.post_ratio=low'));
   ok(autoIds(r).indexOf('bd.fev1') >= 0 && autoIds(r).indexOf('bd.persistent') >= 0, 'positive response with persistent obstruction both offered');

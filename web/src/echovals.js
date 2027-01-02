@@ -87,7 +87,7 @@
     if (!ok(rwt) || !ok(lvmi)) return null;
     const lim = sex === 'f' ? 95 : 115, thick = rd(rwt, 2) > 0.42, heavy = rd(lvmi, 0) > lim;
     const id = thick ? (heavy ? 'conc_hyp' : 'conc_rem') : (heavy ? 'ecc_hyp' : 'normal');
-    return { id: id, label: { normal: 'Normal geometry', conc_rem: 'Concentric remodelling', conc_hyp: 'Concentric hypertrophy', ecc_hyp: 'Eccentric hypertrophy' }[id], limit: lim, thick: thick, heavy: heavy,
+    return { id: id, label: { normal: 'Normal geometry', conc_rem: 'Concentric remodeling', conc_hyp: 'Concentric hypertrophy', ecc_hyp: 'Eccentric hypertrophy' }[id], limit: lim, thick: thick, heavy: heavy,
       say: { normal: 'Normal mass and normal relative wall thickness.', conc_rem: 'Thick walls for the cavity with a normal mass: the pattern of pressure load before the mass rises.', conc_hyp: 'Thick walls and a raised mass: pressure overload (hypertension, aortic stenosis) or an infiltrative or hypertrophic cardiomyopathy.', ecc_hyp: 'A raised mass with walls thin for the cavity: volume overload (regurgitation) or a dilated ventricle.' }[id] };
   }
   const CH_FIELDS = [
@@ -127,7 +127,7 @@
     ['aoSinus', 'aoAsc'].forEach(k => { if (ok(x[k])) { add(k, 'meansd', x[k]); if (bsa) { const zi = zOf(k, sex, x[k] / bsa, true); rows[rows.length - 1].indexed = { text: fmt(x[k] / bsa, 1), normal: zi.normal, grade: zi.grade }; } } });
     const checks = Object.keys(e.bad).map(k => ({ k: k, t: e.bad[k] }));
     if (ok(x.lvids) && ok(x.lvidd) && x.lvids >= x.lvidd) checks.push({ k: 'lvids', t: 'The systolic diameter (' + x.lvids + ') is not below the diastolic (' + x.lvidd + '): are the two swapped?' });
-    if (ok(x.lvidd) && x.lvidd > 10) checks.push({ k: 'lvidd', t: 'Is the diameter in millimetres? This sheet takes centimetres.' });
+    if (ok(x.lvidd) && x.lvidd > 10) checks.push({ k: 'lvidd', t: 'Is the diameter in millimeters? This sheet takes centimeters.' });
     return { sex: sex, x: x, bad: e.bad, checks: checks, bsa: bsa, rows: rows, mass: mass, lvmi: lvmi, rwt: rwt, fs: fs, geometry: geo };
   }
 
@@ -143,7 +143,7 @@
   /* lower limits of normal e′ by age (below these: impaired relaxation); the algorithm's own cut-offs are the last row with ≤ */
   const E_PRIME_AGE = { y: { label: '20–39 years', s: 7, l: 10, a: 9 }, m: { label: '40–65 years', s: 6, l: 8, a: 7 }, o: { label: 'over 65', s: 6, l: 7, a: 6.5 } };
   const DI_EXCEPT = ['moderate or severe mitral annular calcification', 'severe primary mitral regurgitation', 'any mitral stenosis', 'a mitral repair, replacement or edge-to-edge clip', 'atrial fibrillation', 'an LVAD', 'pulmonary hypertension that is not from the left heart', 'a transplanted heart', 'pericardial constriction'];
-  const DI_SUPPLEMENT = ['a pulmonary regurgitation end-diastolic velocity of 2 m/s or more', 'a PA diastolic pressure of 16 mm Hg or more', 'a mitral L wave of 50 cm/s or more', 'pulmonary vein Ar lasting more than 30 ms longer than the mitral A wave', 'a fall in E/A of 50% or more with the Valsalva manoeuvre'];
+  const DI_SUPPLEMENT = ['a pulmonary regurgitation end-diastolic velocity of 2 m/s or more', 'a PA diastolic pressure of 16 mm Hg or more', 'a mitral L wave of 50 cm/s or more', 'pulmonary vein Ar lasting more than 30 ms longer than the mitral A wave', 'a fall in E/A of 50% or more with the Valsalva maneuver'];
   const LAP_WORD = { normal: 'Normal LA pressure', increased: 'Increased LA pressure', indeterminate: 'LA pressure cannot be determined' };
   function diastSinus(x, opt) {
     const age = E_PRIME_AGE[opt.age] || null, vars = [], path = [], need = [];
@@ -215,7 +215,7 @@
     if (res.grade === 1) notes.push('If the patient is breathless on exertion, a diastolic exercise echo is the next test.');
     if (res.lap === 'normal' && c === true && !a && !b) notes.push('An isolated raised TR velocity with a normal LA pressure points away from the left heart: look for a pulmonary or pulmonary vascular cause.');
     if (res.lap === 'indeterminate') notes.push('With none of the second-tier markers, the guideline falls back on supplemental signs: ' + DI_SUPPLEMENT.join('; ') + '.');
-    if (a === false && nAbn === 0 && ok(x.lavi) && rd(x.lavi, 0) > 34) notes.push('The LA is enlarged with otherwise normal findings: a large LA records pressure over months (and athletes, anaemia, atrial arrhythmia and mitral disease enlarge it too).');
+    if (a === false && nAbn === 0 && ok(x.lavi) && rd(x.lavi, 0) > 34) notes.push('The LA is enlarged with otherwise normal findings: a large LA records pressure over months (and athletes, anemia, atrial arrhythmia and mitral disease enlarge it too).');
     return { mode: 'sinus', vars: vars, sec: sec, ea: ea, avgE: avgE, ratios: { septal: rs, lateral: rl, average: ra }, nAbn: nAbn, lap: res.lap, grade: res.grade, via: res.via, label: label, depends: depends, need: need, path: path, notes: notes };
   }
   function diastAf(x) {
@@ -287,7 +287,7 @@
         { k: 'aoD', label: 'Aorta at the sinotubular junction', unit: 'cm', eg: 2.8, lo: 1.5, hi: 7 }],
       caveats: [
         'Start from the valve: a thick, calcified valve with restricted opening is what makes a gradient mean stenosis.',
-        'A high-flow state (anaemia, fever, sepsis, thyrotoxicosis, an arteriovenous fistula, aortic regurgitation) raises the velocity and the gradient with a normal valve area. Look for it before calling a high gradient severe.',
+        'A high-flow state (anemia, fever, sepsis, thyrotoxicosis, an arteriovenous fistula, aortic regurgitation) raises the velocity and the gradient with a normal valve area. Look for it before calling a high gradient severe.',
         'A low-flow state does the opposite: a small stroke volume gives a low gradient across a severely narrowed valve, and can also leave a moderately narrowed valve half-open (pseudo-severe).',
         'The LVOT diameter is squared, so a 2 mm under-measurement is a valve area about 20% too small. It is the commonest reason for a small area with a low gradient.',
         'A high blood pressure at the time of the study lowers the gradient and the flow: re-measure once it is controlled.',
@@ -303,9 +303,9 @@
         { k: 'lvotD', label: 'LVOT diameter', unit: 'cm', eg: 2.2, lo: 1.2, hi: 3.5 }, { k: 'lvotVti', label: 'LVOT VTI', unit: 'cm', eg: 28, lo: 4, hi: 60 }],
       caveats: [
         'The pressure half-time shortens when the LV diastolic pressure is high (acute regurgitation, a stiff ventricle), with vasodilators and with a dilated compliant aorta, and lengthens as the ventricle adapts to chronic regurgitation. It grades the pressure difference as much as the leak.',
-        'Colour jet length and area depend on the driving pressure and the settings. Use the width at its origin and the vena contracta, and distrust both in an eccentric jet.',
+        'Color jet length and area depend on the driving pressure and the settings. Use the width at its origin and the vena contracta, and distrust both in an eccentric jet.',
         'Brief early diastolic flow reversal in the descending aorta is normal; reversal through the whole of diastole is the severe sign (it also appears with a stiff aorta in the elderly).',
-        'Acute severe regurgitation has a normal-sized ventricle, a short half-time, early mitral closure and often an unimpressive colour jet in a tachycardic, hypotensive patient.',
+        'Acute severe regurgitation has a normal-sized ventricle, a short half-time, early mitral closure and often an unimpressive color jet in a tachycardic, hypotensive patient.',
         'The regurgitant fraction here divides by the LVOT stroke volume, which contains the regurgitant volume. With significant mitral regurgitation the forward flow has to come from another site.'] },
     ms: { title: 'Mitral stenosis', short: 'MS',
       table: { head: ['', 'Mild', 'Moderate', 'Severe'], rows: [['Valve area (cm²)', '> 1.5', '1.0–1.5', '< 1.0'], ['Mean gradient (mm Hg)', '< 5', '5–10', '> 10'], ['PA systolic pressure (mm Hg)', '< 30', '30–50', '> 50']] },
@@ -324,7 +324,7 @@
         'The mean gradient depends on heart rate and flow: quote the rate with it, and in atrial fibrillation average five cycles.',
         'The continuity equation is invalid with more than mild aortic or mitral regurgitation, and unreliable in atrial fibrillation.',
         'The table is the 2009 European/American echo grading. The ACC/AHA valve guideline calls a valve area of 1.5 cm² or less severe (half-time 150 ms or more) and 1.0 cm² or less very severe.',
-        'A Wilkins score of 8 or less, with no more than mild regurgitation and no left atrial thrombus, favours balloon valvotomy.'] },
+        'A Wilkins score of 8 or less, with no more than mild regurgitation and no left atrial thrombus, favors balloon valvotomy.'] },
     mr: { title: 'Mitral regurgitation', short: 'MR',
       table: { head: ['', 'Grade I (mild)', 'Grade II', 'Grade III', 'Grade IV (severe)'], rows: [['EROA (cm²)', '< 0.20', '0.20–0.29', '0.30–0.39', '≥ 0.40'], ['Regurgitant volume (mL)', '< 30', '30–44', '45–59', '≥ 60'], ['Regurgitant fraction (%)', '< 30', '30–39', '40–49', '≥ 50']] },
       mild: ['Small, narrow central jet', 'Vena contracta 0.3 cm or less', 'PISA radius absent or 0.3 cm or less (Nyquist 30–40 cm/s)', 'A-wave dominant mitral inflow', 'Soft or incomplete jet on CW', 'Normal LV and LA size'],
@@ -338,26 +338,26 @@
         'The regurgitant volume of severe regurgitation is lower in a low-flow state: a small ventricle or a low output can have severe regurgitation under 60 mL.',
         'An E wave over 1.2 m/s supports severe regurgitation; an A-wave dominant inflow all but excludes it.',
         'Regurgitant fraction here is regurgitant volume ÷ (regurgitant volume + LVOT stroke volume), valid without significant aortic regurgitation.',
-        'Blood pressure and loading change the leak: an anaesthetised or vasodilated patient under-reads, a hypertensive one over-reads.'] },
+        'Blood pressure and loading change the leak: an anesthetized or vasodilated patient under-reads, a hypertensive one over-reads.'] },
     tr: { title: 'Tricuspid regurgitation and stenosis', short: 'TR',
       table: { head: ['', 'Mild', 'Moderate', 'Severe'], rows: [
         ['Vena contracta width (cm)', '< 0.3', '0.3–0.69', '≥ 0.7'], ['PISA radius (cm, Nyquist 28 cm/s)', '≤ 0.5', '0.6–0.9', '> 0.9'], ['EROA (cm²)', '< 0.20', '0.20–0.39', '≥ 0.40'], ['Regurgitant volume (mL)', '< 30', '30–44', '≥ 45'],
         ['Hepatic vein flow', 'Systolic dominance', 'Systolic blunting', 'Systolic reversal'], ['Tricuspid inflow', 'A-wave dominant', 'Variable', 'E over 1.0 m/s'], ['CW jet', 'Faint, parabolic', 'Dense, parabolic or triangular', 'Dense, triangular, early peaking'], ['IVC diameter (cm)', '< 2', '2.1–2.5', '> 2.5']] },
-      mild: ['Thin, small central colour jet', 'Vena contracta under 0.3 cm', 'PISA radius under 0.4 cm (Nyquist 30–40 cm/s)', 'Incomplete or faint CW jet', 'Systolic-dominant hepatic vein flow', 'A-wave dominant tricuspid inflow', 'Normal RV and RA'],
+      mild: ['Thin, small central color jet', 'Vena contracta under 0.3 cm', 'PISA radius under 0.4 cm (Nyquist 30–40 cm/s)', 'Incomplete or faint CW jet', 'Systolic-dominant hepatic vein flow', 'A-wave dominant tricuspid inflow', 'Normal RV and RA'],
       severe: ['Dilated annulus with no coaptation, or a flail leaflet', 'Central jet over 50% of the RA', 'Vena contracta 0.7 cm or more', 'PISA radius over 0.9 cm (Nyquist 30–40 cm/s)', 'Dense, triangular CW jet or a sine-wave pattern', 'Systolic reversal of hepatic vein flow', 'Dilated RV with preserved function'],
       fields: [
         { k: 'vcw', label: 'Vena contracta width', unit: 'cm', eg: 0.5, lo: 0.05, hi: 3 }, { k: 'r', label: 'PISA radius', unit: 'cm', eg: 0.7, lo: 0.1, hi: 2.5 }, { k: 'va', label: 'Aliasing velocity', unit: 'cm/s', eg: 28, lo: 10, hi: 100 }, { k: 'vp', label: 'Peak TR velocity', unit: 'm/s', eg: 2.8, lo: 0.5, hi: 6 }, { k: 'vti', label: 'TR jet VTI', unit: 'cm', eg: 90, lo: 10, hi: 250 },
         { k: 'rap', label: 'RA pressure', unit: 'mm Hg', eg: 8, lo: 0, hi: 30 }, { k: 'tsMg', label: 'Inflow mean gradient', unit: 'mm Hg', eg: 2, lo: 0.2, hi: 25 }, { k: 'tsPht', label: 'Inflow pressure half-time', unit: 'ms', eg: 90, lo: 20, hi: 500 }, { k: 'tsVti', label: 'Inflow VTI', unit: 'cm', eg: 30, lo: 5, hi: 150 }],
       caveats: [
         'Trace or mild regurgitation is a normal finding. Name the mechanism when it is more: a diseased valve, or a dilated annulus from the right ventricle or atrium.',
-        'In wide-open regurgitation the ventricle and atrium behave as one chamber: the jet is slow (around 2 m/s), laminar and hard to see on colour, and 4v² + RA pressure badly under-reads the RV systolic pressure.',
+        'In wide-open regurgitation the ventricle and atrium behave as one chamber: the jet is slow (around 2 m/s), laminar and hard to see on color, and 4v² + RA pressure badly under-reads the RV systolic pressure.',
         'Hepatic vein flow and the inflow pattern are altered by atrial fibrillation, RV diastolic function and the RA pressure whatever the valve does.',
         'Chronic severe regurgitation almost always dilates the right heart: normal chamber sizes argue against it, except when it is acute.',
         'There is much less experience quantifying this valve by PISA than the mitral or aortic valve.',
         'Tricuspid stenosis is significant with an inflow mean gradient of 5 mm Hg or more, an inflow VTI over 60 cm, a pressure half-time of 190 ms or more, or a valve area of 1 cm² or less.'] },
     pr: { title: 'Pulmonary regurgitation', short: 'PR',
       table: { head: ['', 'Mild', 'Moderate', 'Severe'], rows: [
-        ['Jet on colour', 'Thin (under 10 mm long), narrow origin', 'Intermediate', 'Broad origin'], ['Jet width / annulus', '—', '—', '> 0.7'], ['CW jet', 'Soft', 'Dense', 'Dense, ends early in diastole'],
+        ['Jet on color', 'Thin (under 10 mm long), narrow origin', 'Intermediate', 'Broad origin'], ['Jet width / annulus', '—', '—', '> 0.7'], ['CW jet', 'Soft', 'Dense', 'Dense, ends early in diastole'],
         ['Deceleration time (ms)', '—', '—', '< 260'], ['Pressure half-time (ms)', '—', '—', '< 100'], ['PR index', '—', '< 0.77', '< 0.77'], ['Regurgitant fraction (%)', '< 20', '20–40', '> 40'], ['RV size', 'Normal', 'Normal or dilated', 'Dilated']] },
       mild: ['Small jet with a narrow width', 'Soft or faint CW jet', 'Slow deceleration', 'Normal RV size'],
       severe: ['Jet width 70% or more of the annulus', 'Dense jet with a pressure half-time under 100 ms', 'Regurgitant flow ending early in diastole', 'Diastolic flow reversal in the branch pulmonary arteries', 'Dilated RV with normal function'],
@@ -365,8 +365,8 @@
         { k: 'prDur', label: 'PR duration (A)', unit: 'ms', eg: 300, lo: 50, hi: 900 }, { k: 'diaDur', label: 'Diastole (B)', unit: 'ms', eg: 450, lo: 100, hi: 1200 }, { k: 'pht', label: 'Pressure half-time', unit: 'ms', eg: 140, lo: 20, hi: 500 }, { k: 'jw', label: 'Jet width', unit: 'cm', eg: 0.9, lo: 0.1, hi: 4 }, { k: 'ann', label: 'Pulmonary annulus', unit: 'cm', eg: 2.4, lo: 1, hi: 5 },
         { k: 'rvotD', label: 'RVOT diameter', unit: 'cm', eg: 2.6, lo: 1.2, hi: 5 }, { k: 'rvotVti', label: 'RVOT VTI', unit: 'cm', eg: 22, lo: 4, hi: 60 }, { k: 'lvotD', label: 'LVOT diameter', unit: 'cm', eg: 2.0, lo: 1.2, hi: 3.5 }, { k: 'lvotVti', label: 'LVOT VTI', unit: 'cm', eg: 20, lo: 4, hi: 50 }],
       caveats: [
-        'Trivial regurgitation is normal. In severe regurgitation the jet is wide and laminar and can be missed on colour: look at the spectral trace.',
-        'A short half-time and an early end to the flow mean the PA and RV diastolic pressures have equalised. A stiff ventricle with a high diastolic pressure does the same with less regurgitation.',
+        'Trivial regurgitation is normal. In severe regurgitation the jet is wide and laminar and can be missed on color: look at the spectral trace.',
+        'A short half-time and an early end to the flow mean the PA and RV diastolic pressures have equalized. A stiff ventricle with a high diastolic pressure does the same with less regurgitation.',
         'The PR index is the duration of the regurgitant signal over the duration of diastole: under 0.77 means the flow stops early.',
         'The regurgitant fraction needs an RVOT diameter, the least reliable diameter in the heart. Experience and validation are sparse, and the cut-offs come mostly from cardiac MRI.',
         'With aortic regurgitation as well, the LVOT is no longer the forward flow: use the mitral annulus.'] }
@@ -402,7 +402,7 @@
       if (!hasG) { res.verdict = ''; res.need = ['the peak velocity or mean gradient']; }
       else if (high) {
         steps.push('A peak velocity of 4 m/s or more, or a mean gradient of 40 mm Hg or more: high-gradient stenosis.');
-        steps.push('Exclude a high-flow state (anaemia, fever, sepsis, thyrotoxicosis, a fistula, aortic regurgitation).' + (ok(svi) && rd(svi, 0) > 54 ? ' The stroke volume index of ' + fmt(svi, 0) + ' mL/m² is above the usual upper limit of normal flow.' : ''));
+        steps.push('Exclude a high-flow state (anemia, fever, sepsis, thyrotoxicosis, a fistula, aortic regurgitation).' + (ok(svi) && rd(svi, 0) > 54 ? ' The stroke volume index of ' + fmt(svi, 0) + ' mL/m² is above the usual upper limit of normal flow.' : ''));
         steps.push('No high-flow state, or one that cannot be reversed: severe aortic stenosis, whatever the flow and the ejection fraction. A reversible one: re-assess when the flow is back to normal.');
         res.verdict = 'High-gradient aortic stenosis: severe once a high-flow state is excluded'; res.sev = 2; res.cls = 'high';
         if (ok(ava) && rd(ava, 2) > 1.0) notes.push('The valve area of ' + fmt(ava, 2) + ' cm² is above 1.0 with a high gradient: think of a high flow, a large LVOT, or a measurement error in the area.');
@@ -492,7 +492,7 @@
       } else if (gM !== null || gP !== null) { res.verdict = 'A valve area is needed to grade'; res.need = ['a pressure half-time, or the continuity or PISA measurements']; }
       else res.need = ['a pressure half-time, or the continuity or PISA measurements'];
       const w = opt.wilkins || {}, ws = VALVES.ms.wilkins.map(q => num(w[q.k])).filter(v => ok(v) && v >= 1 && v <= 4);
-      if (ws.length === 4) { const tot = ws.reduce((s, v) => s + v, 0); res.wilkins = { total: tot, favourable: tot <= 8 }; steps.push('Wilkins score ' + tot + ' of 16: ' + (tot <= 8 ? '8 or less, a valve that suits balloon valvotomy.' : 'above 8, a less favourable valve for the balloon.')); }
+      if (ws.length === 4) { const tot = ws.reduce((s, v) => s + v, 0); res.wilkins = { total: tot, favorable: tot <= 8 }; steps.push('Wilkins score ' + tot + ' of 16: ' + (tot <= 8 ? '8 or less, a valve that suits balloon valvotomy.' : 'above 8, a less favorable valve for the balloon.')); }
     } else if (id === 'tr') {
       const er = pisa(x.r, x.va, pos(x.vp) ? x.vp * 100 : null), rvol = er && pos(x.vti) ? er * x.vti : null;
       const gW = ok(x.vcw) ? (rd(x.vcw, 2) < 0.3 ? 0 : rd(x.vcw, 2) < 0.7 ? 1 : 2) : null, gE = ok(er) ? (rd(er, 2) < 0.2 ? 0 : rd(er, 2) < 0.4 ? 1 : 2) : null, gR = ok(rvol) ? (rd(rvol, 0) < 30 ? 0 : rd(rvol, 0) < 45 ? 1 : 2) : null;
@@ -547,7 +547,7 @@
     { id: 'young', label: 'Young and healthy: D dominant', w: { s1: 30, s2: 42, d: 62, ar: 18, arW: 0.05 }, look: 'The diastolic wave is taller than the systolic, in someone with a vigorous early filling.', means: 'A fast-relaxing ventricle draws most of the filling in early diastole, so a dominant D wave is normal under about 40. It is the same picture as a raised atrial pressure, which is why age and e′ have to be read with it.', use: 'Do not call a raised LA pressure on S < D alone in a young patient with a normal e′.' },
     { id: 'relax', label: 'Impaired relaxation, normal pressure', w: { s1: 36, s2: 66, d: 30, ar: 26, arW: 0.055 }, look: 'A tall systolic wave and a small, slowly decelerating diastolic wave.', means: 'Early ventricular filling is slow, so the diastolic wave shrinks with the mitral E wave; the atrium fills in systole instead. Grade 1 diastolic dysfunction.', use: 'S/D well above 1: one of the findings that argues against a raised LA pressure.' },
     { id: 'lap', label: 'Raised LA pressure', w: { s1: 14, s2: 26, d: 68, ar: 38, arW: 0.085, dW: 0.07 }, look: 'A blunted systolic wave, a tall diastolic wave that decelerates fast, and a large, long atrial reversal.', means: 'A full, stiff atrium accepts little in systole (S/D of 0.67 or less, a systolic filling fraction of 40% or less). Ar over 35 cm/s, or lasting more than 30 ms longer than the mitral A wave, means the atrium is contracting against a high end-diastolic pressure.', use: 'S/D ≤ 0.67 is a second-tier marker of raised LA pressure in the 2025 algorithm. It is most reliable when the ejection fraction is reduced.' },
-    { id: 'mr', label: 'Severe mitral regurgitation', w: { s1: 20, s2: -42, d: 78, ar: 24, arW: 0.05 }, look: 'The late systolic wave is reversed: flow leaves the atrium into the vein in mid to late systole.', means: 'The regurgitant jet pressurises the atrium in systole and pushes flow backwards. Systolic reversal is specific for severe regurgitation; blunting alone is not (a raised LA pressure and atrial fibrillation blunt it too).', use: 'Sample more than one vein: an eccentric jet reverses flow in the vein it is aimed at.' },
+    { id: 'mr', label: 'Severe mitral regurgitation', w: { s1: 20, s2: -42, d: 78, ar: 24, arW: 0.05 }, look: 'The late systolic wave is reversed: flow leaves the atrium into the vein in mid to late systole.', means: 'The regurgitant jet pressurizes the atrium in systole and pushes flow backwards. Systolic reversal is specific for severe regurgitation; blunting alone is not (a raised LA pressure and atrial fibrillation blunt it too).', use: 'Sample more than one vein: an eccentric jet reverses flow in the vein it is aimed at.' },
     { id: 'af', label: 'Atrial fibrillation', rhythm: 'af', w: { s1: 0, s2: 30, d: 58, ar: 0, arW: 0.05 }, look: 'No atrial reversal, no early systolic wave, a small late systolic wave and a dominant diastolic wave, changing beat to beat.', means: 'With no atrial contraction and relaxation, S1 and Ar disappear and the systolic wave is blunted whatever the pressure. S/D under 1 is used only in the second step of the atrial fibrillation algorithm.', use: 'Average several beats; the deceleration time of the D wave (220 ms or less) is the supplementary sign of a raised pressure.' }
   ];
   const HV = [
@@ -619,7 +619,7 @@
     { id: 'slide', name: 'Slide', say: 'Move the footprint across the skin to a new window.' },
     { id: 'rotate', name: 'Rotate', say: 'Turn the probe about its own axis: long axis becomes short axis.' },
     { id: 'tilt', name: 'Tilt', say: 'Fan the plane through the heart; the footprint stays put.' },
-    { id: 'rock', name: 'Rock', say: 'Angle within the plane to centre the structure on the screen.' }
+    { id: 'rock', name: 'Rock', say: 'Angle within the plane to center the structure on the screen.' }
   ];
 
   /* ================================================================== the pages ================================================================== */
@@ -642,11 +642,11 @@
     { p: 'A focused scan eyeballs; the full study measures and grades. Type the measurements from a report (or your own) and each is placed against its range for the patient’s sex. Wall thicknesses and the cavity give the LV mass and the geometry.' },
     { widget: 'echochambers' },
     { fold: 'Left ventricle: the full table', blocks: [{ table: { head: ['Measure', 'Unit', 'Men: normal · mild · moderate · severe', 'Women: normal · mild · moderate · severe'], rows: ['lvidd', 'lviddI', 'lvids', 'lvidsI', 'ivs', 'pw', 'lvmass', 'lvmassI'].map(id => partRow(id, GRADED[id])) } },
-      { ul: ['LV mass (linear, cube formula) = 0.8 × 1.04 × [(LVIDd + IVSd + PWd)³ − LVIDd³] + 0.6 g, from the parasternal long axis at end-diastole.', 'Relative wall thickness = 2 × PWd ÷ LVIDd; above 0.42 the walls are thick for the cavity.', 'Geometry: a normal mass index (95 g/m² or less in women, 115 or less in men) with a relative wall thickness of 0.42 or less is normal; thick walls with a normal mass, concentric remodelling; thick walls with a raised mass, concentric hypertrophy; a raised mass with a wall thickness of 0.42 or less, eccentric hypertrophy.', 'The cube formula assumes a symmetric ventricle: a septal bulge, asymmetric hypertrophy or a regional scar makes it wrong, and a 1 mm error in a wall is cubed.'] }] },
+      { ul: ['LV mass (linear, cube formula) = 0.8 × 1.04 × [(LVIDd + IVSd + PWd)³ − LVIDd³] + 0.6 g, from the parasternal long axis at end-diastole.', 'Relative wall thickness = 2 × PWd ÷ LVIDd; above 0.42 the walls are thick for the cavity.', 'Geometry: a normal mass index (95 g/m² or less in women, 115 or less in men) with a relative wall thickness of 0.42 or less is normal; thick walls with a normal mass, concentric remodeling; thick walls with a raised mass, concentric hypertrophy; a raised mass with a wall thickness of 0.42 or less, eccentric hypertrophy.', 'The cube formula assumes a symmetric ventricle: a septal bulge, asymmetric hypertrophy or a regional scar makes it wrong, and a 1 mm error in a wall is cubed.'] }] },
     { fold: 'Atria: the full table', blocks: [{ table: { head: ['Measure', 'Normal', 'Mild', 'Moderate', 'Severe'], rows: [['LA volume / BSA (mL/m²)', '16–34', '35–41', '42–48', '> 48'], ['LA area (cm²)', '≤ 20', '21–30', '31–40', '≥ 41'], ['LA antero-posterior diameter (cm)', '3.0–4.0 men · 2.7–3.8 women', '', '', ''], ['LA diameter / BSA (cm/m²)', '1.5–2.3', '', '', ''], ['RA area (cm²)', '≤ 18', 'enlarged above 18', '', ''], ['RA volume / BSA, 2D (mL/m²)', '25 ± 7 men · 21 ± 6 women', '', '', ''], ['RA minor axis / BSA (cm/m²)', '1.9 ± 0.3', '', '', ''], ['RA major axis / BSA (cm/m²)', '2.4 ± 0.3 men · 2.5 ± 0.3 women', '', '', '']] } },
-      { ul: ['The LA volume index (biplane, from the apical four- and two-chamber views at end-systole) is the measure to use: the antero-posterior diameter misses an atrium that enlarges lengthways.', 'A large LA is a record of pressure and volume over months. It also enlarges with atrial fibrillation, mitral disease, anaemia and in athletes.'] }] },
+      { ul: ['The LA volume index (biplane, from the apical four- and two-chamber views at end-systole) is the measure to use: the antero-posterior diameter misses an atrium that enlarges lengthways.', 'A large LA is a record of pressure and volume over months. It also enlarges with atrial fibrillation, mitral disease, anemia and in athletes.'] }] },
     { fold: 'Right ventricle: the full table', blocks: [{ table: { head: ['Measure', 'Unit', 'Men', 'Women'], rows: Object.keys(RANGES).filter(id => RANGES[id].group === 'rv').map(id => [RANGES[id].name, RANGES[id].unit, rangeText(RANGES[id].m, RANGES[id].dp), rangeText(RANGES[id].f, RANGES[id].dp)]) } },
-      { ul: ['Measure the RV in an RV-focused apical four-chamber view; a foreshortened or rotated view changes the basal diameter by a centimetre.', 'A wall over 5 mm (subcostal or parasternal, end-diastole) means the pressure load is chronic.'] }] },
+      { ul: ['Measure the RV in an RV-focused apical four-chamber view; a foreshortened or rotated view changes the basal diameter by a centimeter.', 'A wall over 5 mm (subcostal or parasternal, end-diastole) means the pressure load is chronic.'] }] },
     { fold: 'Aortic root: the full table', blocks: [{ table: { head: ['Level', 'Men (cm)', 'Women (cm)', 'Men, indexed (cm/m²)', 'Women, indexed (cm/m²)'], rows: ['aoAnn', 'aoSinus', 'aoStj', 'aoAsc'].map(id => { const D = MEANSD[id]; const pm = (q) => fmt(q[0], 1) + ' ± ' + fmt(q[1], 1); return [D.name, pm(D.m), pm(D.f), pm(D.mi), pm(D.fi)]; }) } },
       { ul: ['Mean ± SD; two SD above the mean is the upper limit. Measured in the parasternal long axis: the annulus in mid-systole inner edge to inner edge, the rest at end-diastole leading edge to leading edge.', 'The root grows with body size and age: index it in the small and the large.'] }] },
     { go: [['echo_diastology', 'Diastolic function', 'e′, E/e′ and the LA pressure'], ['echo_valves', 'The valves by the numbers', 'grading and the calculators'], ['echo_log', 'Your logbook', 'record what you measured']] },
@@ -666,7 +666,7 @@
     { fold: 'When the algorithm does not apply', blocks: [{ p: 'It is for patients in sinus rhythm without: ' + DI_EXCEPT.join('; ') + '.' }, { table: { head: ['Situation', 'What to use instead'], rows: [
       ['Atrial fibrillation', 'Four variables: E 100 cm/s or more, septal E/e′ above 11, TR velocity above 2.8 m/s (or PASP above 35), deceleration time 160 ms or less. None or one: normal LA pressure. Three or more: raised. Two: LA reservoir strain under 18%, pulmonary vein S/D under 1, BMI above 30 — two or three raised, none normal, one indeterminate.'],
       ['Moderate or severe annular calcification', 'E/A under 0.8 normal, above 1.8 raised; between them an IVRT of 80 ms or more is normal and under 80 raised.'],
-      ['Pulmonary hypertension', 'Use the lateral E/e′ (the septum is flattened): above 13 the LA pressure is raised, under 8 it is normal. An E/A of 0.8 or less favours a pre-capillary cause, 2 or more a post-capillary one.'],
+      ['Pulmonary hypertension', 'Use the lateral E/e′ (the septum is flattened): above 13 the LA pressure is raised, under 8 it is normal. An E/A of 0.8 or less favors a pre-capillary cause, 2 or more a post-capillary one.'],
       ['Transplanted heart', 'Average E/e′ under 7 normal, above 14 raised; in between, strain-based measures or the TR velocity.'],
       ['Constriction against restriction', 'Constriction: a septal bounce, respiratory variation of mitral inflow above 25%, a septal e′ that is normal or high (often above 7 cm/s, and higher than the lateral), expiratory diastolic reversal in the hepatic vein of 0.8 or more. Restriction: a septal e′ of 5 cm/s or less.'],
       ['Severe mitral regurgitation, normal ejection fraction', 'Pulmonary vein Ar lasting more than 30 ms longer than the mitral A wave; E/e′ only when the ejection fraction is reduced.']] } }] },
@@ -704,7 +704,7 @@
       ['Hepatic vein systolic flow reversal', 'present', 'Severe tricuspid regurgitation'],
       ['Hepatic vein expiratory diastolic reversal ÷ forward velocity', '0.8 or more', 'Constrictive pericarditis'],
       ['Reversals that grow on inspiration', 'present', 'Restrictive cardiomyopathy, a stiff right ventricle']] } },
-      { ul: ['Both veins lose the atrial wave and most of the systolic wave in atrial fibrillation: a blunted S then means nothing by itself.', 'Tamponade: hepatic vein forward flow becomes confined to systole, and in expiration the diastolic wave disappears or reverses.', 'The pulmonary vein signal is the hardest of these to record, least of all in a ventilated patient; colour Doppler at a low scale helps to find the right upper vein beside the atrial septum.'] }] },
+      { ul: ['Both veins lose the atrial wave and most of the systolic wave in atrial fibrillation: a blunted S then means nothing by itself.', 'Tamponade: hepatic vein forward flow becomes confined to systole, and in expiration the diastolic wave disappears or reverses.', 'The pulmonary vein signal is the hardest of these to record, least of all in a ventilated patient; color Doppler at a low scale helps to find the right upper vein beside the atrial septum.'] }] },
     { go: [['echo_diastology', 'Diastolic function', 'where the S/D ratio is used'], ['echo_valves', 'The valves by the numbers', 'mitral and tricuspid regurgitation'], ['mon_cvp', 'The CVP trace', 'the same waves as pressure']] },
     { src: [SOURCES[2], SOURCES[4], SOURCES[9], SOURCES[10]] }
   ] };

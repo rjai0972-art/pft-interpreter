@@ -21,7 +21,7 @@
     pms: 8,              // mean systemic filling pressure, mm Hg (volume status)
     contr: 1,            // contractility, multiple of normal
     pvr: 1,              // pulmonary vascular tone, multiple of normal (hypoxia, embolism, pulmonary hypertension)
-    vc: 4.5              // vital capacity, L (to turn % VC into litres)
+    vc: 4.5              // vital capacity, L (to turn % VC into liters)
   };
   /* ---- static curves (volume in % VC above RV; pressures in cm H2O) ---- */
   // transpulmonary pressure the lung needs to hold a volume: V = 100·(1 − e^(−Ptp/τ)), τ = 11.6 at normal compliance
@@ -129,10 +129,10 @@
     { id: 'normal', name: 'Normal', set: {} },
     { id: 'copd', name: 'COPD exacerbation (hyperinflation, auto-PEEP)', set: { cl: 1.6, raw: 14, rr: 24, vt: 10 } },
     { id: 'asthma', name: 'Acute asthma', set: { raw: 20, rr: 26, vt: 10 } },
-    { id: 'oedema', name: 'Cardiogenic pulmonary oedema', set: { cl: 0.45, raw: 5, rr: 28, vt: 8, pms: 12, contr: 0.55 } },
+    { id: 'edema', name: 'Cardiogenic pulmonary edema', set: { cl: 0.45, raw: 5, rr: 28, vt: 8, pms: 12, contr: 0.55 } },
     { id: 'ards', name: 'ARDS, ventilated with PEEP 10', set: { mode: 'vent', cl: 0.4, raw: 4, peep: 10, vt: 9, rr: 24 } },
     { id: 'obese', name: 'Obesity / tense ascites', set: { ccw: 0.55, cwShift: 5, vt: 9, rr: 20 } },
-    { id: 'hypo', name: 'Hypovolaemia', set: { pms: 5.5 } },
+    { id: 'hypo', name: 'Hypovolemia', set: { pms: 5.5 } },
     { id: 'rvf', name: 'Pulmonary hypertension / RV strain', set: { pvr: 2.4, contr: 0.8 } },
     { id: 'ventnorm', name: 'Ventilated, normal lungs, PEEP 5', set: { mode: 'vent', peep: 5, vt: 10, rr: 14 } }
   ];

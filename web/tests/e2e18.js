@@ -1,5 +1,5 @@
 // v8.15 in the browser: Scores & calculators. The second banner on the home page, the directory and its filter, every
-// calculator page, one calculator of each input style driven by hand, and the acid-base analyser: its examples, the map, the
+// calculator page, one calculator of each input style driven by hand, and the acid-base analyzer: its examples, the map, the
 // acute-to-chronic scale, the causes it promotes, typed values, errors, and the phone layout in the dark theme.
 // Only failures print.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
@@ -36,11 +36,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const hit = async (q, t) => { await D.type('#home-search', q); return await D.count('[data-home-hit="' + t + '"]'); };
   ok(await hit('MELD', 'calc_meld') === 1 && await hit('Child-Pugh', 'calc_child') === 1 && await hit('delta-delta', 'calc_acid') === 1 && await hit('CHA2DS2', 'calc_chads') === 1 && await hit('Blood in the ventricles', 'calc_ich') === 1, 'home search finds calculators by name, by a term on the page and by a field label');
   await D.type('#home-search', '');
-  await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:calc_acid"]'); ok(await D.count('.learn-body[data-topic="calc_acid"] [data-ab]') === 1, 'the analyser is among the labs on the home page'); await D.home();
+  await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:calc_acid"]'); ok(await D.count('.learn-body[data-topic="calc_acid"] [data-ab]') === 1, 'the analyzer is among the labs on the home page'); await D.home();
 
   // ================================================================ the directory
   await D.go('calc_start');
-  ok(await D.count('[data-ck-dir] [data-ck-go]') === 40 && await D.attr('[data-ck-dir]', 'data-ck-shown') === '40' && await D.count('[data-ck-dir] .pr-dir-g') === 7, 'the directory lists the analyser and 39 calculators in seven sections');
+  ok(await D.count('[data-ck-dir] [data-ck-go]') === 40 && await D.attr('[data-ck-dir]', 'data-ck-shown') === '40' && await D.count('[data-ck-dir] .pr-dir-g') === 7, 'the directory lists the analyzer and 39 calculators in seven sections');
   await D.type('[data-ck-q]', 'sodium'); const vis = await page.$$eval('[data-ck-dir] [data-ck-go]', a => a.filter(e => !e.hidden).map(e => e.getAttribute('data-ck-go')));
   ok(vis.length >= 3 && vis.indexOf('calc_nainf') >= 0 && vis.indexOf('calc_fena') >= 0 && vis.indexOf('calc_gcs') < 0 && await D.attr('[data-ck-dir]', 'data-ck-shown') === String(vis.length), 'typing filters the rows (' + vis.length + ' for sodium)');
   ok(await page.$$eval('[data-ck-dir] .pr-dir-g', a => a.filter(e => !e.hidden).every(s => [...s.querySelectorAll('[data-ck-go]')].some(r => !r.hidden))), 'and hides sections left empty');
@@ -91,16 +91,16 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await D.go('calc_perc'); ok(await D.count('[data-ck-ex]') === 0 && await D.count('[data-ck-clear]') === 1 && await D.attr('[data-ck-out]', 'data-cls') === 'v0', 'a rule with nothing to fill in has no Example button');
   ok(await page.$eval('.ck-list', e => getComputedStyle(e).gridTemplateColumns.split(' ').length) === 2, 'long tick-lists run in two columns on a wide screen');
 
-  // ================================================================ the acid-base analyser
+  // ================================================================ the acid-base analyzer
   await D.go('calc_acid');
-  ok(await D.attr('[data-ab-out]', 'data-state') === 'need' && await D.count('[data-ab-in]') === 17 && await D.count('[data-ab-g]') === 5 && await D.count('[data-ab-ex]') === 9, 'the analyser opens empty: seventeen inputs in five groups and nine examples');
-  const EXP = { dka: 'hagma,malk', sepsis: 'hagma', copd: 'racid', opioid: 'racid', asa: 'ralk,hagma', diarrhoea: 'nagma', vomit: 'malk', methanol: 'hagma', arrest: 'hagma,racid' };
+  ok(await D.attr('[data-ab-out]', 'data-state') === 'need' && await D.count('[data-ab-in]') === 17 && await D.count('[data-ab-g]') === 5 && await D.count('[data-ab-ex]') === 9, 'the analyzer opens empty: seventeen inputs in five groups and nine examples');
+  const EXP = { dka: 'hagma,malk', sepsis: 'hagma', copd: 'racid', opioid: 'racid', asa: 'ralk,hagma', diarrhea: 'nagma', vomit: 'malk', methanol: 'hagma', arrest: 'hagma,racid' };
   const got = {}; for (const id of INFO.ex) { await D.click('[data-ab-ex="' + id + '"]'); got[id] = await page.evaluate(() => { const o = document.querySelector('[data-ab-out]'); return { ids: o.getAttribute('data-ab-ids'), st: o.getAttribute('data-state'), steps: [...o.querySelectorAll('[data-ab-step]')].map(e => e.getAttribute('data-ab-step')).join(), hits: o.querySelectorAll('.ab-item.hit').length, pt: (o.querySelector('[data-ab-pt]') || { getAttribute: () => '' }).getAttribute('data-ab-pt'), scale: o.querySelectorAll('[data-ab-scale]').length, causes: o.querySelectorAll('[data-ab-cause]').length, t: o.textContent, pressed: document.querySelectorAll('[data-ab-ex][aria-pressed="true"]').length }; }); }
   ok(INFO.ex.every(id => got[id].st === 'ok' && got[id].ids === EXP[id]), 'each example reads as expected: ' + INFO.ex.filter(id => got[id].ids !== EXP[id]).map(id => id + '=' + got[id].ids).join());
   ok(INFO.ex.every(id => got[id].pressed === 1 && got[id].causes === EXP[id].split(',').length && !/NaN|undefined/.test(got[id].t)), 'with one chip lit, a causes card for each disorder and no stray NaN');
-  ok(got.dka.steps === 'check,primary,comp,ag,dd' && got.methanol.steps === 'check,primary,comp,ag,dd,osm' && got.diarrhoea.steps === 'check,primary,comp,ag,uag' && got.vomit.steps === 'check,primary,comp,ag,ucl' && got.copd.steps === 'check,primary,comp,ag,aa', 'the steps shown follow the numbers given');
+  ok(got.dka.steps === 'check,primary,comp,ag,dd' && got.methanol.steps === 'check,primary,comp,ag,dd,osm' && got.diarrhea.steps === 'check,primary,comp,ag,uag' && got.vomit.steps === 'check,primary,comp,ag,ucl' && got.copd.steps === 'check,primary,comp,ag,aa', 'the steps shown follow the numbers given');
   ok(got.copd.scale === 1 && got.opioid.scale === 1 && got.dka.scale === 0 && got.dka.pt === '29,14' && got.copd.pt === '78,33', 'respiratory disorders get the acute-to-chronic scale; the map plots the gas');
-  ok(got.sepsis.hits >= 1 && got.methanol.hits >= 2 && got.diarrhoea.hits === 1 && got.vomit.hits === 1, 'causes the numbers point to are marked');
+  ok(got.sepsis.hits >= 1 && got.methanol.hits >= 2 && got.diarrhea.hits === 1 && got.vomit.hits === 1, 'causes the numbers point to are marked');
   await D.click('[data-ab-ex="copd"]');
   ok(/Acute-on-chronic respiratory acidosis/.test(await D.attr('[data-ab-out]', 'data-ab-sum')) && /If acute 7\.\d\d/.test(await D.txt('[data-ab-scale]')) && /If chronic 7\.\d\d/.test(await D.txt('[data-ab-scale]')) && /Measured 7\.25/.test(await D.txt('[data-ab-scale]')), 'COPD: named acute-on-chronic, with the measured pH between the two expected values');
   const compRows = await page.$$eval('[data-ab-step="comp"] dd', a => a.map(e => e.textContent));
@@ -112,7 +112,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(/Ketoacidosis/.test(await D.txt('[data-ab-cause="hagma"] .ab-item:first-child')) && /glucose 520/.test(await D.txt('[data-ab-cause="hagma"] .ab-item.hit .ab-why')) && await D.attr('[data-ab-hints]', 'data-ab-hints') === '2', 'the glucose puts ketoacidosis first; two further tests are suggested');
   await D.type('[data-ab-in="ucl"]', '9'); ok(await D.count('[data-ab-step="ucl"]') === 1 && /Chloride-responsive/.test(await D.txt('[data-ab-cause="malk"] .ab-item.hit')) && await D.attr('[data-ab-hints]', 'data-ab-hints') === '1' && await page.$eval('[data-ab-in="ucl"]', e => document.activeElement === e), 'adding a urine chloride answers one of them without losing the cursor');
   // typed from nothing
-  await D.click('[data-ab-clear]'); ok(await D.attr('[data-ab-out]', 'data-state') === 'need' && await D.count('[data-ab-ex][aria-pressed="true"]') === 0, 'Clear empties the analyser');
+  await D.click('[data-ab-clear]'); ok(await D.attr('[data-ab-out]', 'data-state') === 'need' && await D.count('[data-ab-ex][aria-pressed="true"]') === 0, 'Clear empties the analyzer');
   await D.type('[data-ab-in="ph"]', '7.10'); ok(await D.attr('[data-ab-out]', 'data-state') === 'need', 'a pH alone is not enough');
   await D.type('[data-ab-in="pco2"]', '60');
   ok(await D.attr('[data-ab-out]', 'data-ab-ids') === 'macid,racid' && /calculated|implied/.test(await D.txt('[data-ab-step="check"]')) && /sodium and chloride/.test(await D.txt('[data-ab-hints]')), 'pH 7.10 with PaCO2 60: two acidoses, the bicarbonate taken from the gas, and a prompt for the chemistry');
@@ -143,7 +143,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   let pbad = []; for (const t of INFO.topics) { await M.go(t); if (await M.over() > 0) pbad.push(t); else if (await ph.locator('[data-ck-ex]').count()) { await M.click('[data-ck-ex]'); if (await M.over() > 0) pbad.push(t + ' (filled)'); } }
   ok(pbad.length === 0, 'phone: none of the 41 pages scrolls sideways, empty or filled: ' + pbad.join());
   await M.go('calc_acid'); let abad = []; for (const id of INFO.ex) { await M.click('[data-ab-ex="' + id + '"]'); if (await M.over() > 0) abad.push(id); }
-  ok(abad.length === 0, 'phone: nor does the analyser on any example: ' + abad.join());
+  ok(abad.length === 0, 'phone: nor does the analyzer on any example: ' + abad.join());
   const pm = await ph.evaluate(() => ({ two: getComputedStyle(document.querySelector('.ab-two')).gridTemplateColumns.split(' ').length, fs: Math.min(...[...document.querySelectorAll('[data-ab-in]')].map(e => parseFloat(getComputedStyle(e).fontSize))), w: document.querySelector('svg.ab-map').getBoundingClientRect().width, clip: [...document.querySelectorAll('.ab-why')].filter(e => e.scrollWidth > e.clientWidth + 1).length }));
   ok(pm.two === 1 && pm.fs >= 16 && pm.w > 300 && pm.clip === 0, 'phone: one column, inputs at 16 px so the keyboard does not zoom, a full-width map, no clipped chips');
   await M.go('calc_sofa'); await M.click('[data-ck-ex]');

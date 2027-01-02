@@ -77,7 +77,7 @@
     /* the form factor of the nominal beat, for the conversion between sites at one mean pressure */
     return { site: site, ref: ref, tm: tm, T: T, tn: tn, tu: pts.reduce((b, p) => p[1] > b[1] ? p : b, [0, 0])[0], hn: hn, dw: dw, hd: hd, k: k, tau: tau, cinf: cinf, sys: sys, nw: site.nw, delay: site.delay };
   }
-  /* one beat, normalised: 0 at the foot, 1 at the peak; tauS = seconds since the foot. foot0 lets a beat start above or below the usual
+  /* one beat, normalized: 0 at the foot, 1 at the peak; tauS = seconds since the foot. foot0 lets a beat start above or below the usual
      diastolic level (irregular rhythms); amp scales the pulse. Returns the pressure in units of the nominal pulse pressure above diastolic. */
   function artBeat(c, tauS, amp, foot0) {
     amp = amp === undefined ? 1 : amp; foot0 = foot0 || 0;
@@ -160,7 +160,7 @@
     tamponade: { label: 'Tamponade', base: 17, a: 3, c: 1, x: 4.5, v: 1.2, y: 0.3, hr: 112 },
     constriction: { label: 'Constrictive pericarditis', base: 18, a: 3.5, c: 1, x: 5, v: 3.5, y: 8, kussmaul: 1, plateau: 1 },
     rvmi: { label: 'Right ventricular infarction', base: 15, a: 5, c: 1, x: 3.2, v: 3, y: 5.5, kussmaul: 1 },
-    hypovol: { label: 'Hypovolaemia, breathing hard', base: 1.5, a: 1.6, c: 0.6, x: 1.2, v: 1.3, y: 1, swing: 7, hr: 118 }
+    hypovol: { label: 'Hypovolemia, breathing hard', base: 1.5, a: 1.6, c: 0.6, x: 1.2, v: 1.3, y: 1, swing: 7, hr: 118 }
   };
   const WEDGE = {
     normal: { label: 'Normal wedge', base: 9, a: 3, c: 0, x: 2, v: 3.4, y: 2.4 },
@@ -276,7 +276,7 @@
 
   /* ---------------------------------------------------------------- the catheter, the tubing and the transducer */
   /* a second-order system (natural frequency fn in Hz, damping coefficient zeta) driven by the pressure x sampled at fs; a fast flush pegs the
-     input at 300 mm Hg; offset is added afterwards (a levelling or zeroing error). Returns the displayed pressure. */
+     input at 300 mm Hg; offset is added afterward (a leveling or zeroing error). Returns the displayed pressure. */
   function measure(x, fs, sys) {
     sys = sys || {}; const fn = sys.fn || 25, z = sys.zeta === undefined ? 0.6 : sys.zeta, wn = 2 * Math.PI * fn, sub = Math.max(1, Math.ceil(2000 / fs)), dt = 1 / (fs * sub), n = x.length, out = new Float32Array(n);
     let y = x[0], v = 0;

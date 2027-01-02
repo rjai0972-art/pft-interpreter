@@ -3,7 +3,7 @@
 
 Input : STL (binary/ASCII), X3D (XML), NIfTI-1 mask (.nii / .nii.gz), or a .zip holding one of these.
 Output: lumen signed-distance field (negative inside) on an isotropic grid, RAS mm, carina at the origin
-        (+x patient right, +y anterior, +z superior), the centreline tree, a JSON report, first-look renders.
+        (+x patient right, +y anterior, +z superior), the centerline tree, a JSON report, first-look renders.
 
 Run   : python3 -I ingest.py <file> --out <dir> [--h 0.5] [--label N] [--member NAME]
 The input is untrusted data: it is only parsed, never executed; keep it in its own directory.
@@ -286,7 +286,7 @@ def mesh_to_sdf(V, F, h, band=4.0, pad=6, vol_ref=None):
     return D, lo, chk, kd
 
 
-# ---------------------------------------------------------------- centreline tree
+# ---------------------------------------------------------------- centerline tree
 def trace_graph(sk, R, lo, h):
     pts = np.argwhere(sk)
     n = len(pts)
@@ -527,7 +527,7 @@ def measures(Br, an):
 
 
 def side_labels(Br, an, V):
-    """0 trachea, 1 right tree, 2 left tree, per mesh vertex (nearest centreline point)."""
+    """0 trachea, 1 right tree, 2 left tree, per mesh vertex (nearest centerline point)."""
     pts, lab = [], []
 
     def walk(k, v):

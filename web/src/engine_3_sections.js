@@ -272,7 +272,7 @@ function spiroItems(f) {
 const SEV_CAPW = { mild: 'Mild', moderate: 'Moderate', severe: 'Severe' };
 let zpOff = false;   // true while a section's numbers line already carries the z-scores
 function zp(r) { if (zpOff) return ''; const z = zTag(r); return z ? ' (' + z + ')' : ''; }
-/* The numbers line of a section: only when a measured value (litres, percent) was entered; z-scores alone ride on the statements. */
+/* The numbers line of a section: only when a measured value (liters, percent) was entered; z-scores alone ride on the statements. */
 function numbersLine(f, items) {
   if (f.style === 'concise') return '';
   const live = items.filter(it => it.r && it.r.measured);
@@ -865,7 +865,7 @@ function trendLines(tr) {
   const shown = pts.slice(-8);
   out.push('6MWD trend over ' + n + ' walks: ' + (n > shown.length ? '… ' : '') + shown.map(p => fmt(p.dist, 0) + ' m (' + p.ds + ')').join(', '));
   const c = tr.vsPrev;
-  out.push('Latest versus previous walk: ' + fsign(c.dAbs, 0) + ' m (' + fsign(c.dPct, 1) + '%) over ' + spanTxt(c.days) + (has(c.perYear) ? '; annualised ' + fsign(c.perYear, 0) + ' m/yr' : ''));
+  out.push('Latest versus previous walk: ' + fsign(c.dAbs, 0) + ' m (' + fsign(c.dPct, 1) + '%) over ' + spanTxt(c.days) + (has(c.perYear) ? '; annualized ' + fsign(c.perYear, 0) + ' m/yr' : ''));
   if (tr.vsFirst) out.push('Latest versus first walk: ' + fsign(tr.vsFirst.dAbs, 0) + ' m (' + fsign(tr.vsFirst.dPct, 1) + '%) over ' + spanTxt(tr.vsFirst.days));
   if (tr.vsBest) out.push('The best walk was ' + fmt(tr.best.dist, 0) + ' m on ' + tr.best.ds + '; the latest walk is ' + fsign(tr.vsBest.dAbs, 0) + ' m (' + fsign(tr.vsBest.dPct, 1) + '%) from it');
   if (has(tr.slope)) out.push('Linear trend across all walks: ' + fsign(tr.slope, 0) + ' m/yr');
@@ -1138,7 +1138,7 @@ function secPrior(f) {
       if (has(p.ccs)) put(sec, 'The conditional change score for FEV1 is ' + fz(p.ccs) + ', ' + (Math.abs(p.ccs) > 1.96 ? 'outside' : 'within') + ' the range expected in healthy children and young people');
       if (f.style === 'expanded') {
         const fm = p.metrics.filter(m => m.k === 'fev1')[0];
-        if (fm && has(fm.pctPerYear)) put(sec, 'Annualised FEV1 change ' + fsign(fm.pctPerYear, 1) + '%/yr (' + fsign(fm.perYear * 1000, 0) + ' mL/yr)' + (has(fm.q0) ? '; FEV1Q ' + fmt(fm.q0, 2) + ' to ' + fmt(fm.q1, 2) : ''));
+        if (fm && has(fm.pctPerYear)) put(sec, 'Annualized FEV1 change ' + fsign(fm.pctPerYear, 1) + '%/yr (' + fsign(fm.perYear * 1000, 0) + ' mL/yr)' + (has(fm.q0) ? '; FEV1Q ' + fmt(fm.q0, 2) + ' to ' + fmt(fm.q1, 2) : ''));
       }
     }
   });

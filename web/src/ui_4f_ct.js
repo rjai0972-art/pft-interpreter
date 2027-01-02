@@ -9,7 +9,7 @@ const CT_WIN = { lung: [-600, 1500], med: [40, 400], bone: [400, 1800] };
 const CT_WIN_NAME = { lung: 'Lung window (W 1500 / L −600)', med: 'Mediastinal window (W 400 / L 40)', bone: 'Bone window (W 1800 / L 400)' };
 const CT_LEVELS = [[105, 'Thoracic inlet'], [88, 'Sternoclavicular joints'], [44, 'Aortic arch'], [20, 'Aortopulmonary window'], [-8, 'Carina'], [-16, 'Pulmonary arteries'], [-44, 'Left atrium'], [-72, 'Ventricles'], [-96, 'Domes of the diaphragm'], [-120, 'Lung bases']];
 const CT_Z = [-130, 120];
-const CT_S = 1.6, CT_W = 1000, CT_H = 560, CT_CY = 10;   // pixels per mm; canvas; the model y at the centre of the picture
+const CT_S = 1.6, CT_W = 1000, CT_H = 560, CT_CY = 10;   // pixels per mm; canvas; the model y at the center of the picture
 let ctVesselPts = null;
 function ctGray(hu) { const w = CT_WIN[CT.win], g = Math.max(0, Math.min(1, (hu - (w[0] - w[1] / 2)) / w[1])); const v = Math.round(g * 255); return 'rgb(' + v + ',' + v + ',' + v + ')'; }
 function ctZoom() { return CT.mode === 'numbers' ? 1.5 : 1; }
@@ -60,7 +60,7 @@ function ctTube(c, pts, r, hu, z, wall) {
   if (!discs.length) return null;
   if (wall) discs.forEach(d => ctEllipse(c, d[0], d[1], d[2] + wall[1], d[2] + wall[1], wall[0]));
   discs.forEach(d => ctEllipse(c, d[0], d[1], d[2], d[2], hu));
-  // the centre of what was drawn, for the label and the hit test
+  // the center of what was drawn, for the label and the hit test
   let sx = 0, sy = 0, mr = 0; discs.forEach(d => { sx += d[0]; sy += d[1]; mr = Math.max(mr, d[2]); });
   const xs = discs.map(d => d[0]), ys = discs.map(d => d[1]);
   return { x: sx / discs.length, y: sy / discs.length, rx: Math.max(mr, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2 + mr * 0.6), ry: Math.max(mr, (Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2 + mr * 0.6) };
@@ -136,7 +136,7 @@ function ctDraw() {
       }
     } else { ctEllipse(c, cx, b.c[1], rx, ry, 210); ctAdd('la', 'Left atrium', cx, b.c[1], rx, ry, { med: 'la' }); }
   });
-  // vessels (and the oesophagus), in order so that the larger lie under the smaller
+  // vessels (and the esophagus), in order so that the larger lie under the smaller
   const order = ['spine', 'dao', 'arch', 'aao', 'mpa', 'lpa', 'rpa', 'svc', 'lbcv', 'rbcv', 'bca', 'lcc', 'lsc', 'azy', 'rspv', 'ripv', 'lspv', 'lipv', 'eso'];
   const HU_K = { a: 300, v: 230, e: 45, o: 250 };
   order.forEach(id => {
@@ -338,7 +338,7 @@ function ctLab() {
 }
 function ctWidget(kind) { return kind === 'ct' ? ctLab() : kind === 'ctreal' ? ctRealFig() : null; }
 
-/* ===== v8.2: the real thing — anonymised CT slices (3D Slicer sample data) windowed in the browser, with hand-placed labels ===== */
+/* ===== v8.2: the real thing — anonymized CT slices (3D Slicer sample data) windowed in the browser, with hand-placed labels ===== */
 const CR = { series: 0, i: 0, win: 'med', labels: true, mode: 'names', hl: -1, quiz: null, canvas: null, cache: {}, imgs: {} };
 const CR_WIN = { lung: [-600, 1500], med: [40, 400], bone: [400, 1800] };
 function crData() { return (typeof PFT_CTREAL !== 'undefined' ? PFT_CTREAL : (typeof window !== 'undefined' ? window.PFT_CTREAL : null)); }
@@ -352,7 +352,7 @@ function crLut() {
   for (let v = 0; v < 256; v++) lut[v] = Math.round(Math.max(0, Math.min(1, (crDecode(v) - lo) / w[1])) * 255);
   CR.cache[k] = lut; return lut;
 }
-/* decoded grey values of a slice, kept once the image has loaded */
+/* decoded gray values of a slice, kept once the image has loaded */
 function crPixels(sr, sl, cb) {
   const key = sr.id + ':' + sl.z; if (CR.imgs[key]) return CR.imgs[key];
   const im = new Image();
@@ -429,14 +429,14 @@ function crSet(i, keepQuiz) {
 function crLevelName() {
   const sr = crSeries(), sl = crSlice(); if (!sl) return '';
   const pos = sr.plane === 'axial' ? ((sl.mm > 0 ? '+' : sl.mm < 0 ? '−' : '') + Math.abs(sl.mm) + ' mm from the carina') : (sr.plane === 'cor' ? 'coronal' : 'sagittal') + ' plane ' + (CR.i + 1) + ' of ' + sr.slices.length;
-  return (sl.level ? sl.level + ' · ' : (sr.plane === 'axial' ? 'between labelled levels · ' : '')) + pos;
+  return (sl.level ? sl.level + ' · ' : (sr.plane === 'axial' ? 'between labeled levels · ' : '')) + pos;
 }
 function crList() {
   const box = document.querySelector('[data-cr-list]'); if (!box) return;
   box.textContent = '';
   const sl = crSlice(), labs = crLabelsOf(sl);
   if (CR.quiz) { box.appendChild(crQuizBox()); return; }
-  if (!labs.length) { box.appendChild(h('p', { class: 'fine', text: 'No labels on this slice — the labelled levels are the chips above (and the ticks on the slider). Scroll on to read the anatomy between them yourself.' })); return; }
+  if (!labs.length) { box.appendChild(h('p', { class: 'fine', text: 'No labels on this slice — the labeled levels are the chips above (and the ticks on the slider). Scroll on to read the anatomy between them yourself.' })); return; }
   if (!CR.labels) { box.appendChild(h('p', { class: 'fine', text: 'Labels hidden — hover or tap a structure to name it.' })); return; }
   box.appendChild(h('ol', { class: 'ct-list' + (CR.mode === 'numbers' ? ' num' : '') }, labs.map((L, i) => h('li', { 'data-cr-item': i, class: i === CR.hl ? 'hl' : '', text: L[0], onmouseenter: () => crHover(i), onmouseleave: () => crHover(-1) }))));
 }
@@ -446,7 +446,7 @@ function crHover(i) {
   const rd = document.querySelector('[data-cr-hover]'); if (rd) rd.textContent = i >= 0 && labs[i] ? labs[i][0] : '';
   document.querySelectorAll('[data-cr-item]').forEach(li => li.classList.toggle('hl', +li.getAttribute('data-cr-item') === i));
 }
-/* the quiz: a labelled slice is chosen, a structure named, the learner taps it */
+/* the quiz: a labeled slice is chosen, a structure named, the learner taps it */
 function crQuizStart() { CR.quiz = { n: 0, score: 0, done: false, tries: 0, wrong: '', name: '', last: '' }; crQuizNext(); }
 function crQuizNext() {
   const q = CR.quiz, sr = crSeries(); if (!q || !sr) return;
@@ -470,7 +470,7 @@ function crTap(i) {
   if (!q || q.done) return;
   q.tries++;
   if (i >= 0 && labs[i] && labs[i][0] === q.name) { q.done = true; q.score += q.tries === 1 ? 1 : 0; q.wrong = ''; CR.hl = i; crDraw(); }
-  else q.wrong = i >= 0 && labs[i] ? labs[i][0] : 'nothing labelled';
+  else q.wrong = i >= 0 && labs[i] ? labs[i][0] : 'nothing labeled';
   crList();
 }
 function crSizeCanvas() {
@@ -494,7 +494,7 @@ function crPickSeries(k) {
   const d = crData(); if (!d) return;
   CR.series = k; CR.quiz = null; CR.hl = -1;
   const sr = d.series[k];
-  // start on the first labelled level of an axial series (its carina), the labelled plane of a reformat
+  // start on the first labeled level of an axial series (its carina), the labeled plane of a reformat
   const first = sr.slices.findIndex(s => s.labels && (sr.plane !== 'axial' || /Carina|four chambers/i.test(s.level || '')));
   CR.i = first >= 0 ? first : 0;
   crSizeCanvas();
@@ -520,7 +520,7 @@ function ctRealFig(keepState) {
   const levelRow = h('div', { class: 'ct-level' }, [h('button', { type: 'button', class: 'btn sm quiet', 'data-cr-up': '1', text: up, onclick: () => crSet(CR.i + 1) }), slider, ticks, h('button', { type: 'button', class: 'btn sm quiet', 'data-cr-down': '1', text: down, onclick: () => crSet(CR.i - 1) }), h('span', { class: 'ct-levelname', 'data-cr-level': '1', text: crLevelName() })]);
   const list = h('div', { class: 'ct-listbox', 'data-cr-list': '1' });
   const fig = h('figure', { class: 'an-fig ct-lab cr-lab', 'data-ctreal': '1', 'data-cr-n': sr.slices.length }, [tabs, h('p', { class: 'fine cr-note', text: sr.note }), opts, stage, levelRow, presets, list,
-    h('figcaption', { text: d.credit + ' Scroll with the slider, the wheel or ↑ ↓; hover or tap a labelled structure to name it; switch the window as on the console; hide the labels or start the quiz to test yourself.' })]);
+    h('figcaption', { text: d.credit + ' Scroll with the slider, the wheel or ↑ ↓; hover or tap a labeled structure to name it; switch the window as on the console; hide the labels or start the quiz to test yourself.' })]);
   setTimeout(() => { if (!cv.isConnected) return; const r = cv.getBoundingClientRect(); const m = r.width < 560 ? 'numbers' : 'names'; if (m !== CR.mode) { CR.mode = m; crSizeCanvas(); } crSet(CR.i, true); }, 0);
   crSet(CR.i, true);
   return fig;

@@ -7,7 +7,7 @@
    the subtraction, an electrode that is off puts noise into every lead that uses it (the chest leads too, through the
    terminal), and an electrode in the wrong place sees the heart from the wrong angle. The source of the dipole is the
    conduction bench's model (conduction.js), so any of its presets can be looked at through a wrong set of electrodes.
-   Frame: x toward the patient's left, y inferior, z anterior. Positions are unit vectors from the heart's centre. */
+   Frame: x toward the patient's left, y inferior, z anterior. Positions are unit vectors from the heart's center. */
 (function (root) {
 'use strict';
 const C = root.PFT_COND || (typeof require === 'function' ? require('./conduction.js') : null);
@@ -18,16 +18,16 @@ const SQ3 = Math.sqrt(3);
    The limb electrodes stand at the corners of Einthoven's triangle (so the Wilson terminal is zero for a correct set);
    the chest electrodes carry the textbook lead directions. `torso` is the drawing position (0–360 × 0–470). */
 const ELECTRODES = [
-  { id: 'RA', name: 'Right arm', colour: '#e6e6e6', where: 'Right arm — anywhere on the limb (wrist or upper arm), never on the trunk. Colour code: white (AHA) / red (IEC).', vec: [-0.5, -1 / (2 * SQ3), 0], torso: [40, 215], limb: true },
-  { id: 'LA', name: 'Left arm', colour: '#1a1a1a', where: 'Left arm — the matching point on the other limb. Black (AHA) / yellow (IEC).', vec: [0.5, -1 / (2 * SQ3), 0], torso: [380, 215], limb: true },
-  { id: 'LL', name: 'Left leg', colour: '#d43a3a', where: 'Left leg — ankle or thigh; the positive pole of II, III and aVF. Red (AHA) / green (IEC).', vec: [0, 1 / SQ3, 0], torso: [245, 458], limb: true },
-  { id: 'RL', name: 'Right leg', colour: '#3a9a4a', where: 'Right leg — the reference (“ground”): it drives the common-mode voltage out of the other nine and writes no lead itself. Green (AHA) / black (IEC).', vec: [0, 1 / SQ3, 0], torso: [155, 458], limb: true, ground: true },
-  { id: 'V1', name: 'V1', colour: '#d43a3a', where: '4th intercostal space at the right sternal border. Find the angle of Louis (the sternal angle, where the 2nd rib joins); the space below the 2nd rib is the 2nd interspace; count down two.', vec: [-0.5, 0.05, 0.86], torso: [183, 246] },
-  { id: 'V2', name: 'V2', colour: '#e8c02a', where: '4th intercostal space at the left sternal border, directly opposite V1.', vec: [-0.15, 0.08, 0.98], torso: [217, 246] },
-  { id: 'V3', name: 'V3', colour: '#3a9a4a', where: 'Midway between V2 and V4 — place V4 first.', vec: [0.3, 0.15, 0.94], torso: [233, 264] },
-  { id: 'V4', name: 'V4', colour: '#3a7ad4', where: '5th intercostal space in the mid-clavicular line (not the nipple: the nipple moves, the line does not).', vec: [0.62, 0.22, 0.75], torso: [250, 282] },
-  { id: 'V5', name: 'V5', colour: '#c9622e', where: 'Anterior axillary line at the level of V4 — horizontally level, not following the rib space downward.', vec: [0.86, 0.22, 0.45], torso: [275, 282] },
-  { id: 'V6', name: 'V6', colour: '#7a3ad4', where: 'Mid-axillary line at the level of V4.', vec: [0.97, 0.18, 0.15], torso: [300, 282] }
+  { id: 'RA', name: 'Right arm', color: '#e6e6e6', where: 'Right arm — anywhere on the limb (wrist or upper arm), never on the trunk. Color code: white (AHA) / red (IEC).', vec: [-0.5, -1 / (2 * SQ3), 0], torso: [40, 215], limb: true },
+  { id: 'LA', name: 'Left arm', color: '#1a1a1a', where: 'Left arm — the matching point on the other limb. Black (AHA) / yellow (IEC).', vec: [0.5, -1 / (2 * SQ3), 0], torso: [380, 215], limb: true },
+  { id: 'LL', name: 'Left leg', color: '#d43a3a', where: 'Left leg — ankle or thigh; the positive pole of II, III and aVF. Red (AHA) / green (IEC).', vec: [0, 1 / SQ3, 0], torso: [245, 458], limb: true },
+  { id: 'RL', name: 'Right leg', color: '#3a9a4a', where: 'Right leg — the reference (“ground”): it drives the common-mode voltage out of the other nine and writes no lead itself. Green (AHA) / black (IEC).', vec: [0, 1 / SQ3, 0], torso: [155, 458], limb: true, ground: true },
+  { id: 'V1', name: 'V1', color: '#d43a3a', where: '4th intercostal space at the right sternal border. Find the angle of Louis (the sternal angle, where the 2nd rib joins); the space below the 2nd rib is the 2nd interspace; count down two.', vec: [-0.5, 0.05, 0.86], torso: [183, 246] },
+  { id: 'V2', name: 'V2', color: '#e8c02a', where: '4th intercostal space at the left sternal border, directly opposite V1.', vec: [-0.15, 0.08, 0.98], torso: [217, 246] },
+  { id: 'V3', name: 'V3', color: '#3a9a4a', where: 'Midway between V2 and V4 — place V4 first.', vec: [0.3, 0.15, 0.94], torso: [233, 264] },
+  { id: 'V4', name: 'V4', color: '#3a7ad4', where: '5th intercostal space in the mid-clavicular line (not the nipple: the nipple moves, the line does not).', vec: [0.62, 0.22, 0.75], torso: [250, 282] },
+  { id: 'V5', name: 'V5', color: '#c9622e', where: 'Anterior axillary line at the level of V4 — horizontally level, not following the rib space downward.', vec: [0.86, 0.22, 0.45], torso: [275, 282] },
+  { id: 'V6', name: 'V6', color: '#7a3ad4', where: 'Mid-axillary line at the level of V4.', vec: [0.97, 0.18, 0.15], torso: [300, 282] }
 ];
 const CHEST = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
 const LEAD_NAMES = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
@@ -37,7 +37,7 @@ const LEAD_USES = { I: ['LA', 'RA'], II: ['LL', 'RA'], III: ['LL', 'LA'], aVR: [
 /* ---- the drawing's geometry, so a dragged electrode gets a direction. The chest is a cylinder (radius CW px about the
    midline CX) unrolled on the drawing: the angle round the chest grows linearly with the distance from the midline,
    90° at the silhouette's edge (the mid-axillary line) and on round the back beyond it, so V7–V9 can be placed. The
-   heart's centre sits a little left of the sternum and a third of the way back. A limb electrode is a point in the
+   heart's center sits a little left of the sternum and a third of the way back. A limb electrode is a point in the
    frontal plane. The direction of a moved electrode is the canonical direction turned by the angle it has moved
    through as seen from the heart, scaled by how much nearer or farther it is — the standard spots give the textbook
    directions exactly. (viewBox 0 0 420 480) */
@@ -140,7 +140,7 @@ const MISHAPS = [
   { id: 'off_ll', name: 'LL fell off', group: 'An electrode off', apply: (s) => { s.off.LL = true; return s; }, teach: 'II, III and aVF carry the noise directly; I is spared (LA − RA), aVR and aVL a little, the chest leads through the terminal.' },
   { id: 'off_rl', name: 'RL fell off', group: 'An electrode off', apply: (s) => { s.off.RL = true; return s; }, teach: 'The right leg writes no lead, so no lead disappears — but it is the reference that cancels the body’s common-mode mains pick-up, and without it every lead carries a 50/60 Hz hum. A fine regular fuzz on all twelve leads at once is the ground, not the heart.' },
   { id: 'off_v3', name: 'V3 fell off', group: 'An electrode off', apply: (s) => { s.off.V3 = true; return s; }, teach: 'A chest electrode is only in its own lead: V3 is noise, the other eleven are fine. One bad lead among good ones is that lead’s own electrode.' },
-  { id: 'v1_v2', name: 'V1 ↔ V2 reversed', group: 'Chest cables', apply: (s) => swap(s, 'V1', 'V2'), teach: 'The R wave is taller in V1 than in V2 and the step in R-wave progression goes backward for one lead. Any non-monotonic R progression between neighbours (V1 > V2, or V3 < V2 < V4) is a swapped pair until proved otherwise.' },
+  { id: 'v1_v2', name: 'V1 ↔ V2 reversed', group: 'Chest cables', apply: (s) => swap(s, 'V1', 'V2'), teach: 'The R wave is taller in V1 than in V2 and the step in R-wave progression goes backward for one lead. Any non-monotonic R progression between neighbors (V1 > V2, or V3 < V2 < V4) is a swapped pair until proved otherwise.' },
   { id: 'v_rev', name: 'V1–V6 reversed', group: 'Chest cables', apply: (s) => { swap(s, 'V1', 'V6'); swap(s, 'V2', 'V5'); swap(s, 'V3', 'V4'); return s; }, teach: 'Reverse R-wave progression: a tall R in “V1” falling to an rS in “V6”. Looks like dextrocardia, but the limb leads are normal.' },
   { id: 'v12_high', name: 'V1 and V2 two spaces too high', group: 'Chest electrodes misplaced', apply: (s) => { s.pos.V1 = [183, 210]; s.pos.V2 = [217, 210]; return s; }, teach: 'The commonest misplacement: the electrodes go on the 2nd interspace (just below the clavicle) instead of the 4th. From up there the electrode looks down at the heart: the P wave in V1 turns negative or biphasic, a terminal r′ appears in V1 (an incomplete-RBBB look, or a Brugada-like pattern), and the R in V2 shrinks (a pseudo-anteroseptal infarct). Count down from the angle of Louis.' },
   { id: 'v456_low', name: 'V4–V6 too low and lateral', group: 'Chest electrodes misplaced', apply: (s) => { s.pos.V4 = [256, 332]; s.pos.V5 = [282, 326]; s.pos.V6 = [306, 320]; return s; }, teach: 'Placed under the breast or down the rib space instead of level with V4 in the 5th interspace. The electrodes are farther from the ventricles and see them from below: the R in V4–V6 is smaller, R-wave progression looks poor or late, the inferior-lateral T may flatten. Lift the breast and place under it, level.' },
@@ -196,8 +196,8 @@ function read(vfn, st) {
   // the chest leads
   const r = CHEST.map(L => m.r[L]);
   if (r[0] > r[5] + 0.3 && r[0] > r[1] && r[1] > r[2]) { if (!flags.some(f => f.id === 'p_avr')) flags.push({ id: 'v_rev', text: 'Reverse R-wave progression (tall R in V1 falling to V6) with normal limb leads: the chest cables are in reverse order.' }); }
-  else if (r[0] > r[1] + 0.05 && r[1] < r[2]) flags.push({ id: 'v1v2', text: 'R taller in V1 than in V2, then rising again: V1 and V2 are swapped. R-wave progression should never step backward between neighbours.' });
-  else if (r[2] < r[1] - 0.05 && r[2] < r[3] - 0.05) flags.push({ id: 'v3', text: 'A dip in R-wave progression at V3: V3 is swapped with a neighbour or misplaced.' });
+  else if (r[0] > r[1] + 0.05 && r[1] < r[2]) flags.push({ id: 'v1v2', text: 'R taller in V1 than in V2, then rising again: V1 and V2 are swapped. R-wave progression should never step backward between neighbors.' });
+  else if (r[2] < r[1] - 0.05 && r[2] < r[3] - 0.05) flags.push({ id: 'v3', text: 'A dip in R-wave progression at V3: V3 is swapped with a neighbor or misplaced.' });
   if (hasP && m.p.V1 < -0.04 && m.p.V2 < -0.05 && r[1] < 0.3 && r[1] < r[2] - 0.2) flags.push({ id: 'v12_high', text: 'Negative P in V1 and V2 with a small R in V2 (and often a terminal r′ in V1): V1–V2 are too high on the chest, looking down at the atria. Count the interspaces from the angle of Louis before calling an anteroseptal infarct, incomplete RBBB or Brugada.' });
   if (m.r.I > 0.4 && r[5] < 0.3 * m.r.I && r[4] < 0.3 * m.r.I && r[3] < 0.3 * m.r.I && !flags.some(f => /v_rev|p_avr/.test(f.id))) flags.push({ id: 'v456_right', text: 'Small rS complexes in V4–V6 with a normal lead I: the lateral chest electrodes are not over the left ventricle — deliberately on the right side (V4R–V6R), or far off their marks.' });
   else if (m.r.I > 0.4 && r[5] < 0.85 * m.r.I && r[4] < 1.1 * m.r.I && r[2] >= r[1] - 0.05 && !flags.some(f => /v_rev|p_avr|v1v2|v3/.test(f.id))) flags.push({ id: 'v456_low', text: 'R in V5–V6 smaller than the R in lead I, with the rest of the progression normal: the lateral chest electrodes are too low or too far round (under the breast, or down the rib space), seeing the ventricle from below and farther away. Place them level with V4 in the 5th interspace.' });

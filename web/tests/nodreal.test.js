@@ -8,7 +8,7 @@ ok(N && N.cases.length === 6 && N.cases.filter(c => c.kind === 'nodule').length 
 ok(/Slicer/.test(N.credit) && /HU/.test(N.lut), 'credit and LUT');
 N.cases.forEach(c => {
   ok(c.slices.length === 17 && c.slices[c.index].dz === 0 && c.slices.every(s => /^data:image\/png;base64,/.test(s.img)), c.id + ': 17 lossless slices with the index in the middle');
-  ok(c.size === 96 && Math.abs(c.mmpx - 0.7617) < 0.001 && c.step === 2.5 && c.centre[0] === 48, c.id + ': 96 px crops at full resolution');
+  ok(c.size === 96 && Math.abs(c.mmpx - 0.7617) < 0.001 && c.step === 2.5 && c.center[0] === 48, c.id + ': 96 px crops at full resolution');
   ok(c.hunt && c.hunt.x > 0 && c.hunt.x < 448 && c.hunt.y > 0 && c.hunt.y < 326 && typeof c.hunt.mm === 'number', c.id + ': placed in the chest series');
   ok(c.measure && typeof c.measure.long === 'number' && typeof c.measure.hu === 'number', c.id + ': measured');
 });

@@ -25,11 +25,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ where it lives
   await home();
   await page.evaluate(() => window.__pft.setMode('side', { side: 'cc' })); await page.waitForSelector('.side[data-side="cc"]'); 
-  ok(await count('[data-home-link="hemo_calc"]') === 1 && (await txt('[data-home-link="hemo_calc"]')) === 'Hemos calculator' && await count('[data-home-link="hemo_lab"]') === 1 && await count('[data-home-link="hemo_cases"]') === 1, 'the haemodynamics tile on the critical care side links to the hemos calculator, beside the lab and the scenarios');
+  ok(await count('[data-home-link="hemo_calc"]') === 1 && (await txt('[data-home-link="hemo_calc"]')) === 'Hemos calculator' && await count('[data-home-link="hemo_lab"]') === 1 && await count('[data-home-link="hemo_cases"]') === 1, 'the hemodynamics tile on the critical care side links to the hemos calculator, beside the lab and the scenarios');
   await page.evaluate(() => window.__pft.setMode('home')); await page.waitForSelector('[data-home]'); 
   ok(await page.evaluate(() => { window.__pft.setMode('labs'); const n = document.querySelectorAll('[data-lib-row="lab:hemo_calc"]').length; window.__pft.setMode('home'); return n; }) === 1, 'and lists it among the labs');
   await page.evaluate(() => window.__pft.setMode('labs')); await page.click('[data-lib-row="lab:hemo_calc"]'); await page.waitForSelector('[data-hemocalc]');
-  ok(await page.getAttribute('.learn-body', 'data-topic') === 'hemo_calc' && await page.locator('#learn-cat').inputValue() === 'hemo', 'the chip opens it in the haemodynamics area');
+  ok(await page.getAttribute('.learn-body', 'data-topic') === 'hemo_calc' && await page.locator('#learn-cat').inputValue() === 'hemo', 'the chip opens it in the hemodynamics area');
   ok(await count('.ln-btn[data-topic]') === 13 && await count('.ln-btn[data-topic="hemo_calc"]') === 1 && await count('.ln-btn[data-topic="hemo_limits"]') === 1, 'the area has thirteen topics, two of them new');
   ok(/chart’s own formulas/.test(await txt('.learn-body')) && /not a medical device/.test(await txt('.learn-body')) && /Sources/.test(await txt('.learn-body')), 'the page says what the sheet does, what it is not, and where the limits come from');
 
@@ -39,7 +39,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await count('[data-hc-empty]') === 1 && await count('[data-hc-checks]') === 0 && await count('[data-hc-lines]') === 0 && await count('[data-hc-gauge]') === 0, 'nothing is flagged or read on an empty sheet');
   ok(await page.isDisabled('[data-hc-copy]') && await page.isDisabled('[data-hc-keep]'), 'nothing to copy or keep yet');
   ok((await page.$$eval('[data-hc-in] > .hc-fields [data-hc]', a => a.map(e => e.getAttribute('data-hc')).join())) === 'wt,ht,hb,sao2,svo2,cvp,map,pas,pad,pcwp', 'the ten inputs in the chart’s order');
-  ok(await page.$$eval('[data-hc-in] [data-hc]', a => a.every(e => e.type === 'text' && e.getAttribute('inputmode') === 'decimal' && /^e\.g\. /.test(e.placeholder) && e.labels.length === 1 && e.value === '')), 'every input is labelled, takes decimals and shows an example');
+  ok(await page.$$eval('[data-hc-in] [data-hc]', a => a.every(e => e.type === 'text' && e.getAttribute('inputmode') === 'decimal' && /^e\.g\. /.test(e.placeholder) && e.labels.length === 1 && e.value === '')), 'every input is labeled, takes decimals and shows an example');
   ok(/needs?/i.test(await txt('[data-hc-need="bsa"]')) && /weight, height/.test(await txt('[data-hc-need="bsa"]')) && /PA systolic, PA diastolic, CVP/.test(await txt('[data-hc-need="papi"]')), 'what BSA and PAPi are waiting for');
 
   // ================================================================ results arrive as the numbers do, and the caret stays
@@ -88,8 +88,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ entries that cannot be right
   await fill({ hb: 110 });
-  ok(await page.getAttribute('[data-hc-f="hb"]', 'data-state') === 'bad' && /110 g\/L is 11\.0/.test(await txt('[data-hc-msg="hb"]')) && await page.getAttribute('[data-hc="hb"]', 'aria-invalid') === 'true' && await count('[data-hc-check="entry-hb"]') === 1, 'haemoglobin in g/L: marked at the field and listed, with the conversion');
-  ok(await val('co') === '—' && /haemoglobin \(check the entry\)/.test(await txt('[data-hc-need="co"]')) && await val('papi') === '1.71' && await val('bsa') === '2.01', 'the rows that need it wait; the others stand');
+  ok(await page.getAttribute('[data-hc-f="hb"]', 'data-state') === 'bad' && /110 g\/L is 11\.0/.test(await txt('[data-hc-msg="hb"]')) && await page.getAttribute('[data-hc="hb"]', 'aria-invalid') === 'true' && await count('[data-hc-check="entry-hb"]') === 1, 'hemoglobin in g/L: marked at the field and listed, with the conversion');
+  ok(await val('co') === '—' && /hemoglobin \(check the entry\)/.test(await txt('[data-hc-need="co"]')) && await val('papi') === '1.71' && await val('bsa') === '2.01', 'the rows that need it wait; the others stand');
   await fill({ hb: 11.4 });
   ok(await page.getAttribute('[data-hc-f="hb"]', 'data-state') === 'ok' && (await txt('[data-hc-msg="hb"]')) === '' && await page.getAttribute('[data-hc="hb"]', 'aria-invalid') === null && await val('co') === '4.9' && await count('[data-hc-checks]') === 0, 'corrected: everything returns');
   await fill({ svo2: '0.58' });
@@ -173,7 +173,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.selectOption('[data-hc-example]', 'lv'); await page.waitForSelector('[data-hc-truth="lv"]');
   ok(await page.inputValue('[data-hc="pcwp"]') === '27' && await page.getAttribute('[data-hc-venous="mv"]', 'aria-checked') === 'true' && /real output is 3\.7 L\/min \(index 1\.9\)/.test(await txt('[data-hc-truth]')) && /close\./.test(await txt('[data-hc-truth]')) && /Forrester IV/.test(await txt('[data-hc-line="forrester"]')), 'cardiogenic shock from the lab: the sheet lands close to the model’s truth, cold and wet');
   await page.selectOption('[data-hc-example]', 'lvsed'); await page.waitForSelector('[data-hc-truth="lvsed"]');
-  ok(await val('ci') === '2.8' && /oxygen consumption of 185 mL\/min/.test(await txt('[data-hc-truth]')) && /45% high/.test(await txt('[data-hc-truth]')) && /Forrester II/.test(await txt('[data-hc-line="forrester"]')) && await page.getAttribute('[data-hc-ctx="ppv"]', 'aria-checked') === 'true', 'the same patient sedated and paralysed: the sheet reads 45% high and calls a cold patient warm');
+  ok(await val('ci') === '2.8' && /oxygen consumption of 185 mL\/min/.test(await txt('[data-hc-truth]')) && /45% high/.test(await txt('[data-hc-truth]')) && /Forrester II/.test(await txt('[data-hc-line="forrester"]')) && await page.getAttribute('[data-hc-ctx="ppv"]', 'aria-checked') === 'true', 'the same patient sedated and paralyzed: the sheet reads 45% high and calls a cold patient warm');
   await page.selectOption('[data-hc-example]', 'lvcv'); await page.waitForSelector('[data-hc-truth="lvcv"]');
   ok(await page.getAttribute('[data-hc-venous="cv"]', 'aria-checked') === 'true' && /% high/.test(await txt('[data-hc-truth]')) && +(await val('ci')) >= 2.4, 'the same patient sampled from the central line: high again');
   await page.selectOption('[data-hc-example]', 'obese'); await page.waitForSelector('[data-hc-truth="obese"]');

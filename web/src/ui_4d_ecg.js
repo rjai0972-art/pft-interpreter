@@ -4,7 +4,7 @@
    wavefront, a dial with the frontal-plane vector, a scrubber and a play button. Model and text in ecg.js. */
 const ECG = window.PFT_ECG || { topics: {}, groups: [], SCENARIOS: [], LEADS: [], LAYOUT: [] };
 const ECG_ST = { scn: 'normal', deg: {}, t: 0, playing: false, speed: 0.25, raf: 0, last: 0, strip: 10000, view: null, loop: true };
-const ECG_PX = 3;   // pixels per millimetre of paper (25 mm/s, 10 mm/mV)
+const ECG_PX = 3;   // pixels per millimeter of paper (25 mm/s, 10 mm/mV)
 function ecgScenario() { return ECG.SCENARIOS.filter(s => s.id === ECG_ST.scn)[0] || ECG.SCENARIOS[0]; }
 function ecgDeg(scn) { const p = scn.param; if (!p) return 0; const v = ECG_ST.deg[scn.id]; return v === undefined ? p.value : v; }
 
@@ -74,7 +74,7 @@ const HEART_PATHS = {
 };
 const REGION_NAMES = { ra: 'Right atrium', la: 'Left atrium', rv: 'Right ventricle', sep: 'Septum', apex: 'Apex', lva: 'Anterolateral wall', lvl: 'Lateral wall', lvi: 'Inferoposterior wall', base: 'Posterobasal wall', pre: 'Pre-excited base' };
 function heartFig(seq) {
-  const svg = sv('svg', { viewBox: '40 30 290 310', class: 'ecg-heart', role: 'img', 'aria-label': 'The heart with its conduction system; regions light up as they depolarise' });
+  const svg = sv('svg', { viewBox: '40 30 290 310', class: 'ecg-heart', role: 'img', 'aria-label': 'The heart with its conduction system; regions light up as they depolarize' });
   svg.appendChild(sv('path', { d: 'M64 96 C40 140 54 230 120 292 C150 318 190 332 222 318 C280 296 316 240 302 170 C298 140 300 90 272 54 C244 40 212 60 200 92 C176 60 130 40 100 56 C78 66 70 80 64 96 Z', class: 'ecg-hull' }));
   const regions = {};
   Object.keys(HEART_REGIONS).forEach(id => {
@@ -119,9 +119,9 @@ function vectorDial(seq) {
   return { svg: svg, arrow: arrow, cx: cx, cy: cy, sc: sc };
 }
 
-/* the colour of a region between resting and depolarised */
+/* the color of a region between resting and depolarized */
 const ECG_REST = [241, 220, 212], ECG_ACT = [228, 87, 46], ECG_DEP = [201, 128, 111];
-/* 0–1: resting to the bright front; 1: depolarised (a calmer red); 1–2: back to resting as the region repolarises */
+/* 0–1: resting to the bright front; 1: depolarized (a calmer red); 1–2: back to resting as the region repolarizes */
 function ecgMix(s) {
   const a = s <= 1 ? ECG_REST : ECG_DEP, b = s <= 1 ? ECG_ACT : ECG_REST, k = s <= 1 ? s : s - 1;
   const c = a.map((r, i) => Math.round(r + (b[i] - r) * k)); return 'rgb(' + c.join(',') + ')';
@@ -145,7 +145,7 @@ function ecgFrame() {
   if (v.heart.blocks.av && !v.keepAv) v.heart.blocks.av.style.display = st.paths.avblock ? '' : 'none';
   const d = v.vecAt ? v.vecAt(t) : ECG.dipole(v.seq.S, t - (v.curBeat(t) || -1e9));
   v.dial.arrow.setAttribute('x2', v.dial.cx + d[0] * v.dial.sc); v.dial.arrow.setAttribute('y2', v.dial.cy + d[1] * v.dial.sc);
-  v.timeEl.textContent = (t / 1000).toFixed(2) + ' s' + (st.paths.av ? ' · in the AV node' : (Object.keys(st.regions).some(k => st.regions[k] > 0 && st.regions[k] < 1) ? ' · depolarising' : ''));
+  v.timeEl.textContent = (t / 1000).toFixed(2) + ' s' + (st.paths.av ? ' · in the AV node' : (Object.keys(st.regions).some(k => st.regions[k] > 0 && st.regions[k] < 1) ? ' · depolarizing' : ''));
   if (v.playBtn) { v.playBtn.textContent = ECG_ST.playing ? '❚❚ Pause' : '▶ Play'; v.playBtn.setAttribute('aria-pressed', String(ECG_ST.playing)); }
   ECG_ST.raf = requestAnimationFrame(ecgFrame);
 }
@@ -178,13 +178,13 @@ function ecgLab() {
     h('span', { class: 'ecg-read', 'data-ecg-axis': '1' }, [h('b', { text: 'Axis ' }), seq.axis + '°']),
     h('span', { class: 'ecg-read' }, [h('b', { text: 'Rate ' }), (scn.rhythm === 'chb' ? 'atrial 72, ventricular 34' : (scn.rhythm ? 'sinus 72 (with dropped beats)' : '72')) + '/min'])
   ]);
-  const legend = h('div', { class: 'ecg-legend' }, [h('span', { class: 'ecg-lg rest' }, [h('i'), 'resting']), h('span', { class: 'ecg-lg act' }, [h('i'), 'depolarising (the front)']), h('span', { class: 'ecg-lg dep' }, [h('i'), 'depolarised']), h('span', { class: 'ecg-lg path' }, [h('i'), 'conducting']), h('span', { class: 'ecg-lg blk' }, [h('i'), 'blocked'])]);
+  const legend = h('div', { class: 'ecg-legend' }, [h('span', { class: 'ecg-lg rest' }, [h('i'), 'resting']), h('span', { class: 'ecg-lg act' }, [h('i'), 'depolarizing (the front)']), h('span', { class: 'ecg-lg dep' }, [h('i'), 'depolarized']), h('span', { class: 'ecg-lg path' }, [h('i'), 'conducting']), h('span', { class: 'ecg-lg blk' }, [h('i'), 'blocked'])]);
   const root = h('div', { class: 'ecg-lab', 'data-ecg': scn.id }, [
     h('div', { class: 'ecg-ctl' }, [h('label', { class: 'ecg-pick' }, [h('span', { class: 'lbl', text: 'Scenario ' }), sel]), slider]),
     h('div', { class: 'ecg-ctl' }, [playBtn, speed, range, timeEl]),
     h('div', { class: 'ecg-top' }, [
       h('figure', { class: 'an-fig ecg-heartfig' }, [heart.svg, legend, h('figcaption', { text: 'Anterior view, the patient facing you: the sinus node, the AV node, the His bundle, both bundle branches and the two fascicles of the left bundle. Hover a region or a path for its name.' })]),
-      h('div', { class: 'ecg-side' }, [h('figure', { class: 'an-fig ecg-dialfig' }, [dial.svg, h('figcaption', { text: 'Frontal plane: the QRS loop (grey), the mean axis (dashed) and the vector at the cursor (orange).' })]), reads])
+      h('div', { class: 'ecg-side' }, [h('figure', { class: 'an-fig ecg-dialfig' }, [dial.svg, h('figcaption', { text: 'Frontal plane: the QRS loop (gray), the mean axis (dashed) and the vector at the cursor (orange).' })]), reads])
     ]),
     h('div', { class: 'ecg-wrap' }, [paper.svg]),
     h('p', { class: 'fine', text: '25 mm/s, 10 mm/mV; the calibration pulse is 1 mV. Three rows of 2.5 s, then a 10-second rhythm strip of lead II. The cursor runs through all four rows at once because the rows are consecutive seconds of the same strip.' }),

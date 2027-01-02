@@ -21,7 +21,7 @@ ok(!B({ spo2: '', sbp: '', hr: '', ph: '', hco3: '', age: '' }).error, 'blank vi
 { const b = B(); ok(near(b.pbw, 70.46, 0.01) && b.scen === 'std' && !b.shock && !b.risk && b.alerts.length === 0, 'an 80 kg, 175 cm man: predicted weight 70.5 kg, no warnings'); }
 
 // ------------------------------------------------------------------ tube depth, size, blade, rescue
-ok(R.depth(150) === 19 && R.depth(175) === 21.5 && R.depth(190) === 23 && R.depth(163) === 20.5 && R.depth(168) === 21, 'depth at the teeth = height ÷ 10 + 4, to the half centimetre');
+ok(R.depth(150) === 19 && R.depth(175) === 21.5 && R.depth(190) === 23 && R.depth(163) === 20.5 && R.depth(168) === 21, 'depth at the teeth = height ÷ 10 + 4, to the half centimeter');
 ok(R.depthRule('f') === 21 && R.depthRule('m') === 23, 'the older rule by sex is kept for comparison');
 ok(B().tube.size === '7.5' && B().tube.ready === '7.0' && B({ bronch: true }).tube.size === '8.0' && B({ sex: 'f' }).tube.size === '7.0' && B({ sex: 'f' }).tube.ready === '6.5' && B({ sex: 'f', bronch: true }).tube.size === '7.5', 'tube 7.5 for a man and 7.0 for a woman, half a size up for a bronchoscope, half a size down ready');
 ok(B().tube.depth === 21.5 && B().tube.rule === 23 && B().tube.far && !B({ cm: '185' }).tube.far && B({ sex: 'f', cm: '150', kg: '50' }).tube.far, 'a depth 1.5 cm or more from the rule is called out');
@@ -38,7 +38,7 @@ ok(B().rescue.sga === 'i-gel size 4' && /6\.0 cuffed tube/.test(B().rescue.fona)
   const e0 = row(calm.ind.rows, 'eto'), e1 = row(low.ind.rows, 'eto'), e2 = row(risk.ind.rows, 'eto');
   ok(e0.lo === 16 && e0.hi === 24 && e1.hi < e0.hi && e1.lo < e0.lo && e2.lo === e0.lo && e2.hi === e0.hi, 'etomidate 16–24 mg at 80 kg; reduced in shock, not for the warning alone');
   ok(row(calm.nmb.rows, 'roc').hi <= row(low.nmb.rows, 'roc').hi && row(low.nmb.rows, 'roc').lo === row(low.nmb.rows, 'roc').hi, 'the paralytic is never reduced: in shock it is the full 1.2 mg/kg');
-  ok(/Norepinephrine running/.test(line(low, 'Pressure')) && /Norepinephrine connected/.test(line(risk, 'Pressure')) && /drawn up and labelled/.test(line(calm, 'Pressure')), 'the briefing matches: running, connected, or drawn up'); }
+  ok(/Norepinephrine running/.test(line(low, 'Pressure')) && /Norepinephrine connected/.test(line(risk, 'Pressure')) && /drawn up and labeled/.test(line(calm, 'Pressure')), 'the briefing matches: running, connected, or drawn up'); }
 ok(B().ind.pick === 'eto' && B().ind.auto === 'eto' && B({ scen: 'obs' }).ind.pick === 'ket' && B({ scen: 'neuro' }).ind.pick === 'eto' && B({ scen: 'ards', shock: true }).ind.pick === 'eto', 'etomidate is suggested, ketamine in asthma and COPD');
 ok(B({ ind: 'ket' }).ind.pick === 'ket' && B({ ind: 'pro' }).ind.pick === 'pro' && B({ scen: 'obs', ind: 'eto' }).ind.pick === 'eto' && B({ ind: 'zzz' }).ind.pick === 'eto', 'the operator can choose another');
 ok(B({ ind: 'pro', shock: true }).ind.warn && !B({ ind: 'pro' }).ind.warn && !B({ shock: true }).ind.warn, 'propofol in shock is flagged');
@@ -62,7 +62,7 @@ ok(R.SCEN.length === 5 && R.SCEN.every(s => s.vtLo <= s.vt && s.vt <= s.vtHi && 
   const m = B({ scen: 'acid', hco3: '5' }).vent; ok(m.rr === 28 && m.perKg === 8 && m.vt === 560 && /about 16 /.test(m.notes[0]) && !/bicarbonate of/.test(B({ scen: 'acid' }).vent.notes[0]), 'acidosis: 8 mL/kg × 28, and the PaCO2 to aim for from the bicarbonate (1.5 × 5 + 8 = 16)');
   const n = B({ scen: 'neuro' }).vent; ok(n.rr === 16 && /35–40/.test(n.notes[0]) && n.sat === '94–98%', 'brain injury: a PaCO2 of 35–40'); }
 ok(B({ sex: 'f', cm: '152.4', kg: '50', scen: 'ards' }).vent.vt === 270 && B({ kg: '160' }).vent.vt === B({ kg: '60' }).vent.vt, 'tidal volume follows height and sex, never weight');
-ok(B({ kg: '110' }).vent.peepTxt === '8–10' && B({ spo2: '90' }).vent.peepTxt === '8–10' && B({ kg: '110', scen: 'obs' }).vent.peepTxt === '0–5' && B({ kg: '110', scen: 'ards' }).vent.peep === 10, 'obesity or hypoxaemia starts PEEP at 8–10, except where the situation already sets it');
+ok(B({ kg: '110' }).vent.peepTxt === '8–10' && B({ spo2: '90' }).vent.peepTxt === '8–10' && B({ kg: '110', scen: 'obs' }).vent.peepTxt === '0–5' && B({ kg: '110', scen: 'ards' }).vent.peep === 10, 'obesity or hypoxemia starts PEEP at 8–10, except where the situation already sets it');
 ok(B({ scen: 'ards', shock: true }).vent.peep === 8 && B({ kg: '110', shock: true }).vent.peep === 5 && /venous return/.test(B({ scen: 'ards', shock: true }).vent.notes[0]) && B({ shock: true }).vent.peep === 5, 'in shock the starting PEEP is held back');
 ok(B().vent.goals.length === 3 && /30/.test(B().vent.goals[0]) && /15/.test(B().vent.goals[1]), 'plateau and driving pressure limits are stated');
 
@@ -114,7 +114,7 @@ ok(BP === R.BUDDY && BP.blocks[1].widget === 'rsibuddy' && BP.blocks[0].p.length
 { const t = BP.blocks.filter(b => b.table)[0].table; ok(t.rows.length === 8 && t.rows.every(r => r.length === 3 && r[0].length > 3 && r[1].length > 20 && r[2].length > 20), 'an eight-row table of the rules it applies');
   const v = BP.blocks.filter(b => b.fold && /ventilator/.test(b.fold))[0].blocks[0].table; ok(v.rows.length === 5 && v.rows[1][1] === '6 (4–6)' && v.rows[2][2] === '10 (8–12)' && v.rows[2][3] === '0–5', 'the ventilator table is built from the same data as the tool'); }
 ok(BP.blocks.filter(b => b.go)[0].go.every(g => L[g[0]] || /^(vent_|drips_|calc_)/.test(g[0])), 'its links stay inside the app');
-ok(!/—/.test(text(BP.blocks)) && !/\b(color|center|hemorrhage|anesthe|edema)\b/i.test(JSON.stringify(BP.blocks.filter(b => !b.src))), 'British spelling, no em dashes');
+ok(!/—/.test(text(BP.blocks)) && !/\b(colour|centre|haemorrhage|anaesthe\w*|oedema)\b/i.test(JSON.stringify(BP.blocks.filter(b => !b.src))), 'American spelling (v8.46), no em dashes');
 
 // ------------------------------------------------------------------ the tree
 ok(K.tree === true && K.learnCount === 32 && Object.keys(L).length === 32 && OLDCOUNT === 36, 'thirty-two pages where there were thirty-six: 23 procedures, the start page, the buddy and seven hubs');

@@ -44,7 +44,7 @@ ok(dkaOwn.paco2 < 20 && dkaOwn.ph > 7.2, 'DKA breathing for herself: Kussmaul ve
 ok(dkaSlow.ph < 6.95 && V.verdict(C('dka'), dkaSlow).dead, 'DKA intubated and ventilated at a normal rate: the pH collapses');
 ok(dka.ph > dkaSlow.ph + 0.2 && dkaDay.hco3 > 14 && dkaDay.ph > 7.3, 'a high rate protects the pH; after a day of insulin the bicarbonate is back and the pH normal');
 const chfNiv = run('chf', Object.assign({}, C('chf').niv, { mode: 'niv', ps: 4, peep: 8, ti: 1, sed: 'none' })), chfO2 = run('chf', { mode: 'o2', fio2: 0.6, sed: 'none' });
-ok(chfNiv.spo2pct >= 92 && chfNiv.ph >= 7.3 && chfNiv.co >= chfO2.co && V.verdict(C('chf'), chfNiv).met === V.verdict(C('chf'), chfNiv).total, 'oedema on CPAP/NIV: oxygenated, ventilated, the failing ventricle no worse; all targets met');
+ok(chfNiv.spo2pct >= 92 && chfNiv.ph >= 7.3 && chfNiv.co >= chfO2.co && V.verdict(C('chf'), chfNiv).met === V.verdict(C('chf'), chfNiv).total, 'edema on CPAP/NIV: oxygenated, ventilated, the failing ventricle no worse; all targets met');
 const od = run('od', Object.assign({}, C('od').vent, { vt: 500, rr: 12 })), odNiv = run('od', { mode: 'niv', ps: 7, peep: 5, fio2: 0.4, rr: 14, ti: 1, sed: 'none' });
 ok(od.paco2 >= 36 && od.paco2 <= 52 && od.spo2pct >= 94, 'the overdose on 12 × 500: a normal gas from normal lungs');
 ok(odNiv.spontRR <= 8 && near(odNiv.rrTot, 14, 0.5), 'the overdose has almost no drive of his own: on NIV the backup rate does the breathing');
@@ -55,7 +55,7 @@ ok(ohsNiv.ph >= 7.3 && ohsNiv.spo2pct >= 88 && ohsLowEpap.pao2 < ohsNiv.pao2 - 2
 // ---- the venous gas and the readouts
 ok(V.CASES.every(c => { const o = run(c.id, c.vent); return o.pvco2 > o.paco2 + 4 && o.pvco2 < o.paco2 + 14 && o.phv < o.ph && o.phv > o.ph - 0.08; }), 'the venous gas sits a few mm Hg of CO2 above and a few hundredths of pH below the arterial in every case');
 ok(V.CASES.every(c => { const o = run(c.id, c.vent); return isFinite(o.pao2) && isFinite(o.ph) && o.vdFrac > 0.2 && o.vdFrac <= 0.8 && o.co > 1.4; }), 'every case computes a finite, bounded state on its starting settings');
-ok(/inadequate respiratory compensation/.test(V.acidBase(dkaSlow)) && /Hypoxaemia/.test(V.acidBase(ardsNoPeep)) || /Hypoxaemia/.test(V.acidBase(run('ards', { mode: 'o2', fio2: 0.6, sed: 'none' }))), 'the reading names failed compensation and hypoxaemia with a wide gradient');
+ok(/inadequate respiratory compensation/.test(V.acidBase(dkaSlow)) && /Hypoxemia/.test(V.acidBase(ardsNoPeep)) || /Hypoxemia/.test(V.acidBase(run('ards', { mode: 'o2', fio2: 0.6, sed: 'none' }))), 'the reading names failed compensation and hypoxemia with a wide gradient');
 // ---- the screen traces and the pressure–volume curve
 const trVc = (() => { const c = C('copd'), o = run('copd', c.vent); return V.traces(c.p, Object.assign({}, c.vent), o); })();
 ok(near(trVc.T, 60 / run('copd', C('copd').vent).rrTot, 0.01) && trVc.t.length === trVc.paw.length && trVc.paw.length === trVc.flow.length && trVc.flow.length === trVc.vol.length, 'a cycle of the screen at the total rate, with pressure, flow and volume of the same length');

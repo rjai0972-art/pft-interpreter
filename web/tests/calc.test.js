@@ -9,7 +9,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
 const near = (a, b, t) => Math.abs(a - b) <= (t === undefined ? 1e-9 : t);
 const run = (id, v) => C.run(id, v), val = (id, v) => { const r = run(id, v); return r && r.val !== undefined ? r.val : JSON.stringify(r); };
 
-// ------------------------------------------------------------------ the catalogue
+// ------------------------------------------------------------------ the catalog
 ok(C.ORDER.length === 39, 'thirty-nine calculators, got ' + C.ORDER.length);
 ok(C.GROUPS.length === 6 && C.GROUPS.every(g => C.ORDER.some(id => C.DEF[id].g === g[0])), 'six groups, none empty');
 ok(new Set(C.ORDER).size === C.ORDER.length, 'ids are unique');
@@ -18,7 +18,7 @@ for (const id of C.ORDER) { const d = C.DEF[id];
   ok(d.short.length <= 20, id + ': the short name fits a chip (' + d.short + ')');
   ok(C.GROUPS.some(g => g[0] === d.g), id + ': belongs to a known group');
   ok(Array.isArray(d.fields) && d.fields.length >= 2 && new Set(d.fields.map(f => f.id)).size === d.fields.length, id + ': at least two fields with unique ids');
-  for (const f of d.fields) { ok(['n', 'b', 's'].indexOf(f.t) >= 0 && f.l && f.l.length <= 100, id + '.' + f.id + ': a typed, labelled field');
+  for (const f of d.fields) { ok(['n', 'b', 's'].indexOf(f.t) >= 0 && f.l && f.l.length <= 100, id + '.' + f.id + ': a typed, labeled field');
     if (f.t === 'n') ok(isFinite(f.min) && isFinite(f.max) && f.min < f.max, id + '.' + f.id + ': a numeric range');
     if (f.t === 'n' && f.ph) ok(+f.ph >= f.min && +f.ph <= f.max, id + '.' + f.id + ': the placeholder is inside the range');
     if (f.t === 's') ok(f.o.length >= 2 && new Set(f.o.map(o => String(o[0]))).size === f.o.length && (f.d || 0) < f.o.length, id + '.' + f.id + ': distinct options and a valid default'); }
@@ -39,7 +39,7 @@ for (const id of C.ORDER) { const d = C.DEF[id];
     ok(!/NaN|Infinity/.test(JSON.stringify(a)) && !/NaN|Infinity/.test(JSON.stringify(b)), id + '.' + f.id + ': the ends of the range still give finite results'); }
   const text = [d.title, d.kicker, d.lead].concat(d.pearls, d.how.map(x => x.join(' ')), d.read.map(x => x.join(' ')), d.fields.map(f => f.l)).join(' ');
   ok(!/—/.test(text), id + ': no em dashes in the text');
-  ok(!/\b(color|center|hemoglobin|anemia|edema|hemorrhage|ischemi|dyspnea|fiber)\b/i.test(text), id + ': British spelling');
+  ok(!/\b(colour|centre|haemoglobin|anaemia|oedema|haemorrhage|ischaemi\w*|dyspnoea|fibre)\b/i.test(text), id + ': American spelling (v8.46)');
 }
 ok(run('nope', {}) === null, 'an unknown id returns null');
 ok(val('qtc', { qt: '400,0', hr: '60' }) === 400, 'a decimal comma is read as a point');
@@ -66,7 +66,7 @@ ok(run('child', { bili: '1', alb: '4', inr: '1', asc: '2', enc: '1' }).band === 
 ok(near(val('maddrey', { pt: '21', ptc: '12', bili: '14' }), 55.4, 0.01) && run('maddrey', { pt: '18', ptc: '12', bili: '4.3' }).band === 'Not severe' && run('maddrey', { pt: '18', ptc: '12', bili: '4.4' }).band === 'Severe', 'Maddrey: 4.6 × (PT − control) + bilirubin, severe at 32');
 ok(val('gbs', { bun: '12', hb: '14', sex: 'm', sbp: '120', hr: '80' }) === 0 && run('gbs', { bun: '12', hb: '14', sbp: '120', hr: '80' }).band === 'Very low risk', 'Blatchford is 0 when everything is normal');
 ok(val('gbs', { bun: '80', hb: '9', sex: 'm', sbp: '85', hr: '110', mel: true, syn: true, liv: true, hf: true }) === 23, 'and 23 at most');
-ok(val('gbs', { bun: '12', hb: '12.5', sex: 'm', sbp: '120', hr: '80' }) === 1 && val('gbs', { bun: '12', hb: '12.5', sex: 'f', sbp: '120', hr: '80' }) === 0 && val('gbs', { bun: '12', hb: '11', sex: 'm', sbp: '120', hr: '80' }) === 3 && val('gbs', { bun: '12', hb: '11', sex: 'f', sbp: '120', hr: '80' }) === 1, 'haemoglobin is scored differently in men and women');
+ok(val('gbs', { bun: '12', hb: '12.5', sex: 'm', sbp: '120', hr: '80' }) === 1 && val('gbs', { bun: '12', hb: '12.5', sex: 'f', sbp: '120', hr: '80' }) === 0 && val('gbs', { bun: '12', hb: '11', sex: 'm', sbp: '120', hr: '80' }) === 3 && val('gbs', { bun: '12', hb: '11', sex: 'f', sbp: '120', hr: '80' }) === 1, 'hemoglobin is scored differently in men and women');
 ok([[18.1, 0], [18.2, 2], [22.4, 3], [28, 4], [69.9, 4], [70, 6]].every(q => val('gbs', { bun: String(q[0]), hb: '15', sbp: '120', hr: '80' }) === q[1]), 'urea nitrogen steps at 18.2, 22.4, 28 and 70');
 ok([[110, 0], [109, 1], [100, 1], [99, 2], [90, 2], [89, 3]].every(q => val('gbs', { bun: '10', hb: '15', sbp: String(q[0]), hr: '80' }) === q[1]), 'systolic pressure steps at 110, 100 and 90');
 
@@ -109,7 +109,7 @@ ok(val('dic', { plt: '2', dd: '3', pt: '2', fib: '1' }) === 8 && run('dic', { pl
   ok(run('aagrad', { pao2: '62', paco2: '34', fio2: '21', age: '54', patm: '630' }).val < run('aagrad', { pao2: '62', paco2: '34', fio2: '21', age: '54' }).val, 'a lower barometric pressure lowers the alveolar value'); }
 ok(near(val('rox', { spo2: '92', fio2: '60', rr: '30' }), 5.11, 0.005) && run('rox', { spo2: '90', fio2: '80', rr: '32', t: '12' }).band === 'High risk of failure' && run('rox', { spo2: '90', fio2: '80', rr: '32', t: '2' }).band === 'Indeterminate', 'ROX: (SpO2 ÷ FiO2) ÷ rate, read against the hour');
 ok(run('rox', { spo2: '95', fio2: '50', rr: '39', t: '12' }).band === 'Indeterminate' && run('rox', { spo2: '95', fio2: '50', rr: '38', t: '12' }).band === 'Low risk of failure', 'the low-risk line is 4.88');
-ok(val('rsbi', { rr: '30', vt: '250' }) === 120 && run('rsbi', { rr: '30', vt: '250' }).band === 'Unfavourable' && run('rsbi', { rr: '26', vt: '250' }).band === 'Favourable', 'RSBI: unfavourable at 105');
+ok(val('rsbi', { rr: '30', vt: '250' }) === 120 && run('rsbi', { rr: '30', vt: '250' }).band === 'Unfavorable' && run('rsbi', { rr: '26', vt: '250' }).band === 'Favorable', 'RSBI: unfavorable at 105');
 ok(near(val('pbw', { cm: '152.4', sex: 'm' }), 50, 0.01) && near(val('pbw', { cm: '152.4', sex: 'f' }), 45.5, 0.01) && near(val('pbw', { cm: '177.8', sex: 'm' }), 73.1, 0.11) && run('pbw', { cm: '177.8', sex: 'm' }).extra[1][1] === '440 mL', 'predicted body weight: 50 or 45.5 kg at 60 inches, 2.3 kg an inch above');
 { const t = { pp: '2.0', sp: '5.0', pl: '90', sl: '200', uln: '222' }; ok(run('lights', t).band === 'Transudate' && run('lights', Object.assign({}, t, { pp: '2.6' })).band === 'Exudate' && run('lights', Object.assign({}, t, { pl: '125' })).band === 'Exudate' && run('lights', Object.assign({}, t, { pl: '150', sl: '400' })).band === 'Exudate', 'Light: each criterion alone makes an exudate');
   ok(/transudate by gradient/.test(run('lights', { pp: '3.2', sp: '6.0', pl: '100', sl: '220', uln: '222', sa: '3.6', pa: '2.2' }).band) && /transudate by gradient/.test(run('lights', { pp: '2.6', sp: '5.8', pl: '160', sl: '240', uln: '222' }).band), 'a wide albumin or protein gradient flags the diuresed transudate'); }
@@ -138,7 +138,7 @@ ok(['G1', 'G2', 'G3a', 'G3b', 'G4', 'G5'].every((s, i) => run('egfr', { cr: ['0.
 ok(near(val('fena', { una: '20', pna: '140', ucr: '100', pcr: '2' }), 0.29, 0.005) && run('fena', { una: '60', pna: '140', ucr: '40', pcr: '3' }).band === 'Tubular injury pattern' && /35% supports a prerenal/.test(run('fena', C.DEF.fena.ex).text), 'FENa and FEUrea');
 ok(near(val('nagluc', { na: '130', glu: '600' }), 138, 0.01) && run('nagluc', { na: '130', glu: '600' }).extra[1][1] === '142 mEq/L' && val('nagluc', { na: '140', glu: '100' }) === 140, 'sodium corrected for glucose: 1.6 and 2.4 per 100 mg/dL');
 ok(near(val('fwd', { na: '154', kg: '70', age: '40', sex: 'm' }), 4.2, 0.01) && near(val('fwd', { na: '154', kg: '70', age: '80', sex: 'f' }), 3.2, 0.06), 'free water deficit: 0.6 × weight in a younger man, 0.45 in an older woman');
-{ const r = run('nainf', { na: '110', kg: '70', age: '40', sex: 'm', fl: '513' }); ok(near(r.val, (513 - 110) / 43, 0.05) && /mL\/h/.test(r.text), 'Adrogué-Madias: 3% saline raises a sodium of 110 by 9.4 per litre in 42 L of water');
+{ const r = run('nainf', { na: '110', kg: '70', age: '40', sex: 'm', fl: '513' }); ok(near(r.val, (513 - 110) / 43, 0.05) && /mL\/h/.test(r.text), 'Adrogué-Madias: 3% saline raises a sodium of 110 by 9.4 per liter in 42 L of water');
   ok(run('nainf', { na: '160', kg: '70', age: '40', sex: 'm', fl: '0' }).val < 0 && run('nainf', { na: '154', kg: '70', age: '40', sex: 'm', fl: '154' }).band === 'No change', 'dextrose lowers it; isotonic fluid does nothing');
   ok(run('nainf', { na: '110', kg: '70', age: '40', sex: 'm', fl: '77', k: '40' }).val > run('nainf', { na: '110', kg: '70', age: '40', sex: 'm', fl: '77' }).val, 'added potassium counts as sodium'); }
 ok(near(val('cacorr', { ca: '7.6', alb: '2.1' }), 9.1, 0.06) && val('cacorr', { ca: '9', alb: '4' }) === 9, 'calcium: 0.8 mg/dL for each gram of albumin below 4');
@@ -146,7 +146,7 @@ ok(val('osmgap', { mosm: '290', na: '140', glu: '90', bun: '14' }) === 0 && val(
 
 // ------------------------------------------------------------------ acid-base: the arithmetic
 ok(near(A.HH(24, 40), 7.40, 0.002) && near(A.bicarb(7.40, 40), 24, 0.1) && near(A.bicarb(7.10, 80), 24, 0.3), 'Henderson-Hasselbalch round trip');
-const an = (v) => A.analyse(v), ids = (v) => an(v).disorders.map(d => d.id).join(','), stepOf = (o, k) => o.steps.filter(s => s.k === k)[0];
+const an = (v) => A.analyze(v), ids = (v) => an(v).disorders.map(d => d.id).join(','), stepOf = (o, k) => o.steps.filter(s => s.k === k)[0];
 ok(an({}).need && an({}).need.length === 2 && an({ ph: '7.4' }).need.length === 1, 'pH and PaCO2 are required');
 ok(an({ ph: '9', pco2: '40' }).error && an({ ph: '7.4', pco2: 'x' }).error && an({ ph: '7.4', pco2: '40', na: '400' }).error, 'out of range values are refused');
 { const o = an({ ph: '7.40', pco2: '40' }); ok(o.disorders.length === 0 && o.summary === 'No acid-base disorder identified' && near(o.hco3, 24, 0.15) && o.primary === 'none', 'a normal gas reads as normal, with the bicarbonate taken from the gas'); }
@@ -169,7 +169,7 @@ ok(an({ ph: '7.40', pco2: '40', hco3: '24' }).consistent && !an({ ph: '7.40', pc
 { const r = A.resp(20, 20); ok(near(r.hA, 20) && near(r.hC, 16) && r.time === 'acute' && A.resp(20, 16).time === 'chronic' && A.resp(20, 24).add === 'malk' && A.resp(20, 12).add === 'macid', 'PaCO2 20: bicarbonate 20 if acute, 16 if chronic');
   ok(near(A.resp(5, 10).hC, 12), 'chronic compensation has a floor of 12');
   ok(an({ ph: '7.51', pco2: '22', hco3: '17' }).disorders[0].name === 'Chronic respiratory alkalosis', 'named chronic when the bicarbonate has fallen that far'); }
-// two primaries and cancelling pairs
+// two primaries and canceling pairs
 ok(an({ ph: '6.98', pco2: '62', hco3: '14' }).primary === 'both-acid' && an({ ph: '7.62', pco2: '30', hco3: '30' }).primary === 'both-alk', 'opposite movements are two primary disorders');
 ok(an({ ph: '7.40', pco2: '25', hco3: '15' }).primary === 'norm-low' && ids({ ph: '7.40', pco2: '25', hco3: '15' }) === 'macid,ralk' && an({ ph: '7.41', pco2: '60', hco3: '37' }).primary === 'norm-high', 'a normal pH with both values abnormal is two disorders');
 // anion gap, albumin, hidden acidosis
@@ -198,7 +198,7 @@ ok(an({ ph: '7.40', pco2: '25', hco3: '15' }).primary === 'norm-low' && ids({ ph
 // hints and patterns
 ok(an({ ph: '7.29', pco2: '30', hco3: '14' }).hints.length === 1 && an({ ph: '7.29', pco2: '30', hco3: '14', na: '138', cl: '114' }).hints.some(t => /urine anion gap/.test(t)) && an({ ph: '7.40', pco2: '40' }).hints.length === 0, 'missing inputs are suggested only when they would help');
 for (const x of A.EXAMPLES) { const o = an(x.v); ok(!o.error && !o.need && o.consistent, x.id + ': the example is internally consistent'); ok(!/NaN|undefined|Infinity/.test(JSON.stringify([o.steps, o.causes, o.summary, o.pattern, o.hints])), x.id + ': no stray NaN in the reading'); }
-const EXP = { dka: ['hagma,malk', /vomiting/], sepsis: ['hagma', null], copd: ['racid', null], opioid: ['racid', null], asa: ['ralk,hagma', /salicylate/], diarrhoea: ['nagma', null], vomit: ['malk', null], methanol: ['hagma', null], arrest: ['hagma,racid', /cardiac arrest/] };
+const EXP = { dka: ['hagma,malk', /vomiting/], sepsis: ['hagma', null], copd: ['racid', null], opioid: ['racid', null], asa: ['ralk,hagma', /salicylate/], diarrhea: ['nagma', null], vomit: ['malk', null], methanol: ['hagma', null], arrest: ['hagma,racid', /cardiac arrest/] };
 for (const x of A.EXAMPLES) { const o = an(x.v), e = EXP[x.id]; ok(e && o.disorders.map(d => d.id).join(',') === e[0], x.id + ': reads as ' + (e && e[0]) + ', got ' + o.disorders.map(d => d.id).join(',')); if (e && e[1]) ok(e[1].test(o.pattern), x.id + ': the pattern line names the classic cause'); }
 ok(an(A.EXAMPLES[1].v).causes[0].items[0].t === 'Lactic acidosis' && /lactate 9.5/.test(an(A.EXAMPLES[1].v).causes[0].items[0].why), 'septic shock: lactate leads the list, with the number');
 ok(/another anion/.test(an({ ph: '7.20', pco2: '22', hco3: '8', na: '140', cl: '100', lac: '3' }).causes[0].lead), 'a lactate that explains only part of the gap is said to');
@@ -206,10 +206,10 @@ ok(A.RULES.length === 6 && A.CAUSETABLE.length === 5 && A.SRC.length >= 8 && A.E
 
 // ------------------------------------------------------------------ the pages
 const T = C.topics, tids = Object.keys(T);
-ok(tids.length === 41 && C.count === 41, 'forty-one pages: a directory, the analyser and thirty-nine calculators');
+ok(tids.length === 41 && C.count === 41, 'forty-one pages: a directory, the analyzer and thirty-nine calculators');
 ok(C.groups.length === 8 && C.groups[0].ids[0] === 'calc_start' && C.groups[1].ids[0] === 'calc_acid' && C.groups.reduce((n, g) => n + g.ids.length, 0) === 41 && C.groups.every(g => g.ids.every(id => T[id])), 'eight groups that cover every page once');
 for (const id of C.ORDER) { const t = T['calc_' + id]; ok(t && t.title === C.DEF[id].title && t.blocks.some(b => b.widget === 'calc:' + id) && t.blocks.some(b => b.find) && t.blocks.some(b => b.src) && t.blocks.filter(b => b.table).length === 2, id + ': its page has the tool, two tables, sources and search text'); }
-ok(T.calc_start.blocks.some(b => b.widget === 'calcdir') && T.calc_acid.blocks.some(b => b.widget === 'acid') && T.calc_acid.blocks.filter(b => b.fold).length === 3, 'the directory and the analyser pages');
+ok(T.calc_start.blocks.some(b => b.widget === 'calcdir') && T.calc_acid.blocks.some(b => b.widget === 'acid') && T.calc_acid.blocks.filter(b => b.fold).length === 3, 'the directory and the analyzer pages');
 const KNOWN = new Set(tids.concat(['vent_start']));
 for (const id of tids) for (const b of T[id].blocks) if (b.go) ok(b.go.every(g => KNOWN.has(g[0])), id + ': links go to pages that exist');
 const flat = JSON.stringify(T);
@@ -255,16 +255,16 @@ ok(!/—/.test(flat) && !/\bundefined\b|NaN/.test(flat), 'no em dashes, undefine
     ok(o.verdict.id === 'between' && o.verdict.big === 'Acute on chronic' && /usual PCO₂ near 63/.test(o.verdict.text) && o.usual.from === 'base', 'which the gas matches: acute on chronic');
     ok(vid({ ph: '7.30', pco2: '60', hco3: '29', base: '24' }) === 'days' && vid({ ph: '7.21', pco2: '70', hco3: '27', base: '24' }) === 'acute' && t({ ph: '7.33', pco2: '64', hco3: '32.5', base: '32' }).verdict.big === 'Chronic, at the usual level' && vid({ ph: '7.15', pco2: '90', hco3: '30', base: '32' }) === 'plus-macid', 'a normal baseline with a risen bicarbonate is days old; at baseline is chronic; below the acute-on-chronic value is a metabolic acidosis');
     const k = t({ ph: '7.58', pco2: '18', hco3: '16.5', base: '18' }); ok(k.kind === 'ralk' && near(k.base.pco2, 25) && near(k.base.now, 18 - 0.2 * 7) && k.verdict.big === 'Acute on chronic' && vid({ ph: '7.62', pco2: '18', hco3: '20', base: '18' }) === 'plus-malk', 'alkalosis with a usual bicarbonate of 18: a usual PCO2 of 25, and an acute fall on it'); }
-  // it never disagrees with the analyser
+  // it never disagrees with the analyzer
   { let n = 0, bad = 0; for (let pc = 15; pc <= 100; pc += 5) { if (pc >= 35 && pc <= 45) continue; for (let hc = 8; hc <= 50; hc += 1) { const ph = (Math.round(A.HH(hc, pc) * 100) / 100).toFixed(2); if (+ph < 6.5 || +ph > 8) continue;
-        const m = A.analyse({ ph: ph, pco2: String(pc), hco3: String(hc) }), o = A.timing({ ph: ph, pco2: String(pc), hco3: String(hc) }); if (!(m.primary === 'racid' || m.primary === 'ralk') || !(o.kind === 'racid' || o.kind === 'ralk')) continue; n++;
+        const m = A.analyze({ ph: ph, pco2: String(pc), hco3: String(hc) }), o = A.timing({ ph: ph, pco2: String(pc), hco3: String(hc) }); if (!(m.primary === 'racid' || m.primary === 'ralk') || !(o.kind === 'racid' || o.kind === 'ralk')) continue; n++;
         const want = m.comp.add ? 'plus-' + m.comp.add : m.comp.time; if (o.verdict.id !== want || o.kind !== m.primary) bad++; } }
-    ok(n > 120 && bad === 0, 'timing and the analyser give the same reading for every respiratory gas on a grid (' + n + ' gases, ' + bad + ' apart)'); }
-  { const st = (v) => A.analyse(v).steps.filter(x => x.k === 'comp')[0].text; ok(/One caution: stable outpatients compensate further than the classic rule, up to about 41 at this PaCO₂/.test(st({ ph: '7.36', pco2: '70', hco3: '38.5' })) && A.analyse({ ph: '7.36', pco2: '70', hco3: '38.5' }).disorders.map(d => d.id).join() === 'racid,malk' && /metabolic alkalosis is present too\.$/.test(st({ ph: '7.36', pco2: '80', hco3: '43' })), 'the analyser carries the same caution, only inside the range the outpatient study measured'); }
-  ok(A.TEX.map(x => x.id + ':' + vid(x.v)).join() === 'copd:between,opioid:acute,stable:chronic,vbg:between,known:between,panic:acute,liver:chronic', 'each example reads as labelled');
+    ok(n > 120 && bad === 0, 'timing and the analyzer give the same reading for every respiratory gas on a grid (' + n + ' gases, ' + bad + ' apart)'); }
+  { const st = (v) => A.analyze(v).steps.filter(x => x.k === 'comp')[0].text; ok(/One caution: stable outpatients compensate further than the classic rule, up to about 41 at this PaCO₂/.test(st({ ph: '7.36', pco2: '70', hco3: '38.5' })) && A.analyze({ ph: '7.36', pco2: '70', hco3: '38.5' }).disorders.map(d => d.id).join() === 'racid,malk' && /metabolic alkalosis is present too\.$/.test(st({ ph: '7.36', pco2: '80', hco3: '43' })), 'the analyzer carries the same caution, only inside the range the outpatient study measured'); }
+  ok(A.TEX.map(x => x.id + ':' + vid(x.v)).join() === 'copd:between,opioid:acute,stable:chronic,vbg:between,known:between,panic:acute,liver:chronic', 'each example reads as labeled');
   ok(A.SAMPLES.map(x => x[0]).join() === 'art,cv,pv' && A.TFIELDS.map(f => f[0]).join() === 'ph,pco2,hco3,base' && A.TSRC.length === 10 && A.TSRC.every(x => /(19|20)\d\d;/.test(x)) && A.TSRC.some(x => /González/.test(x)) && A.TSRC.some(x => /Bloom/.test(x)) && A.TSRC.some(x => /Treger/.test(x)), 'three samples, four fields, ten sources');
   const acidPage = C.topics.calc_acid.blocks, hi = acidPage.findIndex(b => b.h === 'Acute or chronic?'), wi = acidPage.findIndex(b => b.widget === 'acidtime');
-  ok(hi > acidPage.findIndex(b => b.widget === 'acid') && wi === hi + 2 && acidPage[wi + 1].fold && acidPage[wi + 1].blocks.some(b => b.src === A.TSRC) && acidPage.findIndex(b => b.h === 'The rules it applies') > wi, 'the page: the subsection sits under the analyser, with its tool, its explanation and its sources'); }
+  ok(hi > acidPage.findIndex(b => b.widget === 'acid') && wi === hi + 2 && acidPage[wi + 1].fold && acidPage[wi + 1].blocks.some(b => b.src === A.TSRC) && acidPage.findIndex(b => b.h === 'The rules it applies') > wi, 'the page: the subsection sits under the analyzer, with its tool, its explanation and its sources'); }
 
 console.log('calc ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

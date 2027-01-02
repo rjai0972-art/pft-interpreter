@@ -269,7 +269,7 @@ const tickAll = async (pg) => { const keys = await pg.locator('[data-test-on]').
   ok(/not valid JSON/.test(await page.locator('.toast').textContent()), 'bad import is rejected politely');
   await page.fill('#bank-import', JSON.stringify({ cases: [{ id: 'x', state: { tests: { spiro: true }, spiro: { ratio: { c: 'low', z: '' } } } }, { nope: 1 }] }));
   await page.locator('#bank-import-go').click();
-  ok(await page.locator('.bank-case').count() === 4, 'a minimal case imports and is normalised');
+  ok(await page.locator('.bank-case').count() === 4, 'a minimal case imports and is normalized');
   // similar cases
   await page.locator('.vw[data-view="case"]').click();
   await loadExample(page, 0);

@@ -5,7 +5,7 @@
 const CD = window.PFT_COND || { topics: {}, groups: [], PRESETS: [], REGIONS: [] };
 const CDS = { cfg: null, sel: 'rbb', lead: 'V1', preset: 'normal', pending: 0, st: null };
 const CD_ELEMENTS = [
-  ['sa', 'Sinus node and rhythm'], ['atria', 'Atria and Bachmann’s bundle'], ['av', 'AV node'], ['his', 'Bundle of His'], ['rbb', 'Right bundle branch'], ['lbb', 'Left bundle branch'], ['laf', 'Left anterior fascicle'], ['lpf', 'Left posterior fascicle'], ['purk', 'Purkinje network'], ['ap', 'Accessory pathway'], ['focus', 'Ectopic focus / pacemaker'], ['escape', 'Escape pacemakers'], ['repol', 'Repolarisation and potassium'],
+  ['sa', 'Sinus node and rhythm'], ['atria', 'Atria and Bachmann’s bundle'], ['av', 'AV node'], ['his', 'Bundle of His'], ['rbb', 'Right bundle branch'], ['lbb', 'Left bundle branch'], ['laf', 'Left anterior fascicle'], ['lpf', 'Left posterior fascicle'], ['purk', 'Purkinje network'], ['ap', 'Accessory pathway'], ['focus', 'Ectopic focus / pacemaker'], ['escape', 'Escape pacemakers'], ['repol', 'Repolarization and potassium'],
   ['sep', 'Wall: septum'], ['apex', 'Wall: apex and anterior'], ['rv', 'Wall: right ventricle'], ['lva', 'Wall: anterolateral'], ['lvl', 'Wall: lateral'], ['lvi', 'Wall: inferoposterior'], ['base', 'Wall: posterobasal']
 ];
 const CD_PATH2EL = { sa: 'sa', bach: 'atria', internodal: 'atria', av: 'av', his: 'his', rbb: 'rbb', lbb: 'lbb', laf: 'laf', lpf: 'lpf', ap: 'ap' };
@@ -20,20 +20,20 @@ const CD_NOTES = {
   wpwb: 'A right-sided pathway pre-excites the right ventricle: the delta wave is negative in V1 (a left-bundle-like shape), positive in the lateral leads. Compare the left lateral pathway, whose delta is positive in V1.',
   chb_j: 'Complete block at the node: nothing reaches the His, which escapes at 40–60/min with a narrow QRS, and the P waves walk through unrelated. Atropine and the junction’s own rate decide how stable this is.',
   chb_v: 'Complete block below the His: the escape comes from the ventricle, wide and slow (20–40/min), and unreliable. This is the pacemaker-today kind.',
-  af: 'No organised atrial activation: a fibrillating baseline and an AV node admitting impulses at random, so the ventricular rhythm is irregularly irregular. The QRS is whatever the ventricles do with a normal conduction system.',
+  af: 'No organized atrial activation: a fibrillating baseline and an AV node admitting impulses at random, so the ventricular rhythm is irregularly irregular. The QRS is whatever the ventricles do with a normal conduction system.',
   flutter: 'A macro-re-entrant circuit in the right atrium at about 300/min writes a sawtooth without an isoelectric baseline, negative in II, III and aVF for the common counter-clockwise loop; the node lets every second (or third, or fourth) one through.',
   pvc: 'A focus in the outflow tract fires after every sinus beat: the wide complex is shaped like a left bundle branch block with an inferior axis because the wavefront leaves the right ventricle and travels down — the signature of an RVOT origin.',
   vt: 'A ventricular focus at 165/min captures the ventricles while the sinus node keeps the atria: wide complexes, P waves marching through (AV dissociation), a right-bundle-like shape because the origin is left-sided. Dissociation is the strongest argument for VT in a wide-complex tachycardia.',
   paced: 'A lead in the right ventricular apex: the spike, then a wide left-bundle-like complex with a superior axis because the wavefront starts at the bottom of the heart and travels up and to the left.',
   stemi_inf: 'A transmural injury current from the inferior wall points at II, III and aVF (ST elevation) and away from aVL (reciprocal depression). III higher than II and depression in I point at the right coronary; a right-sided lead would ask about the right ventricle.',
   stemi_ant: 'Injury in the septum and the anterior wall lifts the ST in V1–V4 (and V5 when the lateral wall joins); the reciprocal changes sit in the inferior leads when the vector tilts up.',
-  old_inf: 'The inferior wall no longer depolarises: the forces that pointed at III and aVF are gone, the unopposed anterosuperior forces write Q waves in their place, and the axis drifts up. An old infarct is read from the first 40 ms.',
+  old_inf: 'The inferior wall no longer depolarizes: the forces that pointed at III and aVF are gone, the unopposed anterosuperior forces write Q waves in their place, and the axis drifts up. An old infarct is read from the first 40 ms.',
   old_ant: 'Septum and apex gone: the r that should grow across V1–V3 does not (poor R-wave progression, or a QS), because the forces that faced those leads are missing.',
-  isch: 'Subendocardial ischaemia of the lateral wall: the injury vector points away from the leads facing it, so the ST sags in I, aVL, V5–6 and the T inverts there. No reciprocal elevation except in aVR, which looks at the cavity.',
+  isch: 'Subendocardial ischemia of the lateral wall: the injury vector points away from the leads facing it, so the ST sags in I, aVL, V5–6 and the T inverts there. No reciprocal elevation except in aVR, which looks at the cavity.',
   lvh: 'A thick left ventricle writes big voltages (S in V1 + R in V5/V6 ≥ 3.5 mV) and, as the wall outgrows its blood supply, a strain pattern: ST depression and T inversion in the leads that see the tallest R.',
   rvh: 'A thick right ventricle pushes the mean vector right and forward: a dominant R in V1, a right axis, often with a little conduction delay through the thickened wall.',
-  hyperk: 'Potassium first peaks and narrows the T (the repolarising current speeds up), then flattens the P and slows conduction through the whole ventricle until the QRS widens into the sine wave of the pre-arrest heart. The dial moves all three at once.',
-  lqt: 'The T comes late: a long QT. Drugs, hypokalaemia, hypomagnesaemia and the channelopathies lengthen repolarisation; the risk is torsades, which starts on the T of a long cycle.'
+  hyperk: 'Potassium first peaks and narrows the T (the repolarizing current speeds up), then flattens the P and slows conduction through the whole ventricle until the QRS widens into the sine wave of the pre-arrest heart. The dial moves all three at once.',
+  lqt: 'The T comes late: a long QT. Drugs, hypokalemia, hypomagnesemia and the channelopathies lengthen repolarization; the risk is torsades, which starts on the T of a long cycle.'
 };
 function cdCfg() { if (!CDS.cfg) CDS.cfg = CD.preset(CDS.preset); return CDS.cfg; }
 function cdCompute() { const st = CD.strip(cdCfg(), ECG_ST.strip / 1000); st.reading = CD.interpret(st); CDS.st = st; return st; }
@@ -68,24 +68,24 @@ function cdPanel(sel) {
     rows.push(cdCheck('Left atrial enlargement (P mitrale)', () => cfg.atria.lae, (v) => { cfg.atria.lae = v; }));
     rows.push(h('p', { class: 'fine', text: 'The right atrium writes the first half of the P, the left atrium the second; a slow Bachmann’s bundle separates them (a broad, notched P); a big right atrium makes the P tall, a big left one makes it long.' }));
   } else if (sel === 'av') {
-    rows.push(cdSelect('Behaviour', () => cfg.av.mode, (v) => { cfg.av.mode = v; }, [['normal', 'Conducts every beat'], ['wenck', 'Mobitz I (Wenckebach)'], ['mobitz2', 'Mobitz II'], ['complete', 'Complete block']], { 'data-cd-avmode': '1' }));
+    rows.push(cdSelect('Behavior', () => cfg.av.mode, (v) => { cfg.av.mode = v; }, [['normal', 'Conducts every beat'], ['wenck', 'Mobitz I (Wenckebach)'], ['mobitz2', 'Mobitz II'], ['complete', 'Complete block']], { 'data-cd-avmode': '1' }));
     if (cfg.av.mode !== 'complete') rows.push(cdRange('Nodal delay (PR = 80 ms + this)', () => cfg.av.delay, (v) => { cfg.av.delay = v; }, 40, 320, 10, (v) => (80 + v) + ' ms PR', { 'data-cd-row': 'avdelay' }));
     if (cfg.av.mode === 'wenck') rows.push(cdSelect('Cycle', () => cfg.av.wenck, (v) => { cfg.av.wenck = +v; }, [['3', '3:2'], ['4', '4:3'], ['5', '5:4'], ['6', '6:5']]));
     if (cfg.av.mode === 'mobitz2') rows.push(cdSelect('Dropped beat every', () => cfg.av.ratio, (v) => { cfg.av.ratio = +v; }, [['2', '2:1'], ['3', '3:2'], ['4', '4:3']]));
     rows.push(h('p', { class: 'fine', text: 'The node is the delay: first-degree block lengthens it, Wenckebach lengthens it a little more each beat until one fails, Mobitz II fails without warning (the disease is usually below the node), complete block hands the ventricles to an escape pacemaker.' }));
   } else if (/^(his|rbb|lbb|laf|lpf)$/.test(sel)) {
     rows.push(cdRange('Conduction', () => cfg[sel].block, (v) => { cfg[sel].block = v; }, 0, 1, 0.05, cdBlockFmt, { 'data-cd-row': 'block' }));
-    rows.push(h('p', { class: 'fine', text: sel === 'his' ? 'Block in the His bundle is complete heart block with a ventricular escape: nothing below it is reached from above.' : 'Up to 95% the element still delivers its wall, late — the wall activates slower and the QRS widens a little (an incomplete block). Past that, the wall is reached from its neighbours: late, slow, and pointing from there.' }));
+    rows.push(h('p', { class: 'fine', text: sel === 'his' ? 'Block in the His bundle is complete heart block with a ventricular escape: nothing below it is reached from above.' : 'Up to 95% the element still delivers its wall, late — the wall activates slower and the QRS widens a little (an incomplete block). Past that, the wall is reached from its neighbors: late, slow, and pointing from there.' }));
   } else if (sel === 'purk') {
     rows.push(cdRange('Conduction speed of the network and the muscle', () => cfg.purk.speed, (v) => { cfg.purk.speed = v; }, 0.5, 1.2, 0.05, (v) => Math.round(v * 100) + '% of normal'));
-    rows.push(h('p', { class: 'fine', text: 'Sodium-channel blockade (class I drugs, tricyclics), hyperkalaemia and ischaemia slow every path at once: the QRS widens without a bundle-branch shape.' }));
+    rows.push(h('p', { class: 'fine', text: 'Sodium-channel blockade (class I drugs, tricyclics), hyperkalemia and ischemia slow every path at once: the QRS widens without a bundle-branch shape.' }));
   } else if (sel === 'ap') {
     rows.push(cdCheck('Accessory pathway present', () => cfg.ap.on, (v) => { cfg.ap.on = v; }, { 'data-cd-ap': '1' }));
     rows.push(cdSelect('Where it inserts', () => cfg.ap.site, (v) => { cfg.ap.site = v; }, Object.keys(CD.AP_SITES).map(k => [k, CD.AP_SITES[k].name])));
     rows.push(cdRange('Share of the ventricle it captures', () => cfg.ap.share, (v) => { cfg.ap.share = v; }, 0.05, 1, 0.05, cdPct));
     rows.push(h('p', { class: 'fine', text: 'A bundle of Kent skips the node: the wall beside it starts early (short PR, delta wave), the rest arrives through the normal system, and the QRS is the fusion of the two. The delta’s direction locates the pathway.' }));
   } else if (sel === 'focus') {
-    rows.push(cdSelect('Behaviour', () => cfg.focus.mode, (v) => { cfg.focus.mode = v; }, [['off', 'Quiet'], ['pvc', 'Premature beats (PVCs)'], ['paced', 'Pacemaker (ventricular pacing)'], ['vt', 'Ventricular tachycardia']], { 'data-cd-focusmode': '1' }));
+    rows.push(cdSelect('Behavior', () => cfg.focus.mode, (v) => { cfg.focus.mode = v; }, [['off', 'Quiet'], ['pvc', 'Premature beats (PVCs)'], ['paced', 'Pacemaker (ventricular pacing)'], ['vt', 'Ventricular tachycardia']], { 'data-cd-focusmode': '1' }));
     rows.push(cdSelect('Site', () => cfg.focus.site, (v) => { cfg.focus.site = v; }, Object.keys(CD.FOCI).map(k => [k, CD.FOCI[k].name])));
     if (cfg.focus.mode === 'pvc') { rows.push(cdSelect('Every', () => cfg.focus.every, (v) => { cfg.focus.every = +v; }, [['2', '2nd beat (bigeminy)'], ['3', '3rd beat (trigeminy)'], ['4', '4th beat'], ['6', '6th beat']])); rows.push(cdRange('Coupling (fraction of the RR)', () => cfg.focus.coupling, (v) => { cfg.focus.coupling = v; }, 0.35, 0.85, 0.05, cdPct)); }
     if (cfg.focus.mode === 'paced' || cfg.focus.mode === 'vt') rows.push(cdRange('Rate (/min)', () => cfg.focus.rate, (v) => { cfg.focus.rate = v; }, 40, 220, 5));
@@ -95,15 +95,15 @@ function cdPanel(sel) {
     rows.push(cdRange('Ventricular escape rate (/min)', () => cfg.escape.ventricular, (v) => { cfg.escape.ventricular = v; }, 15, 50, 1));
     rows.push(h('p', { class: 'fine', text: 'Whenever nothing arrives for an escape interval, the next pacemaker down fires: the junction (narrow) if the His is intact, a ventricular focus (wide) if it is not.' }));
   } else if (sel === 'repol') {
-    rows.push(cdRange('QT (repolarisation time)', () => cfg.repol.qt, (v) => { cfg.repol.qt = v; }, 0.7, 1.6, 0.05, (v) => Math.round(v * 100) + '% of normal'));
-    rows.push(cdRange('Hyperkalaemia', () => cfg.repol.k, (v) => { cfg.repol.k = v; }, 0, 1, 0.05, (v) => v === 0 ? 'normal potassium' : (v < 0.35 ? 'mild: peaked T' : (v < 0.7 ? 'moderate: P flattening, QRS widening' : 'severe: toward the sine wave'))));
-    rows.push(h('p', { class: 'fine', text: 'Repolarisation is drawn as a bump after each wall’s activation; its timing is the QT, its shape the T. Potassium changes the T first, then the P and the QRS.' }));
+    rows.push(cdRange('QT (repolarization time)', () => cfg.repol.qt, (v) => { cfg.repol.qt = v; }, 0.7, 1.6, 0.05, (v) => Math.round(v * 100) + '% of normal'));
+    rows.push(cdRange('Hyperkalemia', () => cfg.repol.k, (v) => { cfg.repol.k = v; }, 0, 1, 0.05, (v) => v === 0 ? 'normal potassium' : (v < 0.35 ? 'mild: peaked T' : (v < 0.7 ? 'moderate: P flattening, QRS widening' : 'severe: toward the sine wave'))));
+    rows.push(h('p', { class: 'fine', text: 'Repolarization is drawn as a bump after each wall’s activation; its timing is the QT, its shape the T. Potassium changes the T first, then the P and the QRS.' }));
   } else if (cfg.myo[sel]) {
     const m = cfg.myo[sel];
     rows.push(cdRange('Mass (0 = infarcted, 1 = normal, 2 = hypertrophied)', () => m.mass, (v) => { m.mass = v; }, 0, 2.5, 0.05, (v) => v < 0.3 ? 'infarct (' + Math.round(v * 100) + '%)' : (v > 1.3 ? 'hypertrophy ×' + v.toFixed(2) : '×' + v.toFixed(2)), { 'data-cd-row': 'mass' }));
-    rows.push(cdRange('Subendocardial ischaemia', () => m.isch, (v) => { m.isch = v; }, 0, 1, 0.05, cdPct, { 'data-cd-row': 'isch' }));
+    rows.push(cdRange('Subendocardial ischemia', () => m.isch, (v) => { m.isch = v; }, 0, 1, 0.05, cdPct, { 'data-cd-row': 'isch' }));
     rows.push(cdRange('Transmural injury (acute)', () => m.injury, (v) => { m.injury = v; }, 0, 1, 0.05, cdPct, { 'data-cd-row': 'injury' }));
-    rows.push(h('p', { class: 'fine', text: 'Mass scales the wall’s forces (an infarct removes them and the opposite forces write a Q; hypertrophy enlarges them and strains the T). Ischaemia sags the ST and inverts the T in the leads that face the wall; a transmural injury current lifts the ST in those leads and lowers it in the opposite ones.' }));
+    rows.push(h('p', { class: 'fine', text: 'Mass scales the wall’s forces (an infarct removes them and the opposite forces write a Q; hypertrophy enlarges them and strains the T). Ischemia sags the ST and inverts the T in the leads that face the wall; a transmural injury current lifts the ST in those leads and lowers it in the opposite ones.' }));
   }
   return h('div', { class: 'cd-panel', 'data-cd-panel': sel }, [h('h5', { text: title })].concat(rows));
 }
@@ -215,12 +215,12 @@ function conductionLab() {
   const speed = h('select', { 'aria-label': 'Playback speed', 'data-ecg-speed': '1', onchange: (e) => { ECG_ST.speed = +e.target.value; } }, [[0.1, '1/10 speed'], [0.25, '1/4 speed'], [0.5, '1/2 speed'], [1, 'real time']].map(o => h('option', { value: String(o[0]), selected: ECG_ST.speed === o[0], text: o[1] })));
   const range = h('input', { type: 'range', class: 'ecg-scrub', min: '0', max: String(ECG_ST.strip), step: '4', value: String(Math.round(ECG_ST.t)), 'data-ecg-t': '1', 'aria-label': 'Time on the strip', oninput: (e) => { ECG_ST.t = +e.target.value; if (!ECG_ST.raf) ECG_ST.raf = requestAnimationFrame(ecgFrame); } });
   const timeEl = h('span', { class: 'ecg-time', 'data-ecg-time': '1' });
-  const legend = h('div', { class: 'ecg-legend' }, [h('span', { class: 'ecg-lg rest' }, [h('i'), 'resting']), h('span', { class: 'ecg-lg act' }, [h('i'), 'depolarising']), h('span', { class: 'ecg-lg dep' }, [h('i'), 'depolarised']), h('span', { class: 'ecg-lg path' }, [h('i'), 'conducting']), h('span', { class: 'ecg-lg dly' }, [h('i'), 'delayed']), h('span', { class: 'ecg-lg blk' }, [h('i'), 'blocked'])]);
+  const legend = h('div', { class: 'ecg-legend' }, [h('span', { class: 'ecg-lg rest' }, [h('i'), 'resting']), h('span', { class: 'ecg-lg act' }, [h('i'), 'depolarizing']), h('span', { class: 'ecg-lg dep' }, [h('i'), 'depolarized']), h('span', { class: 'ecg-lg path' }, [h('i'), 'conducting']), h('span', { class: 'ecg-lg dly' }, [h('i'), 'delayed']), h('span', { class: 'ecg-lg blk' }, [h('i'), 'blocked'])]);
   const root = h('div', { class: 'ecg-lab cd-lab', 'data-condlab': '1', 'data-cd-preset': CDS.preset }, [
     h('div', { class: 'ecg-ctl' }, [h('label', { class: 'ecg-pick' }, [h('span', { class: 'lbl', text: 'Start from ' }), presetSel]), h('label', { class: 'ecg-pick' }, [h('span', { class: 'lbl', text: 'Element ' }), elSel]), h('button', { type: 'button', class: 'lnk', 'data-cd-reset': '1', text: 'Reset to normal', onclick: () => { CDS.preset = 'normal'; CDS.cfg = CD.preset('normal'); CDS.touched = false; cdRefresh(true); } })]),
     h('div', { class: 'ecg-ctl' }, [playBtn, speed, range, timeEl]),
     h('div', { class: 'ecg-top cd-top' }, [
-      h('figure', { class: 'an-fig ecg-heartfig' }, [heart.svg, legend, h('figcaption', { text: 'Click a path or a wall to select it; its dials appear on the right. Blocked paths are crossed, delayed ones dashed; infarcted walls are grey, injured ones outlined.' })]),
+      h('figure', { class: 'an-fig ecg-heartfig' }, [heart.svg, legend, h('figcaption', { text: 'Click a path or a wall to select it; its dials appear on the right. Blocked paths are crossed, delayed ones dashed; infarcted walls are gray, injured ones outlined.' })]),
       h('div', { class: 'ecg-side cd-side' }, [h('div', { 'data-cd-panelslot': '1' }, [cdPanel(CDS.sel)]), h('div', { 'data-cd-readsslot': '1' }, [cdReads(st)]), h('figure', { class: 'an-fig ecg-dialfig' }, [h('div', { 'data-cd-dial': '1' }, [dial.svg]), h('figcaption', { text: 'Frontal plane: the QRS loop, the mean axis and the vector at the cursor.' })])])
     ]),
     h('div', { class: 'ecg-wrap', 'data-cd-paper': '1' }, [paper.svg]),

@@ -80,7 +80,7 @@ const G = {
               l: 'Always read with hemoglobin, VA and KCO. Smokers have a falsely low value if COHb is raised. Needs a full inspiration and a 10-second breath hold.', t: 'dlco' },
   dlcoadj:  { n: 'Hemoglobin adjustment', f: 'Whether the reported DLCO is compared on a hemoglobin-adjusted basis', w: 'Labs adjust the predicted DLCO (or the measured value) for the hemoglobin (ERS/ATS 2017). A low unadjusted value in anemia may partly reflect the hemoglobin; a low adjusted value is a gas-transfer deficit on that comparison.',
               r: 'Say which basis the report uses. If the lab prints both values, enter the reported one as "not adjusted" and the adjusted one beside it. If the report does not say, the interpretation states that the basis is not established rather than assuming either.',
-              l: 'Never apply a second correction to a value that is already adjusted. The in-app estimate from the 2017 equation is labelled as an estimate; the laboratory adjustment is preferred.', t: 'dlco' },
+              l: 'Never apply a second correction to a value that is already adjusted. The in-app estimate from the 2017 equation is labeled as an estimate; the laboratory adjustment is preferred.', t: 'dlco' },
   va:       { n: 'VA', f: 'Alveolar volume', w: 'The lung volume that took part in gas exchange, estimated from the tracer gas dilution in the DLCO breath.',
               r: 'Low VA means incomplete lung expansion or loss of lung units. VA is usually lower than the TLC, and a VA/TLC below about 0.85 points to uneven ventilation.',
               l: 'In obstruction VA underestimates TLC because gas does not mix into poorly ventilated areas.', t: 'dlco' },
@@ -152,7 +152,7 @@ const G = {
   sao2:     { n: 'SaO2', f: 'Arterial oxygen saturation', w: 'The fraction of hemoglobin carrying oxygen.', r: 'Compare with pulse-oximeter SpO2.', l: 'Pulse oximeters over-read with carbon monoxide and in darker skin pigmentation.', t: 'gas' },
 
   /* ----------------------------------------------------------------------- comparison */
-  change:   { n: 'Change over time', f: 'Absolute, percent and annualised change', w: 'The difference between two studies, with the per-year rate.', r: 'ERS/ATS 2022: a change of 15% or more in FEV1 or FVC lies outside typical biological variability; a decline of 8%/yr is rapid. In CF, a 10% fall from the previous value flags an exacerbation.', l: 'Short intervals exaggerate rates, so annualised rates are not calculated under 3 months. Use the same reference equations.', t: 'prior' },
+  change:   { n: 'Change over time', f: 'Absolute, percent and annualized change', w: 'The difference between two studies, with the per-year rate.', r: 'ERS/ATS 2022: a change of 15% or more in FEV1 or FVC lies outside typical biological variability; a decline of 8%/yr is rapid. In CF, a 10% fall from the previous value flags an exacerbation.', l: 'Short intervals exaggerate rates, so annualized rates are not calculated under 3 months. Use the same reference equations.', t: 'prior' },
   fev1q:    { n: 'FEV1Q', f: 'FEV1 divided by a sex-specific constant', w: 'FEV1 expressed in units of 0.5 L (men) or 0.4 L (women) to compare decline across people.', r: 'Healthy adults lose about 1 unit every 18 years; smokers and the elderly about 1 per 10 years.', l: 'Adults only.', t: 'prior' },
   ccs:      { n: 'Conditional change score', f: 'z-score of the change in FEV1 in children', w: 'Compares an FEV1 z-score change with the change expected over the interval.', r: 'Outside ±1.96 is more change than expected in healthy children and young people.', l: 'Children and young adults only.', t: 'prior' },
 
@@ -174,7 +174,7 @@ const G = {
   'test.sixmw': { n: '6-minute walk test', f: 'Field walk test', w: 'Distance, desaturation and recovery.', r: 'Follow the 6MWD over time; 30 m is the minimal important difference.', l: 'Protocol-sensitive.', t: 'sixmw' },
   'test.cpet': { n: 'Cardiopulmonary exercise test', f: 'Cardiopulmonary exercise test', w: 'Peak VO2 and the physiologic limit to exercise.', r: 'Use the pattern of reserves to find the limiting system.', l: 'Effort-dependent.', t: 'cpet' },
   'test.gas': { n: 'Arterial blood gas', f: 'Arterial blood gas', w: 'pH, PaCO2, PaO2, HCO3 and the A–a gradient.', r: 'Find the primary acid–base disorder, then the A–a gradient.', l: 'Interpret on room air.', t: 'gas' },
-  'test.prior': { n: 'Comparison with prior', f: 'Serial comparison', w: 'Absolute, % and annualised change.', r: 'See Change over time.', l: 'Same equations.', t: 'prior' },
+  'test.prior': { n: 'Comparison with prior', f: 'Serial comparison', w: 'Absolute, % and annualized change.', r: 'See Change over time.', l: 'Same equations.', t: 'prior' },
 
   /* ------------------------------------------------------------------ Annals ATS codes */
   'code.S1':  { n: 'S1', f: 'Normal spirometry', w: 'No obstructive impairment demonstrated.', r: '', l: '', t: 'spiro' },

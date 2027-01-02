@@ -2,7 +2,7 @@
    troubleshooting lab, the real ultrasound frames, the drawn scanner and the needle. Models: waves.js, lines.js. */
 const LN = window.PFT_LINES, WV = window.PFT_WAVES, WR = window.PFT_WAVEREAL, USR = window.PFT_USREAL;
 const LNS = { art: 'normal', artVar: 'ok', artAlt: false, cvp: 'normal', cvpVent: 'spont', pa: 'float', wedge: 'normal', real: 'flush', us: 'sax1', usLabels: true,
-  fix: { id: 'bubble', done: [], fixed: [], harm: 0, flush: false, results: {} }, sim: { scene: 'femoral', s: 0.3, c: 0, colour: false, labels: true, opt: 0 }, nd: { angle: 45, adv: 1.0, probe: 1.5 } };
+  fix: { id: 'bubble', done: [], fixed: [], harm: 0, flush: false, results: {} }, sim: { scene: 'femoral', s: 0.3, c: 0, color: false, labels: true, opt: 0 }, nd: { angle: 45, adv: 1.0, probe: 1.5 } };
 const LN_COL = { ecg: '#5fd08a', art: '#ff6b6b', cvp: '#6fb4ff', pa: '#f2c744', paop: '#f2c744', rv: '#f2c744', resp: '#7fd6d6', ghost: '#7d93a3' };
 
 /* ---------------------------------------------------------------- a still strip: lanes of traces on a monitor ground, with a reading cursor */
@@ -105,7 +105,7 @@ function lnArtFig() {
     h('div', { class: 'ec-bar ln-bar' }, [h('label', { class: 'nod-f' }, [h('span', { class: 'nod-l', text: 'Arterial pattern' }), lnPicker(LN.ART, pat.id, 'data-ln-artsel', set, true)]), lnNav(LN.ART.map(p => p.id), pat.id, 'data-ln-art', set),
       pat.variants ? h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Timing' }, pat.variants.map(v => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(v.id === LNS.artVar), 'data-ln-var': v.id, text: v.label, onclick: () => { LNS.artVar = v.id; render(); } }))) : null,
       pat.alt ? h('label', { class: 'chk' }, [h('input', { type: 'checkbox', 'data-ln-alt': '1', checked: LNS.artAlt, onchange: (e) => { LNS.artAlt = e.target.checked; render(); } }), pat.alt.label]) : null,
-      tipI('Move the pointer over the strip to read the time after the R wave and the pressure at that instant. The dashed grey trace, where there is one, is the true pressure in the artery.', 'Reading the strip')]),
+      tipI('Move the pointer over the strip to read the time after the R wave and the pressure at that instant. The dashed gray trace, where there is one, is the true pressure in the artery.', 'Reading the strip')]),
     h('div', { class: 'ec-main ln-main' }, [h('div', { class: 'ln-left' }, [cv, h('div', { class: 'vsc-tiles ln-tiles' }, tiles)]), lnText(pat, vnote ? h('p', { class: 'ln-var', 'data-ln-varnote': '1' }, [h('b', { text: 'This timing. ' }), vnote]) : null)]),
     h('figcaption', { text: 'Drawn by the waveform model (waves.js): each landmark is placed in milliseconds from the R wave and the trace scaled to the pressures shown. ' + LN.ART.length + ' patterns.' })
   ]);
@@ -170,7 +170,7 @@ function lnPaFig() {
   const fig = h('figure', { class: 'an-fig ec-fig ec-lab ln-fig', 'data-ln-pa': pos }, [
     h('div', { class: 'ec-bar ln-bar' }, [h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Where the tip is' }, [['float', 'Float it'], ['ra', 'Right atrium'], ['rv', 'Right ventricle'], ['pa', 'Pulmonary artery'], ['wedge', 'Wedge']].map(v => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(v[0] === pos), 'data-ln-pos': v[0], text: v[1], onclick: () => { LNS.pa = v[0]; render(); } }))),
       h('label', { class: 'nod-f' }, [h('span', { class: 'nod-l', text: 'The left atrium' }), lnPicker(Object.keys(WV.WEDGE).map(k => ({ id: k, label: WV.WEDGE[k].label })), wid, 'data-ln-wedgesel', (k) => { LNS.wedge = k; if (LNS.pa !== 'float') LNS.pa = 'wedge'; render(); })]),
-      tipI('Distances are from the right internal jugular vein. The dashed grey trace on the wedge view is the pulmonary artery pressure, for comparison.', 'Floating the catheter')]),
+      tipI('Distances are from the right internal jugular vein. The dashed gray trace on the wedge view is the pulmonary artery pressure, for comparison.', 'Floating the catheter')]),
     h('div', { class: 'ec-main ln-main' }, [h('div', { class: 'ln-left' }, [cv, h('div', { class: 'vsc-tiles ln-tiles' }, [lnTile('Pulmonary artery', Math.round(WV.stats(s.pa, fs, 0.5, dur).sbp) + '/' + Math.round(WV.stats(s.pa, fs, 0.5, dur).dbp), 'mm Hg'), lnTile('Wedge (mean)', String(Math.round(ws.map)), 'mm Hg'), lnTile('Right atrium', String(Math.round(WV.stats(s.cvp, fs, 0.5, dur).map)), 'mm Hg'), lnTile('From the right IJ', pos === 'float' ? '15 → 55' : depth[pos].replace(' cm', ''), 'cm')])]),
       tx ? lnText(tx) : h('div', { class: 'ln-text', 'data-ln-text': '1' }, [h('p', {}, [h('b', { text: what[0] + '. ' }), what[1]]), h('p', {}, [h('b', { text: 'At the bedside. ' }), what[2]])])]),
     h('figcaption', { text: 'Drawn by the waveform model. The wedge trace carries left atrial events about 140 ms late; the pulmonary artery beat was shaped against a real recording (next topic).' })
@@ -285,7 +285,7 @@ function lnUsRealFig() {
       h('label', { class: 'chk' }, [h('input', { type: 'checkbox', 'data-ln-uslabels': '1', checked: LNS.usLabels, onchange: (e) => { LNS.usLabels = e.target.checked; render(); } }), 'Labels']), h('span', { class: 'chip-mini', text: 'real scan' })]),
     h('div', { class: 'ec-main ln-main' }, [h('div', { class: 'ln-usbox' }, [h('img', { src: im.data, alt: im.title + ' (real ultrasound image)', width: im.w, height: im.h, 'data-ln-usimg': id }), svg]),
       h('div', { class: 'ln-text', 'data-ln-text': '1' }, [h('h5', { text: im.title }), h('p', { text: im.say }), LNS.usLabels ? h('ol', { class: 'ln-uslist', 'data-ln-uslist': '1' }, im.marks.map(m => h('li', { text: m[2] }))) : null, h('p', {}, [h('b', { text: 'For the needle. ' }), im.pearl])])]),
-    h('figcaption', { text: USR.credit + ' These are neck arteries; the appearances — wall, lumen, enhancement, edge shadow, colour — are the same at the groin, the chest wall and the wrist.' })
+    h('figcaption', { text: USR.credit + ' These are neck arteries; the appearances — wall, lumen, enhancement, edge shadow, color — are the same at the groin, the chest wall and the wrist.' })
   ]);
 }
 
@@ -309,7 +309,7 @@ function lnUsPaint(cv, scene, built, st) {
         const o = rest[q], ox = o.x * wcm, dx = xc - ox, dy = Y - o.y;
         if (o.k === 'vessel') {
           const u = (dx * dx) / (o.rx * o.rx) + (dy * dy) / (o.ry * o.ry), wall = o.t === 'a' ? 0.34 : 0.16;
-          if (u < 1) { e = 0.02; if (st.colour && X > 0.14 && X < 0.86 && o.ry > 0.05) { const core = 1 - u; col = o.t === 'a' ? [170 + 85 * pulse * core, 30 + 60 * pulse * core, 20, 0.45 + 0.55 * pulse * (0.4 + 0.6 * core)] : [20, 60 + 40 * core, 170 + 60 * core, 0.5 + 0.3 * core * (1 - 0.4 * insp)]; } }
+          if (u < 1) { e = 0.02; if (st.color && X > 0.14 && X < 0.86 && o.ry > 0.05) { const core = 1 - u; col = o.t === 'a' ? [170 + 85 * pulse * core, 30 + 60 * pulse * core, 20, 0.45 + 0.55 * pulse * (0.4 + 0.6 * core)] : [20, 60 + 40 * core, 170 + 60 * core, 0.5 + 0.3 * core * (1 - 0.4 * insp)]; } }
           else if (u < 1 + wall) e = Math.max(e, o.t === 'a' ? 0.78 * (1 - Math.abs(dx) / (o.rx * 1.6)) + 0.12 : 0.5 * (1 - Math.abs(dx) / (o.rx * 1.5)) + 0.1);
           else if (dy > 0 && Math.abs(dx) < o.rx * 0.82 && o.ry > 0.08) e += 0.13 * Math.exp(-(dy - o.ry) / 1.1);                       // posterior enhancement
           else if (dy > 0 && Math.abs(Math.abs(dx) - o.rx) < 0.05 && o.ry > 0.15) shade *= 0.72;                                            // edge shadow
@@ -340,7 +340,7 @@ function lnUsPaint(cv, scene, built, st) {
   const ctx = cv.getContext('2d'), CW = cv.width, CH = cv.height; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, 0, CW, CH);
   ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.textAlign = 'left'; if (scene.left) ctx.fillText('◀ ' + scene.left, 8, 16); ctx.textAlign = 'right'; if (scene.right) ctx.fillText(scene.right + ' ▶', CW - 8, 16);
   for (let d = 1; d < D; d++) { ctx.fillRect(CW - 9, d / D * CH, 9, 1); ctx.fillText(d + ' cm', CW - 13, d / D * CH + 4); }
-  if (st.colour) { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1; ctx.strokeRect(0.14 * CW, 0.08 * CH, 0.72 * CW, 0.84 * CH); }
+  if (st.color) { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1; ctx.strokeRect(0.14 * CW, 0.08 * CH, 0.72 * CW, 0.84 * CH); }
   if (st.labels) {
     ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center';
     const SH = [['Common femoral', 'CF'], ['Superficial femoral', 'SF'], ['Profunda femoris', 'Profunda'], ['Great saphenous', 'Saphenous'], ['Internal jugular vein', 'IJ vein'], ['Common carotid artery', 'Carotid'], ['Internal carotid artery', 'ICA'], ['External carotid artery', 'ECA'], ['Flexor carpi radialis tendon', 'FCR tendon'], ['Sternocleidomastoid', 'SCM'], ['Transverse process', 'Bone'], ['Venae comitantes', 'vein'], [' artery', ' a.'], [' vein', ' v.']];
@@ -358,21 +358,21 @@ function lnUsSimFig() {
   const draw = () => {
     if (!cv.isConnected && frame > 2) return; frame++;
     const t = (performance.now() - t0) / 1000, ph = (t * 1.2) % 1, pulse = ph < 0.12 ? ph / 0.12 : Math.exp(-(ph - 0.12) / 0.22), insp = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 4.5), b = sc.build(Sm.s, Sm.opt);
-    lnUsPaint(cv, sc, b, { c: Sm.c, pulse: pulse, insp: insp, colour: Sm.colour, labels: Sm.labels, frame: frame });
+    lnUsPaint(cv, sc, b, { c: Sm.c, pulse: pulse, insp: insp, color: Sm.color, labels: Sm.labels, frame: frame });
     zone.textContent = (b.ok ? '✓ ' : '') + b.zone + (Sm.c > 0.55 ? ' With this pressure the vein is flat and the artery still round — the fastest way to tell them apart, and the reason to lighten your hand before the needle goes in.' : ''); zone.className = 'ln-zone' + (b.ok ? ' ok' : ''); cv.setAttribute('data-ln-ok', b.ok ? '1' : '0'); cv.setAttribute('data-ln-frame', String(frame));
     timer = setTimeout(draw, 130);
   };
   const sl = (label, key, tipText) => { const id = uid('ln'), o = h('output', { text: '' }), inp = h('input', { type: 'range', id: id, min: 0, max: 1, step: 0.02, value: Sm[key], 'data-ln-sim': key, oninput: (e) => { Sm[key] = +e.target.value; } }); return tip(h('label', { class: 'odc-sl', for: id }, [h('span', { class: 'nod-l', text: label }), o, inp]), tipText, label); };
   const own = typeof ehOwnSlot === 'function' ? ehOwnSlot({ id: 'line_' + Sm.scene, title: sc.label }) : null;
   const fig = h('figure', { class: 'an-fig ec-fig ec-lab ln-fig', 'data-ln-ussim': Sm.scene }, [
-    h('div', { class: 'ec-bar ln-bar' }, [h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Site' }, Object.keys(LN.SCENES).map(k => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(k === Sm.scene), 'data-ln-scene': k, text: LN.SCENES[k].label, onclick: () => { clearTimeout(timer); LNS.sim = { scene: k, s: 0.3, c: 0, colour: Sm.colour, labels: Sm.labels, opt: 0 }; render(); } }))),
-      h('label', { class: 'chk' }, [h('input', { type: 'checkbox', 'data-ln-simcolour': '1', checked: Sm.colour, onchange: (e) => { Sm.colour = e.target.checked; } }), 'Colour']),
+    h('div', { class: 'ec-bar ln-bar' }, [h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Site' }, Object.keys(LN.SCENES).map(k => h('button', { type: 'button', class: 'ch', role: 'radio', 'aria-checked': String(k === Sm.scene), 'data-ln-scene': k, text: LN.SCENES[k].label, onclick: () => { clearTimeout(timer); LNS.sim = { scene: k, s: 0.3, c: 0, color: Sm.color, labels: Sm.labels, opt: 0 }; render(); } }))),
+      h('label', { class: 'chk' }, [h('input', { type: 'checkbox', 'data-ln-simcolour': '1', checked: Sm.color, onchange: (e) => { Sm.color = e.target.checked; } }), 'Color']),
       h('label', { class: 'chk' }, [h('input', { type: 'checkbox', 'data-ln-simlabels': '1', checked: Sm.labels, onchange: (e) => { Sm.labels = e.target.checked; } }), 'Labels']),
       h('label', { class: 'chk' }, [h('input', { type: 'checkbox', 'data-ln-simopt': '1', checked: !!Sm.opt, onchange: (e) => { Sm.opt = e.target.checked ? 1 : 0; } }), sc.opt[0]]),
       h('span', { class: 'chip-mini', text: 'drawn, not a scan' })]),
     h('div', { class: 'ec-main ln-main' }, [h('div', { class: 'ln-usscreen' }, [cv, h('p', { class: 'fine', text: sc.sub + ' · ' + sc.opt[1] })]),
       h('div', { class: 'ln-text' }, [h('div', { class: 'deck ln-simdeck' }, [sl('Slide: ' + sc.slide[0] + ' → ' + sc.slide[1], 's', 'Move the probe along the vessel.'), sl('Press', 'c', 'Probe pressure. A vein collapses with the weight of the probe; an artery needs real force.')]), zone, own ? h('details', { class: 'plain eh-more', 'data-ln-own': Sm.scene }, [h('summary', { text: 'Add a scan of your own for this site' }), own]) : null])]),
-    h('figcaption', { text: 'A drawing with the appearances of ultrasound, to practise the anatomy and the levels: not a recording of a patient. The real frames above show what tissue looks like.' })
+    h('figcaption', { text: 'A drawing with the appearances of ultrasound, to practice the anatomy and the levels: not a recording of a patient. The real frames above show what tissue looks like.' })
   ]);
   setTimeout(draw, 0);
   return fig;

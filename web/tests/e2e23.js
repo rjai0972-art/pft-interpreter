@@ -1,6 +1,6 @@
 // v8.20 in the browser: the shared edition. The same guide cut down to lung anatomy, respiratory physiology and the bronchial
 // tree navigator, at its own link: its front page, header and tabs; every page it holds, with the same words and figures as
-// in the full guide and the same colours; nothing else reachable (the sides, the interpreter, the case bank, other pages,
+// in the full guide and the same colors; nothing else reachable (the sides, the interpreter, the case bank, other pages,
 // search, the glossary's links); the two ways it is chosen (a published file, ?edition=shared); a phone. Only failures print.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const path = require('path'), fs = require('fs');
@@ -46,7 +46,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
     figs += a.figs; }
   ok(same === IDS.length && figs >= 14, 'all fourteen pages carry exactly the words, headings and figures they have in the full guide (' + diff.join('; ') + ')');
   for (const th of ['light', 'dark']) { await page.emulateMedia({ colorScheme: th }); await full.emulateMedia({ colorScheme: th }); const a = await D.tokens(), b = await FD.tokens();
-    ok(JSON.stringify(a) === JSON.stringify(b) && a['--bg'] && a['--accent'] && a.body !== 'rgba(0, 0, 0, 0)', th + ': every colour and the typeface are the same as the full guide'); }
+    ok(JSON.stringify(a) === JSON.stringify(b) && a['--bg'] && a['--accent'] && a.body !== 'rgba(0, 0, 0, 0)', th + ': every color and the typeface are the same as the full guide'); }
   await page.emulateMedia({ colorScheme: 'light' }); await full.emulateMedia({ colorScheme: 'light' });
 
   // ================================================================ a page: where it sits, the rail, the walk through the parts

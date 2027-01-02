@@ -117,7 +117,7 @@ Object.keys(GRID).forEach(mod => {
   ok(fk.length === 0, 'together: spirometry, lung volumes and diffusion agree with the grades in all ' + n + ' combinations' + (fk.length ? ' — ' + fk.length + ' kinds of mismatch, e.g. ' + fk[0] + ' :: ' + flags[fk[0]] : ''));
 })();
 
-// 3. the report that started this, and its neighbours, word for word
+// 3. the report that started this, and its neighbors, word for word
 const mk = (on, set, style) => { const st = P.defaultState(); on.forEach(k => { st.tests[k] = true; }); Object.keys(set).forEach(k => { const [m, id] = k.split('.'); const cur = st[m][id]; st[m][id] = cur && typeof cur === 'object' && 'c' in cur ? { c: set[k], z: '' } : set[k]; }); return report(st, style || 'min'); };
 let t = mk(['vol'], { 'vol.tlc': 'high', 'vol.rv': 'wnl', 'vol.rvtlc': 'wnl' });
 ok(/Increased TLC with a normal RV\/TLC \(no air trapping; favors large lungs\); FRC not entered; RV normal\./.test(t) && !/RV\/TLC not entered/.test(t), 'TLC high, RV and RV/TLC normal: the report names the normal RV/TLC and says only FRC is missing');

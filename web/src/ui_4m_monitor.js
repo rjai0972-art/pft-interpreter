@@ -88,7 +88,7 @@ function monArtFig() {
   const quiz = monArtQuiz();
   return h('figure', { class: 'an-fig ec-fig mon-lab', 'data-monart': '1' }, [
     h('div', { class: 'mon-grid' }, [h('div', { class: 'mon-left' }, [screen, analysis]), h('div', { class: 'ec-right' }, [h('h5', { text: 'The state of the line' }), faults, ctrls, quiz])]),
-    h('figcaption', { text: 'A true aortic-root pressure (120/70 at 80/min here) passed through a catheter–tubing–transducer system modelled as a second-order oscillator with the natural frequency and damping of the fault you choose. The displayed numbers are what the monitor would show; reveal the truth to see the error. Run the fast-flush test and count the oscillations.' })]);
+    h('figcaption', { text: 'A true aortic-root pressure (120/70 at 80/min here) passed through a catheter–tubing–transducer system modeled as a second-order oscillator with the natural frequency and damping of the fault you choose. The displayed numbers are what the monitor would show; reveal the truth to see the error. Run the fast-flush test and count the oscillations.' })]);
 }
 function monArtQuiz() {
   const st = MNS.art;
@@ -163,7 +163,7 @@ function monIcpFig() {
     h('figcaption', { text: 'The beat-to-beat waveform (P1 percussion, P2 tidal, P3 dicrotic) above a 30-minute trend with the 22 mmHg treatment line; the CPP tile follows the MAP slider. Pick a pattern, or let the quiz choose one.' })]);
 }
 
-/* ---- 5. the haemodynamic screen ---- */
+/* ---- 5. the hemodynamic screen ---- */
 function monScreenFig() {
   const st = MNS.screen, list = MON.PC_SCENARIOS;
   if (!st.open) st.open = list[0].id;

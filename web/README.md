@@ -63,15 +63,15 @@ station and `sonoFig` draws it; `picsBlock` keeps the
 user's own photos per view or station in `localStorage` (`pft.anat.pics.v1`, scaled to about 900 px) — nothing is
 uploaded and no published atlas image is bundled. The 3D module (`src/ui_4c_tree3d.js`) maps the model frame (x toward
 the patient's left, y anterior, z superior) to the scene as (x, z, y) — a right-handed mapping; negating an axis would
-mirror the anatomy — and keeps the scope's depth along the current airway (`T3.depth`, millimetres; `t3Move`,
-`t3Enter`, `t3DepthText`), held a centimetre back from any carina so both openings stay in view.
+mirror the anatomy — and keeps the scope's depth along the current airway (`T3.depth`, millimeters; `t3Move`,
+`t3Enter`, `t3DepthText`), held a centimeter back from any carina so both openings stay in view.
 
 The ECG lab (`src/ecg.js`, testable in node): `normalSegments()` lists the atrial and ventricular regions with their
 activation time, duration, mean wavefront direction (x left, y inferior, z anterior) and weight; a scenario's
 `apply(S, degree, R)` delays, slows, redirects or adds regions and sets the PR; `sequence()` returns the adjusted
 regions with the QRS duration and the frontal axis; `beats()` lays the P and QRS onsets over the strip (Wenckebach,
 Mobitz II and complete block live here); `voltageAt(lead, seq, beats, t)` sums the regions' dipoles projected onto
-the lead, with repolarisation concordant for muscle activated on time and discordant for muscle activated late;
+the lead, with repolarization concordant for muscle activated on time and discordant for muscle activated late;
 `stateAt()` tells the drawing which regions and paths are active. `ui_4d_ecg.js` draws the paper (25 mm/s,
 10 mm/mV), the heart with its paths and block marks, the vector dial and the player.
 
@@ -85,7 +85,7 @@ The simulator now sits beside the tree map in the navigator (`simFig`, its own r
 `t3Frame` draws both canvases in one loop) with the atlas ring folded beneath it; `mapTip` moves the scope-tip dot along
 the current airway of the map without redrawing the page. `ebusPop(stationId)` (`src/ui_4b_anatomy.js`) is the EBUS
 card: `SONO[station]` gives the poster layout (`near` positions L/R/D/DL/DR/DDL/DDR/SL/SR, `views` for 11Rs/11Ri, `at`
-the ring it is sampled from, `pearls`), `sonoFig` draws it (grey scale, `sonoDoppler` toggles the colour), `probeRing`
+the ring it is sampled from, `pearls`), `sonoFig` draws it (gray scale, `sonoDoppler` toggles the color), `probeRing`
 draws the small ring with the probe dot from `LANDMARKS`; `closeEbus` closes it (Escape, the backdrop, the button).
 `t3ExportSTL` runs marching cubes over the capsule union at 1 mm with the surface at |d| − 1.5 (a hollow wall) and
 writes a binary STL in the model frame. The CT lab (`src/ui_4f_ct.js`): `ctDraw` paints one axial section in
@@ -133,14 +133,14 @@ pulmonary artery, the native lung's shunt, a Fick iteration for the venous conte
 and the native alveolar ventilation), `runVA` (native ejection against the afterload of the circuit's pressure, MAP from
 the SVR, LVEDP and distension, a branch-by-branch mixing zone along the aorta so each territory has its own gas, limb
 risk), `alarms`, `PRESETS`/`preset(id)` and `SCENARIOS`. `ui_4i_ecmo.js` draws the circuit on a patient (`ecSvg`: blood
-coloured by saturation, CSS-animated flow and impeller, chatter, clots, the mixing zone, the devices), the configurations
+colored by saturation, CSS-animated flow and impeller, chatter, clots, the mixing zone, the devices), the configurations
 gallery, the lab (`ECS` state; `ecRefresh` redraws the drawing, the console and the gas panels on any change) and the
 scenarios (`ECS.answers`). `extras/build_ecmo_anki.py` writes the Anki deck straight into the collection.anki2 schema;
 `extras/build_ecmo_reference.js` renders chosen blocks of `ecmo.js` to a PDF with Playwright. `LABCASES` in `ecmo.js` are
 the guided lab scenarios: each has a starting patient and circuit (`p`, `s` over `PATIENT`/`SETTINGS`), the presentation,
 a `look` line, `steps` of four options `[id, label, verdict, reason, do(p, s)]` where `do` mutates the lab state, and a
 closing line; `ecGuide()` in `ui_4i_ecmo.js` renders them above the lab grid (`ECS.guide` holds the case, the step, the
-moves taken with their before/after tables, a snapshot to undo a non-best move, and the per-case results). Haemodynamics
+moves taken with their before/after tables, a snapshot to undo a non-best move, and the per-case results). Hemodynamics
 (`src/hemo.js`, testable in node after physio.js): `PATIENT` (Pms, venous resistance, each ventricle's contractility and
 stiffness, SVR, PVR, MR/TR grades, pericardial pressure, constriction, Hb, VO2, SaO2, BSA, ventilation and PEEP, the
 devices), `run(p)` (an outer bisection on RAP so that venous return (Pms − RAP)/Rv equals what the right heart and a
@@ -150,14 +150,14 @@ exponential EDPVR and a linear ESPVR with Ees, dilating as they fail; the perica
 filling pressure; MR's regurgitant fraction grows with the pressure the ventricle ejects against; PEEP is read in part
 by the catheter and taken in part from the venous return; Fick for the SvO2) returning pressures, flows, SVR/PVR, TPG,
 DPG, PAPi, CPO, the ratios, the echo surrogates (TAPSE, RV:LV, TAPSE/PASP, LVOT VTI, Ea/Ees), `flags`, `signature`
-(the shock type), `forrester` and the PH class; `trace(o, pos, t)` synthesises the ECG, RA, RV, PA, wedge and arterial
+(the shock type), `forrester` and the PH class; `trace(o, pos, t)` synthesizes the ECG, RA, RV, PA, wedge and arterial
 waveforms for a phase of the cycle (a, c, v waves, x and y descents, lost y in tamponade, dip-and-plateau in
 constriction, big v waves in MR/TR, IABP augmentation) and `breath(p, phase)` the respiratory swing; `INTERVENTIONS`
 (`[id, label, fn, note]`) and `apply(p, id)`; `PRESETS`/`preset(id)`; `SCENARIOS` (preset, story, the diagnosis
 question and the first-move question with verdicts). `ui_4j_hemo.js`: `hmHeartSvg` (the heart with the catheter path
 dashed to the selected port, pressure tags, the devices, chambers scaled by their volumes), `hmDrawMonitor` (a canvas
 sweep of the ECG and the selected port with the breath, pulsus paradoxus on the arterial trace in tamponade),
-`hmControls`/`hmNumbers`, `hemoSwanFig` (the static catheter page with four labelled traces), `hemoLabFig` (`HMS`
+`hmControls`/`hmNumbers`, `hemoSwanFig` (the static catheter page with four labeled traces), `hemoLabFig` (`HMS`
 state; `hmRefresh` redraws the heart, the monitor and the numbers) and `hemoCasesFig` (`HMS.cases`). ICU infusions
 (`src/drips.js`, standalone, testable in node): `DRUGS` (id, name, cls, rec, unit, wb, conc [[label, units/mL]],
 dose {start, step, interval, usual, max, ceiling, bolus}, onset, ind, mon, contra, limits, trials [[name, year,
@@ -185,7 +185,7 @@ and an outline around one structure), `ehTorso` (the chest with the windows, the
 generated (scratch script `echo_build.py`) from the SlicerHeart "Mitral" 4-D volume — nine phases (v8.3: at the
 acquisition's full 224 × 176 × 208 resolution, each a WebP mosaic of its 208 depth slices; v8.2 stored them
 downsampled 1.5× as JPEG), with the volume dimensions, spacing, apex position, period and `views`
-(plane parameters φ/τ for the long axes, a depth `c` for the C-plane short axes, labels in plane millimetres);
+(plane parameters φ/τ for the long axes, a depth `c` for the C-plane short axes, labels in plane millimeters);
 `ui_4k_echo.js` decodes the mosaics into `Uint8Array` volumes (`ehrLoad`), reslices any plane with trilinear
 sampling and phase blending (`ehrPlane`), paints it with labels and chrome (`ehrPaint`), runs a loop with play/scrub
 (`ehrLoop`; v8.3: planes are sampled at 300 × 360 (C-planes 260²), `ehrEnhance` applies an unsharp mask, a noise
@@ -195,7 +195,7 @@ real view ids) and the real lab (`echoRealLabFig`, state `EHRL`, scoring `ehrSco
 `PFT_ECHO.fields(model, t, opts)` writes the same geometry as `classify()` as implicit fields (negative inside), one
 part per structure (`lv` wall with papillary muscles, `rv` free wall, `la`, `ra`, `ao` with the descending aorta,
 `pa`, `cavae` with the hepatic vein and SVC, `eff` when there is an effusion, the static `liver`), each with its
-bounding box, plus the three valve rings (`mv`, `tv`, `av`: centre, axis, radius, opening); thin walls are thickened
+bounding box, plus the three valve rings (`mv`, `tv`, `av`: center, axis, radius, opening); thin walls are thickened
 to `opts.minWall` (0.42 cm) so a mesh can hold them, and nothing is inside the chest wall. `ui_4o_heart3d.js`:
 `h3March` (marching cubes with shared edge vertices → an indexed `BufferGeometry` in scene coordinates, x right, y up,
 z toward the viewer = body x, z, −y), `h3Build` (a phase cache per heart, `H3.K` = 12 phases built in the background
@@ -218,7 +218,7 @@ with a credit, stored through the logbook's IndexedDB helpers under `atlas:<view
 and links to The POCUS Atlas (`[data-eh-file] [data-eh-credit] [data-eh-creditline] [data-eh-clear] [data-eh-atlaslink]`).
 
 v8.4, the conduction bench: `src/conduction.js` (`PFT_COND`, node-testable; `tests/cond.test.js`) holds the general
-model — `REGIONS` (seven ventricular walls with a centre, a Purkinje direction, delivery time, duration, weight and the
+model — `REGIONS` (seven ventricular walls with a center, a Purkinje direction, delivery time, duration, weight and the
 path that delivers them: `TREE`), `ATRIA`, directed spread `EDGES` (`muscle` crossings and the left `network` between
 the fascicle territories, with `SPREAD` factors for duration, magnitude and how much of the wavefront follows the
 spread direction), `INJ` (the ST vector of each wall), `FOCI`, `AP_SITES`; `defaults()` (every dial), `preset(id)`
@@ -226,7 +226,7 @@ spread direction), `INJ` (the ST vector of each wall), `FOCI`, `AP_SITES`; `defa
 60 ms per fully delayed element, blocked at ≥ 0.95; then relaxation over the edges, each region keeping its earliest
 route; the accessory pathway's `pre` region; the result in the shape ecg.js uses — `S.vent/atria` with t0, dur, dir,
 mag, via, from, late, isch, injury, mass — plus qrs, axis, pr, pre), `dipole(S, t, cfg, parts)` (activation, the ST
-plateau from injury/ischaemia, the T with lateness, ischaemia and strain), `strip(cfg, secs)` (the beats: sinus / AF /
+plateau from injury/ischemia, the T with lateness, ischemia and strain), `strip(cfg, secs)` (the beats: sinus / AF /
 flutter / arrest, the AV modes, PVCs with a compensatory pause, pacing and VT taking over, escapes with overdrive
 suppression; each beat carries its own `seq`), `voltageAt(lead, st, T, parts)`, `stateAt(st, T)`, `measureLead` (Q
 by first deflection or a deep early negativity with a small R, R, S, terminal 40 ms, ST at J+60, T peak),
@@ -257,7 +257,7 @@ v8.4, the home: `HOME_SECTIONS` (clinic, bronch, icu, probe, record; `[data-home
 tiles `interpret`, `bank`, `log`, `boards` (`[data-home-tile=…]`), single-tile sections get `.home-grid.one`. `src/ct_real.js` is generated (`ct_build.py`) from
 the 3D Slicer CT-chest and CTA-cardio NRRDs: HU encoded piecewise into 8 bits (−1000…−200 → 0…60, −200…300 →
 60…235, 300…1500 → 235…255), each slice a JPEG data URL with its level from the carina and hand-placed labels
-`[name, x, y, r]` in picture pixels; `ui_4f_ct.js` decodes a slice into grey values once (`crPixels`), windows it
+`[name, x, y, r]` in picture pixels; `ui_4f_ct.js` decodes a slice into gray values once (`crPixels`), windows it
 through a 256-entry LUT per draw (`crLut`, `crDecode`), draws leader-line labels in side margins or numbers on
 narrow screens, and runs the quiz (`CR` state; selectors `[data-ctreal] [data-cr-series] [data-cr-win] [data-cr-z]
 [data-cr-preset] [data-cr-item] [data-cr-hover] [data-crq-start]`). The logbook logic lives in `src/echo.js` as
@@ -290,8 +290,8 @@ an elevated resting volume alongside FRC/TLC).
 
 v8.5, the echo revisions: `ehrSize` samples a square grid (160 × 160 mm sector, 150 mm C-plane) at the canvas's
 device pixels (320–560), `ehrPlane` takes the nearest acquired frame when the volume is dense (≥ 12 phases) and
-honours `view.zoom` through `ehrWindow` (a true re-sampling of a 2× window); `ehrPaint` runs `ehrTgc` (depth-gain
-normalisation, 0.8–1.35), `ehrSmooth` (3 × 3 bilateral), `ehrEnhance` (unsharp passes; `EHR.gain`, `EHR.dr`), 25 %
+honors `view.zoom` through `ehrWindow` (a true re-sampling of a 2× window); `ehrPaint` runs `ehrTgc` (depth-gain
+normalization, 0.8–1.35), `ehrSmooth` (3 × 3 bilateral), `ehrEnhance` (unsharp passes; `EHR.gain`, `EHR.dr`), 25 %
 persistence keyed by loop (`opts.key`, off when still), `ehrMap` (clinical S-curve / linear / sepia), then the chrome
 (sector outline, cm ticks, readout, title) and a 22 px phase bar (`opts.frame`, `opts.fr`); `.ehr-canvas` has
 `aspect-ratio: auto`. `ehrLoop` adds click-to-zoom (`st.zoom`, `wrap.ehr.frame()`) and a folded display row
@@ -303,7 +303,7 @@ sliders carry `.ehr-ends`, and `.ehr-grid3` lays out loop | 3-D | controls at �
 820–1180). `echo_real.js` carries 18 phases.
 
 v8.5, where the leads go: `src/leads.js` (`PFT_LEADS`, node-testable; `tests/leads.test.js`) — `ELECTRODES` (id,
-colour, `where`, canonical `vec`, drawing `torso` position), `LEAD_USES`, the torso geometry (`GEO`, `surface`:
+color, `where`, canonical `vec`, drawing `torso` position), `LEAD_USES`, the torso geometry (`GEO`, `surface`:
 the chest unrolled, 90° at the silhouette's edge and on round the back; `fromHeart`; `vecAt` turns the canonical
 direction by the angle moved as seen from the heart and scales by distance — 2.0 power for chest electrodes, 1.0
 for limbs), a set-up (`setup`, `clone`, `swap`, `cables`, `pos`, `off`, `mirror`), `potentials` → `leadsFrom`
@@ -381,7 +381,7 @@ widget to two lines (`.edu-lead.clamp`, `.open`, `[data-lead-more]`).
 `[data-home-lab]`; `[data-home-section]` is gone.
 *The lab pattern* (style.css, “v8.7: the unifying pass”): `.ec-bar` (toolbar), `.ec-main` (two equal columns from
 980 px), `.ec-deck.deck` with `.ec-col` sections; inside `.deck`, `.odc-sl` puts the name and the value on one line
-with the track beneath. Used by the ECMO lab, the haemodynamics lab (`.hm-controls.deck`), the echo lab and the
+with the track beneath. Used by the ECMO lab, the hemodynamics lab (`.hm-controls.deck`), the echo lab and the
 real-volume lab (`.ehr-bar`, `.ehr-main`, `.ehr-deck`). Tokens `--s1…--s5`, `--r`, `--r-sm`, `--shadow`.
 *ECMO.* `ecmo.js`: the membrane's capacity factor is `0.8 + 0.2·FdO2` (post-membrane PO2 ≈ FdO2 × 485). Gas rounds:
 `R_ORDERS` ([key, label, unit, why] for rpm, sweep, fdo2, hb, vo2, fio2, va, cvp), `R_ACTIONS` (reposition,
@@ -409,7 +409,7 @@ path }`: coronaries, arch vessels, branch PAs, pulmonary veins, appendages), `va
 `.eh-deck`. `ui_4o_heart3d.js` (same API): quality `lite` when the WebGL renderer is software (SwiftShader,
 llvmpipe), else `full` (`window.__h3Quality = 'full'` forces it); a time-budgeted build, rendering on demand, sRGB and
 ACES; `inst.valves`, `inst.decor`, `inst.chest`; options `cut image screen chest beating labels spin`
-(`[data-h3-opt]`); `inst.matchEl` makes the panel take a neighbour's height; with the cut off the whole heart is
+(`[data-h3-opt]`); `inst.matchEl` makes the panel take a neighbor's height; with the cut off the whole heart is
 opaque and the picture shows through it.
 Tests: `tests/v87.test.js` (129: every gas round unsolved on arrival and solved by its expert without hazards, pace,
 actions, the FdO2 model, the terms, the echo additions), `tests/e2e10.js` (81: the home grid, hover definitions,
@@ -422,7 +422,7 @@ protocols).
 pep 90 ms, lvet = 413 − 1.7·HR ms, rvet, qt, pr), `SITES` (aorta, axillary, femoral, radial, dp: delay, upstroke, pulse-pressure ratio,
 notch lag and height, dicrotic wave), `SHAPES` (normal, stiff, vasodilated, lowsv, as, ar, hocm: systolic control points as fractions of
 foot→notch, notch and run-off factors), `artCtx(cfg)` / `artBeat(c, tau, amp, foot0)` (a monotone cubic through the systolic points, then an
-exponential run-off towards an asymptote with a Gaussian notch; a beat starts where the last one ended), `siteNumbers(cfg)` (one mean, the
+exponential run-off toward an asymptote with a Gaussian notch; a beat starts where the last one ended), `siteNumbers(cfg)` (one mean, the
 pulse pressure scaled by site), `beats(cfg, dur)` (sinus, af, pvc, bigeminy, chb, junctional; pulse size from the preceding interval,
 post-ectopic potentiation, `brock`, `alternans`), `respAt(t, rr)`, `CVP` (12) and `WEDGE` (5) pattern tables (`base, a, c, x, v, y`, a
 negative `x` is a systolic regurgitant wave), `atrial(B, tm, t, pattern, lag)` (a P wave whose atrial systole falls between the R wave and
@@ -433,11 +433,11 @@ flushAt, flushDur, kink, kinkMean })` (the tubing as a second-order system), `st
 `features(y, fs)` / `featureSummary` (foot, upstroke, notch time and height, form factor per beat — used on the model and on the real
 strips alike), `ecgAt`. `monitor.js`: `artTrue` and the CVP screen (`cvpStrip(shape, vent)`) draw from it; `ART_FAULTS.whip` and
 `.longtube` have lower natural frequencies so that the smoother, real-shaped beat still overshoots. `hemo.js`: `trace(o, pos, phase)` is
-rebuilt on it (`traceCtx`), the atrial and wedge traces re-centred on the reported means.
+rebuilt on it (`traceCtx`), the atrial and wedge traces re-centered on the reported means.
 *Real data.* `src/wave_real.js` (`PFT_WAVEREAL.strip(id)`: `flush, radial, zero, pa, finger`; int16 base64 at 125 Hz) from the sample
-records of the WFDB Python package (MIT licence; MIMIC Database record 041, MIMIC-III matched subset s00001/3975656, PRCP 12726).
+records of the WFDB Python package (MIT license; MIMIC Database record 041, MIMIC-III matched subset s00001/3975656, PRCP 12726).
 `src/us_real.js` (`PFT_USREAL`: five 520-pixel JPEG frames of a neck artery with `marks: [x, y, label]`) from the sample data of
-github.com/kostelansky17/carotids (MIT licence), cropped to the image area. The export scripts are not in the repository; the modules
+github.com/kostelansky17/carotids (MIT license), cropped to the image area. The export scripts are not in the repository; the modules
 are checked in as generated.
 *Content and cases.* `src/lines.js` (`PFT_LINES`; joins `PFT_MONITOR.topics` and inserts two groups): `ART` (16 patterns: `cfg`, `look,
 means, act`, optional `sites`, `sys`, `variants`, `alt`), `CVPTXT`, `WEDGETXT`, `ACTIONS` ([id, label, how]), `CASES` (9: `ch` art | cvp |
@@ -455,7 +455,7 @@ a reading cursor: `canvas.lnRead(t)`, `data-ln-read`), widgets `ln_art` (`[data-
 (`[data-ln-scene]`, `[data-ln-sim=s|c]`, `[data-ln-simcolour] [data-ln-simlabels] [data-ln-simopt]`, `[data-ln-simcv][data-ln-ok]`,
 `[data-ln-zone]`, `[data-ln-own=scene]` reusing the echo atlas's own-image slot under the key `line_<scene>`), `ln_needle`
 (`[data-ln-nd=adv|probe|angle]`, `[data-ln-ndcv][data-ln-ndstate]`, `[data-ln-ndsay]`, `[data-ln-ndwalk]`). The scanner paints a 300 × 250
-B-mode (speckle, layers, vessels with walls, enhancement and edge shadows, bone and air shadows, pleura, nerves, colour) and scales it
+B-mode (speckle, layers, vessels with walls, enhancement and edge shadows, bone and air shadows, pleura, nerves, color) and scales it
 onto a 600 × 500 canvas under its labels.
 Tests: `tests/waves.test.js` (87: timing; the model's radial and pulmonary artery beats against the real ones; the delays after the R
 wave; sites; shapes; rhythms; the breath; every venous pattern against the ECG; RV, PA and wedge; the tubing; the balloon pump; the cases'
@@ -468,7 +468,7 @@ v8.9, the hemos calculator (a unit's chart as a page: its ten inputs, its seven 
 `hemo_calc` and `hemo_limits` to `PFT_HEMO.topics` beside `hemo_numbers`): `FIELDS` (ten `set: 'chart'` in the chart's order — `wt, ht,
 hb, sao2, svo2, cvp, map, pas, pad, pcwp` — and eight `set: 'more'` — `hr, sbp, dbp, mpapm, pao2, age, vo2m, tdco`; each with `hard`
 (rejected outside) and `soft` (queried outside) spans, `eg`, `unlocks`), `check(k, raw)` → `{ state: empty | ok | warn | bad, v, msg }`
-with `hint` (g/L for g/dL, metres or inches for centimetres, a fraction for a percentage, pounds), `DEF` (26 numbers: `group, name,
+with `hint` (g/L for g/dL, meters or inches for centimeters, a fraction for a percentage, pounds), `DEF` (26 numbers: `group, name,
 abbr, unit, dp, formula, normal, gauge: [axis from, normal from, normal to, axis to], read(value as displayed, x) → [state, severity,
 words]`), `LIM` (per number: `head`, the one line shown under the result, and `list`), `GROUPS` (chart, fick, beat, lung, balance),
 `ORDER`, `ON_CO` (numbers that contain the output: +1 rises with it, −1 falls), `VO2_METHODS` (kg, bsa, lafarge, measured), `CONTEXT`
@@ -551,7 +551,7 @@ introduction at rest and its folds, the four tools end to end, nothing stored be
 
 v8.11, floating the Swan in three dimensions.
 *The engine.* `src/swan.js` (`PFT_SWAN`, node-testable, build placeholder `/*SWAN*/` after hemocalc.js; registers the topic `hemo_float`
-into `PFT_HEMO.topics` after `hemo_swan`). Body coordinates in centimetres: x toward the patient's left, y anterior, z superior.
+into `PFT_HEMO.topics` after `hemo_swan`). Body coordinates in centimeters: x toward the patient's left, y anterior, z superior.
 `J` holds the landmarks; `VEINS`, `RVC` and `PAS` are lists of round cones `{ zone, a, b, ra, rb }`, joined with the two atrial ellipsoids
 by a smooth minimum in `field(x, y, z)` (negative inside the blood; the right ventricle has the septum, `LV`, carved out and coarse
 trabeculation below the infundibulum); `zoneAt` says vein, ra, rv or pa; `BOX` bounds it. `GHOST` is the anatomy drawn faint (aorta, LV,
@@ -569,18 +569,18 @@ ghosts, catheter, glow, port marker and sheath on layer 1; the tip segment on la
 `SWS.orbit`, presets `SW_VIEWS`) sees layers 0 and 1, `camIn` (chase camera behind the tip, `SWS.look` for looking round) layers 0 and 2;
 each frame draws the chosen view full size and the other into `swInset`. Call-outs are HTML: `[data-sw-lab=id]` pills laid out in two
 edge columns with SVG leader lines (`[data-sw-line]`, `[data-sw-dot]`) in the overview, `[data-sw-ahead=landmark]` over what lies ahead
-inside. `swGo(target)` moves in half-centimetre steps through `SW.move`; `swSetMl`; `swAuto` runs the automatic float; `swMonitor`
+inside. `swGo(target)` moves in half-centimeter steps through `SW.move`; `swSetMl`; `swAuto` runs the automatic float; `swMonitor`
 draws the distal-lumen strip from `HM.trace` with a history of positions, so a float reads left to right. Hooks: `[data-sw]` (the view)
 with `data-sw-zone`, `-pos`, `-depth`, `-ml`, `-route-id`; `[data-sw-view]`, `[data-sw-route]`, `[data-sw-preset]`, `[data-sw-swap]`,
 `[data-sw-cam]`, `[data-sw-layer]`, `[data-sw-depth-in]`, `[data-sw-ml-in]`, `[data-sw-fwd]`, `[data-sw-back]`, `[data-sw-inflate]`,
 `[data-sw-deflate]`, `[data-sw-auto]`, `[data-sw-reset]`, `[data-sw-where]`, `[data-sw-read]`, `[data-sw-hub]`, `[data-sw-facts]`,
 `[data-sw-flag=id]`, `[data-sw-wave]`, `[data-sw-msg]`, `[data-sw-wz]`, `canvas[data-sw-mon]`, `[data-sw-none]` (no WebGL: the controls
 and the trace still work). `window.__swan` is for the tests: `state`, `tick(seconds)` (the automatic float without frames) and `snap()`
-(draws a frame and counts colours on the main screen and in the inset). Nothing is stored.
+(draws a frame and counts colors on the main screen and in the inset). Nothing is stored.
 Tests: `tests/swan.test.js` (50: each dimension against its published figure, the depths against the textbooks for four sites, every
 route inside the lumen, the valves' timing, the tip by depth and volume, every rule, 3,000 random states), `tests/e2e14.js` (54: both
 views and the swap, call-outs, a float by hand with every rule, the other sites, another patient, the keyboard, the automatic float, no
-WebGL, phone width); `e2e7.js` and `e2e12.js` count thirteen topics in the haemodynamics area.
+WebGL, phone width); `e2e7.js` and `e2e12.js` count thirteen topics in the hemodynamics area.
 
 v8.12, a new layout and cardiac output without a Swan.
 *Layout.* `src/template.html` gains a search button (`#find`) in the header and `nav#tabbar.tabbar` with four `button.tb[data-tab]`
@@ -609,7 +609,7 @@ text }` (the least invasive continuous monitor that fits, an arterial line in pl
 `err`, `cls`, `text`; pulse pressure = SV × tone / 1.5, and the factor follows a share of the tone change (`TRACK`: auto 0.6, cal 1,
 stale 0), so printed SV = SV × tone^(1 − share). `svvCheck(q)` → `{ bad, num, ratio, fails, valid, lowOnly, read, tests }` (irregular
 rhythm, effort, open chest, RV failure and raised abdominal pressure void the number; tidal volume under 8 mL/kg, HR/RR under 3.6 and
-compliance under 30 only make a low value unreliable; 13% and 9% bound the grey zone). `SENSORS` (8), `PARAMS` (15, `any` or `all` of
+compliance under 30 only make a low value unreliable; 13% and 9% bound the gray zone). `SENSORS` (8), `PARAMS` (15, `any` or `all` of
 the sensors), `unlocked(selection)`, `KITS`. `cuffHeight(cm, hrs)` (0.78 mm Hg/cm), `PERFUSION`. `tptd({ co, mtt, dst, hr })` → ITTV,
 PTV, GEDV, ITBV (1.25 × GEDV), EVLW, PBV, PVPI, CFI, GEF and the indices (BSA by Mosteller, lung water per kg predicted body weight);
 `tptdFrom({ ci, gedi, elwi, hr })` is its inverse; `tdCurve(co, mtt, dst)` is a delay, four small chambers and one exponential with
@@ -637,7 +637,7 @@ src[] }`; `add(id, rec)` files it and `GROUPS` orders the 24 ids in eight groups
 (`proc_start`). `topic(id)` turns a record into Learn blocks with four widgets (`procglance:<id>`, `procap:<id>`, `proccheck:<id>`,
 `procone:<id>`) and a last block `{ find }` that draws nothing and lets the home search read what the widgets draw. `checklist(id)`
 gives phases of `{ key, text }` (keys are `id:phase:item`), `countChecks(id)`, `compare(id)` a table with a row per approach.
-`lido(wt, pct, epi)` → `{ mg, ml, capped }` or `{ error }` from `LIDO` (4.5 mg/kg to 300 mg plain, 7 mg/kg to 500 mg with adrenaline;
+`lido(wt, pct, epi)` → `{ mg, ml, capped }` or `{ error }` from `LIDO` (4.5 mg/kg to 300 mg plain, 7 mg/kg to 500 mg with epinephrine;
 20–300 kg; a comma is a decimal point), `lidoTable(wt)`. The sheet: `OP_CSS` (scoped to `.op-sheet`, 816 × 1056 px, two balanced
 columns with the approaches table across both, print rules for a letter page with no margin), `onePagerBody(id)` (one `<article>`),
 `onePager(id)` (a whole document with `OP_FIT`, a few lines that start the type at 12 px and step it down until the sheet is no taller
@@ -655,7 +655,7 @@ The drawings are SVG in a 340 × 230 frame, one function per region, the patient
 `pfGroin` (vein or artery), `pfWrist`, `pfSpine`, `pfPleura` (a section through the chest wall and the side of the chest), `pfAbdomen`,
 `pfLarynx`, `pfHeart`. `procFigure(fig, approach, id)` picks one and marks the chosen site (`.pf-needle.on`, `.pf-spot.on`); the
 caption is `svg.__cap`, printed under the drawing. Labels carry a halo so they stay legible over lines; a test keeps every label
-inside the frame. Colours of vessels and bone are `--pf-*` tokens with a dark set.
+inside the frame. Colors of vessels and bone are `--pf-*` tokens with a dark set.
 *Theme.* Tokens in `style.css`: light `--bg #F5F3EE`, `--ink #333F48`, `--accent #BF5700`, `--tint-a #E3DFD3`, `--tint-b #DDE3E7`;
 dark `--bg #1E262C`, `--surface #283239`, `--accent #E67A2E`; `--brand #BF5700` with `--brand-ink #FFFFFF` in both, used solid only
 (the dot, the Continue bar, the active tab, the interpreter banner). `--font-ui` Libre Franklin, `--font-doc` Charis SIL (Google Fonts;
@@ -666,7 +666,7 @@ Tests: `tests/proc.test.js` (528: every record has every part, the pages, the ch
 every sheet's markup, the figures the text quotes against their sources, the writing), `tests/e2e16.js` (224: both themes, the banner
 and the grid, search, all 23 pages with each approach clicked and each drawing's labels measured, the checklist through a session and
 a reload, the preview isolated from page styles, Save, every sheet as its own page at one letter page on screen and as a one-page PDF,
-a wider typeface, a phone); `e2e15.js`, `e2e10.js`, `e2e6.js` and `e2e7.js` follow the new colours, thirteen tiles and twelve areas.
+a wider typeface, a phone); `e2e15.js`, `e2e10.js`, `e2e6.js` and `e2e7.js` follow the new colors, thirteen tiles and twelve areas.
 
 v8.14, rapid sequence intubation in depth.
 *Data.* `src/rsi.js` (`PFT_RSI`, node-testable, no DOM) and `src/rsi2.js` (the pages), appended to the `/*PROC*/` placeholder after
@@ -703,10 +703,10 @@ monotonicity, each table, each trial's figures, the twelve pages and their links
 group lives, search, all twelve pages, every tool exercised, storage untouched, a phone in the dark theme); `e2e16.js` follows
 36 topics and nine groups.
 
-v8.15, scores, calculators and the acid-base analyser.
+v8.15, scores, calculators and the acid-base analyzer.
 Three data files and one UI file. `src/acid.js` (`PFT_ACID`, node-testable): `FIELDS` (five groups of `[id, label, unit, min,
 max, placeholder, required]`), `HH`, `bicarb`, `resp(pco2, hco3)` (expected bicarbonate and pH if acute and if chronic, the
-shortcut values, `time` = acute | chronic | between | either, `add` = macid | malk), `analyse(values)` -> `{ need }` |
+shortcut values, `time` = acute | chronic | between | either, `add` = macid | malk), `analyze(values)` -> `{ need }` |
 `{ error }` | `{ v, hco3, hco3gas, consistent, side, primary, comp, ag, dd, osm, uag, ucl, aa, steps: [{ k, title, big, cls,
 text, rows }], disorders: [{ id, role, from, name, time }], causes: [{ id, title, lead, items: [{ t, d, hit, why }] }],
 pattern, summary, hints }`, plus `causes`, `pattern`, `RULES`, `CAUSETABLE`, `SRC`, `EXAMPLES`. Disorder ids are hagma, nagma,
@@ -733,7 +733,7 @@ gain `calc_acid`.
 Tests: `tests/calc.test.js` (1383: every definition, example and range; MELD bounds; the pooled cohort equations against the
 guideline's 55-year-old; each score's cut-offs; the acid-base rules, the delta-delta thresholds, the nine examples, the
 pages), `tests/e2e18.js` (68: the banner, search, the directory filter, all 39 pages with their examples, MELD typed by hand,
-ticks and pickers, the analyser's examples, map, scale, causes, typed values and errors, the dark theme, a phone); `e2e16.js`,
+ticks and pickers, the analyzer's examples, map, scale, causes, typed values and errors, the dark theme, a phone); `e2e16.js`,
 `e2e15.js` and `e2e7.js` follow fourteen home tiles and thirteen areas.
 
 v8.16, Procedures as a tree, intubation on one page, the intubation buddy.
@@ -907,7 +907,7 @@ to `../index.html?edition=shared`, so GitHub Pages serves the shared edition at 
 other sections is switched off in an edition, not removed from the file.
 To add a page to the shared edition: add its id to a step's `ids` (and a short label to `short`); to add a part, add a step.
 Tests: `tests/e2e23.js` (52: the front page, header and tabs; all fourteen pages compared word for word and figure for figure with
-the full guide, and every colour token in both themes; crumbs, rail, flow bar and the walk through the parts; sixteen outside pages,
+the full guide, and every color token in both themes; crumbs, rail, flow bar and the walk through the parts; sixteen outside pages,
 the interpreter, the case bank and the sides refused; search; the glossary; `?edition=shared`; the redirect page; the published
 file; a phone; dark theme).
 
@@ -952,9 +952,9 @@ in sections `[data-lib-sec="saved|recent|pulm|cc|both|tools|rounds|look"]`; `lib
 (called by `rememberVisit`) keep topic ids under `pft.saved.v1` and `pft.recent.v1`, mirrored in memory (`LIB_MEM`) so they work
 for the visit where storage is refused. Home gains `homeQuick` (`[data-home-lib]`, `[data-home-recent-go]`). The header's
 magnifier (`#find`) opens the library with `#lib-search` focused (home search in an edition).
-Colours: `PALETTES` (`orange`, the default with no attribute, and `blue`), `applyPalette/setPalette/wirePalette`, `#palette` in the
+Colors: `PALETTES` (`orange`, the default with no attribute, and `blue`), `applyPalette/setPalette/wirePalette`, `#palette` in the
 header, `html[data-palette="blue"]`, key `pft.palette.v1`; the tokens are in the v8.22 block of style.css (`--brand-2`, `--brand-3`
-and `--hit` are new and fall back to the brand colour in the orange palette, which is unchanged). `appearanceBox` in the library
+and `--hit` are new and fall back to the brand color in the orange palette, which is unchanged). `appearanceBox` in the library
 sets palette and theme (`[data-look-palette]`, `[data-look-theme=light|dark|auto]`).
 `src/ui_8d_reader.js`: `readerSetup(article, topic)` is called by `stepLearn` once the article is built. Each direct-child `h3`
 becomes `.pg-h[data-pg-sec][data-pg-open]` with a `button.pg-chev[aria-expanded]`; folding adds `.pg-folded` to the siblings up to
@@ -971,9 +971,9 @@ Tests: `tests/e2e25.js` (69).
 v8.23, the ECMO circuit redrawn, a pump console in the lab, the ventilator screen's settings and names.
 `ecSvg` (ui_4i_ecmo.js): `tube()` now builds `g.ec-tubeg` (with `.ec-chatter` on the group when the drainage chatters) holding
 `.ec-tube-wall`, `.ec-tube` (the blood; keeps `data-drain` / `data-return`), `.ec-flow.dark` and `.ec-flow` (streaks; duration from
-the flow, paused under 0.2 L/min) and `.ec-tube-shine`. The pump is `.ec-drive`, `.ec-pumpbody`, `.ec-pumpblood` (the colour of the
+the flow, paused under 0.2 L/min) and `.ec-tube-shine`. The pump is `.ec-drive`, `.ec-pumpbody`, `.ec-pumpblood` (the color of the
 blood reaching it), `.ec-impeller` (duration from the speed), `.ec-blur` (stroke-opacity from the speed), `.ec-hub`, `.ec-glint`.
-The membrane has a `linearGradient` (ids `ecg<n>`) from the arriving colour to the leaving colour on `.ec-oxyblood`, 17 `.ec-fibre`
+The membrane has a `linearGradient` (ids `ecg<n>`) from the arriving color to the leaving color on `.ec-oxyblood`, 17 `.ec-fiber`
 lines and `.ec-gasflow` dashes while the sweep is on. `--ec-beat` on the svg is 60 / heart rate; `.ec-silent` (VA with a closed
 aortic valve) stops the left ventricle. `ecBlood` runs from a dark red to a bright red.
 `ecConsole` is the pump console: `.ec-console.pc[data-ec-console][data-pc-devnow]`, tiles keep `data-tile` (the lab's names),
@@ -1008,7 +1008,7 @@ Tests: `tests/e2e27.js` (73); e2e15, e2e21, e2e23, e2e25 and e2e2 follow the new
 v8.25, Rounds as a section (ui_8e_rounds.js).
 `web/local.json` (git-ignored) may hold `"rounds": { "embed": "rounds/index.html" }`; build.js then sets
 `window.__PCD_ROUNDS` in `dist/pft_interpreter.artifact.html` only. At boot `roundsProbe()` fetches that path (http and https
-only; the body is cancelled) and sets `ROUNDS.ok`; `roundsOn()` is true only then, and never in an edition. While on:
+only; the body is canceled) and sets `ROUNDS.ok`; `roundsOn()` is true only then, and never in an edition. While on:
 `html[data-rounds]`, a header view `.vw[data-view="rounds"]` (`roundsViews`), the home tile `[data-home-way="rounds"]`
 (`data-home-rounds="in"`; `[data-home-ways]` is then "4") and the library row `rounds:open`. Mode `rounds` (`stepRounds`)
 shows `#rounds-host` (fixed under the header; `--rounds-top` from `roundsFit`) holding `.rounds-strip` (phones only:
@@ -1024,7 +1024,7 @@ v8.26, a real airway in the navigator (airway_real.js).
 `src/airway_real.js` is generated (`extras/airway_real/`, from the AeroPath case 7 airway mask, CC BY 4.0) and is read
 after anatomy.js (`/*AIRWAYREAL*/`). It holds the phantom's hollow model thinned to about 85,000 triangles (`R.pos`
 uint16 over the bounding box, `R.idx` at `R.ib` bytes an index, `R.groups` = a triangle range for each airway id), a
-centreline path for each id with its calibre and `off`, the depth at which it leaves its parent's path, the 21 node
+centerline path for each id with its caliber and `off`, the depth at which it leaves its parent's path, the 21 node
 positions and `R.fit`, a landmark fit from the drawn frame to the real one. On load it writes into `TREE3D` (`a`, `b`,
 `r`, `path`, `off`, `absent`) and `MEDIASTINUM` (node positions; vessels and blobs through `R.fit`, vessels then pushed
 clear of the airway) and keeps the drawn values as `TREE3D_DRAWN` and `MEDIASTINUM.DRAWN`; `AN.REAL.mesh()` decodes
@@ -1034,7 +1034,7 @@ In ui_4c_tree3d.js lengths and positions go along the path: `t3Path`, `t3At(id, 
 `t3BackDepth(k)` (pulling back lands just above the opening left), `t3Absent`. `t3RealGeo()` builds one geometry with a
 group per id; the outside view is one mesh with three materials (`t3OutMats`), painted by `materialIndex` in
 `t3PaintOut`, and a tap finds its id with `t3FaceId(faceIndex)`. The scope view uses the same geometry with the mucosa
-colours and no marching cubes. `t3SideKid()` lets `t3Advance` enter a kid that leaves beside the scope (within 9 mm of
+colors and no marching cubes. `t3SideKid()` lets `t3Advance` enter a kid that leaves beside the scope (within 9 mm of
 its `off`, not within 12 mm of the path's end) when the view is turned toward it. `t3ExportSTL` writes the real mesh,
 x toward the patient's right so that the print is not mirrored. With no `AN.REAL` every one of these falls back to the
 drawn tubes. ui_4f_ct.js reads `TREE3D_DRAWN` and `MEDIASTINUM.DRAWN`: the CT sections are still the drawn thorax, so
@@ -1051,12 +1051,12 @@ and `hco32`, the outpatient figures, when the PCO2 is 45 to 70), base, now; or o
 bicarbonate implies, or, between the two with no baseline, `(HCO3 − 10 − 0.1 × PCO2) / 0.25` from the two rules.
 `A.TEX` are the examples and `A.TSRC` the sources. Screen: `figure[data-at]`, `[data-at-ex]`, `[data-at-above]`,
 `[data-at-clear]`, `[data-at-sample]`, `[data-at-in]`, `[data-at-out][data-at-verdict][data-at-kind][data-at-pct]`,
-`[data-at-big]`, `[data-at-expect]`, `table[data-at-table]` with `[data-at-row]`, the analyser's scale (`acidScale` takes an
-optional `phC2`), `.at-rows`, `[data-at-notes]`. State lives in `CKS.at`. The analyser's own compensation step carries the
+`[data-at-big]`, `[data-at-expect]`, `table[data-at-table]` with `[data-at-row]`, the analyzer's scale (`acidScale` takes an
+optional `phC2`), `.at-rows`, `[data-at-notes]`. State lives in `CKS.at`. The analyzer's own compensation step carries the
 outpatient caution too. `goSection(topic, title)` in ui_8c_library.js opens a page at a heading; the Calculators row
 `calc:acidtime` uses it. Tests: calc.test.js (now 1415), `tests/e2e29.js` (40); e2e27 follows the eleventh bedside row.
 
-v8.28, one colour scheme with Rounds; a public copy of the Claude page.
+v8.28, one color scheme with Rounds; a public copy of the Claude page.
 ui_8e_rounds.js: `roundsWant()` is the guide's choice as Rounds spells it (`theme` auto|light|dark; `pal` from `ROUNDS_PAL`:
 orange → ut, blue → ohsu). `roundsTheme()` writes it to `rounds2.theme` and `rounds2.pal`, sets `data-theme` on the inner
 root itself (Rounds' own `applyTheme` is inside a closure; it is still called if a build exposes it) and calls
@@ -1064,18 +1064,18 @@ root itself (Rounds' own `applyTheme` is inside a closure; it is still called if
 variable ← the guide's token: bg, surface, surface2 ← surface-2, ink, mut ← ink-2, rule ← line-strong, rule2 ← line, acc ←
 accent, acc-ink, acc-soft, t0 ← tint-a, t1 ← tint-b, t2 ← surface-2, t3 ← accent-soft) and `ROUNDS_PAIR` (sage and tan: the
 guide's brand-2 and brand-3 in blue; two constants in orange). `!important` in a stylesheet outranks the inline values
-Rounds writes on its root at every route. It runs on load, on a short timer from the frame's creation (so the colours are
+Rounds writes on its root at every route. It runs on load, on a short timer from the frame's creation (so the colors are
 in before the first paint where possible), when the guide's `data-theme` or `data-palette` changes and when the system
 scheme changes; the frame carries `data-rounds-skin="<palette>:<theme>"`. `roundsHeard()` (a MutationObserver on the inner
 root) notices when Rounds' own sheet changed the keys: a mode becomes the guide's theme (`prefSet(THEME_KEY)`,
 `applyTheme`), ut or ohsu becomes the guide's palette (`setPalette`), anything else is overwritten by `roundsTheme()`.
 build.js: `dist/pcd_public.artifact.html` is the Claude page titled "PulmCrit Daddy Public" with no `__PCD_LINKS`; it gets
 `__PCD_ROUNDS` only if `local.json` has `"public": { "rounds": true }`.
-Tests: `tests/e2e28.js` (41); its stand-in now keeps colours the way Rounds does.
+Tests: `tests/e2e28.js` (41); its stand-in now keeps colors the way Rounds does.
 
 v8.29, the vessels laid out on the real airway; node patches and EBUS pictures in the scope view.
 `airway_real.js` (regenerated by `extras/airway_real/app_pack.py: revise_js`, mesh bytes unchanged) now carries `R.vessels`
-(id -> calibre `r` and control points `p`, 192 points in all), `R.blobs` (left atrium, heart) and the node positions; the
+(id -> caliber `r` and control points `p`, 192 points in all), `R.blobs` (left atrium, heart) and the node positions; the
 landmark fit `R.fit` is gone. On load it writes them into `MEDIASTINUM.vessels` (`pts`, `r`, `lp` rescaled), `.blobs` and
 `.nodes`; the drawn ones stay in `MEDIASTINUM.DRAWN` (the CT sections page still reads those). The layout is made by
 `extras/airway_real/vessels.py` (rules on the airway's landmarks, then a relaxation against the airway's wall field, the
@@ -1168,7 +1168,7 @@ answer never runs.
 v8.35, the report reader. `src/pftread.js` (new; pure, bundled after `parts.js`): `PFT_READ.parse(text)` gives `{ fields, rows, units, tests }`,
 each field `{ key: 'spiro.fev1_abs', kind: 'num'|'z'|'sel', value, label, ok, src }`; `headRoles` reads a heading line into column roles;
 `triple` finds value, predicted and percent that agree; `linesFromTsv` turns the engine's words and boxes back into lines.
-`src/ui_1b_read.js` (new): `readStrip()` at the top of `topCard()`, state `RD`, `rdImageBytes` (grey, stretched, inverted when dark, scaled),
+`src/ui_1b_read.js` (new): `readStrip()` at the top of `topCard()`, state `RD`, `rdImageBytes` (gray, stretched, inverted when dark, scaled),
 `rdOcr` (a worker from `ocr/worker.js`, beside the page), `rdReview`, `rdApply` (z-scores graded with `P.res`, units set, tests turned on).
 `app/ocr/` holds the engine (Tesseract.js core 7.0.0, SIMD and plain builds), the English data and `worker.js`; it is committed, not built,
 and excluded from the desktop package. `pftread.test.js` and `e2e35.js` (which draws a made-up report as a picture and reads it with the
@@ -1203,7 +1203,7 @@ report unchanged. It then sets the other inputs one at a time in the setting whe
 elevated), `volWith(f, short)` (the lung-volume phrase after a spirometric lead), `nonspecificCause`, `orNames` (facts); `redOne`, `redPair`, `redPairN`,
 `bdPost` (sections); `minVolLead` (minimal). The volume pattern gains `kind` `largeNoFrc`, `highTlcHighFrc` and `frcHigh`, and `rvtlcWord`, `restName`,
 `restWord`, `restHigh`, `restKnown`, `fracPhrase`, `off`/`offIs` (every other entered index that is not normal). `spiroPattern` returns `noratio` when
-only FEF25-75% or litres were entered; `sp.any` counts FEF25-75%. `integrated.all_normal` and `patterns.isolated_low_dlco` use the strict volume test.
+only FEF25-75% or liters were entered; `sp.any` counts FEF25-75%. `integrated.all_normal` and `patterns.isolated_low_dlco` use the strict volume test.
 Phone CSS: the "v8.40" block (`--cw: 38px`, 22px number boxes, a one-line section title with `.tsec-ql[data-s]`). `e2e39.js`.
 
 v8.41, the note writer. `src/note.js` (new; `PFT_NOTE`, in the page beside `hemocalc.js`): the lists (`TYPES`, `ROS`, `EXAM` with each system's normal
@@ -1277,3 +1277,11 @@ left column is now card, rhythm buttons, words, drugs, counters; under 760px the
 counters. CSS: the "v8.45" block. `tests/acls.test.js` (now 156) adds the energies, every set of words over scripted codes, the recap and the tree's doses. `e2e44.js` (new; 39) enters energies,
 runs a code and reads the card, the button, the tree and the words at each step, the thirty-second call and its alert, the fold, Clear, a reload, twenty minutes, a phone and both themes.
 `e2e42.js` was brought up to date for the drug buttons' routes and the cleared weight.
+
+v8.46, American spelling. One pass over `src/` (JavaScript, the template and the style sheet), the tests, the phrase catalog (`catalog/`, from which `build_catalog.js` reproduces `engine_1a_catalog.js`
+byte for byte), the build scripts, both READMEs and `extras/airway_real/`: about 2,880 words changed, by a word map of some 290 entries applied to whole words only, so that program names and data keys
+change everywhere together (`A.analyze`, `.center`, `caliber`, `centerline` in `airway_real.js` and the scripts that make it). Left alone: string literals that are references (a DOI, a PMID, a
+URL, or a journal's year;volume), so titles stay as published; data blobs; camelCase program names; short internal keys (`haemo`, `oesoph`, `haem`, `rsi_haemo`, `sec-haemo`); the trial name OPTIMISE;
+and `vendor/`. Topic ids did not change. `terms.js` keeps the British spelling of a term as a second spelling to recognize. Six tests that used to forbid American spelling in the running text now
+forbid British spelling (`rsi`, `sed`, `calc`, `proc`, `buddy`, `ecmo2`; they are marked "American spelling (v8.46)"), and `sed.test.js` still forbids British drug names. New text is written in
+American spelling.

@@ -1,5 +1,5 @@
 // v8.40 in the browser: the report reads what was tapped, and the phone form is smaller again. The first part taps the grades
-// of the report that started the check (TLC above the ULN, RV and RV/TLC normal) and its neighbours and reads the docked
+// of the report that started the check (TLC above the ULN, RV and RV/TLC normal) and its neighbors and reads the docked
 // report; the second measures the number boxes and the section title line at phone width.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const path = require('path');

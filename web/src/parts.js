@@ -40,7 +40,7 @@
       'Physiology. Pressure, flow and resistance; preload, afterload and contractility; and heart–lung interaction, where one pressure axis carries both the work of breathing and the return of blood to the heart.',
       'Airway. The decision, the preparation and the tube; sedation for procedures.',
       'Breathing. The ventilator: how it breathes, every setting, the waveforms, and patients to set it for.',
-      'Circulation. Haemodynamics, bedside monitoring, echo and the ECG.',
+      'Circulation. Hemodynamics, bedside monitoring, echo and the ECG.',
       'Drugs. What runs through the pumps: pressors, inotropes, sedation, paralysis.',
       'Support. ECMO, when the lungs or the heart need a circuit.',
       'Lines and procedures. Access, drains and the bedside procedures of the unit.'] },
@@ -49,7 +49,7 @@
     { h: 'Tags to Rounds' },
     { p: TAGS },
     { h: 'Calculators and the lab' },
-    { p: 'SOFA, the acid-base analyser, the drip calculator and the hemos calculator are with the Calculators. The cases (the ventilator’s patients, the emergencies of the ECMO circuit, shock at the bedside, the infusions, the faults on a line) are in the Lab, by domain.' },
+    { p: 'SOFA, the acid-base analyzer, the drip calculator and the hemos calculator are with the Calculators. The cases (the ventilator’s patients, the emergencies of the ECMO circuit, shock at the bedside, the infusions, the faults on a line) are in the Lab, by domain.' },
     { go: [['echo_anatomy', 'Begin with the anatomy'], ['hemo_intro', 'Begin with the physiology']] },
     { note: 'A fellow’s own study aid. Teaching models throughout: the directions are right, the numbers are illustrative, the local protocol governs care.' }] };
 
@@ -132,7 +132,7 @@
       rows: [['ecmo_lab', len('PFT_ECMO', 'CASES'), 'cases'], ['ecmo_cases'], ['ecmo_check'], ['ecmo_console']] },
     { id: 'hl', title: 'Heart–lung interaction', line: 'A breath moves the heart: one pressure axis, in health and in sickness.', area: 'hl',
       rows: [['hl_union', len('PFT_HL', 'SCENARIOS'), 'scenarios'], ['heartlung']] },
-    { id: 'shock', title: 'Shock and haemodynamics', line: 'Name the shock from the numbers, choose the first move, and see what follows.', area: 'hemo',
+    { id: 'shock', title: 'Shock and hemodynamics', line: 'Name the shock from the numbers, choose the first move, and see what follows.', area: 'hemo',
       rows: [['hemo_cases', len('PFT_HEMO', 'SCENARIOS'), 'patients'], ['hemo_calc', len('PFT_HEMOCALC', 'EXAMPLES'), 'examples'], ['hemo_lab'], ['hemo_float']] },
     { id: 'drips', title: 'Infusions', line: 'Which drug, what dose, and what to do when it is not enough.', area: 'drips',
       rows: [['drips_cases', len('PFT_DRIPS', 'SCENARIOS'), 'patients'], ['drips_calc']] },

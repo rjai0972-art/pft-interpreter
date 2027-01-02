@@ -2,9 +2,9 @@
    The ECG lab in ecg.js plays scripted scenarios. This model is the general case: every element of the conduction
    system is a dial — the sinus node and the atria, the AV node and its modes, the His bundle, the right bundle, the left
    bundle and its two fascicles, the Purkinje network, an accessory pathway, an ectopic focus or a pacemaker — and every
-   wall of the ventricles has a mass, an ischaemia and an injury. The activation sequence is computed from what still
+   wall of the ventricles has a mass, an ischemia and an injury. The activation sequence is computed from what still
    conducts: a region is reached through its Purkinje path if that path is open, otherwise muscle to muscle from the
-   nearest region already depolarised, late and slow, with the wavefront pointing from there. Each lead is then the sum
+   nearest region already depolarized, late and slow, with the wavefront pointing from there. Each lead is then the sum
    of the regions' dipoles projected onto its own direction — and the reading at the end is made from the traces the
    model wrote, not from the settings, so the lesion → trace → reading loop closes. Frame as ecg.js: x to the patient's
    left, y inferior, z anterior; ms and mV. Pure functions, usable in node for the tests. */
@@ -19,7 +19,7 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-/* ------------------------------------------------------------ the heart: regions with a centre (cm), the direction a Purkinje-driven wavefront takes
+/* ------------------------------------------------------------ the heart: regions with a center (cm), the direction a Purkinje-driven wavefront takes
    through them, the time their Purkinje path normally delivers the impulse (ms after the onset of the QRS), a duration and a weight */
 const REGIONS = [
   { id: 'sep', name: 'Septum', c: [-0.5, 1.0, 0.5], dir: [-0.55, -0.3, 0.65], t0: 0, dur: 26, mag: 0.32, via: 'lbb', group: 'septal' },
@@ -30,13 +30,13 @@ const REGIONS = [
   { id: 'lvl', name: 'Lateral wall', c: [5.0, 0.5, -0.5], dir: [0.95, 0.3, -0.1], t0: 30, dur: 32, mag: 0.7, via: 'laf', group: 'lateral' },
   { id: 'base', name: 'Posterobasal wall', c: [2.0, -2.0, -3.0], dir: [-0.3, -0.55, -0.75], t0: 50, dur: 26, mag: 0.4, via: 'lbb', group: 'posterior' }
 ];
-/* the ST vector of an injured wall points at the leads that face it (and away from them when the ischaemia is subendocardial) */
+/* the ST vector of an injured wall points at the leads that face it (and away from them when the ischemia is subendocardial) */
 const INJ = { sep: [-0.4, 0.1, 0.9], apex: [0.05, 0.3, 0.95], rv: [-0.8, 0.3, 0.5], lva: [0.7, -0.5, 0.5], lvi: [0.1, 0.9, -0.4], lvl: [0.9, 0.1, 0.2], base: [0.2, 0.3, -0.95] };
 const ATRIA = [
   { id: 'ra', name: 'Right atrium', t0: 0, dur: 55, dir: [0.25, 0.8, 0.4], mag: 0.11, via: 'sa' },
   { id: 'la', name: 'Left atrium', t0: 28, dur: 58, dir: [0.8, 0.5, -0.3], mag: 0.11, via: 'bach' }
 ];
-/* muscle-to-muscle crossings between neighbouring regions (ms, on top of the time the wavefront takes to leave the source) */
+/* muscle-to-muscle crossings between neighboring regions (ms, on top of the time the wavefront takes to leave the source) */
 const EDGES = [   // [from, to, ms, kind] — directed, because crossing the septum from its left surface to the right ventricle is a longer road than the reverse
   ['sep', 'rv', 48, 'muscle'], ['rv', 'sep', 14, 'muscle'], ['sep', 'apex', 22, 'muscle'], ['apex', 'sep', 22, 'muscle'], ['sep', 'lva', 60, 'muscle'], ['lva', 'sep', 36, 'muscle'], ['sep', 'lvi', 60, 'muscle'], ['lvi', 'sep', 36, 'muscle'],
   ['apex', 'rv', 36, 'muscle'], ['rv', 'apex', 40, 'muscle'], ['rv', 'lva', 44, 'muscle'], ['lva', 'rv', 40, 'muscle'],
@@ -105,7 +105,7 @@ function activate(cfg, origin) {
     });
     if (!changed) break;
   }
-  // the pre-excited wall also feeds its neighbours (so a large share widens the QRS)
+  // the pre-excited wall also feeds its neighbors (so a large share widens the QRS)
   if (pre) { const site = AP_SITES[cfg.ap.site] || AP_SITES.ll; site.regions.forEach(id => { const t = pre.t0 + 18 + 12 / speed; if (t < R[id].t0) { R[id].t0 = t; R[id].via = 'muscle'; R[id].from = 'pre'; R[id].kind = 'muscle'; } }); }
   const vent = [];
   REGIONS.forEach(r => {
@@ -141,7 +141,7 @@ function activate(cfg, origin) {
   return { S: S, R: { pr: pr || 160, rate: cfg.sa.rate }, origin: origin, qrs: Math.round(qrsEnd - qrsStart), qrsStart: qrsStart, qrsEnd: qrsEnd, pr: pr, axis: axis, pDur: pDur, pre: !!pre };
 }
 
-/* ------------------------------------------------------------ the dipole of a beat at t (ms from the QRS onset): activation, the ST plateau (injury, ischaemia), the T */
+/* ------------------------------------------------------------ the dipole of a beat at t (ms from the QRS onset): activation, the ST plateau (injury, ischemia), the T */
 function dipole(S, t, cfg, parts) {
   const v = [0, 0, 0];
   const qt = cfg ? cfg.repol.qt : 1, k = cfg ? cfg.repol.k : 0;
@@ -150,13 +150,13 @@ function dipole(S, t, cfg, parts) {
     if (x.mag <= 0) return;
     add(x.dir, x.mag * bump((t - x.t0) / x.dur), x.id);
     const tEnd = x.t0 + x.dur, tT = x.t0 + (220 + x.dur * 0.6) * qt, tDur = 170 * qt * (1 - 0.35 * k);
-    // the plateau: an injury current from a transmurally injured wall points at the leads facing it; subendocardial ischaemia away
+    // the plateau: an injury current from a transmurally injured wall points at the leads facing it; subendocardial ischemia away
     const inj = (x.injury || 0), isc = (x.isch || 0);
     if (inj > 0 || isc > 0) {
       const ramp = clamp((t - tEnd) / 20, 0, 1) * clamp((tT + tDur * 0.3 - t) / 40, 0, 1);
       add(INJ[x.id] || x.dir, (0.26 * inj - 0.09 * isc) * Math.min(1.5, x.mass || 1) * ramp, x.id);
     }
-    // repolarisation: concordant unless the wall was reached late, ischaemic or hypertrophied (strain)
+    // repolarization: concordant unless the wall was reached late, ischemic or hypertrophied (strain)
     const conc = (1 - 1.9 * Math.min(1, (x.late || 0) / 44)) * (1 - 1.6 * isc) * Math.max(-0.9, 1 - 1.6 * Math.max(0, (x.mass || 1) - 1));
     add(x.dir, x.mag * 0.26 * conc * (1 + 0.9 * k) * (1 + 0.5 * inj) * bump((t - tT) / tDur), x.id);
   });
@@ -253,7 +253,7 @@ function voltageAt(leadName, st, T, parts) {
   if (cfg.sa.mode === 'flutter') { const ph = ((T - 100) % 200) / 200; v += 0.16 * (ph < 0.8 ? 1 - 2 * ph / 0.8 : -1 + 2 * (ph - 0.8) / 0.2) * dot([-0.1, -0.9, 0.2], L); }
   return v;
 }
-/* which regions and paths are active at T (for the drawing): 0–1 the front, 1 depolarised, 1–2 repolarising */
+/* which regions and paths are active at T (for the drawing): 0–1 the front, 1 depolarized, 1–2 repolarizing */
 function stateAt(st, T) {
   const out = { regions: {}, paths: {}, phase: 'rest' };
   st.bts.forEach(b => {
@@ -320,7 +320,7 @@ function interpret(st) {
   const lafb = ax < -45 && !wide && m.I.r > 0.3 && m.aVL.q < 0 && m.II.s < -0.3, lpfb = ax > 100 && !wide && m.III.r > 0.6 && m.I.s < -0.3 && m.III.q < 0;
   if (first.kind === 'conducted' || first.kind === 'junctional') {
     if (wide || mid) {
-      if (cfg.repol.k > 0.3 || cfg.purk.speed < 0.8) morph = 'diffusely widened: conduction is slowed through the whole ventricle' + (cfg.repol.k > 0.3 ? ' (hyperkalaemia)' : ' (a sodium-channel blocker, or the potassium)');
+      if (cfg.repol.k > 0.3 || cfg.purk.speed < 0.8) morph = 'diffusely widened: conduction is slowed through the whole ventricle' + (cfg.repol.k > 0.3 ? ' (hyperkalemia)' : ' (a sodium-channel blocker, or the potassium)');
       else if (v1.terminal > 0.4 && v1.r > 0.3 && (v6.s < -0.25 || I.s < -0.2 || m.aVL.s < -0.2)) morph = (wide ? 'complete' : 'incomplete') + ' right bundle branch block pattern (rSR′ in V1, broad S in I and V6)';
       else if (v1.r < 0.6 && v1.terminal < 0 && v6.r > 1.4 && v1.s < -1.4 && v6.q > -0.25 && I.r > 0.8 && wide) morph = 'left bundle branch block pattern (broad notched R in I, aVL, V5–6 without q; rS or QS in V1; discordant T)';
       else if (v1.r < 0.6 && v1.terminal < 0 && v6.r > 1.3 && v1.s < -1.2 && v6.q > -0.25 && I.r > 0.8) morph = 'incomplete left bundle branch block pattern (the septal q is gone, the R thickened)';
@@ -338,12 +338,12 @@ function interpret(st) {
   const ste = E.LEADS.map(l => l[0]).filter(l => m[l].st >= 0.1), std = E.LEADS.map(l => l[0]).filter(l => m[l].st <= -0.08), qw = E.LEADS.map(l => l[0]).filter(l => m[l].q < 0 && !/aVR/.test(l)), tinv = E.LEADS.map(l => l[0]).filter(l => m[l].t < -0.15 && !/aVR|V1/.test(l) && m[l].r > 0.3);
   const terr = (leads) => Object.keys(GROUPS_L).filter(g => GROUPS_L[g].filter(l => leads.indexOf(l) >= 0).length >= 2).join(', ');
   const ste2 = ste.filter(l => l !== 'aVR'), steT = terr(ste2), qwT = terr(qw);
-  if (s.pre && first.kind === 'conducted') lines.push(['ST-T', 'secondary to the pre-excitation (and pseudo-infarct Q waves where the delta is negative) — not ischaemia']);
+  if (s.pre && first.kind === 'conducted') lines.push(['ST-T', 'secondary to the pre-excitation (and pseudo-infarct Q waves where the delta is negative) — not ischemia']);
   else if (steT && (first.kind === 'conducted')) { const t = steT; lines.push(['ST elevation', ste2.join(', ') + (t ? ' (' + t + ')' : '') + (std.length ? ' with reciprocal depression in ' + std.join(', ') : '') + (cfg.myo && Object.keys(cfg.myo).some(k => cfg.myo[k].injury > 0.3) ? ' — acute transmural injury' : '')]); flags.push('ste'); }
-  else if (std.length && first.kind === 'conducted' && !wide && !s.pre) { lines.push(['ST depression', std.join(', ') + ' (' + (terr(std) || 'scattered') + ')' + (Object.keys(cfg.myo).some(k => cfg.myo[k].isch > 0.3) ? ' — subendocardial ischaemia' : ' — secondary to the conduction change')]); flags.push('std'); }
+  else if (std.length && first.kind === 'conducted' && !wide && !s.pre) { lines.push(['ST depression', std.join(', ') + ' (' + (terr(std) || 'scattered') + ')' + (Object.keys(cfg.myo).some(k => cfg.myo[k].isch > 0.3) ? ' — subendocardial ischemia' : ' — secondary to the conduction change')]); flags.push('std'); }
   if (qwT && first.kind === 'conducted' && !wide && !s.pre) { const dead = Object.keys(cfg.myo).filter(k => cfg.myo[k].mass < 0.3); lines.push(['Q waves', qw.join(', ') + ' (' + qwT + ')' + (dead.length ? ' — loss of forces from the infarcted ' + dead.map(k => REGIONS.filter(r => r.id === k)[0].name.toLowerCase()).join(' and ') : '')]); flags.push('q'); }
-  if (tinv.length && !s.pre) lines.push(['T waves', 'inverted in ' + tinv.join(', ') + (wide ? ' (discordant to a wide QRS: secondary)' : (Object.keys(cfg.myo).some(k => cfg.myo[k].isch > 0.3) ? ' — ischaemia' : (Object.keys(cfg.myo).some(k => cfg.myo[k].mass > 1.3) ? ' — strain pattern' : '')))]);
-  if (cfg.repol.k > 0.3) lines.push(['T waves', 'tall, narrow and peaked' + (cfg.repol.k > 0.6 ? '; P waves flattening and the QRS widening — hyperkalaemia' : ' — early hyperkalaemia')]);
+  if (tinv.length && !s.pre) lines.push(['T waves', 'inverted in ' + tinv.join(', ') + (wide ? ' (discordant to a wide QRS: secondary)' : (Object.keys(cfg.myo).some(k => cfg.myo[k].isch > 0.3) ? ' — ischemia' : (Object.keys(cfg.myo).some(k => cfg.myo[k].mass > 1.3) ? ' — strain pattern' : '')))]);
+  if (cfg.repol.k > 0.3) lines.push(['T waves', 'tall, narrow and peaked' + (cfg.repol.k > 0.6 ? '; P waves flattening and the QRS widening — hyperkalemia' : ' — early hyperkalemia')]);
   const sv1 = Math.abs(m.V1.s), rv5 = Math.max(m.V5.r, m.V6.r);
   if (sv1 + rv5 > 3.5 && !wide && first.kind === 'conducted') lines.push(['Voltage', 'S in V1 + R in V5/V6 = ' + (sv1 + rv5).toFixed(1) + ' mV — left ventricular hypertrophy by Sokolow–Lyon' + (Object.keys(cfg.myo).some(k => cfg.myo[k].mass > 1.3 && cfg.myo[k].mass < 3) ? ' (with strain if the T waves invert laterally)' : '')]);
   if (((m.V1.r > 0.7 && m.V1.r > -m.V1.s) || (m.V1.r > 0.5 && ax > 100)) && !wide && first.kind === 'conducted' && !/right bundle/.test(morph)) lines.push(['Voltage', 'Dominant R in V1 (R > S)' + (ax > 90 ? ' with a right axis' : '') + ' — right ventricular hypertrophy (or a posterior infarct, or a right-sided pathway)']);
@@ -379,10 +379,10 @@ const PRESETS = [
   { id: 'stemi_ant', name: 'Anterior STEMI', set: { myo: { apex: { injury: 0.7 }, sep: { injury: 0.45 }, lva: { injury: 0.15 } } } },
   { id: 'old_inf', name: 'Old inferior (inferoapical) infarct', set: { myo: { lvi: { mass: 0.05 }, apex: { mass: 0.1 } } } },
   { id: 'old_ant', name: 'Old anteroseptal infarct', set: { myo: { apex: { mass: 0.05 }, sep: { mass: 0.05 }, lva: { mass: 0.5 } } } },
-  { id: 'isch', name: 'Subendocardial ischaemia (lateral)', set: { myo: { lvl: { isch: 0.8 }, lva: { isch: 0.6 } } } },
+  { id: 'isch', name: 'Subendocardial ischemia (lateral)', set: { myo: { lvl: { isch: 0.8 }, lva: { isch: 0.6 } } } },
   { id: 'lvh', name: 'Left ventricular hypertrophy with strain', set: { myo: { lva: { mass: 1.7 }, lvl: { mass: 1.7 }, lvi: { mass: 1.6 }, apex: { mass: 1.5 }, base: { mass: 1.5 } } } },
   { id: 'rvh', name: 'Right ventricular hypertrophy', set: { myo: { rv: { mass: 6 } }, rbb: { block: 0.45 } } },
-  { id: 'hyperk', name: 'Hyperkalaemia', set: { repol: { k: 0.7 } } },
+  { id: 'hyperk', name: 'Hyperkalemia', set: { repol: { k: 0.7 } } },
   { id: 'lqt', name: 'Long QT', set: { repol: { qt: 1.35 } } }
 ];
 function preset(id) {
@@ -405,16 +405,16 @@ function elementStates(cfg) {
 /* ------------------------------------------------------------ the topic */
 const T = {};
 T.conduction = { title: 'The conduction system, element by element', kicker: 'Open or close each part of the system, change each wall, and read what the twelve leads write', blocks: [
-  { p: 'The ECG lab plays the classic lesions. This bench is the general case. Every element of the conduction system is a dial — the sinus node and the atria, the AV node and its ways of failing, the His bundle, the right bundle, the left bundle and its two fascicles, the speed of the Purkinje network, an accessory pathway, an ectopic focus or a pacemaker — and every wall of the ventricles has a mass (hypertrophy up, infarction down), an ischaemia and an injury. Nothing is scripted: the model works out which region is reached through which path and when, and which has to wait for muscle-to-muscle spread from a neighbour; the leads are written from that sequence; and the reading at the bottom is made from the traces, not from the settings — so you can see whether what you did to the system shows, and how.' },
+  { p: 'The ECG lab plays the classic lesions. This bench is the general case. Every element of the conduction system is a dial — the sinus node and the atria, the AV node and its ways of failing, the His bundle, the right bundle, the left bundle and its two fascicles, the speed of the Purkinje network, an accessory pathway, an ectopic focus or a pacemaker — and every wall of the ventricles has a mass (hypertrophy up, infarction down), an ischemia and an injury. Nothing is scripted: the model works out which region is reached through which path and when, and which has to wait for muscle-to-muscle spread from a neighbor; the leads are written from that sequence; and the reading at the bottom is made from the traces, not from the settings — so you can see whether what you did to the system shows, and how.' },
   { widget: 'conduction' },
   { h: 'How to use it', ul: [
-    'Click an element on the heart (or pick it in the list) and move its dial. A bundle at 50% conducts late; at 95% or more it is blocked and its wall is reached from the nearest wall already depolarised — late, slowly, and with the wavefront pointing from there, which is the whole story of bundle branch block.',
-    'Click a wall to change its mass (0 = an old infarct: its forces are gone and the opposite forces write a Q; 1.5–2 = hypertrophy: tall voltages and a strain pattern), its ischaemia (the ST sags and the T inverts in the leads that face it) or its injury (the ST rises in those leads and falls in the ones opposite).',
+    'Click an element on the heart (or pick it in the list) and move its dial. A bundle at 50% conducts late; at 95% or more it is blocked and its wall is reached from the nearest wall already depolarized — late, slowly, and with the wavefront pointing from there, which is the whole story of bundle branch block.',
+    'Click a wall to change its mass (0 = an old infarct: its forces are gone and the opposite forces write a Q; 1.5–2 = hypertrophy: tall voltages and a strain pattern), its ischemia (the ST sags and the T inverts in the leads that face it) or its injury (the ST rises in those leads and falls in the ones opposite).',
     'Pick a lead in “A lead is a sum of its parts” and see every region’s contribution drawn separately, then added: the septum writes the q, the free walls the R, the late wall the slurred end.',
     'The reading is made from the traces: intervals, axis, bundle-branch morphology from V1 and V6, ST shifts and Q waves by territory, voltage criteria. Set something and check that the reading changes for the reason you expect — and when it does not, ask why (a block that is hidden by another, a wall that no lead faces well).'] },
   { h: 'The rules the model obeys', ul: [
-    'Purkinje delivery is fast and fixed in order: septum, apex, right ventricle, the two left fascicle territories, lateral wall, posterobasal wall. Muscle-to-muscle spread costs 20–45 ms per crossing and doubles the time a wall takes to depolarise.',
-    'A wall reached late repolarises late: its T turns away from its QRS (secondary ST-T changes). A wall reached on time but ischaemic turns its T the other way for a different reason; a wall injured through its whole thickness carries an injury current through the plateau.',
+    'Purkinje delivery is fast and fixed in order: septum, apex, right ventricle, the two left fascicle territories, lateral wall, posterobasal wall. Muscle-to-muscle spread costs 20–45 ms per crossing and doubles the time a wall takes to depolarize.',
+    'A wall reached late repolarizes late: its T turns away from its QRS (secondary ST-T changes). A wall reached on time but ischemic turns its T the other way for a different reason; a wall injured through its whole thickness carries an injury current through the plateau.',
     'The AV node sets the PR; its failures are delay, progressive delay with a dropped beat (Wenckebach), abrupt dropping (Mobitz II, usually with a wide QRS because the disease is below the node) and complete block, after which the escape pacemaker below the lesion drives the ventricles: narrow and 40–60/min from the junction, wide and 20–40/min from the ventricle.',
     'An accessory pathway starts a wall before the node has finished its delay: short PR, a delta wave whose direction is that of the pre-excited wall. A focus in a ventricle, whether a PVC, pacing or VT, writes a wide QRS whose shape says where it started: a right-sided origin looks like LBBB, a left-sided one like RBBB.'] },
   { h: 'Where the model stops', p: 'Seven ventricular regions, textbook lead directions, a dipole per region. It explains the shapes and their reasons; it does not read real tracings, and real hearts rotate, chests vary, and drugs and electrolytes change more than one dial at a time. The criteria in the reading are the ones used at the bedside; the numbers the model gives are illustrative.' },

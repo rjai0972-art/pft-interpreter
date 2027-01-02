@@ -1,4 +1,4 @@
-// v8.27 in the browser: "Acute or chronic?", a subsection of the acid-base analyser. One gas, arterial or venous, with the
+// v8.27 in the browser: "Acute or chronic?", a subsection of the acid-base analyzer. One gas, arterial or venous, with the
 // bicarbonate and the usual bicarbonate if known; the pH and bicarbonate an acute and a chronic disorder would give at that
 // PCO2 beside the patient's own; a verdict; the scale; a venous caution. Phone and desktop, light and dark. Only failures print.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
@@ -28,8 +28,8 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   const D = await open(U('PulmCritDaddy_standalone.html'), 1280, 900), page = D.pg;
   await D.go('calc_acid');
   const heads = await page.$$eval('.learn-body > h3.pg-h', a => a.map(e => e.getAttribute('data-pg-title')));
-  ok(heads.indexOf('Acute or chronic?') === 0 && heads.indexOf('The rules it applies') === 1 && await D.count('[data-ab]') === 1 && await D.count('[data-at]') === 1, 'the analyser page has the subsection first among its headings, with a tool of its own under the analyser');
-  ok(await page.evaluate(() => { const a = document.querySelector('[data-ab]'), t = document.querySelector('[data-at]'), hd = [...document.querySelectorAll('.pg-h')].filter(x => x.getAttribute('data-pg-title') === 'Acute or chronic?')[0]; return a.getBoundingClientRect().bottom <= hd.getBoundingClientRect().top + 1 && hd.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1; }), 'in reading order: the analyser, the heading, the tool');
+  ok(heads.indexOf('Acute or chronic?') === 0 && heads.indexOf('The rules it applies') === 1 && await D.count('[data-ab]') === 1 && await D.count('[data-at]') === 1, 'the analyzer page has the subsection first among its headings, with a tool of its own under the analyzer');
+  ok(await page.evaluate(() => { const a = document.querySelector('[data-ab]'), t = document.querySelector('[data-at]'), hd = [...document.querySelectorAll('.pg-h')].filter(x => x.getAttribute('data-pg-title') === 'Acute or chronic?')[0]; return a.getBoundingClientRect().bottom <= hd.getBoundingClientRect().top + 1 && hd.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1; }), 'in reading order: the analyzer, the heading, the tool');
   ok(await D.attr('[data-at-out]', 'data-state') === 'need' && /Enter a pH and a PCO₂/.test(await D.txt('[data-at-out]')) && await D.all('[data-at-in]', 'data-at-in') === 'ph|pco2|hco3|base' && await D.all('[data-at-sample]', 'data-at-sample') === 'art|cv|pv' && await D.attr('[data-at-sample="art"]', 'aria-checked') === 'true', 'it opens empty: four fields, three kinds of sample, arterial chosen');
   ok(await D.all('[data-at-ex]', 'data-at-ex') === 'copd|opioid|stable|vbg|known|panic|liver', 'seven examples');
   // acute on chronic
@@ -64,21 +64,21 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await D.type('ph', '9'); ok(await D.attr('[data-at-out]', 'data-state') === 'error' && /pH between 6\.5 and 8/.test(await D.txt('[data-at-out]')), 'a pH of 9 is refused by name');
   // the gas above
   await D.click('[data-at-clear]'); await D.click('[data-ab-clear]'); await D.click('[data-at-above]');
-  ok(await D.count('[data-at-none]') === 1 && /no gas in the analyser above/.test(await D.txt('[data-at-none]')), '"Use the gas above" with nothing above says so');
+  ok(await D.count('[data-at-none]') === 1 && /no gas in the analyzer above/.test(await D.txt('[data-at-none]')), '"Use the gas above" with nothing above says so');
   await D.click('[data-ab-ex="opioid"]'); await D.click('[data-at-above]');
   ok(await page.$eval('[data-at-in="ph"]', e => e.value) === '7.21' && await page.$eval('[data-at-in="pco2"]', e => e.value) === '70' && await page.$eval('[data-at-in="hco3"]', e => e.value) === '27' && await D.attr('[data-at-out]', 'data-at-verdict') === 'acute' && /Acute respiratory acidosis/.test(await D.attr('[data-ab-out]', 'data-ab-sum')), 'with a gas above it copies it down, and the two tools agree');
   // the explanation and its sources; folding; the contents
   ok(await page.evaluate(() => { const d = [...document.querySelectorAll('.learn-body details')].filter(x => /How a venous gas is read/.test(x.querySelector('summary').textContent))[0]; return !!d && /0\.033 lower/.test(d.textContent) && /5 per 10/.test(d.textContent) && /González/.test(d.textContent) && /Bloom/.test(d.textContent) && /Treger/.test(d.textContent); }), 'a fold explains the venous reading and the chronic figures, with the sources');
   await page.evaluate(() => { const hd = [...document.querySelectorAll('.pg-h')].filter(x => x.getAttribute('data-pg-title') === 'Acute or chronic?')[0]; hd.querySelector('.pg-chev').click(); }); await page.waitForTimeout(150);
-  ok(await page.$eval('[data-at]', e => e.offsetParent === null) && await page.$eval('[data-ab]', e => e.offsetParent !== null), 'the subsection folds on its heading without touching the analyser');
+  ok(await page.$eval('[data-at]', e => e.offsetParent === null) && await page.$eval('[data-ab]', e => e.offsetParent !== null), 'the subsection folds on its heading without touching the analyzer');
   await page.evaluate(() => { const hd = [...document.querySelectorAll('.pg-h')].filter(x => x.getAttribute('data-pg-title') === 'Acute or chronic?')[0]; hd.querySelector('.pg-chev').click(); }); await page.waitForTimeout(150);
   ok(await page.$eval('[data-at]', e => e.offsetParent !== null) && await page.$eval('[data-at-in="ph"]', e => e.value) === '7.21', 'and unfolds with what was typed still there');
   // from the Calculators list
   await D.set('calcs');
-  ok(await D.all('[data-lib-sec="calc:bedside"] .lib-row', 'data-lib-row').then(x => x.split('|').slice(0, 2).join()) === 'calc:calc_acid,calc:acidtime' && /One gas, arterial or venous/.test(await D.txt('[data-lib-row="calc:acidtime"] .lr-tx span')), 'Calculators lists it under the analyser');
+  ok(await D.all('[data-lib-sec="calc:bedside"] .lib-row', 'data-lib-row').then(x => x.split('|').slice(0, 2).join()) === 'calc:calc_acid,calc:acidtime' && /One gas, arterial or venous/.test(await D.txt('[data-lib-row="calc:acidtime"] .lr-tx span')), 'Calculators lists it under the analyzer');
   await page.fill('[data-lib-filter="calcs"]', 'vbg'); await page.waitForTimeout(80); ok(await page.$$eval('[data-calcs] .lib-row[data-f]', a => a.filter(r => r.offsetParent !== null).map(r => r.getAttribute('data-lib-row')).join()) === 'calc:acidtime', '"vbg" finds it');
   await D.click('[data-lib-row="calc:acidtime"]'); await page.waitForTimeout(400);
-  ok(await D.topic() === 'calc_acid' && await page.evaluate(() => { const hd = [...document.querySelectorAll('.pg-h')].filter(x => x.getAttribute('data-pg-title') === 'Acute or chronic?')[0], r = hd.getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight * 0.6 && hd.getAttribute('data-pg-open') === '1'; }), 'and its row opens the analyser page at the subsection');
+  ok(await D.topic() === 'calc_acid' && await page.evaluate(() => { const hd = [...document.querySelectorAll('.pg-h')].filter(x => x.getAttribute('data-pg-title') === 'Acute or chronic?')[0], r = hd.getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight * 0.6 && hd.getAttribute('data-pg-open') === '1'; }), 'and its row opens the analyzer page at the subsection');
   ok(await D.over() <= 0, 'desktop: nothing runs off the side');
   // dark
   const K = await open(U('PulmCritDaddy_standalone.html'), 1280, 900, 'dark'); await K.go('calc_acid'); await K.click('[data-at-ex="stable"]');

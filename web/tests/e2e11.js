@@ -17,7 +17,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const attr = async (sel, a) => page.getAttribute(sel, a);
   const tile = async (k) => page.$eval('[data-ln-tile="' + k + '"] .vsc-v', e => e.textContent);
   const tileU = async (k) => page.$eval('[data-ln-tile="' + k + '"] .vsc-u', e => e.textContent);
-  const painted = async (sel) => page.$eval(sel, c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let lit = 0, n = 0; const seen = {}; for (let i = 0; i < d.length; i += 40) { n++; if (d[i] + d[i + 1] + d[i + 2] > 240) lit++; seen[(d[i] >> 5) + ',' + (d[i + 1] >> 5) + ',' + (d[i + 2] >> 5)] = 1; } return { lit: lit / n, colours: Object.keys(seen).length }; });
+  const painted = async (sel) => page.$eval(sel, c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let lit = 0, n = 0; const seen = {}; for (let i = 0; i < d.length; i += 40) { n++; if (d[i] + d[i + 1] + d[i + 2] > 240) lit++; seen[(d[i] >> 5) + ',' + (d[i + 1] >> 5) + ',' + (d[i + 2] >> 5)] = 1; } return { lit: lit / n, colors: Object.keys(seen).length }; });
   const noSideScroll = async () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
   const setRange = async (sel, v) => { await page.$eval(sel, (e, val) => { e.value = String(val); e.dispatchEvent(new Event('input', { bubbles: true })); }, v); await page.waitForTimeout(450); };
 
@@ -30,7 +30,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ the arterial gallery
   ok(await page.locator('[data-ln-artsel] option').count() === 16 && await page.locator('[data-ln-artsel] optgroup').count() >= 6, 'sixteen arterial patterns in groups');
   const p0 = await painted('[data-ln-artcv]');
-  ok(p0.lit > 0.004 && p0.colours >= 5, 'the strip is drawn (ECG and pressure on the monitor ground)');
+  ok(p0.lit > 0.004 && p0.colors >= 5, 'the strip is drawn (ECG and pressure on the monitor ground)');
   ok(/^12[0-4]\/(69|7[01])$/.test(await tile('Pressure')) && +(await tile('Heart rate')) === 72, 'the normal radial trace reads about 122/70 at 72 (' + await tile('Pressure') + ')');
   await page.$eval('[data-ln-artcv]', c => c.lnRead(2.0));
   ok(/ms after R/.test(await attr('[data-ln-artcv]', 'data-ln-read')) && /ART \d+ mm Hg/.test(await attr('[data-ln-artcv]', 'data-ln-read')), 'the cursor reads the time after the R wave and the pressure (' + await attr('[data-ln-artcv]', 'data-ln-read') + ')');
@@ -57,7 +57,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ the venous gallery
   await go('ln_cvp_patterns', '[data-ln-cvp]');
-  ok(await page.locator('[data-ln-cvpsel] option').count() === 12 && (await painted('[data-ln-cvpcv]')).colours >= 5, 'twelve venous patterns, drawn');
+  ok(await page.locator('[data-ln-cvpsel] option').count() === 12 && (await painted('[data-ln-cvpcv]')).colors >= 5, 'twelve venous patterns, drawn');
   ok(await tile('With inspiration') === 'falls' && +(await tile('At end-expiration')) >= 5 && +(await tile('At end-expiration')) <= 9, 'normal, breathing alone: falls with inspiration; about 6–8 at end-expiration');
   await page.click('[data-ln-vent="ppv"]'); await page.waitForTimeout(300);
   ok(await tile('With inspiration') === 'rises', 'on the ventilator it rises');
@@ -70,7 +70,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ floating the catheter
   await go('ln_pa_patterns', '[data-ln-pa]');
-  ok(await attr('[data-ln-pa]', 'data-ln-pa') === 'float' && (await painted('[data-ln-pacv]')).colours >= 5 && /One strip, four chambers/.test(await txt('[data-ln-pa] [data-ln-text]')), 'the insertion strip: four chambers on one trace');
+  ok(await attr('[data-ln-pa]', 'data-ln-pa') === 'float' && (await painted('[data-ln-pacv]')).colors >= 5 && /One strip, four chambers/.test(await txt('[data-ln-pa] [data-ln-text]')), 'the insertion strip: four chambers on one trace');
   ok(/^2[4-6]\/(9|1[01])$/.test(await tile('Pulmonary artery')) && +(await tile('Wedge (mean)')) <= 10, 'normal numbers: PA ' + await tile('Pulmonary artery') + ', wedge ' + await tile('Wedge (mean)'));
   await page.click('[data-ln-pos="rv"]'); await page.waitForTimeout(300);
   ok(/Diastole begins near zero and climbs/.test(await txt('[data-ln-pa] [data-ln-text]')), 'the right ventricle is told by its diastole');
@@ -79,11 +79,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
 
   // ================================================================ real recordings
   await go('ln_real', '[data-ln-real]');
-  ok(await page.locator('[data-ln-realsel] option').count() === 5 && (await painted('[data-ln-realcv]')).colours >= 5 && /WFDB/.test(await txt('[data-ln-real] figcaption')) && /zeroed/.test(await txt('[data-ln-real] [data-ln-text]')), 'five real strips, credited; the first is a line being zeroed and flushed');
+  ok(await page.locator('[data-ln-realsel] option').count() === 5 && (await painted('[data-ln-realcv]')).colors >= 5 && /WFDB/.test(await txt('[data-ln-real] figcaption')) && /zeroed/.test(await txt('[data-ln-real] [data-ln-text]')), 'five real strips, credited; the first is a line being zeroed and flushed');
   await page.selectOption('[data-ln-realsel]', 'radial'); await page.waitForSelector('[data-ln-cmptable]');
   const cmp = await page.$$eval('[data-ln-cmptable] tbody tr', r => r.map(x => Array.from(x.children).map(c => parseFloat(c.textContent))));
   ok(cmp.length === 4 && Math.abs(cmp[0][1] - cmp[0][2]) <= 50 && Math.abs(cmp[1][1] - cmp[1][2]) <= 40 && Math.abs(cmp[2][1] - cmp[2][2]) <= 0.08 && Math.abs(cmp[3][1] - cmp[3][2]) <= 0.07, 'the model’s beat is held against the real one: upstroke ' + cmp[0][1] + ' vs ' + cmp[0][2] + ' ms, notch ' + cmp[1][1] + ' vs ' + cmp[1][2] + ' ms');
-  ok((await painted('[data-ln-beatcv]')).colours >= 4, 'and the two beats are drawn over each other');
+  ok((await painted('[data-ln-beatcv]')).colors >= 4, 'and the two beats are drawn over each other');
   await page.selectOption('[data-ln-realsel]', 'pa'); await page.waitForSelector('[data-ln-cmp="pa"]');
   ok(/90 ms after the R wave/.test(await txt('[data-ln-real] [data-ln-text]')), 'the real pulmonary artery strip with its delays');
   await page.selectOption('[data-ln-realsel]', 'zero'); await page.waitForTimeout(300);
@@ -110,7 +110,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const lv0 = await tile('ART'); await page.click('[data-ln-act="zero"]'); await page.waitForTimeout(250);
   ok(lv0 === '148/87' && await tile('ART') === '148/87' && await page.locator('[data-ln-solved]').count() === 0, 'a low transducer: zeroing changes nothing');
   await page.click('[data-ln-act="level"]'); await page.waitForSelector('[data-ln-solved]');
-  ok(await tile('ART') === '133/72', 're-levelling takes 15 mm Hg off everything');
+  ok(await tile('ART') === '133/72', 're-leveling takes 15 mm Hg off everything');
   await page.selectOption('[data-ln-fixsel]', 'softbag'); await page.waitForSelector('[data-ln-fix="softbag"]');
   await page.click('[data-ln-act="bag"]'); await page.waitForTimeout(250);
   ok(await page.locator('[data-ln-solved]').count() === 0, 'a soft bag: the new bag alone is not enough');
@@ -136,10 +136,10 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.uncheck('[data-ln-uslabels]'); await page.waitForTimeout(250);
   ok(await page.locator('.ln-usdot').count() === 0 && await page.locator('[data-ln-uslist]').count() === 0, 'labels off');
   await page.check('[data-ln-uslabels]'); await page.click('[data-ln-uspick="doppler"]'); await page.waitForSelector('[data-ln-usreal="doppler"]');
-  ok(/aliasing/i.test(await txt('[data-ln-usreal] [data-ln-text]')) && /MIT licence/.test(await txt('[data-ln-usreal] figcaption')), 'the colour frame explains its mosaic; the scans are credited');
+  ok(/aliasing/i.test(await txt('[data-ln-usreal] [data-ln-text]')) && /MIT license/.test(await txt('[data-ln-usreal] figcaption')), 'the color frame explains its mosaic; the scans are credited');
   ok(await page.locator('[data-ln-scene]').count() === 4 && await attr('[data-ln-ussim]', 'data-ln-ussim') === 'femoral', 'the drawn scanner: four sites');
   await page.waitForFunction(() => +document.querySelector('[data-ln-simcv]').getAttribute('data-ln-frame') > 3);
-  ok((await painted('[data-ln-simcv]')).colours >= 6 && await attr('[data-ln-simcv]', 'data-ln-ok') === '1' && /femoral head/.test(await txt('[data-ln-zone]')), 'the groin at the working level: the common femoral artery over the femoral head');
+  ok((await painted('[data-ln-simcv]')).colors >= 6 && await attr('[data-ln-simcv]', 'data-ln-ok') === '1' && /femoral head/.test(await txt('[data-ln-zone]')), 'the groin at the working level: the common femoral artery over the femoral head');
   await setRange('[data-ln-sim="s"]', 0.92);
   ok(await attr('[data-ln-simcv]', 'data-ln-ok') === '0' && /Too low/.test(await txt('[data-ln-zone]')), 'too far down the thigh: the vein is behind the artery');
   await page.check('[data-ln-simopt]'); await page.waitForTimeout(450);
@@ -150,7 +150,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(/vein is flat/.test(await txt('[data-ln-zone]')), 'pressing flattens the vein');
   await page.check('[data-ln-simcolour]'); await page.waitForTimeout(500);
   const colr = await page.waitForFunction(() => { const c = document.querySelector('[data-ln-simcv]'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let red = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > d[i + 2] + 60 && d[i] > 90) red++; return red > 300; }, null, { timeout: 6000, polling: 120 }).then(() => true).catch(() => false);
-  ok(colr, 'colour fills the artery with each beat');
+  ok(colr, 'color fills the artery with each beat');
   await page.click('[data-ln-scene="axillary"]'); await page.waitForSelector('[data-ln-ussim="axillary"]'); await page.waitForTimeout(500);
   ok(/pleura/.test(await txt('[data-ln-zone]')) && await page.locator('[data-ln-own="axillary"]').count() === 1, 'below the clavicle: the pleura is in the story; a slot for your own scan');
   await page.click('[data-ln-scene="neck"]'); await page.waitForSelector('[data-ln-ussim="neck"]'); await page.check('[data-ln-simopt]'); await page.waitForTimeout(500);
@@ -177,7 +177,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.click('[data-ma-fault="whip"]'); await page.waitForSelector('[data-ma-verdict="underdamped"]');
   ok(+(await page.$eval('[data-ms-tile="ABP"] .vsc-v', e => e.textContent)).split('/')[0] > 132, 'and overshoots when underdamped');
   await go('mon_cvp', '[data-moncvp]'); await page.waitForTimeout(600);
-  ok((await painted('[data-moncvp] canvas')).colours >= 4, 'the CVP screen draws from the engine');
+  ok((await painted('[data-moncvp] canvas')).colors >= 4, 'the CVP screen draws from the engine');
   await go('hemo_lab', '[data-hemolab]'); await page.waitForTimeout(500);
   ok(await page.$$eval('[data-hemolab] path', ps => ps.length > 3 && ps.every(p => !/NaN/.test(p.getAttribute('d') || ''))), 'the Swan–Ganz lab draws its traces without a hole');
 

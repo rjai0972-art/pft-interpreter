@@ -36,7 +36,7 @@ ok(r.pick === 'pac' && /needs the catheter/.test(r.text) && ['cuff', 'bio', 'dop
 r = C.choose({ q: 'lung' });
 ok(r.pick === 'tptd' && lv({ q: 'lung' }).pac === 1 && lv({ q: 'lung' }).flotrac === 0, 'the lung-water question: transpulmonary thermodilution');
 ok(C.choose({ q: 'lung', ecmo: true }).pick === 'pac' && C.choose({ q: 'lung', ecmo: true }).care, 'lung water on ECMO: nothing measures it; the catheter with care');
-ok(lv({ awake: true }).dopp === 0 && lv({ wet: true }).bio === 1 && lv({ af: true }).echo === 1, 'awake rules out the oesophageal probe; wet lungs and AF add cautions');
+ok(lv({ awake: true }).dopp === 0 && lv({ wet: true }).bio === 1 && lv({ af: true }).echo === 1, 'awake rules out the esophageal probe; wet lungs and AF add cautions');
 ok(C.fit('cuff', { cold: true, af: true }).why[0].level === 0 && C.fit('cuff', { cold: true, af: true }).level === 0 && C.fit('cuff', { cold: true, af: true }).label === 'Not this one', 'the worst reason sets the level and is listed first');
 ok(C.choose({ noart: true, cold: true, ar: true, q: 'flow' }).rows.every(x => x.label === C.LEVELS[x.level]), 'labels match levels');
 
@@ -61,8 +61,8 @@ ok(C.contour({ tone: 9 }).tone === 1.5 && C.contour({ tone: 0.1 }).tone === 0.5 
 let k = C.svvCheck({ svv: '15', vt: '8', hr: '90', rr: '18' });
 ok(k.valid && k.fails.length === 0 && k.read.cls === 'v0' && /likely to respond/.test(k.read.head) && k.tests.length === 0 && near(k.ratio, 5, 1e-9), 'every condition met, 15%: likely to respond');
 k = C.svvCheck({ svv: '6', vt: '8', hr: '90', rr: '18' }); ok(k.valid && /unlikely/.test(k.read.head) && k.tests.length === 0, '6%: unlikely');
-k = C.svvCheck({ svv: '11', vt: '8', hr: '90', rr: '18' }); ok(k.valid && /grey zone/.test(k.read.head) && k.tests.map(t => t.id).join() === 'plr', '11%: the grey zone, and a leg raise');
-ok(/grey/.test(C.svvCheck({ svv: '9', vt: 8 }).read.head) && /likely to respond/.test(C.svvCheck({ svv: '13', vt: 8 }).read.head) && /unlikely/.test(C.svvCheck({ svv: '8.9', vt: 8 }).read.head), 'the edges: 9 is grey, 13 is high');
+k = C.svvCheck({ svv: '11', vt: '8', hr: '90', rr: '18' }); ok(k.valid && /gray zone/.test(k.read.head) && k.tests.map(t => t.id).join() === 'plr', '11%: the gray zone, and a leg raise');
+ok(/gray/.test(C.svvCheck({ svv: '9', vt: 8 }).read.head) && /likely to respond/.test(C.svvCheck({ svv: '13', vt: 8 }).read.head) && /unlikely/.test(C.svvCheck({ svv: '8.9', vt: 8 }).read.head), 'the edges: 9 is gray, 13 is high');
 k = C.svvCheck({ svv: '8', vt: '6', hr: '96', rr: '22' });
 ok(!k.valid && k.lowOnly && k.fails.map(f => f.id).join() === 'vt' && k.read.cls === 'v1' && /does not rule out/.test(k.read.head) && k.tests.map(t => t.id).join() === 'vtc' && /3\.5 points in PPV, or 2\.5 in SVV/.test(k.tests[0].text), 'low tidal volume and a low number: not excluded; the tidal-volume challenge with its two marks');
 k = C.svvCheck({ svv: '16', vt: '6', hr: '96', rr: '22' }); ok(k.lowOnly && k.read.cls === 'v0' && /likely to respond/.test(k.read.head) && k.tests.length === 0, 'low tidal volume and a high number: it still counts');
@@ -88,7 +88,7 @@ ok(C.KITS.length === 5 && C.KITS.every(kit => kit.sel.every(id => C.SENSORS.some
 ok(on(C.SENSORS.map(x => x.id)).split(',').length === 15, 'everything plugged in lights everything');
 
 // ---------------------------------------------------------------- the cuff
-ok(near(C.cuffHeight(20, false).shownError, 15.6, 1e-9) && C.cuffHeight(20, true).shownError === 0 && near(C.cuffHeight(-10, false).offset, -7.8, 1e-9) && /high/.test(C.cuffHeight(20, false).text) && /low/.test(C.cuffHeight(-10, false).text) && /nothing to correct/.test(C.cuffHeight(0, false).text), 'hand height: 0.78 mm Hg a centimetre, removed by the reference sensor');
+ok(near(C.cuffHeight(20, false).shownError, 15.6, 1e-9) && C.cuffHeight(20, true).shownError === 0 && near(C.cuffHeight(-10, false).offset, -7.8, 1e-9) && /high/.test(C.cuffHeight(20, false).text) && /low/.test(C.cuffHeight(-10, false).text) && /nothing to correct/.test(C.cuffHeight(0, false).text), 'hand height: 0.78 mm Hg a centimeter, removed by the reference sensor');
 ok(C.PERFUSION.map(p => p.interval).join() === '70,30,10' && C.PERFUSION.map(p => p.cls).join() === 'v0,v1,v2', 'the Physiocal interval shortens as the finger shuts down');
 
 // ---------------------------------------------------------------- transpulmonary thermodilution
@@ -108,10 +108,10 @@ C.TD_STATES.forEach(S => {
 });
 const say = (id) => { const S = C.TD_STATES.filter(x => x.id === id)[0]; const R = {}; C.tptdRead(C.tptd(C.tptdFrom(S.s))).forEach(x => { R[x.id] = x; }); return R; };
 ok(say('normal').preload.cls === 'v0' && say('normal').lung.cls === 'v0' && say('normal').pump.cls === 'v0', 'normal reads normal on all three');
-ok(/low/.test(say('dry').preload.head) && say('dry').pump.cls === 'v0' && /static/i.test(say('dry').preload.text), 'hypovolaemia: a small heart that works');
-ok(/high/.test(say('pump').preload.head) && /hydrostatic/.test(say('pump').lung.text) && /low/.test(say('pump').pump.head), 'cardiogenic oedema: full, wet by pressure, weak');
+ok(/low/.test(say('dry').preload.head) && say('dry').pump.cls === 'v0' && /static/i.test(say('dry').preload.text), 'hypovolemia: a small heart that works');
+ok(/high/.test(say('pump').preload.head) && /hydrostatic/.test(say('pump').lung.text) && /low/.test(say('pump').pump.head), 'cardiogenic edema: full, wet by pressure, weak');
 ok(say('ards').preload.cls === 'v0' && /a leak/.test(say('ards').lung.text) && say('ards').pump.cls === 'v0', 'ARDS: wet by leak with a normal heart');
-ok(/above normal/.test(say('sepsis').lung.head) && say('sepsis').lung.cls === 'v1', 'between 7 and 10 mL/kg is above normal, not yet oedema');
+ok(/above normal/.test(say('sepsis').lung.head) && say('sepsis').lung.cls === 'v1', 'between 7 and 10 mL/kg is above normal, not yet edema');
 const area = (co) => { const c = C.tdCurve(co, 20, 8); return c.pts.reduce((a, p) => a + p[1] * c.dt, 0); };
 ok(near(area(6) / area(3), 0.5, 0.01) && near(area(6), 15 * 33 / 100, 0.02), 'Stewart–Hamilton: twice the output, half the area');
 ok(C.tptdRead({ error: 'x' }).length === 0 && C.tptdRead(null).length === 0 && C.NORMS.gedi.join() === '680,800' && C.NORMS.elwi.join() === '3,7' && C.NORMS.pvpi.join() === '1,3' && C.NORMS.cfi.join() === '4.5,6.5' && C.NORMS.gef.join() === '25,35', 'the published normal ranges');
@@ -134,7 +134,7 @@ ids.forEach(id => {
 const text = JSON.stringify(C.topics) + JSON.stringify(C.DEVICES) + JSON.stringify(C.RULES);
 ok(!/—/.test(JSON.stringify(ids.map(id => C.topics[id].blocks.filter(b => !b.src)))) , 'no dashes in the running text of the pages');
 ok(/2,000 samples over 20 seconds/.test(text) && /at least one minute/.test(text) && /set at 85/.test(text) && /917 patients/.test(text), 'the facts that are checked against their sources: the sampling, the HPI event and threshold, the trial');
-ok(/12% or more/.test(text) && /Above 10 mL\/kg/.test(text) && /3 or more is a leak/.test(text) && /cannot be used on ECMO/.test(text), 'thermodilution: least significant change, oedema, PVPI, ECMO');
+ok(/12% or more/.test(text) && /Above 10 mL\/kg/.test(text) && /3 or more is a leak/.test(text) && /cannot be used on ECMO/.test(text), 'thermodilution: least significant change, edema, PVPI, ECMO');
 ok(/1,000 times a second/.test(text) && /up to 72 hours/.test(text) && /Eight hours on one finger/.test(text) && /about 43%/.test(text), 'the cuff: the servo rate, the hours, the pooled error');
 ok(!/\b(patient name|MRN|bed \d)/i.test(text), 'nothing that identifies anyone');
 

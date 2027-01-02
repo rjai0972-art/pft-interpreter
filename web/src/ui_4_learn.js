@@ -2,13 +2,13 @@
 /* ========================================================================== Learn
    A reading section: topics from window.PFT_EDU, each ending with the glossary entries that belong to it. */
 const EDU = window.PFT_EDU || { topics: {}, groups: [] };
-/* Learn is organised in areas (a dropdown above the topic list); each area has its groups of topics. */
+/* Learn is organized in areas (a dropdown above the topic list); each area has its groups of topics. */
 const LEARN_CATS = [
   { id: 'pft', title: 'PFT interpretation', topics: EDU.topics, groups: EDU.groups },
   { id: 'airway', title: 'Anatomy, physiology & bronchoscopy', topics: Object.assign({}, AN.topics, window.PFT_PHYS.topics), groups: window.PFT_PHYS.groups },
   { id: 'vent', title: 'Mechanical ventilation', topics: window.PFT_VENT.topics, groups: window.PFT_VENT.groups },
   { id: 'ecmo', title: 'ECMO', topics: window.PFT_ECMO.topics, groups: window.PFT_ECMO.groups },
-  { id: 'hemo', title: 'Haemodynamics & the right heart', topics: window.PFT_HEMO.topics, groups: window.PFT_HEMO.groups },
+  { id: 'hemo', title: 'Hemodynamics & the right heart', topics: window.PFT_HEMO.topics, groups: window.PFT_HEMO.groups },
   { id: 'hl', title: 'Heart–lung interaction (Kenny)', topics: (window.PFT_HL || { topics: {} }).topics, groups: (window.PFT_HL || { groups: [] }).groups },
   { id: 'drips', title: 'ICU infusions: pressors, sedation, paralysis', topics: window.PFT_DRIPS.topics, groups: window.PFT_DRIPS.groups },
   { id: 'echo', title: 'Echo & POCUS', topics: window.PFT_ECHO.topics, groups: window.PFT_ECHO.groups },
@@ -29,7 +29,7 @@ function eduFig(kind) {
   }
   return null;
 }
-/* a table on a wide screen; on a phone each row becomes a card, its cells labelled by their column heads, so nothing runs off the edge */
+/* a table on a wide screen; on a phone each row becomes a card, its cells labeled by their column heads, so nothing runs off the edge */
 function eduTable(t) {
   const n = t.head.length;
   return h('div', { class: 'tbl-wrap stk-wrap' }, [h('table', { class: 'edu-tbl stk' + (n <= 2 ? ' c2' : ''), 'data-cols': String(n) }, [

@@ -69,7 +69,7 @@ const INIT = () => { const d = new Date(); d.setHours(14, 2, 10, 0); const t0 = 
     await tap(pg, '[data-ac-done="own:Family updated"]'); l = await list(pg); ok(l.open === 'capno,airway' && l.first === 'Done: Family updated', 'an own item is ticked like the others');
 
     /* ---------------------------------------------------------------- the reversible causes */
-    eq(await pg.$$eval('[data-ac-cause]', a => a.map(x => x.querySelector('b').textContent)), ['Hypovolaemia', 'Hypoxia', 'Hydrogen ion (acidosis)', 'Hypokalaemia or hyperkalaemia', 'Hypothermia', 'Tension pneumothorax', 'Tamponade', 'Toxins', 'Thrombosis in the lung', 'Thrombosis in a coronary artery'], 'the ten causes, each a button');
+    eq(await pg.$$eval('[data-ac-cause]', a => a.map(x => x.querySelector('b').textContent)), ['Hypovolemia', 'Hypoxia', 'Hydrogen ion (acidosis)', 'Hypokalemia or hyperkalemia', 'Hypothermia', 'Tension pneumothorax', 'Tamponade', 'Toxins', 'Thrombosis in the lung', 'Thrombosis in a coronary artery'], 'the ten causes, each a button');
     ok(await pg.$$eval('[data-ac-cause] .ac-fine', a => a.length === 10 && a.every(x => x.textContent.length > 10)) && await pg.$eval('.ac-causes', e => /prompt of where to look, not a treatment/.test(e.textContent)), 'each with a line of where to look, said to be this guide’s own');
     await tap(pg, '[data-ac-cause="hypoxia"]'); await tap(pg, '[data-ac-cause="tension"]'); l = await list(pg);
     ok(l.causes === 8 && l.ccount === '8 to check' && l.checked === 'hypoxia,tension' && l.first === 'Reversible cause checked: Tension pneumothorax' && !(await pg.$('[data-ac-cause="hypoxia"]')), 'a ticked cause leaves the list, is named under Checked and in the record');

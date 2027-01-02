@@ -92,7 +92,7 @@ const MARK = { story: 'zebrafinch dyspnea for three days', reason: 'quokka short
     ok(reqs.length === 0, 'no request was made while the note was written and copied: ' + reqs.slice(0, 3).join(' '));
     /* a walk to another page and back keeps the note; the Back button names the page */
     await pg.evaluate(() => window.__pft.setMode('calcs')); await pg.waitForTimeout(150);
-    ok(/Note writer/.test(await pg.$eval('#back', e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || ''))), 'Back is labelled with the note writer');
+    ok(/Note writer/.test(await pg.$eval('#back', e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || ''))), 'Back is labeled with the note writer');
     ok(!(await pg.$('.note')) && !(await pg.evaluate((m) => document.body.innerText.indexOf(m) >= 0, MARK.story)), 'on another page of the guide none of the note is on screen');
     await pg.click('#back'); await pg.waitForSelector('.note'); eq(await pre(pg), full, 'coming back, the note is as it was left');
     ok(await pg.$eval('[data-nt="story"]', e => e.value.indexOf('zebrafinch') === 0) && await pg.$eval('[data-nt-ros="resp:dyspnea"]', e => e.getAttribute('data-s')) === 'pos' && await pg.$eval('[data-nt="rosRest"]', e => e.checked), 'and so are the boxes, the taps and the tick');

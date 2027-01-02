@@ -51,7 +51,7 @@
     says.push(['Suction', !u.suction ? 'Off. The port is open to air: the unit is on water seal.'
       : portShut ? 'The tubing is on the port but the wall suction is off. The port is closed to air, and nothing is pulling.'
       : !float ? 'The wall suction is on but the float is not in the window: the source is not delivering enough flow for the setting.'
-      : 'The float is in the window: −' + u.dial + ' cm H2O, as dialled.']);
+      : 'The float is in the window: −' + u.dial + ' cm H2O, as dialed.']);
     if (u.tube && u.water && path) says.push(['In the chest', 'About −' + (applied + level) + ' cm H2O' + (applied ? ' (the dial plus the reading on the water-seal scale).' : ' (the reading on the water-seal scale).')]);
     if (s.ml > 0) says.push(['Collected', s.ml.toLocaleString('en-US') + ' mL' + (s.fluid === 'blood' ? ' of blood.' : '.')]);
     return { need: need, float: float, applied: applied, path: path, portShut: portShut, meter: meter, pattern: pattern, swing: swing, level: level, negativity: path && u.water ? applied + level : 0, danger: danger, says: says };
@@ -72,7 +72,7 @@
   const U_SEAL = { water: true, tube: true }, U_SUCTION = { water: true, tube: true, suction: true, wall: 2, dial: 20 };
   const PULL = { t: 'The patient bears down (a Valsalva); one steady pull; the wound covered at once and the suture tied', v: B,
     say: 'Yes. With the patient bearing down, it made no difference in the trauma trial whether the tube came out at the end of a breath in or of a breath out: recurrent pneumothorax after 8% and 6% of removals.' };
-  const SLOW = { t: 'Slowly, a few centimetres at a time, during normal breathing', v: NO, say: 'No. Each breath in can draw air down the track while the side holes are passing through the chest wall. One steady, continuous movement, with the pressure in the chest held up.' };
+  const SLOW = { t: 'Slowly, a few centimeters at a time, during normal breathing', v: NO, say: 'No. Each breath in can draw air down the track while the side holes are passing through the chest wall. One steady, continuous movement, with the pressure in the chest held up.' };
   const connect = (leak) => ({ goal: (u) => u.water && u.tube && !u.suction && !u.clamp,
     hint: (u) => (u.tube && !u.water ? { t: 'The tube is on a unit with no water in it. Without the water seal there is no one-way valve. Fill it to the 2 cm line.', bad: true }
       : u.suction ? { t: 'No suction yet. Suction soon after insertion is avoided: a lung that has been down can flood when it is pulled up quickly.', bad: true }
@@ -106,7 +106,7 @@
           { t: 'Stay on water seal for another day', v: OK, say: 'Defensible: routine suction is not advised and its benefit is unproven. But the lung is not up on day 2, which is what suction is for.' },
           { t: 'Clamp the drain and repeat the film', v: NO, say: 'Never clamp a bubbling drain. The leak goes on behind the clamp and the air has nowhere to go.' },
           { t: 'Connect the drain straight to the wall suction', v: NO, say: 'No. Wall suction reaches the chest only through the unit or a thoracic suction regulator, never directly.' }],
-          learn: 'Suction is not started soon after insertion, because of re-expansion oedema, and is not routine. A leak that lasts more than 5 to 7 days is called a persistent air leak.', src: ['bts23x', 'bts10', 'dugan'] },
+          learn: 'Suction is not started soon after insertion, because of re-expansion edema, and is not routine. A leak that lasts more than 5 to 7 days is called a persistent air leak.', src: ['bts23x', 'bts10', 'dugan'] },
         { id: 'suction', phase: 'Apply suction', kind: 'do', unit: U_SEAL, scene: { leak: 3 }, story: 'The order is written: −20 cm H2O.', ask: 'Put him on suction and make sure it is working.',
           goal: (u, r) => u.water && u.tube && r.float && u.dial === 20 && !u.clamp,
           hint: (u, r) => (!u.tube ? { t: 'The patient tube has come off the unit. Connect it again first.' }
@@ -133,10 +133,10 @@
           { t: 'No clamp. The bubbling has stopped, the tube is open and the film shows the lung up: take it out', v: B, say: 'This is the British Thoracic Society’s position: clamping before removal is generally unnecessary.' },
           { t: 'Clamp for a few hours with a nurse watching, repeat the film, then remove', v: OK, say: 'Also defensible, and many teams do it when they are not sure the leak has sealed. Guidelines disagree: on one consensus panel 47% would clamp and 53% never would.' },
           { t: 'Clamp it and let him walk off the ward', v: NO, say: 'A clamped drain is watched. If the leak has not sealed, the air collects where nobody can open the clamp.' }],
-          learn: 'If a drain is clamped before removal: only after a spell on water seal with no leak, with the clamp in plain view, and it comes off at once for breathlessness or a falling blood pressure, before any film. In 499 trauma patients who were not randomised, 2 of 214 clamp trials failed, none ended in tension, and fewer needed another drainage procedure (6% against 12%).', src: ['bts10', 'psnet', 'ajs20'] },
+          learn: 'If a drain is clamped before removal: only after a spell on water seal with no leak, with the clamp in plain view, and it comes off at once for breathlessness or a falling blood pressure, before any film. In 499 trauma patients who were not randomized, 2 of 214 clamp trials failed, none ended in tension, and fewer needed another drainage procedure (6% against 12%).', src: ['bts10', 'psnet', 'ajs20'] },
         { id: 'out', phase: 'Removal', kind: 'choose', unit: U_SEAL, scene: { leak: 0, up: true }, ask: 'How is it taken out?', opts: [PULL, SLOW,
           { t: 'During a deep breath in, without asking him to hold it or bear down', v: NO, say: 'A deep breath in is when the pressure in the chest is most negative. The trials that found the timing did not matter had the patient bear down.' }],
-          learn: 'After lung resection one randomised trial did find a difference: pneumothorax after 16% of removals at full expiration against 32% at full inspiration, both with a Valsalva. A film afterwards is considered, to look for air or fluid coming back.', src: ['bts23', 'bell', 'french'] }] },
+          learn: 'After lung resection one randomized trial did find a difference: pneumothorax after 16% of removals at full expiration against 32% at full inspiration, both with a Valsalva. A film afterward is considered, to look for air or fluid coming back.', src: ['bts23', 'bell', 'french'] }] },
 
     { id: 'effusion', title: 'A large effusion', who: '71, breast cancer, on apixaban',
       story: 'A 71-year-old woman with metastatic breast cancer is breathless at rest. Ultrasound shows a large, free-flowing right effusion. She takes apixaban for a pulmonary embolus last year. She is stable on 2 L of oxygen.',
@@ -154,15 +154,15 @@
         Object.assign({ id: 'connect', phase: 'Connect the unit', kind: 'do', unit: {}, scene: {}, story: 'The drain is in and held closed.', ask: 'Get the unit ready and connect her to it. She drains by gravity.',
           done: 'Filled, connected and open to air: she is on water seal and the fluid runs by gravity.',
           learn: 'The order for the first hour is written before the drain is opened: how fast, how much, and when to clamp.', src: ['bts23', 'maker'] }, connect(0)),
-        { id: 'cough', phase: 'The clamp', kind: 'choose', unit: U_SEAL, scene: { ml: 1200 }, after: { unit: { clamp: true } }, story: 'Forty minutes in. 1,200 mL of straw-coloured fluid is in the chamber. She starts to cough and says her chest feels tight.', ask: 'What do you do, now?', opts: [
+        { id: 'cough', phase: 'The clamp', kind: 'choose', unit: U_SEAL, scene: { ml: 1200 }, after: { unit: { clamp: true } }, story: 'Forty minutes in. 1,200 mL of straw-colored fluid is in the chamber. She starts to cough and says her chest feels tight.', ask: 'What do you do, now?', opts: [
           { t: 'Clamp the drain', v: B, say: 'Yes, promptly. Repeated coughing or chest pain stops the drainage whatever the volume. This is the clamp’s proper job.' },
           { t: 'Let it run to 1.5 L, then clamp', v: NO, say: 'The 1.5 L ceiling is for the patient with no symptoms. She has told you to stop at 1.2.' },
-          { t: 'Add suction to finish sooner', v: NO, say: 'No. Pulling the lung up faster is how re-expansion oedema is made.' },
+          { t: 'Add suction to finish sooner', v: NO, say: 'No. Pulling the lung up faster is how re-expansion edema is made.' },
           { t: 'Give analgesia and let it drain', v: NO, say: 'The cough and the tightness are the warning, not a symptom to cover.' }],
-          learn: 'No more than 1.5 L in the first hour, then the rest slowly. Cough or chest pain stops it sooner. Re-expansion oedema is uncommon, and its quoted mortality is as high as 20%.', src: ['bts23', 'bts10'] },
+          learn: 'No more than 1.5 L in the first hour, then the rest slowly. Cough or chest pain stops it sooner. Re-expansion edema is uncommon, and its quoted mortality is as high as 20%.', src: ['bts23', 'bts10'] },
         { id: 'stopped', phase: 'Trouble', kind: 'choose', unit: U_SEAL, scene: { ml: 1800, blocked: true }, after: { scene: { blocked: false } }, story: 'Next morning. The clamp came off last night and another 600 mL drained. Now there is no swing and nothing has drained for six hours. Ultrasound still shows fluid.', ask: 'Why has it stopped, and what do you do?', opts: [
           { t: 'It is blocked or kinked: check the length of the tubing, then flush the drain with saline', v: B, say: 'A drain that stops swinging is usually blocked, and a saline flush often clears it. A small drain has 30 mL flushes prescribed every 6 to 8 hours, so that it does not depend on memory.' },
-          { t: 'Push the drain in a few centimetres', v: NO, say: 'Never. A drain can be drawn back but is not pushed in. If it has come too far out, a new drain goes in at a new site.' },
+          { t: 'Push the drain in a few centimeters', v: NO, say: 'Never. A drain can be drawn back but is not pushed in. If it has come too far out, a new drain goes in at a new site.' },
           { t: 'Turn on suction at −40', v: NO, say: 'Suction does not clear a blocked tube.' },
           { t: 'The effusion has gone: remove the drain', v: NO, say: 'The ultrasound says otherwise. No swing with fluid still there is a blocked drain, not an empty chest.' }],
           learn: 'No swing has two meanings: the lung has come up against the tube, or the tube is blocked, kinked or out. The patient and the imaging tell them apart.', src: ['bts23', 'zisis'] },
@@ -213,17 +213,17 @@
           learn: 'A daily film only because a chest tube is in place is not indicated. The films that matter are after insertion, after a change, and after removal.', src: ['ormc'] }] },
 
     { id: 'htx', title: 'Blood in the chest', who: '38, rib fractures, stable',
-      story: 'A 38-year-old cyclist hit by a car. Right rib fractures and a moderate haemothorax on CT. Heart rate 96, blood pressure 124/78, saturation 96% on 2 L.',
+      story: 'A 38-year-old cyclist hit by a car. Right rib fractures and a moderate hemothorax on CT. Heart rate 96, blood pressure 124/78, saturation 96% on 2 L.',
       steps: [
         { id: 'drain', phase: 'Choose the drain', kind: 'choose', unit: null, ask: 'What goes in?', opts: [
           { t: 'A 28 to 32 F tube by blunt dissection', v: B, say: 'The conventional choice for blood, and the choice when the patient is unstable. Nothing larger than 32 F is likely to be needed.' },
-          { t: 'A 14 F pigtail catheter over a wire', v: B, say: 'A good answer for a stable patient. In a randomised trial 14 F catheters did as well as 28 to 32 F tubes, and the trauma guideline conditionally recommends them when the patient is haemodynamically stable.' },
-          { t: 'Nothing: the blood will reabsorb', v: NO, say: 'Trauma guidance is to consider drainage for a haemothorax of any size.' }],
+          { t: 'A 14 F pigtail catheter over a wire', v: B, say: 'A good answer for a stable patient. In a randomized trial 14 F catheters did as well as 28 to 32 F tubes, and the trauma guideline conditionally recommends them when the patient is hemodynamically stable.' },
+          { t: 'Nothing: the blood will reabsorb', v: NO, say: 'Trauma guidance is to consider drainage for a hemothorax of any size.' }],
           learn: 'Unstable, or an emergency: a large tube by blunt dissection. Stable: a small catheter is a reasonable first drain.', src: ['bts23', 'east11', 'east21', 'pigtail'] },
         { id: 'chamber', phase: 'Read the unit', kind: 'choose', unit: U_SEAL, scene: { ml: 830, fluid: 'blood', leak: 1 }, story: 'The tube is in, on water seal. 700 mL of blood came at once. A few bubbles appear in column 1 when he coughs. Over the next three hours the chamber gains 60, 40 and 30 mL.', ask: 'What are you watching for in the collection chamber?', opts: [
           { t: 'The trend: a large first volume, or an output that keeps running hour after hour, is a call to the surgeon', v: B, say: 'Surgical exploration is considered at 1,500 mL in 24 hours. The usual teaching is more than 1,500 mL at insertion, or more than 200 mL an hour for two to four hours. The patient’s physiology leads, not the number. His output is falling.' },
           { t: 'Nothing yet: the chamber holds 2,500 mL', v: NO, say: 'The size of the chamber is not a threshold. The rate is what matters.' },
-          { t: 'Whether it stops: a sudden stop means the bleeding is over', v: NO, say: 'A sudden stop may be a clotted tube with blood still collecting in the chest. A sudden stop, a sudden rise and a change of colour are each reported at once.' }],
+          { t: 'Whether it stops: a sudden stop means the bleeding is over', v: NO, say: 'A sudden stop may be a clotted tube with blood still collecting in the chest. A sudden stop, a sudden rise and a change of color are each reported at once.' }],
           learn: 'Mark the level and the time on the chamber each hour. Stripping or milking the tube to clear it is discouraged: it can generate very high negative pressures.', src: ['east11', 'merck', 'maker', 'zisis'] },
         { id: 'suction', phase: 'Suction or not', kind: 'choose', unit: U_SEAL, scene: { ml: 830, fluid: 'blood', leak: 1 }, story: 'The team asks whether he should be on suction.', ask: 'What do you tell them?', opts: [
           { t: '−20 cm H2O is the usual order, and it is a convention more than a finding', v: B, say: '−20 is commonly recommended, with no research behind the number. In trauma and after surgery, suction has not shortened the time to resolution or the days with a drain. Either order is defensible; it is written down, and the unit is checked against it.' },
@@ -231,7 +231,7 @@
           { t: 'Never: suction is harmful', v: NO, say: 'Too strong. The evidence shows no clear benefit and hints at harm in some patients, but it is not a rule.' }],
           learn: 'Whatever is ordered, read it off the unit: the dial, the float, and the water-seal scale.', src: ['zisis', 'bts10'] },
         { id: 'out', phase: 'Removal', kind: 'choose', unit: U_SEAL, scene: { ml: 1240, fluid: 'serous', leak: 0, up: true }, story: 'Day 3. He weighs 70 kg. 110 mL of serous fluid in the last 24 hours, no bubbling since day 1, and the lung is up on the film. He has been on water seal since yesterday.', ask: 'Can it come out?', opts: [
-          { t: 'Yes', v: B, say: 'Under 2 mL/kg a day (140 mL for him), no air leak, lung up. In a randomised trial, removing tubes at up to 200 mL a day did no worse than waiting for 100 or 150.' },
+          { t: 'Yes', v: B, say: 'Under 2 mL/kg a day (140 mL for him), no air leak, lung up. In a randomized trial, removing tubes at up to 200 mL a day did no worse than waiting for 100 or 150.' },
           { t: 'Not yet: clamp it for six hours first', v: OK, say: 'Not required: there has been no leak for two days, one of them on water seal. Teams that clamp do it to unmask a leak they are unsure about.' },
           { t: 'Not yet: wait until it is under 50 mL a day', v: NO, say: 'Waiting buys more days of tube, with nothing gained in the trials.' }],
           learn: 'It comes out the same way as any drain: he bears down, one steady pull, the wound covered at once.', src: ['ormc', 'bell'] }] }
@@ -275,17 +275,17 @@
     { ul: ['For air: the bubbling has stopped, the tube is still open, and the film shows the lung up.',
       'For fluid: the drainage is small. The figures in use run from under 200 mL a day, or 2 mL/kg a day, to 450 mL a day after lobectomy.',
       'The patient bears down, the drain comes out in one steady pull, the wound is covered at once and the suture is tied.',
-      'A film afterwards is considered; on a ventilator it is taken one to three hours after removal.'] },
+      'A film afterward is considered; on a ventilator it is taken one to three hours after removal.'] },
     { h: 'What the trials found' },
     { table: { head: ['Question', 'Study', 'Found'], rows: [
-      ['Suction or water seal for a leak after lung resection', 'Cerfolio 2001, randomised on day 2; 33 of 140 patients had a leak', 'By the next morning 12 of 18 leaks on water seal had sealed and 1 of 15 on suction. Of 32 patients placed on water seal, 7 developed a pneumothorax; 6 of them had a leak of 4 out of 7 or more.'],
-      ['The same question, later trials and meta-analyses', 'Marshall 2002; Brunelli 2004; Alphonso 2005; Coughlin 2012; Lang 2015 (as summarised by French 2016)', 'Marshall: leaks lasted 1.5 days on water seal and 3.27 on suction. Brunelli and Alphonso: no difference in prolonged leaks. Pooled: fewer pneumothoraces on suction, shorter leaks and fewer days of tube on water seal. No strong evidence for either.'],
+      ['Suction or water seal for a leak after lung resection', 'Cerfolio 2001, randomized on day 2; 33 of 140 patients had a leak', 'By the next morning 12 of 18 leaks on water seal had sealed and 1 of 15 on suction. Of 32 patients placed on water seal, 7 developed a pneumothorax; 6 of them had a leak of 4 out of 7 or more.'],
+      ['The same question, later trials and meta-analyses', 'Marshall 2002; Brunelli 2004; Alphonso 2005; Coughlin 2012; Lang 2015 (as summarized by French 2016)', 'Marshall: leaks lasted 1.5 days on water seal and 3.27 on suction. Brunelli and Alphonso: no difference in prolonged leaks. Pooled: fewer pneumothoraces on suction, shorter leaks and fewer days of tube on water seal. No strong evidence for either.'],
       ['Suction for pneumothorax in medical patients', 'Reed 2007, 29 patients: water seal, −10 or −20', 'No difference, in a trial too small to conclude from.'],
       ['Water seal before removal', 'Martino 1999, 205 trauma patients', 'After a spell on water seal, more small pneumothoraces were seen (13 against 9) and fewer tubes were replaced (1 against 7).'],
       ['End of inspiration or end of expiration', 'Bell 2001, 102 tubes in 69 trauma patients', 'Recurrent pneumothorax after 8% and 6% of removals: no difference.'],
-      ['The same, after lung resection', 'Cerfolio 2013, randomised (as summarised by French 2016)', 'Pneumothorax after 32% of removals at full inspiration and 16% at full expiration.'],
-      ['How little drainage before removal', 'Younes 2002, randomised: 100, 150 or 200 mL a day. Cerfolio 2008, 2,077 patients after resection: 450 mL a day', 'No disadvantage to the higher threshold in the trial; 0.55% readmitted for an effusion in the cohort.'],
-      ['Clamping before removal', 'A cohort of 499 trauma patients, 2009 to 2015, not randomised', '2 of 214 clamp trials failed and none ended in tension. Another drainage procedure was needed in 6% after a clamp trial and 12% without.'],
+      ['The same, after lung resection', 'Cerfolio 2013, randomized (as summarized by French 2016)', 'Pneumothorax after 32% of removals at full inspiration and 16% at full expiration.'],
+      ['How little drainage before removal', 'Younes 2002, randomized: 100, 150 or 200 mL a day. Cerfolio 2008, 2,077 patients after resection: 450 mL a day', 'No disadvantage to the higher threshold in the trial; 0.55% readmitted for an effusion in the cohort.'],
+      ['Clamping before removal', 'A cohort of 499 trauma patients, 2009 to 2015, not randomized', '2 of 214 clamp trials failed and none ended in tension. Another drainage procedure was needed in 6% after a clamp trial and 12% without.'],
       ['Imaging after removal on a ventilator', 'Pizano 2002, 75 patients', 'Pneumothorax in 9, all seen on the film at one hour; 2 needed a new tube.']] } },
     { note: 'A teaching model: the directions are right and the numbers on the unit are illustrative. Thresholds differ between hospitals and between surgeons; the local policy and the supervising physician govern what is done. The figures for Marshall 2002, Younes 2002, Cerfolio 2008, Cerfolio 2013, Martino 1999 and Pizano 2002 are taken from the reviews that cite them (French 2016 and the Orlando guideline), not from the papers themselves.' },
     { go: [['proc_ctube', 'Chest tube', 'the sites, the steps and the checklist'], ['proc_decomp', 'Tension pneumothorax', 'the minute before the drain'], ['proc_lytic', 'Intrapleural tPA and DNase', 'when an infected space will not drain']] },
@@ -305,7 +305,7 @@
       'Patel NJ, Dultz L, Ladhani HA, et al. Management of simple and retained hemothorax: a practice management guideline from the Eastern Association for the Surgery of Trauma. Am J Surg 2021.',
       'Bauman ZM, et al. Randomized clinical trial of 14-French (14F) pigtail catheters versus 28–32F chest tubes in the management of patients with traumatic hemothorax and hemopneumothorax. World J Surg 2021 (abstract).',
       'Merck Manual Professional Version. Hemothorax (reviewed May 2026).'] },
-    { find: 'chest tube lab chest drain drainage unit water seal underwater seal suction dry suction dial float air leak meter tidaling swing bubbling clamp clamping trial removal pull Valsalva pigtail haemothorax hemothorax effusion pneumothorax ventilator re-expansion oedema edema' }] };
+    { find: 'chest tube lab chest drain drainage unit water seal underwater seal suction dry suction dial float air leak meter tidaling swing bubbling clamp clamping trial removal pull Valsalva pigtail hemothorax hemothorax effusion pneumothorax ventilator re-expansion edema edema' }] };
 
   /* join the procedures area, after the chest tube page */
   if (PK && PK.learnTopics && PK.learnGroups && !PK.learnTopics.ctube_lab) {

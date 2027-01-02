@@ -32,8 +32,8 @@ const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return 0.2126 * m
   const rgbOf = (c) => c.match(/[\d.]+/g).map(Number);
   ok(lum(cols.drain) < lum(cols.ret) - 15 && rgbOf(cols.drain)[0] > rgbOf(cols.drain)[2] && rgbOf(cols.ret)[0] > 200 && cols.pump === cols.drain, 'venous blood is a dark red and arterial a bright one; the pump head is full of the blood that reaches it (' + cols.drain + ' / ' + cols.ret + ')');
   const g0 = await page.evaluate(() => { const svg = document.querySelector('[data-ecmolab] .ec-svg'), gr = svg.querySelector('linearGradient'), st = Array.from(gr.querySelectorAll('stop')).map(s => s.getAttribute('stop-color')), ob = svg.querySelector('.ec-oxyblood');
-    return { id: gr.id, first: st[0], last: st[st.length - 1], fill: ob.getAttribute('fill'), fibres: svg.querySelectorAll('.ec-fibre').length, gas: svg.querySelectorAll('.ec-gasflow').length, drain: svg.querySelector('.ec-tube[data-drain]').getAttribute('stroke'), ret: svg.querySelector('.ec-tube[data-return]').getAttribute('stroke') }; });
-  ok(g0.fill === 'url(#' + g0.id + ')' && g0.first === g0.drain && g0.last === g0.ret && g0.fibres === 17 && g0.gas === 2, 'the membrane: blood runs from the colour it arrives to the colour it leaves, through a mat of fibres, with gas moving in and out');
+    return { id: gr.id, first: st[0], last: st[st.length - 1], fill: ob.getAttribute('fill'), fibers: svg.querySelectorAll('.ec-fiber').length, gas: svg.querySelectorAll('.ec-gasflow').length, drain: svg.querySelector('.ec-tube[data-drain]').getAttribute('stroke'), ret: svg.querySelector('.ec-tube[data-return]').getAttribute('stroke') }; });
+  ok(g0.fill === 'url(#' + g0.id + ')' && g0.first === g0.drain && g0.last === g0.ret && g0.fibers === 17 && g0.gas === 2, 'the membrane: blood runs from the color it arrives to the color it leaves, through a mat of fibers, with gas moving in and out');
   ok((await page.$eval(L + '.ec-lv', e => getComputedStyle(e).animationName)) === 'ec-beat' && Math.abs(await D.dur(L + '.ec-lv') - 60 / parseFloat(await page.$eval('[data-ec-cell="Heart rate"] b', e => e.textContent))) < 0.02 && (await page.$eval(L + '.ec-lung', e => getComputedStyle(e).animationName)) === 'ec-breathe', 'the heart beats at the patient’s rate and the lungs move');
   const f0 = await D.tile('Flow'), d0 = await D.dur(L + '.ec-flow'), i0 = await D.dur(L + '.ec-impeller'), b0 = parseFloat(await D.attr(L + '.ec-blur', 'stroke-opacity'));
   await page.$eval('[data-ecmolab] input[data-ec="rpm"]', e => { e.value = '2200'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(200);
@@ -68,7 +68,7 @@ const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return 0.2126 * m
   await D.load('vv_chatter');
   ok(await D.count('[data-ecmolab] .ec-chatter') === 1 && await D.count('[data-ecmolab] g.ec-tubeg.ec-chatter .ec-tube[data-drain]') === 1 && (await D.tile('Flow')).alarm && +(await D.attr('[data-ec-alarms]', 'data-ec-alarms')) >= 1, 'a chattering line: the whole drainage tube shakes and the console alarms');
   await D.load('vv_oxyfail');
-  ok(await D.count('[data-ecmolab] .ec-clot') >= 3 && (await D.tile('ΔP')).alarm, 'a failing membrane: clot in the fibres and ΔP alarming on the console');
+  ok(await D.count('[data-ecmolab] .ec-clot') >= 3 && (await D.tile('ΔP')).alarm, 'a failing membrane: clot in the fibers and ΔP alarming on the console');
   ok(await D.over() <= 0, 'nothing overflows');
   await D.ctx.close();
 

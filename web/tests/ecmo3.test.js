@@ -59,7 +59,7 @@ const fid = (r, id) => r.findings.filter(f => f.id === id)[0];
 {
   const base = { sao2: '96', ph: '7.42', paco2: '38' };
   let w = W(Object.assign({ sweep: '4', fdo2: '100' }, base));
-  ok(w.stage === 'fdo2' && w.cls === 'step' && /FdO2 from 1\.00 towards 0\.21/.test(w.next[0]), 'on FdO2 1.0: wean the FdO2 first');
+  ok(w.stage === 'fdo2' && w.cls === 'step' && /FdO2 from 1\.00 toward 0\.21/.test(w.next[0]), 'on FdO2 1.0: wean the FdO2 first');
   w = W({ sweep: '4', fdo2: '100', sao2: '90', ph: '7.40' });
   ok(w.stage === 'fdo2' && /leaves no room/.test(w.next[0]), 'with an SaO2 of 90 the FdO2 is held');
   w = W(Object.assign({ sweep: '4', fdo2: '30' }, base));
@@ -76,13 +76,13 @@ const fid = (r, id) => r.findings.filter(f => f.id === id)[0];
   w = W(Object.assign({ sweep: '0', fdo2: '21', pao2: '58' }, base, vent));
   ok(w.stage === 'off' && w.cls === 'hold' && /Sweep back on/.test(w.next[0]), 'a PaO2 of 58 with the sweep off: failing, sweep back on');
   w = W({ sweep: '3', fdo2: '100', sao2: '82', ph: '7.42' });
-  ok(w.stage === 'hold' && /Hypoxaemic on the circuit/.test(w.next[0]), 'hypoxaemic on full support: not yet');
+  ok(w.stage === 'hold' && /Hypoxemic on the circuit/.test(w.next[0]), 'hypoxemic on full support: not yet');
   w = W({ sweep: '3', fdo2: '60', sao2: '95', ph: '7.22' });
-  ok(w.stage === 'hold' && /Acidaemic/.test(w.next[0]), 'acidaemic: not yet');
+  ok(w.stage === 'hold' && /Acidemic/.test(w.next[0]), 'acidemic: not yet');
   w = W(Object.assign({ sweep: '3', fdo2: '60', pint: '300', part: '180' }, base));
   ok(w.stage === 'fix' && /Fix the circuit/.test(w.big), 'a ΔP of 120: fix the circuit before weaning');
   ok(W(Object.assign({ sweep: '3', fdo2: '50' }, base)).next.some(x => /never the flow/.test(x)), 'the flow stays: on VV the wean is the gas');
-  ok(W(Object.assign({ sweep: '3', fdo2: '50', hb: '6.5', lact: '3', lact0: '2', be: '-7' }, base)).opt.length >= 4, 'haemoglobin, lactate and base deficit are named as things to optimise');
+  ok(W(Object.assign({ sweep: '3', fdo2: '50', hb: '6.5', lact: '3', lact0: '2', be: '-7' }, base)).opt.length >= 4, 'hemoglobin, lactate and base deficit are named as things to optimize');
   ok(W({ hb: '9' }).stage === 'need', 'no sweep and no FdO2: it asks');
 }
 // ---- weaning: VA

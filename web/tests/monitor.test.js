@@ -8,7 +8,7 @@ ok(ids.length === 13 && M.groups.length === 4 && M.groups.reduce((n, g) => n + g
 ok(ids.every(id => M.topics[id].blocks.length > 0 && M.topics[id].title), 'every topic has blocks and a title');
 ['mon_art', 'mon_capno', 'mon_cvp', 'mon_icp', 'mon_screen'].forEach(id => ok(M.topics[id].blocks.some(b => b.widget === id), id + ' carries its widget'));
 const txt = JSON.stringify(M.topics);
-ok(/fast-flush/.test(txt) && /phlebostatic/.test(txt) && /HemoSphere/.test(txt) && /FloTrac/.test(txt) && /PiCCO/.test(txt) && /GEDV/.test(txt) && /EVLW/.test(txt) && /shark fin/i.test(txt) && /curare cleft/i.test(txt) && /Lundberg/.test(txt) && /P2/.test(txt) && /carboxyhaemoglobin/i.test(txt) && /tidal-volume challenge/.test(txt) && /HYPE/.test(txt) && /Kussmaul/.test(txt), 'the key terms are in the text');
+ok(/fast-flush/.test(txt) && /phlebostatic/.test(txt) && /HemoSphere/.test(txt) && /FloTrac/.test(txt) && /PiCCO/.test(txt) && /GEDV/.test(txt) && /EVLW/.test(txt) && /shark fin/i.test(txt) && /curare cleft/i.test(txt) && /Lundberg/.test(txt) && /P2/.test(txt) && /carboxyhemoglobin/i.test(txt) && /tidal-volume challenge/.test(txt) && /HYPE/.test(txt) && /Kussmaul/.test(txt), 'the key terms are in the text');
 ok(/Sjoding/.test(txt) && /Marik/.test(txt) && /Michard/.test(txt) && /EPVent/.test(txt) && /Brain Trauma Foundation|Carney/.test(txt), 'the sources are cited');
 ['mon_art', 'mon_cvp', 'mon_pulse', 'mon_capno', 'mon_spo2', 'mon_icp'].forEach(id => { const t = JSON.stringify(M.topics[id]); ok(/Setting it up|set-up|Set-up/i.test(t) && /wrong|pitfall/i.test(t) && /Troubleshoot|troubleshoot/.test(t), id + ': set-up, pitfalls and troubleshooting are all there'); });
 // ---- the arterial line
@@ -32,7 +32,7 @@ for (let t = 0; t < 60 / n.rr; t += 0.02) breath.push(M.capno(t, n));
 ok(Math.min.apply(null, breath) === 0 && Math.abs(Math.max.apply(null, breath) - n.et) < 2, 'a normal breath runs from zero to the EtCO2');
 ok(Object.keys(M.CAPNO_SHAPES).length === 12 && Object.keys(M.CAPNO_SHAPES).every(k => M.CAPNO_SHAPES[k].note.length > 40), 'twelve capnogram patterns with notes');
 ok(M.capno(1.5, M.CAPNO_SHAPES.rebreath) >= 8 - 0.01 && M.capno(5, M.CAPNO_SHAPES.disconnect) === 0 && M.capno(2.2, M.CAPNO_SHAPES.disconnect) > 0, 'rebreathing lifts the baseline; a disconnection drops the trace to zero');
-ok(M.capno(3.0, M.CAPNO_SHAPES.oesoph) > 0 && M.capno(3.0, M.CAPNO_SHAPES.oesoph) < M.capno(3.0, n) * 0.6 && M.capno(14, M.CAPNO_SHAPES.oesoph) === 0, 'oesophageal intubation: a few falling waves then nothing');
+ok(M.capno(3.0, M.CAPNO_SHAPES.oesoph) > 0 && M.capno(3.0, M.CAPNO_SHAPES.oesoph) < M.capno(3.0, n) * 0.6 && M.capno(14, M.CAPNO_SHAPES.oesoph) === 0, 'esophageal intubation: a few falling waves then nothing');
 const sf = []; for (let t = 1.3; t < 3.7; t += 0.05) sf.push(M.capno(t, M.CAPNO_SHAPES.sharkfin));
 ok(Math.max.apply(null, sf) > 40, 'the shark fin reaches its EtCO2');
 // ---- the CVP trace

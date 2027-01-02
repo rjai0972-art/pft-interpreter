@@ -51,10 +51,10 @@ ok(/II, III, aVF \(inferior\)/.test(line(SI.rd, 'ST elevation')) && /reciprocal 
 ok(/V2, V3, V4/.test(line(SA.rd, 'ST elevation')) && /anterior/.test(line(SA.rd, 'ST elevation')) && SA.rd.leads.V3.st > 0.2, 'anterior STEMI: ST up across the anterior leads');
 ok(/III, aVF/.test(line(OI.rd, 'Q waves')) && /inferior/.test(line(OI.rd, 'Q waves')) && OI.rd.leads.III.q < -0.3 && OI.s.axis < N.s.axis - 20, 'old inferior infarct: Q waves in III and aVF, the axis drifts up');
 ok(OA.rd.leads.V2.r < 0.3 && OA.rd.leads.V3.r < 0.3 && OA.rd.leads.V4.r > OA.rd.leads.V3.r, 'old anteroseptal infarct: the R fails to grow across V1–V3');
-ok(/I, aVL, V6 \(lateral\)/.test(line(IS.rd, 'ST depression')) && /ischaemia/.test(line(IS.rd, 'ST depression')) && !IS.rd.lines.some(l => l[0] === 'ST elevation'), 'lateral subendocardial ischaemia: ST down in the lateral leads, no elevation');
+ok(/I, aVL, V6 \(lateral\)/.test(line(IS.rd, 'ST depression')) && /ischemia/.test(line(IS.rd, 'ST depression')) && !IS.rd.lines.some(l => l[0] === 'ST elevation'), 'lateral subendocardial ischemia: ST down in the lateral leads, no elevation');
 ok(/Sokolow/.test(line(LV.rd, 'Voltage')) && /strain/.test(line(LV.rd, 'T waves')) && Math.abs(LV.rd.leads.V1.s) + LV.rd.leads.V5.r > 3.5, 'LVH: voltage criteria met, strain in the lateral leads');
 ok(/right ventricular hypertrophy/.test(line(RV.rd, 'Voltage')) && RV.rd.leads.V1.r > RV.rd.leads.V1.s * -1 && RV.s.axis > 85, 'RVH: dominant R in V1 and a rightward axis');
-ok(/hyperkalaemia/.test(line(HK.rd, 'T waves')) && HK.s.qrs > N.s.qrs + 15 && /diffusely widened/.test(line(HK.rd, 'QRS')) && HK.s.S.atria[0].mag < N.s.S.atria[0].mag, 'hyperkalaemia: peaked T, a wider QRS, a flatter P');
+ok(/hyperkalemia/.test(line(HK.rd, 'T waves')) && HK.s.qrs > N.s.qrs + 15 && /diffusely widened/.test(line(HK.rd, 'QRS')) && HK.s.S.atria[0].mag < N.s.S.atria[0].mag, 'hyperkalemia: peaked T, a wider QRS, a flatter P');
 ok(/prolonged/.test(line(LQ.rd, 'QT')) && LQ.s.qrs === N.s.qrs, 'long QT: the T comes late, the QRS unchanged');
 // ---- the parts add up
 (function () {

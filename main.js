@@ -153,7 +153,7 @@ function showAbout() {
     message: 'PulmCrit Daddy ' + app.getVersion(),
     detail: 'An approach to pulmonary and critical care medicine, in two sides. Pulmonary: respiratory physiology, PFT interpretation ' +
       '(ERS/ATS 2022 z-score / LLN, Annals ATS 2025 phrasing, GLI reference equations), anatomy and CT, nodules and screening, ' +
-      'bronchoscopy and the pleura. Critical care: the airway, mechanical ventilation, haemodynamics, monitoring, echo, the ECG, ' +
+      'bronchoscopy and the pleura. Critical care: the airway, mechanical ventilation, hemodynamics, monitoring, echo, the ECG, ' +
       'infusions, ECMO and bedside procedures. Interactive labs, scenarios and calculators throughout.\n\nRuns fully offline. Formerly PFT Interpreter.',
     buttons: ['OK']
   }).catch(function () { /* ignore */ });

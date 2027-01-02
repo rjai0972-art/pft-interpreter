@@ -18,7 +18,7 @@ const ASK_ENGINES = [
   { id: 'other', name: 'Another service (OpenAI-compatible)', kind: 'openai', base: '', model: '' }];
 const ASK_CLAUDE = { id: 'claude', name: 'Claude (through this page)', kind: 'sample' };
 const ASK_SYSTEM = 'You are answering a quick question from a clinician (a physician, nurse, pharmacist or respiratory therapist) inside a study guide to pulmonary and critical care medicine. Rules. 1: Lead with the answer in one or two sentences, then the few numbers or steps that matter, with units. 2: Use United States practice, drug names and units unless asked otherwise. 3: Name the guideline or trial you rely on, with its year, only when you are confident it exists; never invent a citation, a dose or a statistic. 4: Say plainly when you are unsure, when the evidence is weak or disputed, and when your knowledge may be out of date. 5: This is general information for a professional, not advice about a particular patient; do not ask for, and do not repeat, anything that could identify a patient. 6: Keep it under about 250 words unless asked for more. Write plain text in short paragraphs, with simple dashes for lists and no tables.';
-const ASK_EXAMPLES = ['What are Light’s criteria, and when do they mislead?', 'How is driving pressure measured, and what target is used in ARDS?', 'How do I recognise auto-PEEP on the ventilator screen, and what do I do first?', 'What does a rising lactate with a normal blood pressure make you look for?'];
+const ASK_EXAMPLES = ['What are Light’s criteria, and when do they mislead?', 'How is driving pressure measured, and what target is used in ARDS?', 'How do I recognize auto-PEEP on the ventilator screen, and what do I do first?', 'What does a rising lactate with a normal blood pressure make you look for?'];
 /* things that look like they could identify a patient: asked about before anything is sent */
 const ASK_PHI = /\b(mrn|dob|ssn)\b|\b\d{7,}\b|\b\d{1,2}[\/-]\d{1,2}[\/-](19|20)\d{2}\b|\b\d{3}-\d{2}-\d{4}\b/i;
 const ASK = { engine: 'anthropic', bases: {}, models: {}, keys: {}, remember: false, open: false, turns: [], busy: false, ctrl: null, sample: undefined, list: null, note: '', phi: '', draft: '', loaded: false };
@@ -65,11 +65,11 @@ function askListModels(e) {
     : (d.data || []).map(m => m && m.id)).filter(x => typeof x === 'string' && x).slice(0, 300));
 }
 function askWhy(err, e) {
-  if (err && (err.name === 'AbortError' || err.code === 'cancelled')) return 'Stopped.';
+  if (err && (err.name === 'AbortError' || err.code === 'canceled')) return 'Stopped.';
   if (err && err.code === 'not_granted') return 'Claude was not allowed to answer from this page.';
   if (err && err.code === 'rate_limited') return 'Claude is busy for this account. Try again shortly.';
   const s = err && err.status, m = err && err.message ? ' The service said: ' + String(err.message).slice(0, 220) : '';
-  if (s === 401 || s === 403) return 'The service refused the key.' + (e.kind === 'anthropic' ? ' Anthropic also refuses requests from a web page for organisations with some data-retention or HIPAA settings.' : '') + m;
+  if (s === 401 || s === 403) return 'The service refused the key.' + (e.kind === 'anthropic' ? ' Anthropic also refuses requests from a web page for organizations with some data-retention or HIPAA settings.' : '') + m;
   if (s === 404) return 'The service does not know that engine name, or the address is wrong.' + m;
   if (s === 429) return 'The service says this key has reached its limit. Try again shortly.' + m;
   if (s) return 'The service answered with an error (' + s + ').' + m;

@@ -50,7 +50,7 @@ function nrDraw() {
   ctx.textAlign = 'right'; ctx.fillText('slice ' + (sl.dz > 0 ? '+' : '') + sl.dz + ' · ' + (sl.dz * c.step > 0 ? '+' : '') + (sl.dz * c.step).toFixed(1) + ' mm', W - 6, 14);
   const px = 10 / c.mmpx * Z; ctx.strokeStyle = '#d9d2bb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W - 8 - px, H - 10); ctx.lineTo(W - 8, H - 10); ctx.stroke(); ctx.fillStyle = '#d9d2bb'; ctx.fillText('1 cm', W - 8, H - 14);
   // the reference, once checked
-  if (NR.checked[c.id]) { ctx.strokeStyle = 'rgba(242,193,78,0.9)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(c.centre[0] * Z, c.centre[1] * Z, Math.max(6, c.measure.long / 2 / c.mmpx) * Z + 4, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+  if (NR.checked[c.id]) { ctx.strokeStyle = 'rgba(242,193,78,0.9)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(c.center[0] * Z, c.center[1] * Z, Math.max(6, c.measure.long / 2 / c.mmpx) * Z + 4, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
 }
 function nrCalMm(p) { const c = nrCase(); return p ? Math.hypot(p[2] - p[0], p[3] - p[1]) * c.mmpx : 0; }
 function nrMean() { const l = nrCalMm(NR.cal.long), s = nrCalMm(NR.cal.short); if (!l) return 0; return s ? (l + s) / 2 : l; }

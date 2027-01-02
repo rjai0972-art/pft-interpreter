@@ -39,11 +39,11 @@
       gives: 'SV, CO and their change with a passive leg raise',
       miss: 'No pressure wave, so no SVV you can inspect; absolute values less certain than the change',
       base: 'Four pads; at its best for the change in stroke volume with a leg raise.' },
-    { id: 'dopp', tier: 'mini', name: 'Oesophageal Doppler (CardioQ)', also: '', needs: 'A probe in the oesophagus of a sedated, intubated patient',
+    { id: 'dopp', tier: 'mini', name: 'Esophageal Doppler (CardioQ)', also: '', needs: 'A probe in the esophagus of a sedated, intubated patient',
       how: 'Velocity of blood in the descending aorta × an aortic area from a nomogram', cal: 'A nomogram from age, height and weight',
       gives: 'SV, CO, corrected flow time (FTc 330–360 ms), peak velocity',
       miss: 'Assumes a fixed share of the output goes down the descending aorta; the probe needs refocusing after every move',
-      base: 'Beat-by-beat aortic flow; mostly a theatre monitor.' },
+      base: 'Beat-by-beat aortic flow; mostly an operating-room monitor.' },
     { id: 'flotrac', tier: 'mini', name: 'FloTrac or Acumen IQ sensor', also: 'on a Vigileo, EV1000 or HemoSphere; LiDCOrapid and ProAQT are the same idea', needs: 'Any arterial line',
       how: 'SV = the standard deviation of the arterial pressure over 20 s × a factor (χ) for vascular tone', cal: 'None by the user: χ is re-estimated from the wave and from age, sex, height and weight',
       gives: 'CO, SV, SVV, PPV, SVR; the Acumen IQ sensor adds HPI, Ea dyn and dP/dt',
@@ -57,7 +57,7 @@
     { id: 'lidco', tier: 'cal', name: 'LiDCOplus', also: '', needs: 'Any venous line and any arterial line',
       how: 'A small lithium bolus; a sensor on the arterial line reads its dilution curve', cal: 'A lithium bolus, repeated after changes',
       gives: 'CO by dilution, then continuous pulse-power CO, SVV and PPV',
-      miss: 'Not during non-depolarising relaxant infusions or lithium therapy; reads wrong with hyponatraemia',
+      miss: 'Not during non-depolarizing relaxant infusions or lithium therapy; reads wrong with hyponatremia',
       base: 'Calibrated output without a central line.' },
     { id: 'pac', tier: 'pac', name: 'Swan–Ganz (continuous output)', also: 'on a HemoSphere or Vigilance', needs: 'An introducer and a catheter through the right heart',
       how: 'Thermodilution in the pulmonary artery, by bolus or by a heating filament', cal: 'It is the reference',
@@ -81,7 +81,7 @@
     { id: 'flow', label: 'Is the output enough, and will fluid raise it?' },
     { id: 'pa', label: 'The right heart: PA pressure, wedge, SvO2' },
     { id: 'lung', label: 'Lung water: how much, and leak or pressure?' }];
-  const CONTOUR_NO = { ar: 'Regurgitation distorts the pulse that the contour is built on.', iabp: 'The balloon reshapes the arterial wave; contour numbers are not valid.', ecmo: 'There is little pulse to analyse, and the pump adds flow the contour cannot see.' };
+  const CONTOUR_NO = { ar: 'Regurgitation distorts the pulse that the contour is built on.', iabp: 'The balloon reshapes the arterial wave; contour numbers are not valid.', ecmo: 'There is little pulse to analyze, and the pump adds flow the contour cannot see.' };
   /* each rule: [context key or 'q:<question>', level (2 fits, 1 with care, 0 no), the reason] */
   const RULES = {
     echo: [
@@ -97,13 +97,13 @@
       ['ar', 0, CONTOUR_NO.ar], ['iabp', 0, CONTOUR_NO.iabp], ['ecmo', 0, CONTOUR_NO.ecmo],
       ['q:pa', 0, 'No right-sided pressures and no venous saturation.'], ['q:lung', 0, 'It cannot measure lung water.']],
     bio: [
-      ['wet', 1, 'Large effusions and pulmonary oedema alter the thoracic signal. Trust the direction of a change more than its size.'],
+      ['wet', 1, 'Large effusions and pulmonary edema alter the thoracic signal. Trust the direction of a change more than its size.'],
       ['tone', 1, 'Validation in shock is limited. Use it for the change with a leg raise, and check it against echo.'],
       ['ar', 1, 'Not validated with severe regurgitation; check it against echo.'],
       ['iabp', 1, 'Little validation with mechanical support; check it against echo.'], ['ecmo', 1, 'Little validation with mechanical support; check it against echo.'],
       ['q:pa', 0, 'No pressures and no venous saturation.'], ['q:lung', 0, 'It cannot measure lung water.']],
     dopp: [
-      ['awake', 0, 'An oesophageal probe needs a sedated, intubated patient.'],
+      ['awake', 0, 'An esophageal probe needs a sedated, intubated patient.'],
       ['ar', 1, 'Diastolic flow reverses in the descending aorta; read the trend only.'],
       ['iabp', 0, 'The balloon sits in the descending aorta, exactly where the probe measures.'],
       ['ecmo', 0, 'Femoral return flows backwards up the descending aorta.'],
@@ -226,7 +226,7 @@
     else if (lowOnly) read = { cls: 'v1', head: fx(svv, svv % 1 ? 1 : 0) + '% does not rule out a response', text: 'The conditions that are not met push the number down. Do the test listed.' };
     else if (svv >= 13) read = { cls: 'v0', head: fx(svv, svv % 1 ? 1 : 0) + '%: likely to respond to fluid', text: 'Above 13% with every condition met. Whether fluid is wanted is a separate question.' };
     else if (svv < 9) read = { cls: 'vi', head: fx(svv, svv % 1 ? 1 : 0) + '%: unlikely to respond', text: 'Below 9% with every condition met. Look for another way to raise the output or the pressure.' };
-    else read = { cls: 'v1', head: fx(svv, svv % 1 ? 1 : 0) + '%: the grey zone', text: 'Between 9 and 13% the number does not decide. Do a passive leg raise.' };
+    else read = { cls: 'v1', head: fx(svv, svv % 1 ? 1 : 0) + '%: the gray zone', text: 'Between 9 and 13% the number does not decide. Do a passive leg raise.' };
     const tests = [], decided = svv !== undefined && !blocking.length && (svv >= 13 || (!fails.length && svv < 9));     // a decisive reading needs no further test
     if (!decided) fails.forEach(f => { if (tests.indexOf(f.instead) < 0) tests.push(f.instead); });
     if (!fails.length && svv !== undefined && svv >= 9 && svv < 13) tests.push('plr');
@@ -241,7 +241,7 @@
     { id: 'iq', name: 'Acumen IQ sensor', port: 'Pressure cable', tier: 'mini', what: 'A FloTrac sensor with the Acumen software unlocked.' },
     { id: 'dpt', name: 'TruWave transducer', port: 'Pressure cable', tier: 'mini', what: 'An ordinary transducer on a central line or on the PA port of a Swan.' },
     { id: 'swan', name: 'Swan–Ganz catheter', port: 'Swan–Ganz module', tier: 'pac', what: 'Continuous or bolus thermodilution; a volumetric catheter adds the RV numbers.' },
-    { id: 'oxi', name: 'Oximetry cable', port: 'Oximetry port', tier: 'mini', what: 'Fibre-optic saturation from an oximetry central line or an oximetry Swan.' },
+    { id: 'oxi', name: 'Oximetry cable', port: 'Oximetry port', tier: 'mini', what: 'Fiber-optic saturation from an oximetry central line or an oximetry Swan.' },
     { id: 'tissue', name: 'ForeSight sensor', port: 'Technology module', tier: 'non', what: 'Near-infrared pads on the forehead or over muscle.' }];
   const FLOW = ['cuff', 'cuffiq', 'flotrac', 'iq', 'swan'], WAVE = ['cuff', 'cuffiq', 'flotrac', 'iq'];
   const PARAMS = [
@@ -273,7 +273,7 @@
     { id: 'none', label: 'Nothing yet', sel: [] },
     { id: 'ward', label: 'No lines: finger cuff', sel: ['cuffiq'] },
     { id: 'aline', label: 'Arterial line: FloTrac', sel: ['flotrac'] },
-    { id: 'or', label: 'Theatre: Acumen IQ + CVP + ForeSight', sel: ['iq', 'dpt', 'tissue'] },
+    { id: 'or', label: 'Operating room: Acumen IQ + CVP + ForeSight', sel: ['iq', 'dpt', 'tissue'] },
     { id: 'shock', label: 'Cardiogenic shock: Swan + oximetry', sel: ['swan', 'dpt', 'oxi'] }];
 
   /* ================================================================== the finger cuff ================================================================== */
@@ -323,8 +323,8 @@
   }
   const TD_STATES = [
     { id: 'normal', label: 'Normal', s: { ci: 3.8, gedi: 740, elwi: 6, hr: 72 } },
-    { id: 'dry', label: 'Hypovolaemia', s: { ci: 3.0, gedi: 540, elwi: 5, hr: 115 } },
-    { id: 'pump', label: 'Cardiogenic oedema', s: { ci: 2.2, gedi: 950, elwi: 16, hr: 95 } },
+    { id: 'dry', label: 'Hypovolemia', s: { ci: 3.0, gedi: 540, elwi: 5, hr: 115 } },
+    { id: 'pump', label: 'Cardiogenic edema', s: { ci: 2.2, gedi: 950, elwi: 16, hr: 95 } },
     { id: 'ards', label: 'ARDS', s: { ci: 4.4, gedi: 720, elwi: 18, hr: 96 } },
     { id: 'sepsis', label: 'Sepsis after fluid', s: { ci: 5.2, gedi: 800, elwi: 9, hr: 100 } }];
   function tptdRead(o) {
@@ -333,8 +333,8 @@
     if (o.gedi < NORMS.gedi[0]) say('preload', 'v1', 'Preload volume low', 'GEDI ' + fx(o.gedi) + ' mL/m², under 680. A static number: it says the heart is small, not that fluid will help. Test for responsiveness.');
     else if (o.gedi > NORMS.gedi[1]) say('preload', 'v1', 'Preload volume high', 'GEDI ' + fx(o.gedi) + ' mL/m², over 800. More fluid is unlikely to help and has further to go wrong.');
     else say('preload', 'v0', 'Preload volume in range', 'GEDI ' + fx(o.gedi) + ' mL/m² (680–800).');
-    if (o.elwi > 10) say('lung', 'v2', 'Pulmonary oedema', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg, over 10. ' + (o.pvpi >= 3 ? 'PVPI ' + fx(o.pvpi, 1) + ', at or above 3: a leak (the ARDS pattern).' : 'PVPI ' + fx(o.pvpi, 1) + ', under 3: hydrostatic (a pressure problem).'));
-    else if (o.elwi > NORMS.elwi[1]) say('lung', 'v1', 'Lung water above normal', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg (normal 3–7, oedema over 10). PVPI ' + fx(o.pvpi, 1) + '.');
+    if (o.elwi > 10) say('lung', 'v2', 'Pulmonary edema', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg, over 10. ' + (o.pvpi >= 3 ? 'PVPI ' + fx(o.pvpi, 1) + ', at or above 3: a leak (the ARDS pattern).' : 'PVPI ' + fx(o.pvpi, 1) + ', under 3: hydrostatic (a pressure problem).'));
+    else if (o.elwi > NORMS.elwi[1]) say('lung', 'v1', 'Lung water above normal', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg (normal 3–7, edema over 10). PVPI ' + fx(o.pvpi, 1) + '.');
     else say('lung', 'v0', 'Lungs dry', 'ELWI ' + fx(o.elwi, 1) + ' mL/kg (3–7). PVPI ' + fx(o.pvpi, 1) + '.');
     if (o.cfi < NORMS.cfi[0]) say('pump', 'v1', 'Systolic function low', 'CFI ' + fx(o.cfi, 1) + ' /min, under 4.5 (GEF ' + fx(o.gef) + '%): the output is low for the volume in the heart. Confirm with echo.');
     else say('pump', 'v0', 'Output fits the volume', 'CFI ' + fx(o.cfi, 1) + ' /min (4.5–6.5); GEF ' + fx(o.gef) + '%.');
@@ -353,7 +353,7 @@
     messina: 'Messina A, et al. Reliability of pulse pressure and stroke volume variation in assessing fluid responsiveness in the operating room: a metanalysis and a metaregression. Crit Care 2023;27:431.',
     myatra: 'Myatra SN, Prabu NR, Divatia JV, et al. The changes in pulse pressure variation or stroke volume variation after a “tidal volume challenge” reliably predict fluid responsiveness during low tidal volume ventilation. Crit Care Med 2017;45:415–21.',
     monnet: 'Monnet X, Teboul JL. Transpulmonary thermodilution: advantages and limits. Crit Care 2017;21:147.',
-    getinge: 'Getinge. PiCCO haemodynamic normal values and decision tree.',
+    getinge: 'Getinge. PiCCO hemodynamic normal values and decision tree.',
     saugel: 'Saugel B, Hoppe P, Nicklas JY, et al. Continuous noninvasive pulse wave analysis using finger cuff technologies for arterial blood pressure and cardiac output monitoring in perioperative and intensive care medicine: a systematic review and meta-analysis. Br J Anaesth 2020;125:25–37.',
     as: 'ClearSight against thermodilution cardiac output in severe aortic stenosis during transcatheter valve replacement (PubMed Central PMC8980286).',
     enevoldsen: 'Enevoldsen J, Vistisen ST. Performance of the Hypotension Prediction Index may be overestimated due to selection bias. Anesthesiology 2022;137:283–9.',
@@ -366,12 +366,12 @@
     { p: 'Every monitor on this page estimates the same thing, the stroke volume, and each pays for being less invasive with an assumption. The finger cuff and the FloTrac assume how stiff the arteries are. Bioreactance assumes the chest is an ordinary conductor. Transpulmonary thermodilution measures the output properly but only when you inject. Pick by the question you are asking and by what would break the assumption in this patient.' },
     { widget: 'cmonpick', cls: 'full' },
     { h: 'Pearls', ul: [
-      'Use the trend, not the number. An uncalibrated monitor that reads 4.1 L/min may be a litre out, but a rise of 12% during a leg raise is real if nothing else changed in that minute.',
+      'Use the trend, not the number. An uncalibrated monitor that reads 4.1 L/min may be a liter out, but a rise of 12% during a leg raise is real if nothing else changed in that minute.',
       'One echo VTI at the start tells you how far to trust the monitor in this patient. Repeat it when the monitor and the patient disagree.',
       'A contour monitor is only as good as its arterial trace. Do the fast-flush test before believing any derived number.',
       'Recheck after every change in pressor dose. That is when the contour drifts, and when you most want the number.',
       'No monitor has improved outcome by being attached. What changes outcome is the decision it supports.'] },
-    { go: [['mon_flotrac', 'FloTrac and the HemoSphere', 'from the arterial wave to the numbers on the screen'], ['mon_cuff', 'ClearSight and the no-needle monitors', 'the finger cuff, bioreactance, the oesophageal Doppler'], ['mon_tptd', 'PiCCO and VolumeView', 'output, preload volume and lung water from one cold bolus'], ['mon_screen', 'The scenario lab', 'a HemoSphere-style screen on a modelled patient']] },
+    { go: [['mon_flotrac', 'FloTrac and the HemoSphere', 'from the arterial wave to the numbers on the screen'], ['mon_cuff', 'ClearSight and the no-needle monitors', 'the finger cuff, bioreactance, the esophageal Doppler'], ['mon_tptd', 'PiCCO and VolumeView', 'output, preload volume and lung water from one cold bolus'], ['mon_screen', 'The scenario lab', 'a HemoSphere-style screen on a modeled patient']] },
     { fold: 'The monitors side by side', blocks: [
       { table: { head: ['Monitor', 'What goes in', 'How it finds stroke volume', 'What it gives', 'Its limit'], rows: devRows(['echo', 'cuff', 'bio', 'dopp', 'flotrac', 'tptd', 'lidco', 'pac']) } }] },
     { fold: 'How wrong is “wrong”?', blocks: [
@@ -396,22 +396,22 @@
       { ul: [
         'What it is: a score from 0 to 100, computed from features of the arterial wave, for the likelihood of a hypotensive event, defined as a MAP under 65 mm Hg for at least one minute. It needs an Acumen IQ sensor or cuff. The alarm is set at 85.',
         'The second screen sorts the cause into preload (SVV, PPV), contractility (dP/dt) and afterload (Ea dyn, the ratio of PPV to SVV). That sorting is the useful part: it turns an alarm into a question.',
-        'What the trials show: in pooled randomised trials, guided protocols reduce the time spent under 65 mm Hg in theatre. A 2025 randomised trial in 917 patients having major abdominal surgery found no reduction in moderate-to-severe acute kidney injury, and meta-analyses to 2026 find less hypotension without a difference in kidney injury, complications or mortality.',
+        'What the trials show: in pooled randomized trials, guided protocols reduce the time spent under 65 mm Hg in the operating room. A 2025 randomized trial in 917 patients having major abdominal surgery found no reduction in moderate-to-severe acute kidney injury, and meta-analyses to 2026 find less hypotension without a difference in kidney injury, complications or mortality.',
         'The criticism to know: because of how the training data were selected, the index may largely reflect the current MAP, and its published accuracy may be overstated.',
         'In the ICU the evidence is observational, and in some countries the label covers surgical patients only. Treat an alarm as a prompt to look at the patient.'] }] },
     { fold: 'Setting it up, and troubleshooting', blocks: [
       { p: 'The set-up steps, the meaning of each number on the screen and the troubleshooting list are on the pulse-contour page.' },
       { go: [['mon_pulse', 'Pulse-contour cardiac output', 'set-up, each number, what makes it wrong'], ['mon_art', 'The arterial line', 'the fast-flush test and damping']] }] },
     { go: [['mon_screen', 'Try it on a patient', 'the scenario lab'], ['mon_co', 'Back to the chooser', 'which monitor for which question']] },
-    { note: 'The contour tool is a teaching model: a fixed wave shape, a compliance that scales with tone, and a factor that follows a set share of the change. It shows the direction and rough size of the error, not a device’s behaviour.' },
+    { note: 'The contour tool is a teaching model: a fixed wave shape, a compliance that scales with tone, and a factor that follows a set share of the change. It shows the direction and rough size of the error, not a device’s behavior.' },
     { src: srcs(['maker', 'slagt', 'debacker', 'g4', 'camporota', 'messina', 'myatra', 'enevoldsen', 'ripolles']) }
   ] };
-  T.mon_cuff = { title: 'ClearSight and the no-needle monitors', short: 'ClearSight & non-invasive', kicker: 'The finger cuff, bioreactance and the oesophageal Doppler', blocks: [
+  T.mon_cuff = { title: 'ClearSight and the no-needle monitors', short: 'ClearSight & non-invasive', kicker: 'The finger cuff, bioreactance and the esophageal Doppler', blocks: [
     { p: 'The ClearSight cuff measures arterial pressure continuously without a needle. An inflatable bladder around the middle phalanx is driven 1,000 times a second to keep the finger artery at a constant size, which a light source and detector in the cuff confirm. When the artery neither swells nor shrinks, the pressure in the cuff equals the pressure in the artery. The resulting wave is reshaped to a brachial pressure and passed to a contour algorithm for stroke volume.' },
     { widget: 'cmoncuff', cls: 'full' },
     { h: 'Pearls', ul: [
       'Cuff on the middle phalanx of the index, middle or ring finger, sized with the sizing aid. The wrong size or position gives the wrong pressure.',
-      'Zero and place the heart reference sensor. Each centimetre between finger and heart is worth about 0.8 mm Hg.',
+      'Zero and place the heart reference sensor. Each centimeter between finger and heart is worth about 0.8 mm Hg.',
       'Eight hours on one finger, then change finger. Two cuffs alternate automatically, for up to 72 hours.',
       'It fails when the fingers are shut down: cold, high-dose vasopressors, Raynaud’s, severe peripheral vascular disease, swollen fingers.',
       'Against an arterial line the mean pressure agrees to within about −14 to +22 mm Hg, and the output error is about 43%. Good for a trend and for a patient who would otherwise have no continuous pressure. Not a replacement for an arterial line in shock.',
@@ -420,9 +420,9 @@
     { fold: 'Bioreactance and the Doppler in more detail', blocks: [
       { ul: [
         'Bioreactance (Starling): the delay, or phase shift, of a high-frequency current across the chest changes as the aorta fills and empties. Reading the phase rather than the size of the signal was meant to make it steadier than the older bioimpedance. Use it for the change with a leg raise: 10% or more is a positive test.',
-        'Oesophageal Doppler: stroke distance in the descending aorta. A corrected flow time under 330 ms suggests an underfilled or over-afterloaded ventricle; peak velocity follows contractility. Its outcome evidence comes from goal-directed fluid trials in surgery, and an awake patient rarely tolerates the probe.',
+        'Esophageal Doppler: stroke distance in the descending aorta. A corrected flow time under 330 ms suggests an underfilled or over-afterloaded ventricle; peak velocity follows contractility. Its outcome evidence comes from goal-directed fluid trials in surgery, and an awake patient rarely tolerates the probe.',
         'Echo is the bedside reference. The VTI in the outflow tract and its change with a leg raise work when the rhythm, the ventilator and the chest rule out SVV.'] },
-      { go: [['hemo_echo', 'Echo as the haemodynamic monitor', 'VTI, the leg raise, the right heart']] }] },
+      { go: [['hemo_echo', 'Echo as the hemodynamic monitor', 'VTI, the leg raise, the right heart']] }] },
     { go: [['mon_co', 'Back to the chooser', 'which monitor for which question'], ['mon_flotrac', 'FloTrac and the HemoSphere', 'the same contour on an arterial line']] },
     { src: srcs(['maker', 'saugel', 'as', 'vincent']) }
   ] };
@@ -431,16 +431,16 @@
     { widget: 'cmontptd', cls: 'full' },
     { h: 'Pearls', ul: [
       'Three boluses, averaged. With three, a change of 12% or more in output, GEDV or lung water is real.',
-      'Lung water is indexed to predicted body weight, not actual weight. Above 10 mL/kg is pulmonary oedema.',
-      'PVPI separates the two oedemas: 3 or more is a leak, under 3 is pressure.',
+      'Lung water is indexed to predicted body weight, not actual weight. Above 10 mL/kg is pulmonary edema.',
+      'PVPI separates the two edemas: 3 or more is a leak, under 3 is pressure.',
       'GEDV is a volume, so it is not fooled by airway or abdominal pressure the way CVP is. It is still static: a low value does not promise a response to fluid.',
       'Recalibrate when you need the number: after a change in pressor dose, a fluid load, or an hour without a bolus.',
-      'It cannot be used on ECMO. Continuous haemofiltration does not disturb the output or the lung water.'] },
+      'It cannot be used on ECMO. Continuous hemofiltration does not disturb the output or the lung water.'] },
     { fold: 'Normal values', blocks: [
       { table: { head: ['Number', 'What it is', 'Normal'], rows: [
         ['CI', 'Cardiac index', '3.0–5.0 L/min/m²'], ['SVI', 'Stroke volume index', '40–60 mL/m²'],
         ['GEDI', 'Global end-diastolic volume index: the blood in all four chambers', '680–800 mL/m²'], ['ITBI', 'Intrathoracic blood volume index (1.25 × GEDV)', '850–1000 mL/m²'],
-        ['ELWI', 'Extravascular lung water index, per kg predicted body weight', '3–7 mL/kg; oedema above 10'], ['PVPI', 'Lung water ÷ pulmonary blood volume', '1–3'],
+        ['ELWI', 'Extravascular lung water index, per kg predicted body weight', '3–7 mL/kg; edema above 10'], ['PVPI', 'Lung water ÷ pulmonary blood volume', '1–3'],
         ['CFI', 'Cardiac function index: output ÷ GEDV', '4.5–6.5 /min'], ['GEF', 'Global ejection fraction: 4 × stroke volume ÷ GEDV', '25–35%'], ['SVV, PPV', 'From the contour between boluses', 'under 10%']] } }] },
     { fold: 'What makes it wrong', blocks: [
       { ul: [

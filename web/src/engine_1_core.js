@@ -138,7 +138,7 @@ function toBase(st, q, raw) { const v = num(raw); if (!has(v)) return NaN; const
 /* a base-unit value -> the selected unit (for display next to the base value) */
 function fromBase(st, q, v) { const u = UNITS[q]; return (u && has(v)) ? v / u.f[unitOf(st, q)] : v; }
 
-/* Test catalogue (first screen). The bronchodilator response lives inside the spirometry step (hidden here: it is
+/* Test catalog (first screen). The bronchodilator response lives inside the spirometry step (hidden here: it is
    switched on with a checkbox there or by any post-bronchodilator entry). */
 const TESTS = [
   { key: 'spiro',  group: 'Spirometry',            name: 'Spirometry',                       desc: 'FEV1, FVC, FEV1/FVC; bronchodilator response' },
@@ -155,7 +155,7 @@ const TESTS = [
   { key: 'sixmw',  group: 'Exercise & gas exchange', name: '6-minute walk test',             desc: 'Distance, desaturation, HR recovery' },
   { key: 'cpet',   group: 'Exercise & gas exchange', name: 'Cardiopulmonary exercise test',  desc: 'Peak VO2, reserves, gas-exchange pattern' },
   { key: 'gas',    group: 'Exercise & gas exchange', name: 'Arterial blood gas',             desc: 'pH, PaCO2, PaO2, A–a gradient' },
-  { key: 'prior',  group: 'Comparison',            name: 'Comparison with prior PFT(s)',     desc: '% change, annualised decline, thresholds', hidden: true }
+  { key: 'prior',  group: 'Comparison',            name: 'Comparison with prior PFT(s)',     desc: '% change, annualized decline, thresholds', hidden: true }
 ];
 
 /* Quick sets (the interface lets the user edit these and add their own). None selects the flow–volume loop: that is a
@@ -320,7 +320,7 @@ const SCHEMA = {
 
   fvl: {
     title: 'Flow–volume loop', src: 'ERS/ATS 2022 Fig 8, Table 5 and Table 6 (PEF, FEV1/PEF > 8 mL/L/min, FIF50/FEF50); Annals ATS 2025 S10 and S51–S53; ATS/ERS 2019 acceptability criteria.',
-    intro: 'Tap the shape that best matches the loop on the report, then add the flow indices if they were printed. The loop is read as an observation here; what it means is synthesised in the interpretation.',
+    intro: 'Tap the shape that best matches the loop on the report, then add the flow indices if they were printed. The loop is read as an observation here; what it means is synthesized in the interpretation.',
     groups: [
       { title: 'Loop shape: tap the closest match', fields: [
         { id: 'loop', label: 'Loop shape', type: 'sel', ui: 'loop', opts: [['', 'Not described']].concat(LOOPS.map(l => [l[0], l[1]])) },
@@ -484,7 +484,7 @@ const SCHEMA = {
         S('ics', 'Corticosteroid therapy', ICS_OPTS)
       ] },
       { title: 'Methacholine result', when: { f: 'type', is: ['mch'] }, fields: [
-        S('mch_cat', 'Result as categorised by the lab', [NR, ['neg', 'Negative'], ['bl', 'Borderline'], ['mild', 'Mild'], ['mod', 'Moderate'], ['marked', 'Marked']], { hint: 'ERS 2017: PC20 > 16 normal; 4–16 borderline; 1–4 mild; 0.25–1 moderate; < 0.25 marked (mg/mL); PD20 > 400, 100–400, 25–100, 6–25, < 6 µg' }),
+        S('mch_cat', 'Result as categorized by the lab', [NR, ['neg', 'Negative'], ['bl', 'Borderline'], ['mild', 'Mild'], ['mod', 'Moderate'], ['marked', 'Marked']], { hint: 'ERS 2017: PC20 > 16 normal; 4–16 borderline; 1–4 mild; 0.25–1 moderate; < 0.25 marked (mg/mL); PD20 > 400, 100–400, 25–100, 6–25, < 6 µg' }),
         S('complete', 'Protocol', [['', 'Not recorded'], ['y', 'Completed to the planned maximum'], ['n', 'Stopped before the planned maximum']], { hint: 'A study stopped early is incomplete, not negative' }),
         S('held', 'Relevant medications', [['', 'Not recorded'], ['y', 'Withheld per protocol'], ['n', 'Not withheld']]),
         C('diluent', 'FEV1 fell substantially after diluent, or the baseline was unstable'),

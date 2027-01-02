@@ -1,4 +1,4 @@
-// v8.11: floating the Swan — the route as geometry. The lengths and calibres against their published averages, the insertion
+// v8.11: floating the Swan — the route as geometry. The lengths and calibers against their published averages, the insertion
 // depths that fall out of them, the lumen as a field with the path inside it, where the tip is and what it records for a depth
 // and a balloon volume, the rules of the float, and the page. Only failures print.
 global.window = global;
@@ -89,7 +89,7 @@ ok(S.hubText(7) === '7 cm' && S.hubText(30) === '30 cm: on the 30 cm mark' && S.
 
 /* ---------------- the page ---------------- */
 { const T = H.topics.hemo_float, g = H.groups.filter(q => q.ids.indexOf('hemo_swan') >= 0)[0];
-  ok(T && T === S.topics.hemo_float && g.ids.indexOf('hemo_float') === g.ids.indexOf('hemo_swan') + 1 && T.blocks.filter(b => b.widget === 'swan3d').length === 1 && T.blocks[0].p.length < 200 && T.blocks.filter(b => b.fold).length === 3 && T.blocks.some(b => b.go && b.go.length === 3) && T.blocks[T.blocks.length - 1].src === S.SOURCES, 'the page joins the haemodynamics area after the catheter: a short lead, the model, three folds, three ways on');
+  ok(T && T === S.topics.hemo_float && g.ids.indexOf('hemo_float') === g.ids.indexOf('hemo_swan') + 1 && T.blocks.filter(b => b.widget === 'swan3d').length === 1 && T.blocks[0].p.length < 200 && T.blocks.filter(b => b.fold).length === 3 && T.blocks.some(b => b.go && b.go.length === 3) && T.blocks[T.blocks.length - 1].src === S.SOURCES, 'the page joins the hemodynamics area after the catheter: a short lead, the model, three folds, three ways on');
   const dims = T.blocks.filter(b => b.fold && /dimensions/.test(b.fold))[0].blocks[0].table, deps = T.blocks.filter(b => b.fold && /Depths/.test(b.fold))[0].blocks[0].table;
   ok(dims.rows.length === 14 && dims.rows.every(r => r.length === 4) && /25\.1 ± 2\.8 mm/.test(dims.rows[9][1]) && deps.rows.length === 4 && deps.rows[0].slice(0, 5).join('|') === 'Right internal jugular|17 cm|22 cm|33 cm|48 cm' && /15–20 · 25–30 · 35–40 · 45–50 cm/.test(deps.rows[0][5]), 'the dimension table and the depth table are written from the model');
   ok(S.RULES.length === 9 && /withdraw only with it down/.test(S.RULES[2]) && /40–45 cm/.test(S.RULES[3]) && /1\.25–1\.5 mL/.test(S.RULES[5]) && /zone 3/.test(S.RULES[8]), 'nine rules of the float'); }

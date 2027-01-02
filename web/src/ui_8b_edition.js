@@ -1,5 +1,5 @@
 /* ========================================================================== Editions (v8.20)
-   An edition is the same guide cut down to part of itself and published at its own link: the same pages, figures and colours,
+   An edition is the same guide cut down to part of itself and published at its own link: the same pages, figures and colors,
    with a front page, a header and a search that know only what the edition holds. The shared edition is the one sent to peers
    for comment: lung anatomy, respiratory physiology and the bronchial tree navigator.
 

@@ -1,4 +1,4 @@
-// Haemodynamics: the circulation model, the presets, the interventions, the waveforms and the scenarios, in node
+// Hemodynamics: the circulation model, the presets, the interventions, the waveforms and the scenarios, in node
 require('../src/physio.js'); const H = require('../src/hemo.js');
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
@@ -28,10 +28,10 @@ ok(run('normal', { svr: 28 }).map > n.map && run('normal', { svr: 28 }).co < n.c
 ok(run('normal', { pvr: 6 }).mpap > n.mpap + 8 && run('normal', { pvr: 6 }).rap > n.rap && run('normal', { pvr: 6 }).paop <= n.paop + 1 && run('normal', { pvr: 6 }).tpg > 12, 'a high PVR: PA pressure and RA up, wedge not, TPG above 12');
 ok(run('normal', { lvStiff: 3 }).paop > n.paop + 6 && run('normal', { lvStiff: 3 }).lvef >= n.lvef - 0.1, 'a stiff LV: a higher wedge with a kept ejection fraction');
 ok(run('normal', { hr: 120 }).co > n.co && run('normal', { hr: 45 }).co < n.co, 'rate is a determinant of output');
-ok(run('normal', { hb: 7 }).svo2 < n.svo2 && run('normal', { vo2: 400 }).svo2 < n.svo2 && run('normal', { sao2: 0.8 }).svo2 < n.svo2, 'SvO2 falls with anaemia, demand and hypoxaemia');
+ok(run('normal', { hb: 7 }).svo2 < n.svo2 && run('normal', { vo2: 400 }).svo2 < n.svo2 && run('normal', { sao2: 0.8 }).svo2 < n.svo2, 'SvO2 falls with anemia, demand and hypoxemia');
 ok(run('normal', { vent: 'ppv', peep: 10 }).paop > n.paop && run('normal', { vent: 'ppv', peep: 10 }).co < n.co, 'PEEP: the catheter reads a share of it, the venous return falls');
 ok(run('normal', { mr: 3 }).paopV - run('normal', { mr: 3 }).paop > 10 && run('normal', { mr: 3 }).regurgMr > 10, 'mitral regurgitation: a big v wave and a regurgitant volume');
-ok(run('normal', { pperi: 12, pms: 16 }).rap > 10 && Math.abs(run('normal', { pperi: 12, pms: 16 }).rap - run('normal', { pperi: 12, pms: 16 }).paop) < 5 && run('normal', { pperi: 12, pms: 16 }).ci < n.ci - 0.8, 'pericardial pressure: the diastolic pressures equalise and the output falls');
+ok(run('normal', { pperi: 12, pms: 16 }).rap > 10 && Math.abs(run('normal', { pperi: 12, pms: 16 }).rap - run('normal', { pperi: 12, pms: 16 }).paop) < 5 && run('normal', { pperi: 12, pms: 16 }).ci < n.ci - 0.8, 'pericardial pressure: the diastolic pressures equalize and the output falls');
 // ---- the presets carry their signatures
 const sig = {}; H.PRESETS.forEach(pr => { sig[pr.id] = run(pr.id).signature.id; });
 ok(sig.hypo === 'hypo' && sig.sepsis === 'distributive' && sig.septiccm === 'mixed' && sig.lv === 'lv' && sig.rvmi === 'rv' && sig.pe === 'obstructive' && sig.tamponade === 'tamponade' && sig.constrict === 'tamponade' && sig.pah === 'obstructive' && sig.hfpef === 'postcap' && sig.mr === 'lv' && sig.ecmodist === 'ecmodist' && sig.hyper === 'distributive', 'each shock preset is named for what it is: ' + JSON.stringify(sig));
@@ -39,8 +39,8 @@ const lv = run('lv'), rv = run('rvmi'), pe = run('pe'), tm = run('tamponade'), h
 ok(lv.ci < 2.2 && lv.paop > 18 && lv.cpo <= 0.65 && /IV/.test(lv.forrester.quadrant) && lv.lvef < 0.25, 'LV shock: cold and wet, CPO ≤ 0.65, EF under 25%');
 ok(rv.rap >= 8 && rv.paop < 8 && rv.raPaop > 0.86 && rv.papi < 1.5 && rv.rvlv > 1 && rv.tapse < 17 && rv.ci < 2.2, 'RV infarct: RA rivals the wedge, PAPi low, a dilated RV, TAPSE down');
 ok(pe.pvr > 5 && pe.paop < 8 && pe.mpap > 20 && pe.pas < 50 && pe.rap >= 6 && pe.tapse < 17 && pe.rvlv > 1 && pe.tapsePasp < 0.4, 'PE: pre-capillary, the untrained RV cannot make more than ~ 40–50 systolic, uncoupled');
-ok(tm.rap > 12 && Math.abs(tm.rap - tm.paop) < 5 && Math.abs(tm.rap - tm.pad) < 5 && tm.ci < 2.0 && tm.pp < 20, 'tamponade: equalised at ~ 16, a low output, a narrow pulse');
-ok(hy.rap <= 2 && hy.paop <= 4 && hy.ci < 2.0 && hy.svrDyn > 1600 && hy.svo2 < 0.5, 'haemorrhage: empty, low output, clamped, extracting');
+ok(tm.rap > 12 && Math.abs(tm.rap - tm.paop) < 5 && Math.abs(tm.rap - tm.pad) < 5 && tm.ci < 2.0 && tm.pp < 20, 'tamponade: equalized at ~ 16, a low output, a narrow pulse');
+ok(hy.rap <= 2 && hy.paop <= 4 && hy.ci < 2.0 && hy.svrDyn > 1600 && hy.svo2 < 0.5, 'hemorrhage: empty, low output, clamped, extracting');
 ok(se.ci > 4 && se.svrDyn < 600 && se.svo2 > 0.7 && se.map < 65 && se.pp > 40, 'warm sepsis: high output, vasoplegia, high SvO2, wide pulse pressure');
 ok(ph.pas > 70 && ph.pvr > 12 && ph.paop < 10 && ph.rap > 10 && ph.ci < 2.0 && /pre-capillary/.test(ph.ph), 'decompensated PAH: a very high PA pressure only a trained RV can make, a normal wedge');
 ok(hf.paop > 18 && hf.ci >= 2.2 && hf.lvef > 0.5 && hf.mpap > 20 && hf.dpg < 7 && /post-capillary/.test(hf.ph), 'HFpEF: high wedge, kept output and EF, post-capillary PH, DPG under 7');
@@ -48,7 +48,7 @@ ok(mr.paopV - mr.paop > 10 && mr.paop > 25 && mr.rap < mr.paop / 2, 'acute MR: g
 ok(ed.pp < 10 && ed.paop > 25 && ed.lvef < 0.05 && ed.flags.some(f => f.k === 'pp'), 'LV distension on VA ECMO: no pulse pressure, a high wedge, the flag');
 // ---- the flags fire at the thresholds
 const fk = (o) => o.flags.map(f => f.k);
-ok(fk(lv).indexOf('ci') >= 0 && fk(lv).indexOf('paop') >= 0 && fk(rv).indexOf('ratio') >= 0 && fk(rv).indexOf('tapse') >= 0 && fk(pe).indexOf('ph') >= 0 && fk(tm).indexOf('equal') >= 0 && fk(se).indexOf('svr') >= 0 && fk(mr).indexOf('vwave') >= 0, 'the threshold flags: CI, PAOP, RAP:PAOP, TAPSE, PH, equalisation, SVR, v wave');
+ok(fk(lv).indexOf('ci') >= 0 && fk(lv).indexOf('paop') >= 0 && fk(rv).indexOf('ratio') >= 0 && fk(rv).indexOf('tapse') >= 0 && fk(pe).indexOf('ph') >= 0 && fk(tm).indexOf('equal') >= 0 && fk(se).indexOf('svr') >= 0 && fk(mr).indexOf('vwave') >= 0, 'the threshold flags: CI, PAOP, RAP:PAOP, TAPSE, PH, equalization, SVR, v wave');
 // ---- the interventions move the numbers the way the pages say
 ok(after('lv', 'fluid').paop > lv.paop && after('lv', 'fluid').ci <= lv.ci + 0.15, 'LV shock + fluid: the wedge rises, the output barely moves');
 ok(after('lv', 'dobut').ci > lv.ci + 0.4 && after('lv', 'dobut').paop < lv.paop - 5, 'LV shock + dobutamine: output up, wedge down');
@@ -57,7 +57,7 @@ ok(after('lv', 'nitro').paop < lv.paop && after('lv', 'nitro').map < lv.map, 'LV
 ok(after('rvmi', 'fluid').rap > rv.rap && after('rvmi', 'fluid').ci >= rv.ci && after('rvmi', 'ntg').map < rv.map - 8, 'RV infarct: fluid fills it, nitrates empty it');
 ok(after('pe', 'lysis').pvr < pe.pvr / 2 && after('pe', 'lysis').ci > pe.ci + 0.5 && after('pe', 'ppv').ci < pe.ci && after('pe', 'fluid').rap > pe.rap, 'PE: lysis opens the bed; positive pressure and volume hurt');
 ok(after('tamponade', 'tap').ci > tm.ci + 1.5 && after('tamponade', 'tap').rap < 8 && after('tamponade', 'ppv').ci < tm.ci && after('tamponade', 'diurese').ci < tm.ci, 'tamponade: the tap restores the output; PPV and diuresis collapse it');
-ok(after('hypo', 'blood').ci > hy.ci + 0.3 && after('hypo', 'blood').svo2 > hy.svo2 + 0.1 && after('hypo', 'dobut').ci < after('hypo', 'blood').ci, 'haemorrhage: blood beats an inotrope');
+ok(after('hypo', 'blood').ci > hy.ci + 0.3 && after('hypo', 'blood').svo2 > hy.svo2 + 0.1 && after('hypo', 'dobut').ci < after('hypo', 'blood').ci, 'hemorrhage: blood beats an inotrope');
 ok(after('sepsis', 'norepi').map > 65 && after('sepsis', 'dobut').map < se.map, 'sepsis: norepinephrine makes the pressure, dobutamine drops it');
 ok(after('septiccm', 'dobut').ci > run('septiccm').ci + 0.8 && after('septiccm', 'fluid').paop > run('septiccm').paop, 'septic cardiomyopathy: the inotrope, not more fluid');
 ok(after('mr', 'nitro').paop < mr.paop - 5 && after('mr', 'nitro').regurgMr < mr.regurgMr && after('mr', 'norepi').paop > mr.paop + 3, 'acute MR: afterload reduction lowers the wedge and the regurgitation; a constrictor raises both');

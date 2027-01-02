@@ -103,7 +103,7 @@ const HK_CAM_PRESETS = [
   { id: 'normal', name: 'Normal, quiet breathing', p: {} },
   { id: 'emph', name: 'Emphysema (compliant lung, slow emptying)', p: { cl: 1.6, ri: 8, re: 16, rr: 20 } },
   { id: 'asthma', name: 'Acute asthma (airway resistance both ways)', p: { ri: 22, re: 30, vt: 0.55, rr: 26, pexp: 8 } },
-  { id: 'oedema', name: 'Pulmonary oedema (stiff, wet lung)', p: { cl: 0.45, ri: 9, re: 10, vt: 0.4, rr: 28 } },
+  { id: 'edema', name: 'Pulmonary edema (stiff, wet lung)', p: { cl: 0.45, ri: 9, re: 10, vt: 0.4, rr: 28 } },
   { id: 'fibrosis', name: 'Fibrosis / ARDS lung (stiff lung)', p: { cl: 0.4, vt: 0.35, rr: 30 } },
   { id: 'obese', name: 'Obesity (chest wall shifted right)', p: { shift: 5, ccw: 0.8 } },
   { id: 'ascites', name: 'Tense ascites / abdominal hypertension', p: { shift: 8, ccw: 0.5, cl: 0.7, vt: 0.3, rr: 28 } },
@@ -224,7 +224,7 @@ function hkPtransFig() {
 /* ================================================================ 4. the Guyton diagram */
 const HK_GUY_PRESETS = [
   { id: 'normal', name: 'Normal', c: {} },
-  { id: 'hypo', name: 'Hypovolaemia (Pms 4)', c: { pms: 4 } },
+  { id: 'hypo', name: 'Hypovolemia (Pms 4)', c: { pms: 4 } },
   { id: 'bolus', name: 'A fluid bolus (Pms 10)', c: { pms: 10 } },
   { id: 'sepsis', name: 'Sepsis (low resistance, lost stressed volume, depressed heart)', c: { pms: 5.5, rvr: 0.55, contr: 0.7 } },
   { id: 'hf', name: 'Systolic heart failure, volume overloaded', c: { pms: 13, contr: 0.45, aft: 0.3 } },
@@ -401,9 +401,9 @@ function hkPvrFig() {
 /* ================================================================ 7. the same CVP, three patients (chapter 6) */
 function hkCvp3Fig() {
   const PATIENTS = [
-    { id: 'full', name: 'Full and strong', cv: { pms: 10 }, who: 'Hypervolaemic with a strong heart: a high Pms met by a steep curve.' },
-    { id: 'eu', name: 'Euvolaemic, normal', cv: { pms: 7 }, who: 'The ordinary patient: Pms 7, a normal heart.' },
-    { id: 'dry', name: 'Empty and weak', cv: { pms: 4.5 }, who: 'Hypovolaemic with a weak heart: a low Pms met by a flat curve.' }
+    { id: 'full', name: 'Full and strong', cv: { pms: 10 }, who: 'Hypervolemic with a strong heart: a high Pms met by a steep curve.' },
+    { id: 'eu', name: 'Euvolemic, normal', cv: { pms: 7 }, who: 'The ordinary patient: Pms 7, a normal heart.' },
+    { id: 'dry', name: 'Empty and weak', cv: { pms: 4.5 }, who: 'Hypovolemic with a weak heart: a low Pms met by a flat curve.' }
   ];
   const S = { id: 'eu' };
   const slot = h('div', { 'data-hk-cvp3slot': '1' }), read = h('div', { 'data-hk-cvp3read': '1' });
@@ -474,7 +474,7 @@ function hkTwoStressFig() {
   const fig = h('figure', { class: 'an-fig hk-fig', 'data-hktwostress': '1' }, [
     h('div', { class: 'ecg-ctl' }, [h('label', { class: 'ecg-pick' }, [h('span', { class: 'lbl', text: 'Patient ' }), h('select', { 'data-hk-tspat': '1', 'aria-label': 'Patient', onchange: (e) => { S.patient = e.target.value; draw(); } }, Object.keys(PAT).map(k => h('option', { value: k, selected: k === S.patient, text: PAT[k].name })))]), h('label', { class: 'ecg-pick' }, [h('span', { class: 'lbl', text: 'Stress ' }), h('select', { 'data-hk-tsstress': '1', 'aria-label': 'Stress', onchange: (e) => { S.stress = e.target.value; draw(); } }, Object.keys(STRESS).map(k => h('option', { value: k, selected: k === S.stress, text: STRESS[k].name })))])]),
     h('div', { class: 'hk-grid2 wide' }, [slot, read]),
-    h('figcaption', { text: 'Functional haemodynamic monitoring on the Guyton diagram: the ghost curves are the patient at rest, the solid ones under the stress. A ventilator breath moves the cardiac-function curve (and bends it when the RV is afterload-sensitive); a leg raise moves the venous-return curve. After Kenny, chapter 8, figures 3, 8 and 13.' })
+    h('figcaption', { text: 'Functional hemodynamic monitoring on the Guyton diagram: the ghost curves are the patient at rest, the solid ones under the stress. A ventilator breath moves the cardiac-function curve (and bends it when the RV is afterload-sensitive); a leg raise moves the venous-return curve. After Kenny, chapter 8, figures 3, 8 and 13.' })
   ]);
   draw();
   return fig;
@@ -499,7 +499,7 @@ function hkStrainFig() {
   const fig = h('figure', { class: 'an-fig hk-fig', 'data-hkstrain': '1' }, [
     slot, read,
     h('div', { class: 'hk-sliders two' }, [hkSlider('Tidal volume', 'vt', S, 100, 1000, 10, ' mL', draw), hkSlider('Open (“baby”) lung at end-expiration', 'baby', S, 100, 2500, 50, ' mL', draw), hkSlider('Stress raiser at the interfaces', 'raiser', S, 1, 4.6, 0.1, '×', draw)]),
-    h('figcaption', { text: 'Strain is the tidal volume relative to the lung that is open; stress (the fibre tension, ≈ the transpulmonary pressure) is about 12 cm H2O per unit of strain. The ARDS lung is small, not stiff, and its inhomogeneity multiplies the local stress. After Kenny, chapter 9 (strain and stress, stress raisers).' })
+    h('figcaption', { text: 'Strain is the tidal volume relative to the lung that is open; stress (the fiber tension, ≈ the transpulmonary pressure) is about 12 cm H2O per unit of strain. The ARDS lung is small, not stiff, and its inhomogeneity multiplies the local stress. After Kenny, chapter 9 (strain and stress, stress raisers).' })
   ]);
   draw();
   return fig;

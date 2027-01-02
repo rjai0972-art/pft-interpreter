@@ -47,7 +47,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   ok(await D.count('[data-ecx-bad]') === 1 && /Blood flow/.test(await D.txt('[data-ecx-bad]')), 'an entry that is not a number is named, not guessed');
   await D.click('[data-ecx-ex]');
   let f = await D.finds();
-  ok(f[0] === 'drain' && f.indexOf('hypox') > 0 && f.indexOf('lact') > 0 && f.indexOf('co2hi') > 0 && f.indexOf('pfhb') > 0 && /2 to act on/.test(await D.txt('.ecx-sum')) && /3 to look at/.test(await D.txt('.ecx-sum')), 'the VV example: drainage first, then lactate, hypoxaemia, the sweep and haemolysis');
+  ok(f[0] === 'drain' && f.indexOf('hypox') > 0 && f.indexOf('lact') > 0 && f.indexOf('co2hi') > 0 && f.indexOf('pfhb') > 0 && /2 to act on/.test(await D.txt('.ecx-sum')) && /3 to look at/.test(await D.txt('.ecx-sum')), 'the VV example: drainage first, then lactate, hypoxemia, the sweep and hemolysis');
   ok(await D.count('[data-ecx-derived] .ecx-d') === 9 && /not readable/.test(await D.txt('[data-ecx-d="dv"]')) && await D.txt('[data-ecx-d="sweep"] b') === '5.4' && await D.count('[data-ecx-grp][open]') === 5, 'nine derived values; DO2:VO2 is withheld under recirculation; the labs and weaning groups open with the example');
   ok(await D.count('.ecx-find.s2[open]') === 2 && await D.count('.ecx-find.s1[open]') === 0 && await D.count('.ecx-badge') === f.length, 'the two to act on are open, the rest folded; every finding says its urgency in words');
   ok(await page.$eval('[data-ecx-in="pven"]', e => e.value) === '118', 'the example fills the drainage field without a second minus');
@@ -57,7 +57,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   ok(await D.attr('[data-ecx="check"]', 'data-ecx-mode-now') === 'va' && await D.count('[data-ecx-in="pp"]') === 1 && await D.count('[data-ecx-in="co"]') === 0 && /right arm/.test(await D.txt('[data-ecx-grp="gas"]')), 'VA: pulse pressure replaces cardiac output and the saturation is the right arm’s');
   await D.click('[data-ecx-ex]');
   f = await D.finds();
-  ok(f[0] === 'membrane' && f.indexOf('diff') >= 0 && f.indexOf('dp') >= 0 && /Several signs point at the membrane lung/.test(await D.txt('[data-ecx-find="membrane"]')), 'the VA example: the membrane cluster leads, with differential hypoxaemia');
+  ok(f[0] === 'membrane' && f.indexOf('diff') >= 0 && f.indexOf('dp') >= 0 && /Several signs point at the membrane lung/.test(await D.txt('[data-ecx-find="membrane"]')), 'the VA example: the membrane cluster leads, with differential hypoxemia');
   await D.click('[data-ecx-find="membrane"] [data-ecx-read]');
   ok(await D.topic() === 'ecmo_complications', 'a finding’s Read button opens the page it cites');
   await D.go('ecmo_check');
@@ -73,7 +73,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await D.click('[data-ecx-lab="dd"] summary');
   ok(/Why it is trended/.test(await D.txt('[data-ecx-lab="dd"]')) && await D.count('[data-ecx-lab="dd"] .ecx-ls.conf li') >= 4 && await D.count('[data-ecx-lab="dd"] .ecx-ls.up li') >= 3 && /Then\./.test(await D.txt('[data-ecx-lab="dd"]')), 'D-dimer opens to its range, why, confounders, what to consider when rising, and what then');
   await D.click('[data-ecx-labg="hem"]');
-  ok(await D.count('[data-ecx-lab]') === 5 && await D.attr('[data-ecx-list]', 'data-ecx-shown') === '5' && await D.count('[data-ecx-lab="pfhb"]') === 1 && await D.count('[data-ecx-lab="dd"]') === 0, 'the Haemolysis chip leaves its five');
+  ok(await D.count('[data-ecx-lab]') === 5 && await D.attr('[data-ecx-list]', 'data-ecx-shown') === '5' && await D.count('[data-ecx-lab="pfhb"]') === 1 && await D.count('[data-ecx-lab="dd"]') === 0, 'the Hemolysis chip leaves its five');
   await D.click('[data-ecx-laball="open"]');
   ok(await D.count('[data-ecx-lab][open]') === 5 && await D.count('[data-ecx-lab="hapto"] .ecx-ls.down li') >= 2, 'Open all opens them; haptoglobin lists what to consider when it falls');
   await D.click('[data-ecx-labg="all"]');
@@ -107,7 +107,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   // ---- the equations
   await D.go('ecmo_vv');
   ok(await D.count('.eq-card') === 10 && await D.attr('.eq-list', 'data-eqs') === '10' && await D.count('.eq-card .eq-frac') >= 6 && await D.count('.eq-line[role="math"][aria-label]') === 10, 'the VV page: ten equation cards, the ratios set as fractions, each readable by a screen reader');
-  ok(await D.attr('[data-eq="cao2"] .eq-line', 'aria-label') === 'CaO2 = (1.34 × Hb × SaO2) + (0.003 × PaO2)' && await D.count('[data-eq="cao2"] .eq-line sub') === 3 && await D.count('[data-eq="cao2"] .eq-where > div') === 3 && /haemoglobin term/.test(await D.txt('[data-eq="cao2"] .eq-read')), 'oxygen content: subscripts, a legend of three, and how to read it');
+  ok(await D.attr('[data-eq="cao2"] .eq-line', 'aria-label') === 'CaO2 = (1.34 × Hb × SaO2) + (0.003 × PaO2)' && await D.count('[data-eq="cao2"] .eq-line sub') === 3 && await D.count('[data-eq="cao2"] .eq-where > div') === 3 && /hemoglobin term/.test(await D.txt('[data-eq="cao2"] .eq-read')), 'oxygen content: subscripts, a legend of three, and how to read it');
   ok(await page.$eval('[data-eq="recirc"] .eq-v', e => getComputedStyle(e).fontStyle === 'italic') && await page.$eval('[data-eq="cao2"] .eq-w', e => getComputedStyle(e).fontStyle === 'normal') && await page.$eval('[data-eq="ratio"] .eq-num', e => parseFloat(getComputedStyle(e).borderBottomWidth) >= 1), 'single letters are italic, names upright, and a fraction has its bar');
   ok(!(await D.txt('.learn-body')).includes('CaO2 = 1.34 × Hb × SaO2 + 0.003 × PaO2 (mL/dL); DO2 =') && await D.over() <= 0, 'the old one-line list is gone');
   const tblDesk = await page.evaluate(() => { const t = document.querySelector('.edu-tbl.stk'); return t ? { d: getComputedStyle(t).display, th: getComputedStyle(t.querySelector('thead')).position, lab: getComputedStyle(t.querySelector('td'), '::before').content } : null; });
@@ -133,7 +133,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await P.go('ecmo_circuit');
   const stk = await pp.evaluate(() => { const t = document.querySelectorAll('.learn-body .edu-tbl.stk')[1], tr = t.querySelector('tbody tr'), td = tr.querySelectorAll('td');
     return { cols: t.getAttribute('data-cols'), rowDisp: getComputedStyle(tr).display, lab: getComputedStyle(td[0], '::before').content, lab2: getComputedStyle(td[1], '::before').content, attr: td[0].getAttribute('data-label'), headGone: getComputedStyle(t.querySelector('thead')).position === 'absolute', border: parseFloat(getComputedStyle(tr).borderTopWidth), thW: parseFloat(getComputedStyle(tr.querySelector('th')).fontWeight) }; });
-  ok(stk.cols === '4' && stk.rowDisp === 'grid' && stk.lab === '"Where"' && stk.lab2 === '"Typical"' && stk.attr === 'Where' && stk.headGone && stk.border >= 1 && stk.thW >= 600, 'the pressures table on a phone: each row a card, its cells labelled Where, Typical…, the header row kept for screen readers only');
+  ok(stk.cols === '4' && stk.rowDisp === 'grid' && stk.lab === '"Where"' && stk.lab2 === '"Typical"' && stk.attr === 'Where' && stk.headGone && stk.border >= 1 && stk.thW >= 600, 'the pressures table on a phone: each row a card, its cells labeled Where, Typical…, the header row kept for screen readers only');
   await P.go('ecmo_intro');
   const two = await pp.evaluate(() => { const t = Array.from(document.querySelectorAll('.learn-body .edu-tbl.stk')).filter(x => x.getAttribute('data-cols') === '2')[0]; return t ? getComputedStyle(t.querySelector('td'), '::before').content : 'none-found'; });
   ok(two === 'none' || two === 'normal', 'a two-column table needs no labels: the term, then its meaning');

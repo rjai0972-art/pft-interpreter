@@ -38,7 +38,7 @@ ok(R.MACOCHA.length === 7 && R.MACOCHA.reduce((n, m) => n + m.pts, 0) === 12 && 
 ok(R.macocha({}).score === 0 && !R.macocha({}).hard && R.macocha({ osa: 1 }).score === 2 && !R.macocha({ osa: 1 }).hard && R.macocha({ osa: 1, coma: 1 }).hard && R.macocha({ mall: 1 }).hard && R.macocha({ mall: 1, osa: 1, neck: 1, mouth: 1, coma: 1, hypox: 1, op: 1 }).score === 12, 'three or more predicts a difficult intubation');
 ok(near(R.shockIndex(110, 100), 1.1) && isNaN(R.shockIndex('', 100)) && isNaN(R.shockIndex(100, 0)), 'shock index is heart rate over systolic pressure');
 const ph = (v) => R.phys(v).flags.join();
-ok(ph({}) === '' && ph({ spo2: 92 }) === 'hypox' && ph({ spo2: 93 }) === '' && ph({ pf: true }) === 'hypox' && ph({ sbp: 89 }) === 'shock' && ph({ sbp: 120, hr: 100 }) === 'shock' && ph({ sbp: 130, hr: 100 }) === '' && ph({ pressor: true }) === 'shock', 'hypoxaemia under 93% or a P/F under 150; hypotension under 90, a shock index over 0.8 or a pressor');
+ok(ph({}) === '' && ph({ spo2: 92 }) === 'hypox' && ph({ spo2: 93 }) === '' && ph({ pf: true }) === 'hypox' && ph({ sbp: 89 }) === 'shock' && ph({ sbp: 120, hr: 100 }) === 'shock' && ph({ sbp: 130, hr: 100 }) === '' && ph({ pressor: true }) === 'shock', 'hypoxemia under 93% or a P/F under 150; hypotension under 90, a shock index over 0.8 or a pressor');
 ok(ph({ ph: 7.19 }) === 'acid' && ph({ ph: 7.2 }) === '' && ph({ rv: true }) === 'rv' && ph({ spo2: 89, sbp: 86, hr: 124, ph: 7.18, rv: true }) === 'hypox,shock,acid,rv' && R.phys({ sbp: 100, hr: 95 }).siArrest && !R.phys({ sbp: 100, hr: 85 }).siArrest && R.phys({ sbp: 100, hr: 85 }).siHigh, 'acidosis under 7.2, the right ventricle by declaration, and the 0.9 mark for arrest');
 ok(R.PHYS.length === 4 && R.PHYS.every(x => x.name && x.test && x.why && x.act.length === 4), 'each of the four comes with why it matters and four things to do');
 
@@ -49,7 +49,7 @@ ok(pre.healthy.t90 >= 450 && pre.healthy.t90 <= 510 && pre.ill.t90 >= 290 && pre
 ok(pre.ards.start < 95 && pre.ards.t90 <= 60 && pre.pna.start < 99.5 && pre.pna.t90 < pre.ill.t90 && pre.healthy.start > 99.5, 'shunt lowers the starting saturation and shortens the time, whatever the preoxygenation');
 const air = R.desat(Object.assign({}, R.DESAT_PRESETS[0], { eto2: 14 }));
 ok(air.t90 > 0 && air.t90 <= 60 && air.start > 94 && air.start < 99, 'without preoxygenation a healthy adult has under a minute');
-ok(Object.keys(pre).every(k => pre[k].pts.length === 121 && pre[k].pts.every((p, i, a) => i === 0 || p.sa <= a[i - 1].sa + 1e-9)), 'saturation never rises during apnoea');
+ok(Object.keys(pre).every(k => pre[k].pts.length === 121 && pre[k].pts.every((p, i, a) => i === 0 || p.sa <= a[i - 1].sa + 1e-9)), 'saturation never rises during apnea');
 const base = { frc: 2, vo2: 300, shunt: 10, eto2: 85 }, t = (o) => R.desat(Object.assign({}, base, o)).t90;
 ok(t({ frc: 2.5 }) > t({}) && t({ frc: 1.2 }) < t({}) && t({ vo2: 400 }) < t({}) && t({ vo2: 220 }) > t({}) && t({ eto2: 95 }) > t({}) && t({ eto2: 50 }) < t({}) && t({ shunt: 30 }) < t({}), 'more lung, more oxygen and less demand each lengthen it; shunt shortens it');
 ok(pre.healthy.cliff > 0 && pre.healthy.cliff <= 30 && pre.healthy.store === 2205 && R.desat({ frc: 0.1, vo2: 9999, shunt: 99, eto2: 200 }).pts.length === 121, 'the fall from 90% to 70% takes seconds; inputs are held in range');
@@ -72,7 +72,7 @@ const ab = (id, a, b, n) => tr[id].a[1] === a && tr[id].b[1] === b && tr[id].n =
 ok(ab('preoxi', 9.1, 18.5, 1301) && ab('florali2', 23, 27, 313) && ab('prevent', 10.9, 22.8, 401) && ab('ramp', 76.2, 85.4, 260) && ab('dsi', 98.8, 89.9, 62), 'oxygen: PREOXI, FLORALI-2, PreVent, the ramp trial, delayed sequence');
 ok(ab('prepare2', 21.0, 18.2, 1065) && ab('rsi', 22.1, 17.0, 2365) && ab('evk', 85.1, 77.3, 801) && ab('curasmur', 74.6, 79.4, 1248) && /28\.1% against 29\.1%/.test(tr.rsi.take) && /66\.8% against 64\.1%/.test(tr.evk.take), 'pressure and drugs: PREPARE II, RSI, EvK, CURASMUR');
 ok(ab('device', 85.1, 70.8, 1417) && ab('styleto', 78.2, 71.5, 999) && ab('bougie', 80.4, 83.0, 1102) && ab('beam', 98, 87, 757) && ab('iris', 0.6, 0.5, 3472), 'the tube: DEVICE, STYLETO, BOUGIE, BEAM, IRIS');
-ok(tr.intube.n === 2964 && /45\.2%/.test(tr.intube.take) && /42\.6%/.test(tr.intube.take) && /9\.3%/.test(tr.intube.take) && /3\.1%/.test(tr.intube.take) && !tr.intube.a && tr.apnoeic.n === 356 && !tr.apnoeic.a && /10\.3 against 9\.6/.test(tr.ketased.take), 'INTUBE, the two trials of nasal oxygen and KETASED carry their figures in words');
+ok(tr.intube.n === 2964 && /45\.2%/.test(tr.intube.take) && /42\.6%/.test(tr.intube.take) && /9\.3%/.test(tr.intube.take) && /3\.1%/.test(tr.intube.take) && !tr.intube.a && tr.apneic.n === 356 && !tr.apneic.a && /10\.3 against 9\.6/.test(tr.ketased.take), 'INTUBE, the two trials of nasal oxygen and KETASED carry their figures in words');
 ok(R.trials('all').length === 17 && R.trials().length === 17 && R.trials('oxygen').length === 6 && R.trials('pressure').length === 1 && R.trials('drugs').length === 4 && R.trials('tube').length === 5 && R.trials('risk').length === 1 && R.ONGOING.length === 3, 'filtered by the step they changed');
 ok(Object.keys(R.SRC).length >= 34 && Object.keys(R.SRC).every(k => /(19|20)\d\d|prescribing information/.test(R.SRC[k]) && R.SRC[k].length > 50), 'every source is a full citation');
 
@@ -95,7 +95,7 @@ walk(R.topics); walk(R.TIMELINE); walk(R.AGENTS); walk(R.PLANS); walk(R.SITS); w
 const text = run.join('\n');
 ok(run.length > 900 && text.length > 45000, 'the group is ' + run.length + ' lines of text');
 ok(!/—/.test(text) && !/ {2,}/.test(text) && !/\?\?|TODO|TBD|lorem ipsum|undefined|\bNaN\b/.test(text), 'no em dashes, double spaces or placeholders');
-ok(!/\b(anesthe\w*|hemorrhag\w*|hemodynam\w*|edema|esophag\w*|hypoxemi\w*|ischemi\w*|fiberoptic|center|liter|apnea|apneic|adrenaline|noradrenaline|maneuver\w*|\w+ization|(?!sized\b)\w+ized|paralyze\w*|oxygenize)\b/i.test(text), 'British spelling, with drug names as they are on the vial and in the infusions area');
+ok(!/\b(anaesthe\w*|haemorrhag\w*|haemodynam\w*|oedema|oesophag\w*|hypoxaemi\w*|ischaemi\w*|fibreoptic|centre|litre|apnoea|apnoeic|adrenaline|noradrenaline|manoeuvr\w*|(?!improvisation\b)\w+isation|(?!(?:raised|advised|revised|supervised|unsupervised|compromised|immunocompromised|exercised|excised|incised|promised|surprised|comprised|devised|disguised|improvised|bruised|poised|praised|premised)\b)\w+ised|paralyse\w*)\b/i.test(text), 'American spelling (v8.46), with drug names as they are on the vial and in the infusions area');
 ok(!/\b(UT|Dell|Longhorns?|Texas|Austin|Seton|Vanderbilt)\b/.test(text), 'no institution is named');
 ok(ids.every(id => R.topics[id].blocks.some(b => (b.note || '').length > 60)), 'every page says it is a study aid and that the local protocol governs');
 

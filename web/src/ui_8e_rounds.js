@@ -3,7 +3,7 @@
    not ported: when its page is among this page's files (rounds/index.html, which the owner's Claude pages and, from v8.31, the
    website's page are built to look for) it runs in a frame that fills the guide under the header. The frame is made once and kept while other sections
    are shown, so Rounds stays where it was left. Two things cross the boundary, each only if the inner page still has the
-   hook for it: the guide's colours (below) and the runtime that answers Rounds' Ask. Where the page is
+   hook for it: the guide's colors (below) and the runtime that answers Rounds' Ask. Where the page is
    not there, the entries fall back to the link that opens Rounds on its own. */
 const ROUNDS = { src: String((window.__PCD_ROUNDS || {}).embed || ''), ok: null, host: null, frame: null, sent: null, want: '' };
 const roundsLink = () => (window.__PCD_LINKS || {}).rounds || '';
@@ -23,16 +23,16 @@ function roundsViews() {
   if (!roundsOn() && have) have.remove();
 }
 function roundsBack() { const i = NAV.idx - 1; if (i >= 0) navApply(i); else setMode('home'); }
-/* One colour scheme (v8.28). Rounds keeps its theme under rounds2.theme and its palette under rounds2.pal, and two of its
+/* One color scheme (v8.28). Rounds keeps its theme under rounds2.theme and its palette under rounds2.pal, and two of its
    palettes are the guide's two families (ut for orange, ohsu for blue). So the guide writes its own choice to both keys and
-   sets Rounds' mode; then it pins every colour a palette decides (ground, surfaces, ink, rules, accent, tints) to the guide's
+   sets Rounds' mode; then it pins every color a palette decides (ground, surfaces, ink, rules, accent, tints) to the guide's
    own values, in a stylesheet whose !important outranks what Rounds sets on its root at every route. Rounds' own Appearance sheet
    works the other way: a mode or a matching palette chosen there becomes the guide's; any other palette snaps back. Every
    step is skipped quietly if the inner page no longer has the hook for it. */
 const ROUNDS_PAL = { orange: 'ut', blue: 'ohsu' };
 const ROUNDS_PIN = [['--bg', '--bg'], ['--surface', '--surface'], ['--surface2', '--surface-2'], ['--ink', '--ink'], ['--mut', '--ink-2'], ['--rule', '--line-strong'], ['--rule2', '--line'], ['--acc', '--accent'], ['--acc-ink', '--accent-ink'], ['--acc-soft', '--accent-soft'],
   ['--t0', '--tint-a'], ['--t1', '--tint-b'], ['--t2', '--surface-2'], ['--t3', '--accent-soft']];
-/* the second and third colours: the guide's own in the blue family; in the orange family, which has none, the pair Rounds' matching palette uses */
+/* the second and third colors: the guide's own in the blue family; in the orange family, which has none, the pair Rounds' matching palette uses */
 const ROUNDS_PAIR = { blue: [['--sage', '--brand-2'], ['--tan', '--brand-3']], orange: [['--sage', '', '#F8971F'], ['--tan', '', '#9CADB7']] };
 const roundsRead = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 function roundsWant() { const t = document.documentElement.getAttribute('data-theme'); return { theme: t === 'dark' || t === 'light' ? t : 'auto', pal: ROUNDS_PAL[paletteNow()] || 'ut' }; }
@@ -75,9 +75,9 @@ function roundsHost() {
   const frame = h('iframe', { class: 'rounds-frame', 'data-rounds-frame': '1', title: 'Rounds', name: 'pcd-rounds', src: ROUNDS.src + ROUNDS.want }); ROUNDS.want = '';   // a tag opens Rounds at its topic
   frame.addEventListener('load', () => { try { const w = frame.contentWindow; if (w && !w.claude && window.claude) w.claude = window.claude; } catch (e) { /* not ours to reach */ }
     roundsTheme();
-    try { new MutationObserver(roundsHeard).observe(frame.contentDocument.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] }); } catch (e) { /* then only the guide's own buttons change the colours */ }
+    try { new MutationObserver(roundsHeard).observe(frame.contentDocument.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] }); } catch (e) { /* then only the guide's own buttons change the colors */ }
     frame.setAttribute('data-rounds-loaded', '1'); });
-  /* the colours go in as soon as the inner page has a head, before its first paint where the browser allows */
+  /* the colors go in as soon as the inner page has a head, before its first paint where the browser allows */
   let tries = 0; const early = setInterval(() => { if (roundsSkin() || ++tries > 60) clearInterval(early); }, 50);
   const link = roundsLink();
   const strip = h('div', { class: 'rounds-strip', 'data-rounds-strip': '1' }, [
@@ -87,7 +87,7 @@ function roundsHost() {
   ROUNDS.frame = frame; ROUNDS.host = h('div', { class: 'rounds-host', id: 'rounds-host', 'data-rounds-host': '1', role: 'region', 'aria-label': 'Rounds' }, [strip, frame]);
   document.body.appendChild(ROUNDS.host);
   window.addEventListener('resize', roundsFit);
-  try { new MutationObserver(roundsTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] }); } catch (e) { /* the colours then follow on the next visit */ }
+  try { new MutationObserver(roundsTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] }); } catch (e) { /* the colors then follow on the next visit */ }
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(roundsTheme, 0)); } catch (e) { /* no such signal here */ }
   return ROUNDS.host;
 }

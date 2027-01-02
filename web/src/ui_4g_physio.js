@@ -159,13 +159,13 @@ function cycleFig() {
     svg.appendChild(svt(x1 - 2, r.y0 + 9, r.name, { class: 'ph-rl ' + r.cls, 'text-anchor': 'end' }));
   });
   [0, 1, 2, 3, 4].forEach(t => svg.appendChild(svt(xs(t), H - 6, t + ' s', { class: 'ph-tick', 'text-anchor': 'middle' })));
-  return h('figure', { class: 'an-fig ph-cycle-fig', 'data-cycle': '1' }, [svg, h('figcaption', { text: 'A quiet breath. The muscles pull the pleural pressure down from −5; alveolar pressure follows it below the mouth and gas flows in until, at end-inspiration, alveolar pressure is back to zero and the whole fall in pleural pressure is transpulmonary (holding the extra half litre). Expiration is passive: recoil raises the alveolar pressure above the mouth and the lung empties along its time constant. The part of the pleural swing that is spent on flow (the dip at mid-inspiration) is the resistive work; the part that holds volume is the elastic work.' })]);
+  return h('figure', { class: 'an-fig ph-cycle-fig', 'data-cycle': '1' }, [svg, h('figcaption', { text: 'A quiet breath. The muscles pull the pleural pressure down from −5; alveolar pressure follows it below the mouth and gas flows in until, at end-inspiration, alveolar pressure is back to zero and the whole fall in pleural pressure is transpulmonary (holding the extra half liter). Expiration is passive: recoil raises the alveolar pressure above the mouth and the lung empties along its time constant. The part of the pleural swing that is spent on flow (the dip at mid-inspiration) is the resistive work; the part that holds volume is the elastic work.' })]);
 }
 
 /* ---- the spirogram with the volumes and the capacities ---- */
 const SPIRO_NOTE = {
   TV: 'Tidal volume: a quiet breath, about 500 mL (6–8 mL/kg).', IRV: 'Inspiratory reserve volume: what can still be inhaled after a quiet breath, about 3 L.', ERV: 'Expiratory reserve volume: what can still be exhaled after a quiet breath, about 1.2 L; the first to go with obesity, pregnancy and lying down.',
-  RV: 'Residual volume: what stays after a full exhalation, about 1.2 L (20–25% of TLC); not measurable by spirometry.', IC: 'Inspiratory capacity = VT + IRV, about 3.5 L; falls with hyperinflation and is the volume that shrinks on exercise in COPD.', FRC: 'Functional residual capacity = ERV + RV, about 2.5–3 L: the resting volume where the recoils balance; the oxygen store during apnoea.',
+  RV: 'Residual volume: what stays after a full exhalation, about 1.2 L (20–25% of TLC); not measurable by spirometry.', IC: 'Inspiratory capacity = VT + IRV, about 3.5 L; falls with hyperinflation and is the volume that shrinks on exercise in COPD.', FRC: 'Functional residual capacity = ERV + RV, about 2.5–3 L: the resting volume where the recoils balance; the oxygen store during apnea.',
   VC: 'Vital capacity = IRV + VT + ERV, about 4.5 L: everything that can be moved; forced (FVC) when exhaled fast.', TLC: 'Total lung capacity = VC + RV, about 6 L; low in restriction, high in emphysema.'
 };
 let spiroSel = '';
@@ -202,8 +202,8 @@ function aaCalc() {
     const PA = PH.pao2(st.fio2 / 100, st.pb, st.paco2, st.rq), aa = PA - st.pao2, norm = PH.aaNormal(st.age), pf = st.pao2 / (st.fio2 / 100);
     const expOnAir = st.fio2 <= 21.5 ? '' : ' On this FiO2 the gradient widens even in health (roughly 5–7 mm Hg per 10% of FiO2), so judge by the PaO2/FiO2 ratio as well.';
     let read;
-    if (st.pao2 >= 80 && st.fio2 <= 21.5) read = 'No hypoxaemia on air.';
-    else if (aa <= norm + 5) read = 'Hypoxaemia with a normal gradient: hypoventilation (the PaCO2 says how much) or a low inspired oxygen pressure — the lung itself is transferring gas normally.';
+    if (st.pao2 >= 80 && st.fio2 <= 21.5) read = 'No hypoxemia on air.';
+    else if (aa <= norm + 5) read = 'Hypoxemia with a normal gradient: hypoventilation (the PaCO2 says how much) or a low inspired oxygen pressure — the lung itself is transferring gas normally.';
     else read = 'A wide gradient: the lung is the problem — V/Q mismatch, shunt or diffusion limitation. If oxygen fails to raise the PaO2, shunt; if the fall is worst on exercise, diffusion.';
     out.textContent = '';
     out.appendChild(h('div', { class: 'aa-grid' }, [
@@ -225,7 +225,7 @@ const ODC = { ph: 7.4, temp: 37, pco2: 40, dpg: 1, cohb: 0, hb: 15, myo: false, 
 function odcLab() {
   const W = 520, H = 330, x0 = 48, x1 = 500, y0 = 16, y1 = 290;
   const X = (p) => x0 + (x1 - x0) * p / 100, Y = (s) => y1 - (y1 - y0) * s;
-  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'ph-odc', role: 'img', 'aria-label': 'Oxygen–haemoglobin dissociation curve' });
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'ph-odc', role: 'img', 'aria-label': 'Oxygen–hemoglobin dissociation curve' });
   for (let p = 0; p <= 100; p += 20) { svg.appendChild(sv('line', { x1: X(p), y1: y0, x2: X(p), y2: y1, class: 'ph-grid' })); svg.appendChild(svt(X(p), y1 + 14, String(p), { class: 'ph-tick', 'text-anchor': 'middle' })); }
   for (let s = 0; s <= 1; s += 0.25) { svg.appendChild(sv('line', { x1: x0, y1: Y(s), x2: x1, y2: Y(s), class: 'ph-grid' })); svg.appendChild(svt(x0 - 4, Y(s) + 3, Math.round(s * 100) + '%', { class: 'ph-tick', 'text-anchor': 'end' })); }
   svg.appendChild(svt((x0 + x1) / 2, H - 4, 'PO2 (mm Hg)', { class: 'ph-tick', 'text-anchor': 'middle' }));
@@ -253,7 +253,7 @@ function odcLab() {
       h('div', {}, [h('span', { class: 'lbl', text: 'P50 ' }), h('b', { 'data-odc-p50': '1', text: p50v.toFixed(1) + ' mm Hg' }), ' — ' + shift]),
       h('div', {}, [h('span', { class: 'lbl', text: 'SaO2 at PaO2 ' + ODC.pao2 + ': ' }), h('b', { 'data-odc-sa': '1', text: (sa * 100).toFixed(1) + '%' })]),
       h('div', {}, [h('span', { class: 'lbl', text: 'SvO2 at PvO2 ' + ODC.pvo2 + ': ' }), (svv * 100).toFixed(1) + '%']),
-      h('div', {}, [h('span', { class: 'lbl', text: 'Arterial content ' }), h('b', { 'data-odc-ca': '1', text: ca.toFixed(1) + ' mL/dL' }), ODC.cohb ? ' (' + ODC.cohb + '% of the haemoglobin carries CO)' : '']),
+      h('div', {}, [h('span', { class: 'lbl', text: 'Arterial content ' }), h('b', { 'data-odc-ca': '1', text: ca.toFixed(1) + ' mL/dL' }), ODC.cohb ? ' (' + ODC.cohb + '% of the hemoglobin carries CO)' : '']),
       h('div', {}, [h('span', { class: 'lbl', text: 'Venous content ' }), cv.toFixed(1) + ' mL/dL — ' + (ca - cv).toFixed(1) + ' mL/dL extracted']),
       h('div', {}, [h('span', { class: 'lbl', text: 'Delivery at 5 L/min ' }), (ca * 50).toFixed(0) + ' mL/min'])
     ]));
@@ -262,13 +262,13 @@ function odcLab() {
   const myoId = uid('my');
   const ctrls = h('div', { class: 'odc-ctrls' }, [
     sl('ph', 'pH', 6.9, 7.7, 0.02, v => v.toFixed(2)), sl('temp', 'Temperature (°C)', 30, 42, 0.5, v => v.toFixed(1)), sl('pco2', 'PCO2 (mm Hg)', 20, 80, 1, v => String(v)), sl('dpg', '2,3-DPG (× normal)', 0, 2, 0.1, v => v.toFixed(1) + '×'),
-    sl('cohb', 'Carboxyhaemoglobin (%)', 0, 60, 1, v => v + '%'), sl('hb', 'Haemoglobin (g/dL)', 5, 20, 0.5, v => v.toFixed(1)), sl('pao2', 'PaO2 (mm Hg)', 30, 100, 1, v => String(v)), sl('pvo2', 'PvO2 (mm Hg)', 15, 60, 1, v => String(v)),
+    sl('cohb', 'Carboxyhemoglobin (%)', 0, 60, 1, v => v + '%'), sl('hb', 'Hemoglobin (g/dL)', 5, 20, 0.5, v => v.toFixed(1)), sl('pao2', 'PaO2 (mm Hg)', 30, 100, 1, v => String(v)), sl('pvo2', 'PvO2 (mm Hg)', 15, 60, 1, v => String(v)),
     h('label', { class: 'chk-inline', for: myoId }, [h('input', { type: 'checkbox', id: myoId, checked: ODC.myo, 'data-odc-myo': '1', onchange: (e) => { ODC.myo = e.target.checked; draw(); } }), 'Show myoglobin']),
     h('button', { type: 'button', class: 'lnk', 'data-odc-reset': '1', text: 'Reset', onclick: () => { Object.assign(ODC, { ph: 7.4, temp: 37, pco2: 40, dpg: 1, cohb: 0, hb: 15, myo: false, pao2: 95, pvo2: 40 }); render(); } })
   ]);
   draw();
   return h('figure', { class: 'an-fig ph-odc-fig', 'data-odc': '1' }, [h('div', { class: 'odc-grid' }, [svg, ctrls]), read,
-    h('figcaption', { text: 'The grey curve is normal (P50 26.8 mm Hg); the coloured one is yours. Acid, carbon dioxide, heat and 2,3-DPG push it right and the tissues get more at the same PO2; alkali, cold, low DPG, carbon monoxide and fetal haemoglobin pull it left. Carbon monoxide also takes sites, so the content falls like anaemia while the saturation of what remains looks normal to a pulse oximeter. Myoglobin, a monomer, is the hyperbola far to the left.' })]);
+    h('figcaption', { text: 'The gray curve is normal (P50 26.8 mm Hg); the colored one is yours. Acid, carbon dioxide, heat and 2,3-DPG push it right and the tissues get more at the same PO2; alkali, cold, low DPG, carbon monoxide and fetal hemoglobin pull it left. Carbon monoxide also takes sites, so the content falls like anemia while the saturation of what remains looks normal to a pulse oximeter. Myoglobin, a monomer, is the hyperbola far to the left.' })]);
 }
 
 /* ---- the heart–lung lab: the Campbell diagram beside the Guyton diagram ---- */
@@ -404,7 +404,7 @@ function hlLab() {
     h('div', { class: 'hl-ctrl-row' }, [modes, presetSel, playBtn, scrub]),
     h('div', { class: 'hl-sliders' }, [
       h('div', { class: 'hl-slgroup' }, [h('h4', { text: 'The lungs and the chest' }),
-        sl('cl', 'Lung compliance (× normal)', 0.3, 2.2, 0.05, v => v.toFixed(2) + '×', 'Low: fibrosis, oedema, ARDS, pneumonia. High: emphysema'),
+        sl('cl', 'Lung compliance (× normal)', 0.3, 2.2, 0.05, v => v.toFixed(2) + '×', 'Low: fibrosis, edema, ARDS, pneumonia. High: emphysema'),
         sl('ccw', 'Chest wall compliance (× normal)', 0.3, 2, 0.05, v => v.toFixed(2) + '×', 'Low: obesity, ascites, kyphoscoliosis, burns'),
         sl('cwShift', 'Chest wall load (cm H2O)', 0, 12, 0.5, v => v.toFixed(1), 'Pushes the chest wall curve right: a tense abdomen, obesity'),
         sl('raw', 'Airway resistance (cm H2O/L/s)', 1, 30, 0.5, v => v.toFixed(1), 'Normal 1–3; asthma or COPD exacerbation 10–25')]),
@@ -413,7 +413,7 @@ function hlLab() {
         sl('rr', 'Rate (breaths/min)', 6, 40, 1, v => String(v)),
         sl('peep', p.mode === 'vent' ? 'PEEP (cm H2O)' : 'CPAP (cm H2O)', 0, 20, 1, v => String(v))]),
       h('div', { class: 'hl-slgroup' }, [h('h4', { text: 'The circulation' }),
-        sl('pms', 'Mean systemic pressure (mm Hg)', 3, 16, 0.5, v => v.toFixed(1), 'Volume status and venous tone: hypovolaemia 4–5, fluid overload 12+'),
+        sl('pms', 'Mean systemic pressure (mm Hg)', 3, 16, 0.5, v => v.toFixed(1), 'Volume status and venous tone: hypovolemia 4–5, fluid overload 12+'),
         sl('contr', 'Contractility (× normal)', 0.3, 1.8, 0.05, v => v.toFixed(2) + '×'),
         sl('pvr', 'Pulmonary vascular tone (× normal)', 0.6, 3.5, 0.1, v => v.toFixed(1) + '×', 'Hypoxia, embolism, pulmonary hypertension: afterload on the right ventricle')])
     ])

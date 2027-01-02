@@ -68,7 +68,7 @@ ok(E.round('nonesuch') === null && E.roundStart('nonesuch') === null && E.roundE
   ok(keys.length >= 115, 'over a hundred terms: ' + keys.length);
   ok(keys.every(k => TM.terms[k].n && TM.terms[k].w && TM.terms[k].w.length >= 60 && TM.terms[k].w.length <= 420), 'each has a name and one or two sentences');
   ok(keys.every(k => topics[TM.terms[k].t]), 'each points at a topic that exists: ' + keys.filter(k => !topics[TM.terms[k].t]).join(','));
-  ok(keys.every(k => Array.isArray(TM.terms[k].m) && TM.terms[k].m.length >= 1 && TM.terms[k].m.every(x => x.length >= 2)), 'each has at least one spelling to recognise');
+  ok(keys.every(k => Array.isArray(TM.terms[k].m) && TM.terms[k].m.length >= 1 && TM.terms[k].m.every(x => x.length >= 2)), 'each has at least one spelling to recognize');
   const all = []; keys.forEach(k => TM.terms[k].m.forEach(x => all.push(x.toLowerCase())));
   ok(new Set(all).size === all.length, 'no spelling belongs to two terms: ' + all.filter((x, i) => all.indexOf(x) !== i).join(','));
   ok(keys.every(k => !TM.terms[k].c || TM.terms[k].c.every(c => ['airway', 'vent', 'ecmo', 'hemo', 'hl', 'drips', 'echo', 'monitor', 'pft', 'ecg', 'cancer'].indexOf(c) >= 0)) && TM.ICU.length === 8, 'the areas a term is confined to are real areas');
@@ -109,7 +109,7 @@ ok(E.round('nonesuch') === null && E.roundStart('nonesuch') === null && E.roundE
   const raw = EH.render(Object.assign({ model: m }, EH.viewParams('a4c')), 320, 260, 0.72, { polish: false }), pol = EH.render(Object.assign({ model: m }, EH.viewParams('a4c')), 320, 260, 0.72, {});
   let rough0 = 0, rough1 = 0; for (let i = 321; i < 320 * 259; i++) { rough0 += Math.abs(raw.img[i] - raw.img[i - 1]); rough1 += Math.abs(pol.img[i] - pol.img[i - 1]); }
   ok(rough1 < rough0 * 0.75 && pol.img.some(v => v > 200) && Array.from(pol.ids).join() === Array.from(raw.ids).join(), 'the polished picture is smoother, still has bright interfaces, and classifies the same');
-  ok(pol.sector.up.length === 320 * 260 && pol.sector.edge.length === 320 * 260 && pol.sector.ri.length === 320 * 260, 'the sector carries its beam-wise neighbours and its polar grain');
+  ok(pol.sector.up.length === 320 * 260 && pol.sector.edge.length === 320 * 260 && pol.sector.ri.length === 320 * 260, 'the sector carries its beam-wise neighbors and its polar grain');
   // the 3-D decor
   const F = EH.fields(m, 0, { zMin: -12 }), ids = F.decor.map(d => d.id);
   ok(['lad', 'rca', 'lcx', 'pda', 'd1', 'd2', 'om', 'am', 'innominate', 'lcca', 'lsca', 'rpa', 'lpa', 'rupv', 'rlpv', 'lupv', 'llpv', 'laa', 'raa'].every(x => ids.indexOf(x) >= 0), 'the coronaries, the arch vessels, the branch arteries, four pulmonary veins and two appendages');

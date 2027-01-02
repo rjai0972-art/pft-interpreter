@@ -35,7 +35,7 @@ ok(R({ water: true, tube: true, clamp: true }, { leak: 5 }).meter === 0 && /not 
 ok(!R({ water: true, tube: true, suction: true, wall: 1 }, { leak: 2 }).float && R({ water: true, tube: true, suction: true, wall: 2 }, { leak: 2 }).float, 'the float needs enough flow from the wall');
 ok(!R({ water: true, tube: true, suction: true, wall: 2 }, { leak: 5 }).float && R({ water: true, tube: true, suction: true, wall: 3 }, { leak: 5 }).float, 'a large leak needs more');
 ok(!R({ water: true, tube: true, wall: 3 }, { leak: 2 }).float, 'no float without the tubing on the port');
-C.DIAL.forEach(d => { const r = R({ water: true, tube: true, suction: true, wall: 3, dial: d }, { leak: 1 }); ok(r.applied === d && r.negativity === d + r.level && new RegExp('−' + d + ' cm H2O, as dialled').test(say(r, 'Suction')), 'the dial sets the suction: ' + d); });
+C.DIAL.forEach(d => { const r = R({ water: true, tube: true, suction: true, wall: 3, dial: d }, { leak: 1 }); ok(r.applied === d && r.negativity === d + r.level && new RegExp('−' + d + ' cm H2O, as dialed').test(say(r, 'Suction')), 'the dial sets the suction: ' + d); });
 ok(R({ water: true, tube: true, suction: true, wall: 2, dial: 20 }, {}).applied === R({ water: true, tube: true, suction: true, wall: 3, dial: 20 }, {}).applied, 'more wall suction does not pull harder than the dial');
 ok(R({ water: true, tube: true, suction: true, wall: 1 }, {}).applied === 0 && /not delivering enough flow/.test(say(R({ water: true, tube: true, suction: true, wall: 1 }, {}), 'Suction')), 'without the float the setting is not being delivered');
 /* the warnings */
@@ -81,7 +81,7 @@ const step = (c, s) => C.CASES.filter(x => x.id === c)[0].steps.filter(x => x.id
 ok(C.read(C.unit(step('ssp', 'read').unit), C.scene(step('ssp', 'read').scene)).meter === 3 && /columns 1 to 3/.test(step('ssp', 'read').story), 'the first patient: columns 1 to 3, in the story and on the meter');
 const vr = C.read(C.unit(step('vent', 'read').unit), C.scene(step('vent', 'read').scene)); ok(vr.meter === 5 && vr.pattern === 'continuous' && /columns 1 to 5 without a pause/.test(step('vent', 'read').story), 'the ventilated patient: columns 1 to 5, continuously');
 ok(C.read(C.unit(step('vent', 'fault').unit), C.scene(step('vent', 'fault').scene)).meter === 7 && C.read(C.unit(step('vent', 'fault').unit), C.scene(Object.assign({}, step('vent', 'fault').scene, step('vent', 'fault').after.scene))).meter === 6, 'the loose connector: seven columns, and back down once it is pushed home');
-ok(step('htx', 'chamber').scene.ml === 700 + 60 + 40 + 30 && /700 mL/.test(step('htx', 'chamber').story), 'the haemothorax: the chamber holds what the story counts');
+ok(step('htx', 'chamber').scene.ml === 700 + 60 + 40 + 30 && /700 mL/.test(step('htx', 'chamber').story), 'the hemothorax: the chamber holds what the story counts');
 ok(/140 mL/.test(step('htx', 'out').opts[0].say) && /70 kg/.test(step('htx', 'out').story) && 2 * 70 === 140, '2 mL/kg for 70 kg is 140 mL');
 ok(step('effusion', 'cough').scene.ml === 1200 && step('effusion', 'cough').after.unit.clamp === true && C.read(C.unit(Object.assign({}, step('effusion', 'cough').unit, step('effusion', 'cough').after.unit)), C.scene(step('effusion', 'cough').scene)).danger.length === 0, 'the effusion: 1,200 mL, and the clamp that answers it is not a danger');
 ok(214 + 285 === 499 && /499 trauma patients/.test(step('ssp', 'clamp').learn) && /2 of 214/.test(step('ssp', 'clamp').learn), 'the clamp cohort adds up');

@@ -250,7 +250,7 @@ function swSync(light) {
   root.querySelectorAll('.sw-z i').forEach(i => { i.style.visibility = i.scrollWidth > i.parentElement.clientWidth - 3 ? 'hidden' : ''; });   // a name only where its stretch has room for it
 }
 window.__swan = { state: SWS, tick: (sec) => { for (let t = 0; t < sec && SWS.auto; t += 0.1) swAuto(0.1); if (SWS.dirty) swCath(); swSync(); return { depth: SWS.depth, ml: SWS.ml, auto: !!SWS.auto }; } };   // for the tests: run the automatic float without waiting for frames
-/* also for the tests: draw a frame now and say what colours are on the main screen and in the inset */
+/* also for the tests: draw a frame now and say what colors are on the main screen and in the inset */
 window.__swan.snap = () => {
   const R = SWS.R; if (!R || !R.canvas.isConnected) return null; cancelAnimationFrame(SWS.raf); swFrame(performance.now());
   const gl = R.renderer.getContext(), bw = gl.drawingBufferWidth, bh = gl.drawingBufferHeight, k = bw / SWS.size[0], ins = swInset(SWS.size[0], SWS.size[1]), px = new Uint8Array(4);
@@ -308,7 +308,7 @@ function swanFloatFig() {
     h('ul', { class: 'hc-checks sw-flags', 'data-sw-flags': '1', 'aria-live': 'polite' }, [])]);
   const layers = h('div', { class: 'an-3d-modes sw-layers' }, ok3d ? [chk('labels', 'Labels'), chk('all', 'All names'), chk('sizes', 'Sizes'), chk('bones', 'Bones'), chk('lungs', 'Lungs and airway'), chk('left', 'Left heart and aorta')] : []);
   const fig = h('figure', { class: 'an-fig an-fig-3d sw-fig', 'data-sw': SWS.view, 'data-sw-route-id': SWS.route }, [top, h('div', { class: 'sw-stage' }, [h('div', { class: 'sw-pic' }, [wrap, drive, layers]), side]),
-    h('figcaption', { text: (SWS.view === 'out' ? 'Overview: drag to turn, wheel or pinch to zoom. The yellow dot is the tip, the blue dot the proximal port.' : 'Inside: the camera rides just behind the tip. Drag to look around, double-click to look ahead again.') + ' Advance with ▲ or the slider; with the picture selected, ↑ and ↓ move the catheter, B works the balloon and V swaps the views. The band under the slider is the route by depth, coloured by the trace each stretch gives. Built from average adult dimensions, not from a patient; the catheter is drawn down the middle of the lumen, and real blood is opaque.' })]);
+    h('figcaption', { text: (SWS.view === 'out' ? 'Overview: drag to turn, wheel or pinch to zoom. The yellow dot is the tip, the blue dot the proximal port.' : 'Inside: the camera rides just behind the tip. Drag to look around, double-click to look ahead again.') + ' Advance with ▲ or the slider; with the picture selected, ↑ and ↓ move the catheter, B works the balloon and V swaps the views. The band under the slider is the route by depth, colored by the trace each stretch gives. Built from average adult dimensions, not from a patient; the catheter is drawn down the middle of the lumen, and real blood is opaque.' })]);
   setTimeout(() => swSync(), 0);
   return fig;
 }

@@ -1,9 +1,9 @@
 """Textbook mediastinal vessels laid out on a real airway (bronchoscopy phantom project).
 
-The vessels are NOT segmented from a scan. Their centrelines are written as anatomical rules on the real airway's own
-landmarks (carina, tracheal axis, the paths of the main, intermediate and lobar bronchi), given round calibres, and then
-relaxed until they are clear of the airway wall, of the lymph node spheres and of each other. The same centrelines and
-calibres go to the app's navigator (airway_real.js) and to the printable vessel parts (vessel_parts.py).
+The vessels are NOT segmented from a scan. Their centerlines are written as anatomical rules on the real airway's own
+landmarks (carina, tracheal axis, the paths of the main, intermediate and lobar bronchi), given round calibers, and then
+relaxed until they are clear of the airway wall, of the lymph node spheres and of each other. The same centerlines and
+calibers go to the app's navigator (airway_real.js) and to the printable vessel parts (vessel_parts.py).
 
 Frame: RAS mm, origin at the carinal ridge, +x patient right, +y anterior, +z superior.
 
@@ -16,7 +16,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial.distance import cdist
 
-# calibres (radius, mm). Sources: ascending and descending thoracic aorta, Framingham CT means (Rogers 2013: 34.1/31.9 and
+# calibers (radius, mm). Sources: ascending and descending thoracic aorta, Framingham CT means (Rogers 2013: 34.1/31.9 and
 # 25.8/23.1 mm, men/women); main pulmonary artery 25.1 mm (Truong 2012); pulmonary vein ostia (Kim 2005: RS 11.4-12.4,
 # LS 9.6-10.5, RI 12.3-13.1, LI 9.0-9.9 mm); azygos about 6-9 mm. The arch is set between the two aortic values. The
 # others are the navigator's drawn values, not checked against a paper.
@@ -97,7 +97,7 @@ def fib(n):
 
 
 class Ctx:
-    """the real airway: outer-wall distance field, centreline paths, node positions"""
+    """the real airway: outer-wall distance field, centerline paths, node positions"""
 
     def __init__(self, L, W, paths, nodes_json):
         self.h = float(L["h"])
@@ -111,7 +111,7 @@ class Ctx:
             s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))]
             self.RP[k] = dict(X=X, s=s, len=float(s[-1]), r=float(q["r"]))
         self.nid = [n["id"] for n in nodes_json["nodes"]]
-        self.nx0 = np.array([n["centre"] for n in nodes_json["nodes"]], float)
+        self.nx0 = np.array([n["center"] for n in nodes_json["nodes"]], float)
         self.nfree = np.array([n["placement"].startswith("free") for n in nodes_json["nodes"]])
         for i, k in enumerate(self.nid):
             if k in FREE_NODES:
@@ -206,7 +206,7 @@ def disk(X, r):
 
 
 def la_ray(x, c):
-    """distance from x to the left atrium's surface along the ray from its centre (negative inside), and the ray"""
+    """distance from x to the left atrium's surface along the ray from its center (negative inside), and the ray"""
     d = x - c
     q = np.linalg.norm(d / LA_S, axis=1)
     return np.linalg.norm(d, axis=1) * (1 - 1 / np.maximum(q, 1e-6)), unit(d)
@@ -412,15 +412,15 @@ def relations(lay):
     out["descending aorta left and behind at 30 mm below the carina"] = (bool(da[0] < 0 and da[1] < 0), [round(float(da[0])), round(float(da[1]))])
     es = V["eso"]["X"]
     e40 = es[np.abs(es[:, 2] - 40).argmin()]
-    out["oesophagus behind the trachea"] = (bool(e40[1] < c.tz(40)[1]), round(float(c.tz(40)[1] - c.rout("trachea") - e40[1] - R["eso"]), 1))
-    out["oesophagus behind the left atrium"] = (bool(es[np.abs(es[:, 2] + 50).argmin(), 1] < la_c[1]), round(float(la_ray(es[[np.abs(es[:, 2] + 50).argmin()]], la_c)[0][0] - R["eso"]), 1))
+    out["esophagus behind the trachea"] = (bool(e40[1] < c.tz(40)[1]), round(float(c.tz(40)[1] - c.rout("trachea") - e40[1] - R["eso"]), 1))
+    out["esophagus behind the left atrium"] = (bool(es[np.abs(es[:, 2] + 50).argmin(), 1] < la_c[1]), round(float(la_ray(es[[np.abs(es[:, 2] + 50).argmin()]], la_c)[0][0] - R["eso"]), 1))
     out["left atrium below the carina, station 7 between"] = (bool(la_c[2] + LA_S[2] < lay["nodes"]["7"][2] - NODE_R), round(float(-(la_c[2] + LA_S[2]))))
     out["aortic arch top above the carina (mm)"] = (bool(ar[:, 2].max() > 15), round(float(ar[:, 2].max() + R["arch"])))
     return out
 
 
 def export(lay):
-    """plain data: control points and calibres in RAS, for the app module and the print parts"""
+    """plain data: control points and calibers in RAS, for the app module and the print parts"""
     V = lay["V"]
     return dict(frame="RAS mm; origin = carinal ridge; +x patient right, +y anterior, +z superior",
                 note="Textbook vessels laid out by rule on this airway's landmarks; not segmented from the scan.",

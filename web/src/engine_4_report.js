@@ -425,8 +425,8 @@ function buildHeadsUp(f, secs) {
   if (f.on.bronch && f.br.type === 'man' && f.br.any && has(f.br.manFall) && f.br.manFall >= 15 && has(f.br.manDose) && f.br.manDose > 635)
     H('DE16', 'alert', 'Data entry', 'Mannitol dose exceeds the protocol maximum', 'The cumulative dose cannot exceed 635 mg; check the entries.');
   f.priors.forEach(p => p.flags.forEach(fl => H('DE17-' + p.idx, fl.lvl, 'Data entry', 'Prior study date', fl.t)));
-  if (f.on.prior && f.priors.some(p => p.metrics.length && !p.dateOk)) H('DE18', 'note', 'Missing data', 'Prior study date missing or invalid', 'Annualised rates need a valid date for both the prior and the current study.');
-  if (f.on.prior && f.priors.some(p => p.metrics.length && has(p.years) && p.years > 0 && p.years < 0.25)) H('DE19', 'note', 'Test quality', 'Short interval between studies', 'The interval is under 3 months; annualised rates are not calculated because they exaggerate short-term variability.');
+  if (f.on.prior && f.priors.some(p => p.metrics.length && !p.dateOk)) H('DE18', 'note', 'Missing data', 'Prior study date missing or invalid', 'Annualized rates need a valid date for both the prior and the current study.');
+  if (f.on.prior && f.priors.some(p => p.metrics.length && has(p.years) && p.years > 0 && p.years < 0.25)) H('DE19', 'note', 'Test quality', 'Short interval between studies', 'The interval is under 3 months; annualized rates are not calculated because they exaggerate short-term variability.');
   if (f.on.post && f.post.supineHigher) H('DE20', 'caution', 'Data entry', 'Supine vital capacity is higher than upright', 'A supine increase is not a postural decrease; check which value was entered where.');
 
   /* ---------- test quality & technique ---------- */
@@ -603,7 +603,7 @@ function buildHeadsUp(f, secs) {
       if (tr.ipf && f.ctx.hasInd('ild')) H('TR7', 'caution', 'Trend', 'Fall of more than 50 m over about 6 months', 'In the IPF cohort of du Bois et al. (2011, n = 822) a fall of more than 50 m over 24 weeks was associated with a several-fold higher risk of death within the next year (hazard ratio 4.27). Read it with the FVC and DLCO trends and the physiologic progression criteria.');
       if (tr.nadir && tr.nadir.d <= -4) H('TR8', 'caution', 'Trend', 'Nadir SpO2 fell by ' + fmt(Math.abs(tr.nadir.d), 0) + ' points since the previous walk', 'Exertional desaturation can worsen while the distance is preserved; the distance–saturation product (distance × nadir SpO2) combines both. Confirm a good pulse-oximetry signal and the same oxygen use.');
       if (tr.o2mix) H('TR9', 'caution', 'Technique', 'Oxygen use differs between walks', 'Supplemental oxygen lengthens the 6MWD (12–59 m in the ERS/ATS 2014 review), so distances on and off oxygen are not directly comparable.');
-      H('TR10', 'note', 'Technique', 'Trend compares absolute distances from possibly different protocols', 'Walks are comparable only if done the same way (ERS/ATS 2014): the second of two tests averages about 26 m longer, a 10 m rather than a 30 m track shortens the distance by roughly 50 m, standard encouragement adds about 30 m, and a wheeled walker adds about 6%. The utility of % predicted for tracking change has not been established, so distances in metres are compared.');
+      H('TR10', 'note', 'Technique', 'Trend compares absolute distances from possibly different protocols', 'Walks are comparable only if done the same way (ERS/ATS 2014): the second of two tests averages about 26 m longer, a 10 m rather than a 30 m track shortens the distance by roughly 50 m, standard encouragement adds about 30 m, and a wheeled walker adds about 6%. The utility of % predicted for tracking change has not been established, so distances in meters are compared.');
     }
   }
 
@@ -692,7 +692,7 @@ function buildHeadsUp(f, secs) {
         (confirmed ? 'TLC is reduced. ' : 'A low FVC with ' + (R.high ? 'an FEV1/FVC above the ULN' : 'a preserved FEV1/FVC') + ' is only suggestive of restriction. ') +
         'On the flow–volume loop, restriction gives a small, tall, narrow loop: the volume axis is shortened while flows stay normal or relatively high, so the expiratory limb is steep and straight or convex rather than scooped, and the inspiratory limb is small too. ' +
         'A near-normal loop does not exclude restriction, and the shape alone is not specific. ' +
-        (confirmed ? 'Use the DLCO with VA and KCO to characterise the physiology: a low KCO points to the alveolar–capillary unit, a preserved or high KCO with low VA to limited expansion (chest wall, neuromuscular, pleural, effort); neither identifies a diagnosis on its own.' : 'Confirm with lung volumes (TLC below the LLN); if none were done, consider obtaining them.'),
+        (confirmed ? 'Use the DLCO with VA and KCO to characterize the physiology: a low KCO points to the alveolar–capillary unit, a preserved or high KCO with low VA to limited expansion (chest wall, neuromuscular, pleural, effort); neither identifies a diagnosis on its own.' : 'Confirm with lung volumes (TLC below the LLN); if none were done, consider obtaining them.'),
         [LK('convex', 'Restriction: small, tall, narrow loop with a steep expiratory limb'), NORM]);
     }
     if (spOn && R.low) {
@@ -747,10 +747,10 @@ function buildHeadsUp(f, secs) {
   const needAge = (f.on.cpet && f.cp.any) || (f.on.feno && f.feno.any) || (f.on.gas && f.gas.any);
   if (needAge && !has(ctx.age)) H('MD7', 'note', 'Missing data', 'Age not entered', 'Age is used for CPET cut-offs, FeNO cut-points (< 12 years) and the expected A–a gradient.');
   if (((f.on.mip && f.mp.any) || (f.on.cpet && f.cp.any) || (dlOn && d.hbKnown) || (f.on.prior && f.prior.any)) && !ctx.sex) H('MD8', 'note', 'Missing data', 'Sex not entered', 'Sex sets the screening MIP/MEP thresholds, CPET cut-offs, the Hb reference and FEV1Q.');
-  if (spOn && (has(sp.fev1L) && !A.measured)) H('MD9', 'note', 'Missing data', 'FEV1 entered in litres without a z-score or category', 'The FEV1 value cannot be classified without its z-score or category; the interpretation above ignores it.');
-  if (spOn && (has(sp.fvcL) && !B.measured)) H('MD10', 'note', 'Missing data', 'FVC entered in litres without a z-score or category', 'The FVC value cannot be classified without its z-score or category; the interpretation above ignores it.');
-  if (volOn && has(v.tlcL) && !T.measured) H('MD11', 'note', 'Missing data', 'TLC entered in litres without a z-score or category', 'TLC cannot be classified (restriction vs. normal vs. hyperinflation) without its z-score or category.');
-  if (volOn && has(v.rvL) && !v.rv.measured && !v.rvtlc.measured) H('MD12', 'note', 'Missing data', 'RV entered in litres without a z-score or category', 'RV and RV/TLC cannot be classified without their z-scores or categories.');
+  if (spOn && (has(sp.fev1L) && !A.measured)) H('MD9', 'note', 'Missing data', 'FEV1 entered in liters without a z-score or category', 'The FEV1 value cannot be classified without its z-score or category; the interpretation above ignores it.');
+  if (spOn && (has(sp.fvcL) && !B.measured)) H('MD10', 'note', 'Missing data', 'FVC entered in liters without a z-score or category', 'The FVC value cannot be classified without its z-score or category; the interpretation above ignores it.');
+  if (volOn && has(v.tlcL) && !T.measured) H('MD11', 'note', 'Missing data', 'TLC entered in liters without a z-score or category', 'TLC cannot be classified (restriction vs. normal vs. hyperinflation) without its z-score or category.');
+  if (volOn && has(v.rvL) && !v.rv.measured && !v.rvtlc.measured) H('MD12', 'note', 'Missing data', 'RV entered in liters without a z-score or category', 'RV and RV/TLC cannot be classified without their z-scores or categories.');
   const idx = new Map(); out.forEach((h, i) => idx.set(h, i));
   out.sort((a, b) => (LVL_RANK[a.lvl] - LVL_RANK[b.lvl]) || (idx.get(a) - idx.get(b)));
   const seen = {}; return out.filter(h => { if (seen[h.id]) return false; seen[h.id] = 1; return true; });

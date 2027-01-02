@@ -3,7 +3,7 @@
 
 1. map_tree: give every real branch one of the navigator's airway ids (trachea ... rb10, lb10), using the navigator's
    drawn tree (anatomy.js TREE3D) as the template for which opening is which.
-2. paths: one centreline path per id (the route the scope takes), its calibre, and where it leaves its parent's path.
+2. paths: one centerline path per id (the route the scope takes), its caliber, and where it leaves its parent's path.
 3. pack: the hollow model as one mesh with a triangle range per id, plus paths, nodes and a landmark fit for the vessels,
    written as web/src/airway_real.js.
 App frame: mm, carina at the origin, x toward the patient's LEFT, y anterior, z up (this project's x has the other sign).
@@ -174,7 +174,7 @@ def map_tree(L, min_len=10.0, log=print):
 
 
 def make_paths(L, W, M, step=1.5):
-    """centreline path per id in RAS (origin at the carinal ridge), calibre, and take-off depth on the parent's path."""
+    """centerline path per id in RAS (origin at the carinal ridge), caliber, and take-off depth on the parent's path."""
     Br, D, lo, h = L["Br"], L["D"], L["lo"], L["h"]
     out = {}
 
@@ -322,9 +322,9 @@ def write_js(path, vv, ff, groups, paths, nodes, aff, meta, layout=None):
           "   with challenging pathology\", https://arxiv.org/abs/2311.01138 . Changes: smoothed, wall and cartilage relief added,\n"
           "   trachea cut 105 mm above the carina, mesh thinned. The same model as the printed phantom (STL), at lower resolution.\n"
           "   Frame: mm; carina at the origin; x toward the patient's left, y anterior, z up (as TREE3D).\n"
-          "   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, calibre, centreline path and the\n"
+          "   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, caliber, centerline path and the\n"
           "   depth at which it leaves its parent's path; MEDIASTINUM gets the node positions and the textbook vessels laid out on\n"
-          "   this airway's landmarks (extras/airway_real/vessels.py): the same centrelines and calibres as the printed vessel parts. */\n"
+          "   this airway's landmarks (extras/airway_real/vessels.py): the same centerlines and calibers as the printed vessel parts. */\n"
           "(function (root) {\n'use strict';\nconst AN = root.PFT_ANAT; if (!AN) return;\n"
           "const R = " + body + ";\n"
           "R.pos = '" + b64(q) + "';\n"
@@ -362,9 +362,9 @@ def revise_js(src, dst, layout):
                 "   with challenging pathology\", https://arxiv.org/abs/2311.01138 . Changes: smoothed, wall and cartilage relief added,\n"
                 "   trachea cut 105 mm above the carina, mesh thinned. The same model as the printed phantom (STL), at lower resolution.\n"
                 "   Frame: mm; carina at the origin; x toward the patient's left, y anterior, z up (as TREE3D).\n"
-                "   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, calibre, centreline path and the\n"
+                "   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, caliber, centerline path and the\n"
                 "   depth at which it leaves its parent's path; MEDIASTINUM gets the node positions and the textbook vessels laid out on\n"
-                "   this airway's landmarks (extras/airway_real/vessels.py): the same centrelines and calibres as the printed vessel parts.\n"
+                "   this airway's landmarks (extras/airway_real/vessels.py): the same centerlines and calibers as the printed vessel parts.\n"
                 "   The vessels are not taken from the scan. */")
     out = head[:c0] + new_head + head[c1:] + "const R = " + json.dumps(R, separators=(",", ":")) + t[i1:i2] + JS_APPLY + t[t.rindex("})(typeof globalThis"):]
     open(dst, "w").write(out)
@@ -379,7 +379,7 @@ Object.keys(R.paths).forEach(function (k) {
   if (q.absent) { n.absent = true; const par = AN.TREE3D[AN.TREE[k].parent]; n.a = par.b; n.b = par.b; n.path = [par.b, par.b]; n.off = 0; return; }
   n.a = q.p[0]; n.b = q.p[q.p.length - 1]; n.r = q.r; n.path = q.p; n.off = q.off;
 });
-/* points along every real airway with its calibre: what the vessels must stay clear of */
+/* points along every real airway with its caliber: what the vessels must stay clear of */
 const air = [];
 Object.keys(R.paths).forEach(function (k) { const q = R.paths[k]; if (q.absent || k === 'larynx') return; q.p.forEach(function (p, i) { if (i % 2 === 0) air.push([p[0], p[1], p[2], q.r]); }); });
 function refit(p) { const A = R.fit; return [A[0][0] * p[0] + A[0][1] * p[1] + A[0][2] * p[2] + A[0][3], A[1][0] * p[0] + A[1][1] * p[1] + A[1][2] * p[2] + A[1][3], A[2][0] * p[0] + A[2][1] * p[1] + A[2][2] * p[2] + A[2][3]]; }
@@ -397,7 +397,7 @@ function clear(p, rad) {
 const M = AN.MEDIASTINUM;
 if (M) {
   M.DRAWN = JSON.parse(JSON.stringify({ vessels: M.vessels, blobs: M.blobs, nodes: M.nodes }));
-  /* the textbook vessels laid out on this airway: same centrelines and calibres as the printed vessel parts */
+  /* the textbook vessels laid out on this airway: same centerlines and calibers as the printed vessel parts */
   (M.vessels || []).forEach(function (v) {
     const q = R.vessels && R.vessels[v.id];
     if (q) { v.lp = Math.round((v.lp || 0) / Math.max(1, v.pts.length - 1) * (q.p.length - 1)); v.pts = q.p; v.r = q.r; return; }

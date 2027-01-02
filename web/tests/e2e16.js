@@ -29,7 +29,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(/^"?Libre Franklin/.test(await D.css('body', 'fontFamily')) && /Charis SIL/.test(await tok('--font-doc')), 'the interface is set in Libre Franklin and the headings of a page in Charis SIL');
   ok(await D.css('.home-word i', 'backgroundColor') === 'rgb(191, 87, 0)' && await D.css('.home-h', 'color') === 'rgb(191, 87, 0)', 'the dot after the wordmark and the small headings are burnt orange');
   const bodyText = await page.evaluate(() => document.body.innerText);
-  ok(!/\b(UT Austin|University of Texas|Dell Med|Longhorns?|Hook ’em|Hook 'em)\b/i.test(bodyText) && await D.count('img[src*="logo" i], svg[aria-label*="Texas" i]') === 0 && /not a publication of any hospital or university/.test(await D.txt('.home-foot')), 'colours and type only: no institution is named, no mark is shown, and the foot says whose this is');
+  ok(!/\b(UT Austin|University of Texas|Dell Med|Longhorns?|Hook ’em|Hook 'em)\b/i.test(bodyText) && await D.count('img[src*="logo" i], svg[aria-label*="Texas" i]') === 0 && /not a publication of any hospital or university/.test(await D.txt('.home-foot')), 'colors and type only: no institution is named, no mark is shown, and the foot says whose this is');
 
   // ================================================================ the tiles, on each side's page (v8.18: the home page is two doors; the tiles moved to the sides)
   const toSide = async (pg, sid) => { await pg.evaluate((s) => window.__pft.setMode('side', { side: s }), sid); await pg.waitForSelector('.side[data-side="' + sid + '"]'); };
@@ -66,7 +66,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(/Type a weight/.test(await D.txt('[data-pr-lido-out]')), 'the lidocaine tool waits for a weight');
   await page.fill('[data-pr-wt]', '70'); await page.waitForTimeout(60);
   const lido = await page.$$eval('[data-pr-lido]', a => a.map(e => e.getAttribute('data-mg') + '/' + e.getAttribute('data-ml') + '/' + e.querySelector('b').textContent));
-  ok(lido.join() === '300/30/30 mL,300/15/15 mL,490/49/49 mL,490/24.5/24.5 mL' && /the ceiling/.test(await D.txt('[data-pr-lido="0"]')) && /210 mg/.test(await D.txt('[data-pr-lido-out]')), '70 kg: 30 and 15 mL plain at the ceiling, 49 and 24.5 mL with adrenaline, and the cautious 3 mg/kg beside them');
+  ok(lido.join() === '300/30/30 mL,300/15/15 mL,490/49/49 mL,490/24.5/24.5 mL' && /the ceiling/.test(await D.txt('[data-pr-lido="0"]')) && /210 mg/.test(await D.txt('[data-pr-lido-out]')), '70 kg: 30 and 15 mL plain at the ceiling, 49 and 24.5 mL with epinephrine, and the cautious 3 mg/kg beside them');
   await page.fill('[data-pr-wt]', '10'); await page.waitForTimeout(60);
   ok(await D.count('[data-pr-lido-err]') === 1 && await D.count('[data-pr-lido]') === 0, 'a weight outside the range is refused, with no numbers shown');
   await page.fill('[data-pr-wt]', '55,5'); await page.waitForTimeout(60);
@@ -95,7 +95,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
     ok(r.fig ? figs >= 1 && clip === '' : figs === 0, tag + (r.fig ? 'a landmark drawing with the chosen site marked, a caption under it, and every label inside the frame' + (clip ? ' (' + clip + ')' : '') : 'no drawing, and the text takes the full width'));
     await page.click('[data-pr-cmp="' + r.id + '"] summary'); await page.waitForTimeout(25);
     ok(await D.count('[data-pr-cmp="' + r.id + '"] tbody tr') === r.aps.length, tag + 'side by side: a row for each approach');
-    ok(await D.attr('[data-pr-check="' + r.id + '"]', 'data-pr-total') === String(r.checks) && await D.count('[data-pr-check="' + r.id + '"] [data-pr-item]') === r.checks && await D.count('[data-pr-check="' + r.id + '"] [data-pr-phase]') === r.phases && await page.$$eval('[data-pr-check="' + r.id + '"] label', a => a.every(l => document.getElementById(l.getAttribute('for')))), tag + r.checks + ' labelled tick boxes in ' + r.phases + ' phases');
+    ok(await D.attr('[data-pr-check="' + r.id + '"]', 'data-pr-total') === String(r.checks) && await D.count('[data-pr-check="' + r.id + '"] [data-pr-item]') === r.checks && await D.count('[data-pr-check="' + r.id + '"] [data-pr-phase]') === r.phases && await page.$$eval('[data-pr-check="' + r.id + '"] label', a => a.every(l => document.getElementById(l.getAttribute('for')))), tag + r.checks + ' labeled tick boxes in ' + r.phases + ' phases');
     ok(await D.count('[data-pr-save="' + r.id + '"]') === 1 && await D.count('[data-pr-prev="' + r.id + '"]') === 1 && await D.over() <= 0, tag + 'a sheet to save and preview, and the page does not scroll sideways');
     (await page.$$eval('.learn-body [data-go-topic]', a => a.map(e => e.getAttribute('data-go-topic')))).forEach(t => goTargets.add(t));
   }
@@ -207,7 +207,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await M.over() <= 0 && await ph.$eval('[data-pr-ap] .pr-two', e => getComputedStyle(e).gridTemplateColumns.split(' ').length) === 1 && await ph.$eval('.pr-pic svg', e => e.getBoundingClientRect().width) <= 390, 'phone: the drawing sits above the text and nothing runs off the side');
   ok(await M.css('.pr-pic svg', 'backgroundColor') === 'rgb(51, 63, 72)' && await ph.$eval('.pr-pic svg .pf-t', e => getComputedStyle(e).fill) === 'rgb(205, 212, 217)', 'the drawing takes the dark theme: charcoal ground, pale labels');
   await ph.click('[data-pr-cmp="proc_cvc"] summary'); await ph.waitForTimeout(60);
-  ok(await M.over() <= 0 && await ph.$eval('[data-pr-cmp="proc_cvc"] .tbl-wrap', e => { const t = e.querySelector('table'), td = t.querySelector('td'); return e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(t).display === 'block' && getComputedStyle(t.querySelector('tbody tr')).display === 'grid' && getComputedStyle(td, '::before').content === '"' + td.getAttribute('data-label') + '"'; }), 'the side-by-side table becomes a card for each row on a phone, each cell labelled by its column, and nothing scrolls sideways');
+  ok(await M.over() <= 0 && await ph.$eval('[data-pr-cmp="proc_cvc"] .tbl-wrap', e => { const t = e.querySelector('table'), td = t.querySelector('td'); return e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(t).display === 'block' && getComputedStyle(t.querySelector('tbody tr')).display === 'grid' && getComputedStyle(td, '::before').content === '"' + td.getAttribute('data-label') + '"'; }), 'the side-by-side table becomes a card for each row on a phone, each cell labeled by its column, and nothing scrolls sideways');
   await ph.tap('[data-pr-check="proc_cvc"] [data-pr-item] >> nth=0');
   ok(/^1 of 21$/.test(await M.txt('[data-pr-check="proc_cvc"] [data-pr-done]')) && await ph.$eval('[data-pr-check="proc_cvc"] [data-pr-item]', e => e.getBoundingClientRect().width >= 20), 'a tick box is big enough to tap');
   await ph.click('[data-pr-prev="proc_cvc"] summary'); await ph.waitForFunction(() => { const s = document.querySelector('.pr-one-stage'); return s && s.getAttribute('data-pr-h'); });

@@ -1,5 +1,5 @@
 /* ========================================================================== Learn: echo & POCUS
-   The views atlas (rendered from the model, with slots for your own images), the scanning lab (a probe on a modelled
+   The views atlas (rendered from the model, with slots for your own images), the scanning lab (a probe on a modeled
    chest, the B-mode sector, labels, a target view with a score and hints), and the quiz. */
 const EH = window.PFT_ECHO;
 const EHS = { win: 'psl', rot: 135, tilt: 0, rock: -10, dx: -0.5, dz: 1, depth: 16, path: 'normal', target: 'plax', labels: true, beating: true, model: null, anim: { raf: 0, t0: 0 }, canvas: null, lastRegs: [], own: {} };
@@ -253,7 +253,7 @@ function echoLabFig() {
     h('button', { type: 'button', class: 'lnk', 'data-eh-reset': '1', text: 'Reset', onclick: () => { Object.assign(EHS, { win: 'psl', rot: 135, tilt: 0, rock: -10, dx: -0.5, dz: 1, depth: 16, path: 'normal', model: null, target: 'plax' }); render(); } })
   ]);
   const legend = 'LV red · RV blue · LA orange · RA green · aorta magenta · pulmonary artery cyan · IVC yellow · descending aorta violet · effusion light blue.';
-  tip(toggles.firstChild, legend, 'Colours of the labels');
+  tip(toggles.firstChild, legend, 'Colors of the labels');
   const bar = h('div', { class: 'ec-bar eh-toolbar' }, [
     tip(h('div', { class: 'eh-winpick' }, [h('span', { class: 'nod-l', text: 'Window' }), winSeg]), EH.WINDOWS[EHS.win].note, EH.WINDOWS[EHS.win].title + ' window'),
     targetSel, tip(pathSel, (EH.PATHOLOGY.filter(x => x.id === EHS.path)[0] || {}).note || '', 'The heart'), toggles, btns, h('p', { class: 'fine eh-pathnote', 'data-eh-pathnote': '1', text: (EH.PATHOLOGY.filter(x => x.id === EHS.path)[0] || {}).note || '' }),
@@ -268,7 +268,7 @@ function echoLabFig() {
   const fig = h('figure', { class: 'an-fig ec-fig ec-lab eh-lab', 'data-echolab': '1' }, [
     bar,
     h('div', { class: 'ec-main eh-main' }, [
-      h('div', { class: 'eh-centre' }, [h('div', { class: 'vent-screen eh-screen' }, [h('div', { class: 'vsc-head' }, [h('span', { class: 'vsc-mode', text: EH.WINDOWS[EHS.win].title + ' · ' + (EH.PATHOLOGY.filter(x => x.id === EHS.path)[0] || {}).title }), h('span', { class: 'vsc-brand', text: 'Cardiac preset · marker on the right' })]), cv])]),
+      h('div', { class: 'eh-center' }, [h('div', { class: 'vent-screen eh-screen' }, [h('div', { class: 'vsc-head' }, [h('span', { class: 'vsc-mode', text: EH.WINDOWS[EHS.win].title + ' · ' + (EH.PATHOLOGY.filter(x => x.id === EHS.path)[0] || {}).title }), h('span', { class: 'vsc-brand', text: 'Cardiac preset · marker on the right' })]), cv])]),
       h('div', { class: 'eh-3dslot', 'data-eh-3d': '1' }, [panel3d])
     ]),
     h('p', { class: 'fine eh-seenline' }, [h('b', { text: 'On the screen: ' }), h('span', { 'data-eh-seen': '1', text: '' })]),
@@ -278,7 +278,7 @@ function echoLabFig() {
       h('section', { class: 'ec-col eh-mapcol' }, [h('h5', { text: 'The probe on the chest' }), h('div', { class: 'eh-torsoslot', 'data-eh-torsoslot': '1' }, [ehTorso(ehParams())])])
     ])
   ]);
-  if (EHS.inst3d) EHS.inst3d.matchEl = fig.querySelector('.eh-centre');
+  if (EHS.inst3d) EHS.inst3d.matchEl = fig.querySelector('.eh-center');
   EHS.anim.t0 = performance.now();
   requestAnimationFrame(() => { ehRenderLive(performance.now()); if (EHS.beating) ehKick(); });
   return fig;
@@ -306,7 +306,7 @@ function ehNewRound() {
 function echoQuizFig() {
   if (!EHQ.round) ehNewRound();
   const R = EHQ.round;
-  const cv = h('canvas', { class: 'eh-canvas', width: 512, height: 416, 'aria-label': 'An unlabelled ultrasound picture' });
+  const cv = h('canvas', { class: 'eh-canvas', width: 512, height: 416, 'aria-label': 'An unlabeled ultrasound picture' });
   requestAnimationFrame(() => { if (!cv.isConnected) return; ehPaint(cv, R.res, EH_W, EH_H, { labels: EHQ.step >= 3, outline: EHQ.step === 1 && R.target ? R.target.id : null }); ehSectorChrome(cv, R.p.depth, ''); });
   const qs = [['Which view is this?', R.q1, R.view.id, (id) => EH.view(id).title], ['Which structure is outlined?', R.q2, R.target ? R.target.id : null, (id) => EH.NAMES[id]], ['What is this heart?', R.q3, R.path, (id) => (EH.PATHOLOGY.filter(x => x.id === id)[0] || {}).title]];
   const steps = [];
@@ -417,7 +417,7 @@ function ehrEnhance(gray, W, H, opts) {
   } else for (let i = 0; i < W * H; i++) gray[i] = lut[gray[i]];
   return gray;
 }
-/* v8.5 rev 2: speckle-aware smoothing — a 3×3 bilateral pass (neighbours count only when they are of similar brightness, so
+/* v8.5 rev 2: speckle-aware smoothing — a 3×3 bilateral pass (neighbors count only when they are of similar brightness, so
    edges keep their step while the speckle inside a wall averages out), then a 5-tap unsharp mask; and auto-TGC, which flattens
    the brightness along depth the way the scanner's time-gain compensation does */
 function ehrSmooth(gray, W, H, sigma) {
@@ -447,7 +447,7 @@ function ehrSmooth(gray, W, H, sigma) {
 function ehrTgc(gray, W, H, mask) {
   const prof = new Float32Array(H), cnt = new Float32Array(H);
   for (let j = 0; j < H; j++) { const o = j * W; let s = 0, n = 0; for (let i = 0; i < W; i++) if (mask[o + i]) { s += gray[o + i]; n++; } prof[j] = n ? s / n : 0; cnt[j] = n; }
-  // smooth the depth profile and normalise toward its upper-middle level, within limits
+  // smooth the depth profile and normalize toward its upper-middle level, within limits
   const sm = new Float32Array(H), R = Math.round(H * 0.08);
   for (let j = 0; j < H; j++) { let s = 0, n = 0; for (let k = Math.max(0, j - R); k <= Math.min(H - 1, j + R); k++) if (cnt[k] > W * 0.1) { s += prof[k]; n++; } sm[j] = n ? s / n : 0; }
   let ref = 0, nr = 0; for (let j = Math.round(H * 0.25); j < Math.round(H * 0.6); j++) if (sm[j] > 0) { ref += sm[j]; nr++; } ref = nr ? ref / nr : 0;
@@ -482,7 +482,7 @@ function ehrPaint(cv, gray, W, H, opts) {
   off.width = W; off.height = H; const octx = off.getContext('2d'), data = octx.createImageData(W, H);
   for (let i = 0; i < W * H; i++) { const g = gray[i]; data.data[i * 4] = g; data.data[i * 4 + 1] = g; data.data[i * 4 + 2] = g; data.data[i * 4 + 3] = 255; }
   octx.putImageData(data, 0, 0);
-  // the grey map: a clinical S-curve (black stays black, the mid-greys open up), linear, or a warm tint
+  // the gray map: a clinical S-curve (black stays black, the mid-grays open up), linear, or a warm tint
   const map = ehrMap(EHR.map);
   for (let i = 0; i < W * H; i++) { const g = gray[i], o = i * 4; data.data[o] = map.r[g]; data.data[o + 1] = map.g[g]; data.data[o + 2] = map.b[g]; }
   octx.putImageData(data, 0, 0);
@@ -496,7 +496,7 @@ function ehrPaint(cv, gray, W, H, opts) {
     ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
     view.labels.forEach(L => { const q = px(L[1], L[2]); if (q[0] < 0 || q[0] > cw || q[1] < 0 || q[1] > ih) return; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(L[0], q[0], q[1]); ctx.fillStyle = '#ffe28a'; ctx.fillText(L[0], q[0], q[1]); });
   }
-  // the chrome: the sector's edges, centimetre ticks on the left, a scale on a C-plane, the readout, the title
+  // the chrome: the sector's edges, centimeter ticks on the left, a scale on a C-plane, the readout, the title
   ctx.strokeStyle = 'rgba(143,167,184,0.55)'; ctx.lineWidth = 1;
   if (!isC && !win.zoom) { const tanA = Math.tan((ehrData().halfAngle || 36) * Math.PI / 180), a = px(0, 0), b1 = px(-EHR.depth * tanA, EHR.depth), b2 = px(EHR.depth * tanA, EHR.depth); ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); }
   ctx.fillStyle = '#8fa7b8'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -514,7 +514,7 @@ function ehrPaint(cv, gray, W, H, opts) {
     ctx.fillStyle = '#8fa7b8'; ctx.font = '9px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(opts.fr ? opts.fr + ' Hz' : '', cw - 4, ch - 4);
   }
 }
-/* the grey maps as three 256-entry channels */
+/* the gray maps as three 256-entry channels */
 function ehrMap(kind) {
   const cache = ehrMap.cache || (ehrMap.cache = {});
   if (cache[kind]) return cache[kind];
@@ -568,7 +568,7 @@ function ehrLoop(getView, opts) {
   const moreRow = h('div', { class: 'ehr-more', 'data-ehr-more': '1', hidden: true }, [
     (() => { const id = uid('ehrg'), val = h('span', { class: 'odc-val', text: Math.round(EHR.gain * 100) + '%' }); return h('label', { class: 'odc-sl', for: id }, [h('span', { class: 'nod-l', text: 'Gain' }), h('input', { type: 'range', id: id, min: 0.6, max: 1.6, step: 0.05, value: EHR.gain, 'data-ehr-gain': '1', oninput: (e) => { EHR.gain = +e.target.value; val.textContent = Math.round(EHR.gain * 100) + '%'; draw(); } }), val]); })(),
     (() => { const id = uid('ehrd'), val = h('span', { class: 'odc-val', text: Math.round(EHR.dr * 100) + '%' }); return h('label', { class: 'odc-sl', for: id }, [h('span', { class: 'nod-l', text: 'Dynamic range' }), h('input', { type: 'range', id: id, min: 0.6, max: 1.5, step: 0.05, value: EHR.dr, 'data-ehr-dr': '1', oninput: (e) => { EHR.dr = +e.target.value; val.textContent = Math.round(EHR.dr * 100) + '%'; draw(); } }), val]); })(),
-    (() => { const id = uid('ehrm'); return h('label', { class: 'nod-f', for: id }, [h('span', { class: 'nod-l', text: 'Grey map' }), h('select', { id: id, 'data-ehr-map': '1', onchange: (e) => { EHR.map = e.target.value; draw(); } }, [['clinical', 'Clinical (S-curve)'], ['linear', 'Linear'], ['sepia', 'Warm tint']].map(o => h('option', { value: o[0], selected: EHR.map === o[0], text: o[1] })))]); })(),
+    (() => { const id = uid('ehrm'); return h('label', { class: 'nod-f', for: id }, [h('span', { class: 'nod-l', text: 'Gray map' }), h('select', { id: id, 'data-ehr-map': '1', onchange: (e) => { EHR.map = e.target.value; draw(); } }, [['clinical', 'Clinical (S-curve)'], ['linear', 'Linear'], ['sepia', 'Warm tint']].map(o => h('option', { value: o[0], selected: EHR.map === o[0], text: o[1] })))]); })(),
     (() => { const id = uid('ehrs2'); return h('label', { class: 'chk-inline', for: id }, [h('input', { type: 'checkbox', id: id, checked: EHR.smooth, 'data-ehr-smooth': '1', onchange: (e) => { EHR.smooth = e.target.checked; draw(); } }), 'Speckle smoothing']); })(),
     (() => { const id = uid('ehrt'); return h('label', { class: 'chk-inline', for: id }, [h('input', { type: 'checkbox', id: id, checked: EHR.tgc, 'data-ehr-tgc': '1', onchange: (e) => { EHR.tgc = e.target.checked; draw(); } }), 'Auto-TGC']); })(),
     (() => { const id = uid('ehrp'); return h('label', { class: 'chk-inline', for: id }, [h('input', { type: 'checkbox', id: id, checked: EHR.persist, 'data-ehr-persist': '1', onchange: (e) => { EHR.persist = e.target.checked; draw(); } }), 'Persistence']); })()
@@ -638,7 +638,7 @@ function ehrSync3d() {
     h3SetPlaneSpec(inst, { P: pr.P, d: pr.d, l: pr.l, depth: 16, fan: 36, rect: { along: [0, 16], across: [-8, 8] }, title: cur.name || ('Rotation ' + EHRL.phi + '°, tilt ' + EHRL.tau + '°') }, true, aim);
   }
 }
-/* v8.5 rev 5: "turn the probe" — what the picture becomes after each manoeuvre from here, as small reslices at the frame on show;
+/* v8.5 rev 5: "turn the probe" — what the picture becomes after each maneuver from here, as small reslices at the frame on show;
    clicking one makes the move. The hand's vocabulary is on each: marker toward a landmark, tail up or down, plane deeper or shallower. */
 function ehrMoves() {
   if (EHRL.mode === 'c') return [

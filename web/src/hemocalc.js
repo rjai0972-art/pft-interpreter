@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ the hemos calculator
-   A bedside "hemos" sheet as a set of pure functions: the ten numbers a unit's chart asks for (weight, height, haemoglobin,
+   A bedside "hemos" sheet as a set of pure functions: the ten numbers a unit's chart asks for (weight, height, hemoglobin,
    arterial and venous saturation, CVP, MAP, PA systolic and diastolic, wedge) go in; the chart's seven results come out by
    the chart's own formulas (estimated Fick output with 3.5 mL/kg/min, Mosteller BSA, index, SVR × 80, PAPi, CPO = MAP × CO
    / 451, PVR in Wood units from (PAs + 2 PAd) / 3), followed by the fuller set a pulmonary artery catheter allows.
@@ -25,7 +25,7 @@
   const FIELDS = [
     { k: 'wt', label: 'Weight', unit: 'kg', set: 'chart', hard: [25, 350], soft: [40, 180], step: 0.1, eg: 80 },
     { k: 'ht', label: 'Height', unit: 'cm', set: 'chart', hard: [100, 230], soft: [140, 205], step: 0.5, eg: 175 },
-    { k: 'hb', label: 'Haemoglobin', unit: 'g/dL', set: 'chart', hard: [3, 22], soft: [6, 18], step: 0.1, eg: 12 },
+    { k: 'hb', label: 'Hemoglobin', unit: 'g/dL', set: 'chart', hard: [3, 22], soft: [6, 18], step: 0.1, eg: 12 },
     { k: 'sao2', label: 'Arterial O2 saturation', unit: '%', set: 'chart', hard: [50, 100], soft: [88, 100], step: 0.1, eg: 96 },
     { k: 'svo2', label: 'ScvO2 or SvO2', unit: '%', set: 'chart', hard: [10, 99], soft: [35, 85], step: 0.1, eg: 60 },
     { k: 'cvp', label: 'CVP', unit: 'mm Hg', set: 'chart', hard: [-5, 45], soft: [0, 25], step: 1, eg: 10 },
@@ -46,10 +46,10 @@
 
   /* the commonest slips: the wrong unit, a fraction for a percentage, a dropped digit */
   function hint(k, v) {
-    if (k === 'hb' && v > 22 && v <= 250) return 'Haemoglobin is in g/dL here: ' + v + ' g/L is ' + (v / 10).toFixed(1) + '.';
-    if (k === 'hb' && v > 0 && v < 3) return 'A haemoglobin under 3 g/dL is rarely a real value: a dropped digit?';
-    if (k === 'ht' && v >= 1 && v <= 2.5) return 'Height is in centimetres: ' + v + ' m is ' + Math.round(v * 100) + '.';
-    if (k === 'ht' && v >= 48 && v < 100) return 'Height is in centimetres: ' + v + ' in is ' + Math.round(v * 2.54) + ' cm (or are height and weight swapped?).';
+    if (k === 'hb' && v > 22 && v <= 250) return 'Hemoglobin is in g/dL here: ' + v + ' g/L is ' + (v / 10).toFixed(1) + '.';
+    if (k === 'hb' && v > 0 && v < 3) return 'A hemoglobin under 3 g/dL is rarely a real value: a dropped digit?';
+    if (k === 'ht' && v >= 1 && v <= 2.5) return 'Height is in centimeters: ' + v + ' m is ' + Math.round(v * 100) + '.';
+    if (k === 'ht' && v >= 48 && v < 100) return 'Height is in centimeters: ' + v + ' in is ' + Math.round(v * 2.54) + ' cm (or are height and weight swapped?).';
     if ((k === 'sao2' || k === 'svo2') && v > 0 && v <= 1) return 'Enter a percentage: ' + v + ' is ' + Math.round(v * 100) + '.';
     if (k === 'sao2' && v > 100) return 'A saturation cannot be above 100%.';
     if (k === 'wt' && v > 350) return 'Weight is in kilograms: ' + v + ' lb is ' + Math.round(v / 2.2046) + ' kg.';
@@ -71,7 +71,7 @@
   /* head: the one line shown under the result; list: the full account (also the reading page) */
   const LIM = {
     co: { head: 'An estimate: an assumed oxygen consumption divided by the difference of two saturations.', list: [
-      'Across more than 12,000 right heart catheterisations in the VA (VA CART), estimated-Fick and thermodilution indices differed by more than 20% in 38% of patients, with limits of agreement of ± 1.3 L/min/m². Thermodilution predicted death better, and the Fick ran higher than thermodilution when the index was low (Opotowsky 2017).',
+      'Across more than 12,000 right heart catheterizations in the VA (VA CART), estimated-Fick and thermodilution indices differed by more than 20% in 38% of patients, with limits of agreement of ± 1.3 L/min/m². Thermodilution predicted death better, and the Fick ran higher than thermodilution when the index was low (Opotowsky 2017).',
       'Whatever error it has passes straight into every number built on it: the index, SVR, PVR, cardiac power, stroke volume, the work indices and oxygen delivery.',
       'It describes a steady state. Draw the two samples together, slowly, and not during a bolus, a drug change, suctioning, a turn or shivering.',
       'On VA ECMO it is not the heart’s output, and with an Impella or an LVAD it is the total flow rather than the ventricle’s own.',
@@ -79,24 +79,24 @@
     ci: { head: 'Carries all the uncertainty of the output, then divides by a body-size formula.', list: [
       'The 2.2 L/min/m² line comes from thermodilution in acute myocardial infarction (Forrester 1976). An estimated Fick close to it cannot place a patient on either side on its own.',
       'In VA CART a low thermodilution index carried more risk than a low estimated-Fick index: the same number means less when it is estimated.',
-      'A normal index can be inadequate (sepsis, fever, anaemia, a high demand) and a low one adequate (sedated, cooled, hypothyroid). Read it with the lactate, the venous saturation, the urine output and the hands and feet.',
+      'A normal index can be inadequate (sepsis, fever, anemia, a high demand) and a low one adequate (sedated, cooled, hypothyroid). Read it with the lactate, the venous saturation, the urine output and the hands and feet.',
       'Indexing to BSA makes the output of a large patient look lower.'] },
     bsa: { head: 'A formula for an average-shaped adult; every indexed number inherits its error.', list: [
       'Mosteller and DuBois agree within a few percent in most adults and drift apart at the extremes of size.',
-      'Use a measured weight from this admission. Oedema and ascites add surface area on paper that the metabolism does not have.',
+      'Use a measured weight from this admission. Edema and ascites add surface area on paper that the metabolism does not have.',
       'Amputation, cachexia and pregnancy are outside what the formula was fitted to.'] },
     svr: { head: 'Calculated, never measured: two pressures over an estimated flow.', list: [
       'It moves opposite to the output’s error: a Fick that runs 25% high gives an SVR 20% low, and a “low SVR” is how a distributive picture gets diagnosed.',
-      'MAP from an arterial line that is levelled, zeroed and neither damped nor whipping (or a cuff mean); CVP from the same zero, read at end-expiration.',
-      'It treats the circulation as steady flow through one rigid tube. It is not afterload (that also depends on arterial stiffness and wall stress), and it falls with haemodilution without any change in vessel tone.',
+      'MAP from an arterial line that is leveled, zeroed and neither damped nor whipping (or a cuff mean); CVP from the same zero, read at end-expiration.',
+      'It treats the circulation as steady flow through one rigid tube. It is not afterload (that also depends on arterial stiffness and wall stress), and it falls with hemodilution without any change in vessel tone.',
       'A high SVR with a low output is usually the compensation, not the disease. Treat the patient, not the number.',
-      'In cirrhosis, severe anaemia, thyrotoxicosis and an arteriovenous fistula a low SVR is the arithmetic of a high flow.',
+      'In cirrhosis, severe anemia, thyrotoxicosis and an arteriovenous fistula a low SVR is the arithmetic of a high flow.',
       'On VA ECMO or another pump the flow underneath must be the total systemic flow, which a Fick from the patient’s own samples is not.'] },
     papi: { head: 'A ratio with the CVP underneath: it swings with the filling pressure as much as with the right ventricle.', list: [
       'At a low CVP it is not interpretable: dividing by 2–4 mm Hg gives a large number whatever the ventricle is doing, and a reading error of 2 mm Hg doubles or halves it.',
       'The top line is the PA pulse pressure, which is stroke volume divided by PA compliance. A stiff pulmonary bed widens it and flatters the ratio; a failing ventricle facing a compliant bed narrows it.',
       'The cut-offs belong to the populations they came from: below 0.9 in inferior infarction with RV involvement (Korabathina 2012), below 1.85 for RV failure after an LVAD (Morine 2016), other values in advanced heart failure and pulmonary hypertension. There is no single threshold (Lim and Gustafsson 2020).',
-      'Severe tricuspid regurgitation raises the CVP and ventricularises its trace; whip on the PA trace exaggerates the pulse pressure; positive pressure and PEEP raise the measured CVP.',
+      'Severe tricuspid regurgitation raises the CVP and ventricularizes its trace; whip on the PA trace exaggerates the pulse pressure; positive pressure and PEEP raise the measured CVP.',
       'With a right-sided support device or VA ECMO emptying the right heart, the pulse pressure is no longer the ventricle’s.'] },
     cpo: { head: 'Pressure × flow: with a MAP held up by a pressor and a flow that is estimated, both factors are soft.', list: [
       'The 0.53 W cut-off comes from 541 patients with cardiogenic shock after myocardial infarction (SHOCK registry, Fincke 2004); 0.6 W is the figure in use. It was not derived with an assumed-VO2 Fick.',
@@ -109,33 +109,33 @@
       'Large v waves (mitral regurgitation, a stiff left atrium) lift the mean wedge above the ventricle’s filling pressure and make the PVR look lower.',
       'PEEP, auto-PEEP and a catheter tip outside West zone 3 make the wedge read alveolar pressure.',
       'A wedge above the mean PA pressure is impossible in a steady state: a negative PVR is a measurement error, not a result.',
-      'It depends on flow: vessels recruit and distend as the output rises, so a low output raises the calculated PVR and a high one (anaemia, cirrhosis, sepsis, a fistula) hides disease.',
+      'It depends on flow: vessels recruit and distend as the output rises, so a low output raises the calculated PVR and a high one (anemia, cirrhosis, sepsis, a fistula) hides disease.',
       'An overestimated Fick underestimates it. Using estimated in place of measured VO2 moved 4–33% of 691 heart-failure patients under the 3 Wood unit line their measured value exceeded (Grafton 2019).',
       'The mean PA pressure here is worked out from systolic and diastolic unless a measured mean is typed.',
       'It is the steady part of the load only; the pulsatile part (PA compliance) is not in it.'] },
     vo2: { head: 'Assumed, not measured: the weakest number on the sheet.', list: [
       '3.5 mL/kg/min is one MET, a convention traced to the resting oxygen uptake of a single 70-kg, 40-year-old man. In 769 adults measured by indirect calorimetry the resting value averaged 2.6 mL/kg/min: the convention ran 35% high (Byrne 2005).',
-      'Per kilogram of actual weight it grows with fat and oedema, which use little oxygen: the heavier the patient, the more it overestimates.',
+      'Per kilogram of actual weight it grows with fat and edema, which use little oxygen: the heavier the patient, the more it overestimates.',
       'The catheter-laboratory formulas missed the measured VO2 by more than 25% in 17–25% of 535 patients, more with a BMI above 40 (Narang 2014), and in 25–82% of 691 heart-failure patients depending on the formula (Grafton 2019). Resting VO2 falls as heart failure worsens.',
       'The ICU moves it in both directions: fever, shivering, agitation, the work of breathing and sepsis raise it; sedation, paralysis, hypothermia and full ventilatory support lower it.',
-      'LaFarge was derived in children and young adults with congenital heart disease, and 125 mL/min/m² from a hundred or so adults at catheterisation.',
+      'LaFarge was derived in children and young adults with congenital heart disease, and 125 mL/min/m² from a hundred or so adults at catheterization.',
       'A measured VO2 (a metabolic cart, or the ventilator’s indirect calorimetry) turns the estimate into a direct Fick.'] },
     avd: { head: 'Two saturations subtracted: a small error in either is a large error in the difference.', list: [
       'Each point of saturation is one part in (SaO2 − SvO2) of the answer: 3% at a gap of 30 points, 8% at a gap of 12.',
-      'Use co-oximeter saturations from blood drawn at the same time. Not a saturation calculated from a PO2, and not the pulse oximeter (± 2–4 points, worse with poor perfusion, dark skin, carboxy- and methaemoglobin).',
+      'Use co-oximeter saturations from blood drawn at the same time. Not a saturation calculated from a PO2, and not the pulse oximeter (± 2–4 points, worse with poor perfusion, dark skin, carboxy- and methemoglobin).',
       'A central line samples the superior vena cava: it misses the coronary sinus and, in shock, the more desaturated blood from below the diaphragm. ScvO2 averaged 5 points above SvO2 (Chawla 2004), with limits of agreement of −5 to +19 points in shock (Ho 2010) and −12 to +16 in sepsis (van Beest 2010). The gap is then read too small and the output too high.',
-      'With a PA catheter in place, draw the mixed venous sample from the distal port, slowly, balloon down. Drawn fast or wedged, it pulls back arterialised blood and reads high.',
+      'With a PA catheter in place, draw the mixed venous sample from the distal port, slowly, balloon down. Drawn fast or wedged, it pulls back arterialized blood and reads high.',
       'A femoral venous sample stands in for neither.',
       'Dissolved oxygen (0.003 × PO2) is left out. On room air it is negligible; at a PaO2 of 300–400 mm Hg it adds about 1 mL/dL to the arterial side, and leaving it out overestimates the output by 10–25%.',
-      'The haemoglobin must be from the same draw: bleeding, transfusion and dilution change it within hours.',
+      'The hemoglobin must be from the same draw: bleeding, transfusion and dilution change it within hours.',
       '1.34 mL/g is one of three constants in use (1.34, 1.36, 1.39): a spread of 4%.'] },
     o2er: { head: 'With an ScvO2 the extraction is under-read in shock.', list: [
-      'It needs no weight, no haemoglobin and no assumed VO2, so it is the sturdiest number here; its limits are those of the two saturations.',
+      'It needs no weight, no hemoglobin and no assumed VO2, so it is the sturdiest number here; its limits are those of the two saturations.',
       'A high venous saturation is not reassurance by itself: shunting, sepsis, cyanide, cirrhosis, hypothermia and a wedged sample all give one.',
-      'It is global. A normal value does not exclude an ischaemic gut or limb.'] },
+      'It is global. A normal value does not exclude an ischemic gut or limb.'] },
     cao2: { head: 'Bound oxygen only unless a PaO2 is typed.', list: [
-      'Content, not tension: anaemia halves it at a perfect PaO2.',
-      'Carboxy- and methaemoglobin carry no oxygen but can be counted as saturated by a pulse oximeter or a calculated saturation.'] },
+      'Content, not tension: anemia halves it at a perfect PaO2.',
+      'Carboxy- and methemoglobin carry no oxygen but can be counted as saturated by a pulse oximeter or a calculated saturation.'] },
     do2: { head: 'Not an independent number here: it is the assumed VO2 divided by the extraction ratio.', list: [
       'Output from the Fick times content cancels to VO2 ÷ extraction, so it restates the two saturations and the assumption and adds nothing they do not hold.',
       'It is global delivery; distribution and extraction decide what the tissues receive.',
@@ -152,7 +152,7 @@
       'The one-third, two-thirds rule assumes diastole takes two-thirds of the cycle. It drifts at fast rates.',
       'Whip inflates the systolic and deepens the diastolic; damping flattens both. Check the trace before the arithmetic.',
       'Read at end-expiration. On high PEEP or with large respiratory swings part of the pressure belongs to the chest.',
-      'The definition of pulmonary hypertension (a mean above 20 mm Hg) is for a resting catheterisation in a stable patient, not a ventilated patient on vasopressors.'] },
+      'The definition of pulmonary hypertension (a mean above 20 mm Hg) is for a resting catheterization in a stable patient, not a ventilated patient on vasopressors.'] },
     tpg: { head: 'Rises with flow and with the wedge itself, so it overcalls lung vessel disease when the left heart is congested.', list: [
       'Two pressures each read to within 2–3 mm Hg: a gradient of 12 and one of 15 are the same finding.',
       'Zero or negative means one of the two pressures is wrong.'] },
@@ -164,7 +164,7 @@
       'It needs the heart rate from the same minute, and inherits every limit of the output.',
       'It falls as the wedge rises even with healthy lung vessels, so in left heart disease it reads partly as congestion.'] },
     rapcwp: { head: 'Two filling pressures, each uncertain by 2–3 mm Hg; with both low the ratio means nothing.', list: [
-      'It says the right side is congested out of proportion to the left. Tamponade, constriction and restriction equalise the two without the right ventricle having failed.',
+      'It says the right side is congested out of proportion to the left. Tamponade, constriction and restriction equalize the two without the right ventricle having failed.',
       'Cut-offs differ by setting: above 0.63 for RV failure after an LVAD (Kormos 2010), above 0.86 in right ventricular infarction.',
       'Diuresis, PEEP and the respiratory phase of the reading move both terms.'] },
     rvswi: { head: 'Three measurements multiplied, so three errors compounded.', list: [
@@ -184,7 +184,7 @@
       'Stiff arteries in the elderly widen the pulse and aortic regurgitation widens it further; both hide a low stroke volume.',
       'A cuff in shock and a damped or whipping arterial line both misstate the pulse pressure.'] },
     api: { head: 'New and retrospective: two cohorts from one group.', list: [
-      'Below 1.45 marked patients who needed inotropes, mechanical support or transplant, or died, at 30 days in a single-centre series; 2.9 was the cut-off in the ESCAPE trial data (Belkin 2021).',
+      'Below 1.45 marked patients who needed inotropes, mechanical support or transplant, or died, at 30 days in a single-center series; 2.9 was the cut-off in the ESCAPE trial data (Belkin 2021).',
       'The pulse pressure depends on arterial stiffness and aortic regurgitation as well as on stroke volume.',
       'The wedge underneath has all the limits listed for PVR.'] }
   };
@@ -296,7 +296,7 @@
     if (has('map', 'cvp') && x.cvp >= x.map) { flag('bad', 'map-cvp', ['map', 'cvp'], 'The CVP (' + x.cvp + ') is not below the MAP (' + fmt(x.map, 0) + '): one of them is wrong. SVR is not calculated.'); blocked.svr = 1; }
     if (has('map', 'pcwp') && x.pcwp >= x.map) flag('bad', 'map-pcwp', ['map', 'pcwp'], 'The wedge (' + x.pcwp + ') is not below the MAP (' + fmt(x.map, 0) + '): one of them is wrong.');
     if (has('sao2', 'svo2') && x.svo2 >= x.sao2) { flag('bad', 'no-gap', ['sao2', 'svo2'], 'The venous saturation (' + x.svo2 + ') is not below the arterial (' + x.sao2 + '): the Fick has nothing to divide by. Swapped samples, a wedged or arterial sample, or a left-to-right shunt.'); blocked.fick = 1; }
-    else if (has('sao2', 'svo2') && x.sao2 - x.svo2 < 12) flag('warn', 'narrow-gap', ['sao2', 'svo2'], 'A saturation gap of only ' + fmt(x.sao2 - x.svo2, 0) + ' points: each point of error now moves the output by ' + pct(1 / (x.sao2 - x.svo2)) + '%. A wedged or arterialised sample, a shunt, or a true high-output state.');
+    else if (has('sao2', 'svo2') && x.sao2 - x.svo2 < 12) flag('warn', 'narrow-gap', ['sao2', 'svo2'], 'A saturation gap of only ' + fmt(x.sao2 - x.svo2, 0) + ' points: each point of error now moves the output by ' + pct(1 / (x.sao2 - x.svo2)) + '%. A wedged or arterialized sample, a shunt, or a true high-output state.');
     if (has('mpapm', 'pas', 'pad') && !blocked.pa && (x.mpapm >= x.pas || x.mpapm <= x.pad)) { flag('bad', 'mpap-order', ['mpapm'], 'The measured mean PA (' + x.mpapm + ') does not lie between the diastolic and the systolic: it is not used.'); delete x.mpapm; }
     let bmi = null;
     if (has('wt', 'ht')) {
@@ -332,8 +332,8 @@
     let co5 = null, coDissolved = null;
     if (coFick !== null && opt.venous === 'cv') co5 = vo2 / (1.34 * x.hb * (gap + 5) / 100 * 10);
     if (coFick !== null && has('pao2')) coDissolved = vo2 / ((avd + 0.003 * Math.max(0, x.pao2 - po2At(x.svo2))) * 10);
-    if (coFick !== null && (coFick > 15 || coFick < 1)) flag('bad', 'co-range', ['hb', 'sao2', 'svo2', 'wt'], 'A Fick of ' + fmt(coFick, 1) + ' L/min is outside what a resting adult can have: check the haemoglobin, both saturations and the weight before reading anything below.');
-    else if (coFick !== null && (coFick > 11 || coFick < 1.8)) flag('warn', 'co-edge', ['hb', 'sao2', 'svo2', 'wt'], 'A Fick of ' + fmt(coFick, 1) + ' L/min is at the edge of what is seen: check the haemoglobin, both saturations and the weight.');
+    if (coFick !== null && (coFick > 15 || coFick < 1)) flag('bad', 'co-range', ['hb', 'sao2', 'svo2', 'wt'], 'A Fick of ' + fmt(coFick, 1) + ' L/min is outside what a resting adult can have: check the hemoglobin, both saturations and the weight before reading anything below.');
+    else if (coFick !== null && (coFick > 11 || coFick < 1.8)) flag('warn', 'co-edge', ['hb', 'sao2', 'svo2', 'wt'], 'A Fick of ' + fmt(coFick, 1) + ' L/min is at the edge of what is seen: check the hemoglobin, both saturations and the weight.');
     if (has('tdco') && coFick !== null) { const d = Math.abs(coFick - x.tdco) / ((coFick + x.tdco) / 2); if (d > 0.2) flag('warn', 'fick-td', ['tdco'], 'Fick ' + fmt(coFick, 1) + ' and thermodilution ' + fmt(x.tdco, 1) + ' L/min are ' + pct(d) + '% apart: they cannot both be right. Thermodilution is the less reliable in severe tricuspid regurgitation, a shunt and a very low output; the Fick wherever the VO2 is not what was assumed.'); }
     const ci = co !== null && bsa ? co / bsa : null;
 
@@ -346,7 +346,7 @@
     const dpg = paOk && has('pcwp') ? x.pad - x.pcwp : null;
     if (tpg !== null && tpg <= 0) flag('bad', 'wedge-high', ['pcwp', 'pas', 'pad'], 'The wedge (' + x.pcwp + ') is not below the mean PA pressure (' + fmt(mpap, 0) + '): impossible in a steady state. An over-wedged or incompletely wedged balloon, large v waves, a tip outside zone 3, or readings from different moments. PVR is not calculated.');
     else if (dpg !== null && dpg < 0) flag('warn', 'dpg-neg', ['pcwp', 'pad'], 'The wedge (' + x.pcwp + ') is above the PA diastolic (' + x.pad + '): a wedge that over-reads (v waves, incomplete wedge, PEEP) or whip on the PA trace.');
-    if (has('cvp') && mpap !== null && x.cvp > mpap + 1) flag('warn', 'cvp-mpap', ['cvp'], 'The CVP (' + x.cvp + ') is above the mean PA pressure (' + fmt(mpap, 0) + '): a right ventricle adding no pressure at all, or a transducer levelled or zeroed wrongly. Check before reading the right-sided numbers.');
+    if (has('cvp') && mpap !== null && x.cvp > mpap + 1) flag('warn', 'cvp-mpap', ['cvp'], 'The CVP (' + x.cvp + ') is above the mean PA pressure (' + fmt(mpap, 0) + '): a right ventricle adding no pressure at all, or a transducer leveled or zeroed wrongly. Check before reading the right-sided numbers.');
     const sv = co !== null && has('hr') ? co * 1000 / x.hr : null;
     const svi = sv !== null && bsa ? sv / bsa : null;
     const cao2 = has('hb', 'sao2') ? 1.34 * x.hb * x.sao2 / 100 + (has('pao2') ? 0.003 * x.pao2 : 0) : null;
@@ -460,7 +460,7 @@
         worked: vo2 !== null && opt.vo2 === 'kg' ? '3.5 × ' + x.wt + ' = ' + fmt(vo2, 0) : (vo2 !== null && opt.vo2 === 'bsa' ? '125 × ' + fmt(bsa, 2) + ' = ' + fmt(vo2, 0) : '') });
       if (!assumed) { r.name = 'Oxygen consumption, measured'; r.limit = 'Measured: the Fick is now direct, and its remaining limits are those of the two saturations.'; r.limits = ['Indirect calorimetry needs a steady state, no circuit leak and an FiO2 below about 0.6.', 'Measure it in the same minutes the samples are drawn.']; }
       ['kg', 'bsa', 'lafarge', 'measured'].forEach(m => { if (vo2s[m] !== undefined && m !== opt.vo2) r.alts.push({ label: m === 'measured' ? 'Measured' : m === 'kg' ? '3.5 mL/kg/min' : m === 'bsa' ? '125 mL/min/m²' : 'LaFarge', text: fmt(vo2s[m], 0) + ' mL/min' }); });
-      if (vo2 !== null && assumed && bmi !== null && bmi >= 35 && opt.vo2 === 'kg') r.here.push('BMI ' + fmt(bmi, 0) + ': 3.5 mL/kg/min of actual weight assumes ' + fmt(vo2, 0) + ' mL/min (' + fmt(vo2 / bsa, 0) + ' mL/min/m²). Fat and oedema use little oxygen, so this probably overestimates.');
+      if (vo2 !== null && assumed && bmi !== null && bmi >= 35 && opt.vo2 === 'kg') r.here.push('BMI ' + fmt(bmi, 0) + ': 3.5 mL/kg/min of actual weight assumes ' + fmt(vo2, 0) + ' mL/min (' + fmt(vo2 / bsa, 0) + ' mL/min/m²). Fat and edema use little oxygen, so this probably overestimates.');
       if (vo2 !== null && assumed && bsa && (vo2 / bsa > 160 || vo2 / bsa < 95)) r.here.push('An assumed ' + fmt(vo2 / bsa, 0) + ' mL/min/m² is outside the 100–150 a resting adult usually has.');
       if (ctx.ppv && assumed) r.here.push('Sedated on full ventilatory support, resting VO2 is usually below the assumption.');
     }
@@ -572,7 +572,7 @@
       else if (x.pcwp <= 15) ph = pv > 2 ? 'pre' : 'unclassified';
       else ph = pv > 2 ? 'cpc' : 'ipc';
       const say = { none: 'no pulmonary hypertension by the mean pressure.', 'post?': 'a raised mean with a wedge above 15; the PVR needs an output.', 'pre?': 'a raised mean with a wedge of 15 or less; the PVR needs an output.', pre: 'the numbers of pre-capillary pulmonary hypertension.', unclassified: 'a raised mean with a wedge of 15 or less and a PVR of 2 or less: unclassified (a high flow?).', cpc: 'the numbers of combined post- and pre-capillary pulmonary hypertension.', ipc: 'the numbers of isolated post-capillary pulmonary hypertension.' }[ph];
-      lines.push({ k: 'ph', sev: ph === 'none' ? 0 : 1, t: 'Mean PA ' + m + ', PCWP ' + x.pcwp + (pv !== null ? ', PVR ' + by.pvr.text + ' WU' : '') + ': ' + say + (ph !== 'none' ? ' The 2022 ESC/ERS definitions are for a resting catheterisation in a stable patient.' : '') });
+      lines.push({ k: 'ph', sev: ph === 'none' ? 0 : 1, t: 'Mean PA ' + m + ', PCWP ' + x.pcwp + (pv !== null ? ', PVR ' + by.pvr.text + ' WU' : '') + ': ' + say + (ph !== 'none' ? ' The 2022 ESC/ERS definitions are for a resting catheterization in a stable patient.' : '') });
     }
     const papiV = shown('papi'), ratioV = shown('rapcwp');
     if (papiV !== null && has('cvp') && x.cvp >= 8 && (papiV < 1.85 || (ratioV !== null && ratioV > 0.63))) lines.push({ k: 'rv', sev: papiV < 0.9 || (ratioV !== null && ratioV > 0.86) ? 2 : 1, t: 'PAPi ' + by.papi.text + (ratioV !== null ? ', CVP:PCWP ' + by.rapcwp.text : '') + ' at a CVP of ' + x.cvp + ': the right ventricle is making little pulse for its filling pressure.' });
@@ -632,7 +632,7 @@
   const EXAMPLES = [
     { id: 'normal', title: 'Normal', preset: 'normal', say: 'A resting adult of average size: the assumption is close and the sheet lands near the truth.' },
     { id: 'lv', title: 'Cardiogenic shock, LV', preset: 'lv', say: 'Cold and wet. The patient is awake and working to breathe; the assumed oxygen consumption is about right.' },
-    { id: 'lvsed', title: 'The same shock, sedated and paralysed', preset: 'lv', p: { vo2: 185 }, ctx: { ppv: true, pressor: true }, say: 'Sedation and paralysis have cut the oxygen consumption by a quarter. The sheet still assumes 3.5 mL/kg/min.' },
+    { id: 'lvsed', title: 'The same shock, sedated and paralyzed', preset: 'lv', p: { vo2: 185 }, ctx: { ppv: true, pressor: true }, say: 'Sedation and paralysis have cut the oxygen consumption by a quarter. The sheet still assumes 3.5 mL/kg/min.' },
     { id: 'lvcv', title: 'The same shock, sample from the central line', preset: 'lv', cv: 7, say: 'The venous sample comes from the central line, which in shock reads above the mixed venous value.' },
     { id: 'obese', title: 'Cardiogenic shock at 129 kg', preset: 'lv', p: { bsa: 2.5, vo2: 300 }, say: 'The weight is doing the work: 3.5 mL/kg/min of 129 kg assumes far more oxygen than this patient uses.' },
     { id: 'sepsis', title: 'Septic shock, febrile', preset: 'sepsis', p: { vo2: 340 }, ctx: { pressor: true }, say: 'Fever and sepsis have raised the oxygen consumption above the assumption, so the sheet under-reads a high output.' },
@@ -690,8 +690,8 @@
     { h: 'Before the arithmetic', ul: [
       'Level and zero every transducer at the phlebostatic axis, and do a square-wave test on the arterial and PA lines. The waveform pages cover what whip and damping do to systolic and diastolic values.',
       'Read every pressure at end-expiration, from the trace rather than the digital display when the breathing swings are large.',
-      'Take the pressures, the samples, the heart rate and the haemoglobin within the same few minutes, in a steady state.',
-      'Send both saturations for co-oximetry. Check the haemoglobin, weight and height are the current, measured ones and in the units the sheet expects.',
+      'Take the pressures, the samples, the heart rate and the hemoglobin within the same few minutes, in a steady state.',
+      'Send both saturations for co-oximetry. Check the hemoglobin, weight and height are the current, measured ones and in the units the sheet expects.',
       'When a result will decide something (an inotrope, a device, a listing), measure rather than assume: thermodilution in triplicate, a measured VO2, a mixed venous sample from the distal port.'] },
     { go: [['hemo_calc', 'Open the calculator', 'the same limits beside your patient’s numbers'], ['mon_art', 'The arterial line', 'what whip and damping do to the pressures that go in']] },
     { src: SOURCES }

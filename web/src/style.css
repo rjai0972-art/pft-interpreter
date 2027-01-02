@@ -1,5 +1,5 @@
 /* Layout: the entry form on the left, the running report on the right. Two quiet themes (paper, slate): one accent,
-   hairline borders, colour only where it carries meaning (the severity of a selected category). */
+   hairline borders, color only where it carries meaning (the severity of a selected category). */
 :root {
   --bg: #F5F3EE;
   --surface: #FFFFFF;
@@ -1524,7 +1524,7 @@ body.has-pop { overflow: hidden; }
 .ec-key { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; display: grid; gap: 4px; }
 .ec-skin { fill: #f3e4d8; stroke: #cdb3a3; stroke-width: 1.5; }
 .ec-lung { stroke: #b07a70; stroke-width: 1; opacity: 0.95; }
-.ec-oedema { fill: #ffffff; stroke: #c9a8a0; stroke-width: 0.8; opacity: 0.9; }
+.ec-edema { fill: #ffffff; stroke: #c9a8a0; stroke-width: 0.8; opacity: 0.9; }
 .ec-vessel { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ec-ra, .ec-lv, .ec-pa { stroke: #7c3f46; stroke-width: 1.2; }
 .ec-cor { stroke: #7c3f46; stroke-width: 0.8; }
@@ -1542,7 +1542,7 @@ body.has-pop { overflow: hidden; }
 .ec-vane { fill: none; stroke: #4b6478; stroke-width: 2.2; }
 .ec-hub { fill: #4b6478; }
 .ec-oxybody { fill: #e9eef3; stroke: #6f8798; stroke-width: 2; }
-.ec-fibre { stroke: #9fb3c4; stroke-width: 2.5; }
+.ec-fiber { stroke: #9fb3c4; stroke-width: 2.5; }
 .ec-clot { fill: #5b2a2a; opacity: 0.85; }
 .ec-gas { fill: none; stroke: #4f9a6e; stroke-width: 3; stroke-dasharray: 3 3; }
 .ec-dpc { fill: none; stroke-width: 2.5; stroke-dasharray: 3 2; }
@@ -1645,7 +1645,7 @@ body.has-pop { overflow: hidden; }
 .home-chip:hover { border-color: var(--accent); color: var(--accent); }
 .home-foot { margin: 0; }
 
-/* ---- v8.0: haemodynamics — the catheterised heart, the monitor, the lab ---- */
+/* ---- v8.0: hemodynamics — the catheterized heart, the monitor, the lab ---- */
 .hm-heart { width: 100%; max-width: 100%; height: auto; display: block; font-family: inherit; }
 .hm-peri { fill: rgba(200, 170, 130, 0.08); stroke: #b89b74; stroke-width: 3px; stroke-dasharray: 6 4; }
 .hm-peri.tamp { fill: rgba(222, 184, 80, 0.22); stroke: #c29a2b; stroke-dasharray: none; }
@@ -1681,7 +1681,7 @@ body.has-pop { overflow: hidden; }
 .hm-tag.on text { fill: #2a2000; }
 .hm-tag:hover rect { stroke: var(--accent); }
 .hm-heartbox { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px; min-width: 0; }
-.hm-centre { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.hm-center { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .hm-screen { padding: 8px; }
 .hm-canvas { aspect-ratio: 600 / 252; }
 .hm-pos { margin-bottom: 6px; }
@@ -1797,7 +1797,7 @@ body.has-pop { overflow: hidden; }
 .eh-markerline { stroke: #7bd389; stroke-width: 2px; fill: none; }
 .eh-grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1000px) { .eh-grid { grid-template-columns: minmax(230px, 0.7fr) minmax(0, 1.5fr) minmax(220px, 0.8fr); } }
-.eh-centre { display: grid; gap: 8px; min-width: 0; }
+.eh-center { display: grid; gap: 8px; min-width: 0; }
 .eh-controls { align-content: start; }
 .eh-toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .eh-right { display: grid; gap: 10px; align-content: start; }
@@ -1981,7 +1981,7 @@ body.has-pop { overflow: hidden; }
 .ehr-more { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .ehr-more .odc-sl { min-width: 180px; flex: 1 1 180px; }
 .ehr-more .odc-sl input[type=range] { width: 100%; }
-/* v8.5 rev 5: the real lab in three columns on wide screens, the manoeuvre previews, the slider ends */
+/* v8.5 rev 5: the real lab in three columns on wide screens, the maneuver previews, the slider ends */
 .ehr-grid3 { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 820px) { .ehr-grid3 { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); } .ehr-grid3 .ehr-left { grid-column: 1; grid-row: 1 / 3; } .ehr-grid3 .ehr-3dcol { grid-column: 2; grid-row: 2; } .ehr-grid3 .ec-right { grid-column: 2; grid-row: 1; } .ehr-moves { flex-wrap: wrap; overflow-x: visible; } }
 @media (min-width: 1180px) { .ehr-grid3 { grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.8fr) minmax(250px, 0.7fr); } .ehr-grid3 .ehr-3dcol { grid-column: 2; grid-row: 1; margin-top: 0; } .ehr-grid3 .ec-right { grid-column: 3; grid-row: 1; } }
@@ -2287,8 +2287,8 @@ body.has-pop { overflow: hidden; }
 
 /* the Swan–Ganz lab: the heart and its monitor beside the numbers; the patient's dials flow into columns underneath */
 @media (min-width: 1000px) {
-  .ec-lab-grid.hm-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "centre right" "controls controls"; }
-  .hm-grid > .hm-centre { grid-area: centre; }
+  .ec-lab-grid.hm-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "center right" "controls controls"; }
+  .hm-grid > .hm-center { grid-area: center; }
   .hm-grid > .ec-right { grid-area: right; }
   .hm-grid > .hm-controls { grid-area: controls; display: block; column-count: 4; column-gap: 22px; border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px 6px; background: var(--surface); }
   .hm-controls > * { break-inside: avoid; margin: 0 0 8px; }
@@ -2846,7 +2846,7 @@ body.has-pop { overflow: hidden; }
 .cm-tdr span { font-size: 12px; color: var(--muted); } .cm-tdr b { font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; } .cm-tdr i { grid-column: 1 / -1; font-style: normal; font-size: 11px; color: var(--muted); }
 .cm-tdr.off { border-color: var(--c-mild); background: var(--c-mild-bg); }
 
-/* ---- v8.13: burnt orange and charcoal. The orange is used solid (the dot, the Continue bar, the active tab); the soft tones are limestone and grey ---- */
+/* ---- v8.13: burnt orange and charcoal. The orange is used solid (the dot, the Continue bar, the active tab); the soft tones are limestone and gray ---- */
 .home-word i { background: var(--brand); }
 .home-continue { background: var(--brand); color: var(--brand-ink); }
 .home-continue .k { color: var(--brand-ink); opacity: 0.88; }
@@ -3004,8 +3004,8 @@ body.has-pop { overflow: hidden; }
 .rs-b { display: grid; grid-template-columns: minmax(84px, 34%) minmax(0, 1fr) 48px; gap: 8px; align-items: center; font-size: 13px; } .rs-b-l { color: var(--ink-2); line-height: 1.2; } .rs-b b { text-align: right; font-variant-numeric: tabular-nums; }
 .rs-b-t { display: block; height: 12px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .rs-b-t i { display: block; height: 100%; border-radius: 0 4px 4px 0; } .rs-b-t i.a { background: var(--accent); } .rs-b-t i.b { background: var(--muted); }
 
-/* ============================================================ v8.15: scores and calculators, and the acid-base analyser */
-/* home: the calculators are a second banner under the interpreter, in the ink colour of each theme */
+/* ============================================================ v8.15: scores and calculators, and the acid-base analyzer */
+/* home: the calculators are a second banner under the interpreter, in the ink color of each theme */
 .home .home-grid > .ht.tool.calc { background: var(--ink); color: var(--bg); }
 .home .home-grid > .ht.tool.calc h3, .home .home-grid > .ht.tool.calc .ht-badge, .home .home-grid > .ht.tool.calc .ht-sub { color: var(--bg); }
 .home .home-grid > .ht.tool.calc .hi-line { stroke: var(--bg); } .home .home-grid > .ht.tool.calc .hi-fill { fill: none; stroke: var(--bg); }
@@ -3051,7 +3051,7 @@ body.has-pop { overflow: hidden; }
 .learn-body .pr-fig p.ck-none { color: var(--muted); }
 .ck-dir .ck-find, .ck-dir .ck-none { grid-column: 1 / -1; }
 
-/* the acid-base analyser */
+/* the acid-base analyzer */
 .ab-fig { gap: 14px; }
 .ab-ex { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; } .ab-ex .ch { font-size: 13px; } .ab-ex .ch[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--brand-ink); }
 .ab-groups { display: grid; gap: 10px; min-width: 0; } @media (min-width: 900px) { .ab-groups { grid-template-columns: 1fr 1fr; } .ab-g[data-ab-g="clue"] { grid-column: 1 / -1; } }
@@ -3368,7 +3368,7 @@ html[data-edition] #new-case, html[data-edition] #hu-chip { display: none !impor
 @media (max-width: 759px) { html[data-edition] .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); } html[data-edition] .tb { font-size: 10.5px; padding-left: 0; padding-right: 0; } }
 
 /* ------------------------------------------------------------------ v8.21: tables that fit a phone, equations set as mathematics, ECMO at the bedside */
-/* a guide table on a phone: each row is a card, the first cell its title, the others labelled by their column heads. Nothing scrolls sideways. */
+/* a guide table on a phone: each row is a card, the first cell its title, the others labeled by their column heads. Nothing scrolls sideways. */
 @media (max-width: 640px) {
   .tbl-wrap.stk-wrap { overflow-x: visible; border: 0; border-radius: 0; }
   .edu-tbl.stk, .learn-body .pr-scroll .edu-tbl.stk, .pr-scroll table.edu-tbl.stk { display: block; min-width: 0; width: 100%; }
@@ -3502,8 +3502,8 @@ summary.ecx-fh::after { content: ''; position: absolute; right: 14px; top: 17px;
 .learn-body .ecx-info p.ecx-on, .ecx-on { margin: 0; padding: 8px 11px; border-radius: 9px; background: var(--bg); font-size: 13.5px; line-height: 1.45; color: var(--ink); }
 @media print { .ecx-check .ck-acts, .ecx-labs .ck-acts { display: none; } .ecx-lab:not([open]) > .ecx-lb { display: grid; } }
 
-/* ------------------------------------------------------------------ v8.22: a library, pages that fold, and a second set of colours */
-/* a second palette: blues with a green and a yellow beside them, on cool greys. The orange one stays the default. */
+/* ------------------------------------------------------------------ v8.22: a library, pages that fold, and a second set of colors */
+/* a second palette: blues with a green and a yellow beside them, on cool grays. The orange one stays the default. */
 :root { --brand-2: var(--brand); --brand-2-ink: var(--brand-ink); --brand-3: var(--brand); --hit: #FFE08A; --hit-ink: #2B2410; }
 :root[data-palette="blue"] {
   --bg: #F3F6F8; --surface: #FFFFFF; --surface-2: #E6ECF0; --ink: #2E3436; --ink-2: #4A5053; --muted: #6C7477; --line: #D8E0E5; --line-strong: #B7C3CB;
@@ -3522,7 +3522,7 @@ summary.ecx-fh::after { content: ''; position: absolute; right: 14px; top: 17px;
   --accent: #8DBCE6; --accent-ink: #10212F; --accent-soft: #2F3B43; --tint-a: #2A3A47; --tint-b: #2B3A2C; --brand: #1F6AA8; --brand-ink: #FFFFFF;
   --brand-2: #57B147; --brand-2-ink: #06260A; --brand-3: #FFC939; --hit: #FFC939; --hit-ink: #1B2226; --chart-1: #8DBCE6;
 }
-/* where the second and third colours show: the dot after the name, and the critical care side's numbers */
+/* where the second and third colors show: the dot after the name, and the critical care side's numbers */
 :root[data-palette="blue"] .home-word i { background: var(--brand-3); } :root[data-palette="blue"] .lib-word i { background: var(--brand-2); }
 :root[data-palette="blue"] .door.cc { border-top-color: var(--brand-2); }
 :root[data-palette="blue"] .door.cc .ds-n, :root[data-palette="blue"] .side.cc .ss-n, :root[data-palette="blue"] .side.cc .sj-n { background: var(--brand-2); color: var(--brand-2-ink); }
@@ -3624,7 +3624,7 @@ mark.pg-hit.cur { background: var(--hit); color: var(--hit-ink); outline: 2px so
 .ec-glint { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke-width: 2; stroke-linecap: round; }
 .ec-oxybody { fill: rgba(233, 240, 245, 0.9); }
 .ec-oxyblood { stroke: rgba(60, 10, 20, 0.35); stroke-width: 0.8; }
-.ec-fibre { stroke: rgba(255, 255, 255, 0.62); stroke-width: 1.3; }
+.ec-fiber { stroke: rgba(255, 255, 255, 0.62); stroke-width: 1.3; }
 .ec-oxyshine { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 2.5; stroke-linecap: round; }
 .ec-water { fill: none; stroke: #5d8fb5; stroke-width: 4; stroke-linecap: round; }
 .ec-gasflow { fill: none; stroke: rgba(255, 255, 255, 0.9); stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; animation: ec-dash4 1s linear infinite; }

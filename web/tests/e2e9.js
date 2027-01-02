@@ -99,7 +99,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.click('[data-hk-cvp3="dry"]'); await page.waitForTimeout(200); const v1 = await cvp();
   await page.click('[data-hk-cvp3="full"]'); await page.waitForTimeout(200); const v2 = await cvp();
   const coOf = (s) => parseFloat(s.replace(/.*Cardiac output(-?\d+\.\d).*/, '$1'));
-  ok(/2\.0 mmHg/.test(v1) && /2\.0 mmHg/.test(v2) && coOf(v2) > coOf(v1) + 1.5, 'the same CVP, outputs litres apart: ' + coOf(v1) + ' vs ' + coOf(v2));
+  ok(/2\.0 mmHg/.test(v1) && /2\.0 mmHg/.test(v2) && coOf(v2) > coOf(v1) + 1.5, 'the same CVP, outputs liters apart: ' + coOf(v1) + ' vs ' + coOf(v2));
   ok(/responsive/.test(v1), 'and a verdict on a bolus');
 
   // ---- the PVR illusion
@@ -109,7 +109,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.click('[data-hk-pq="valsalva"]'); await page.waitForTimeout(200); const p1 = await pvr(); ok(p1 > p0, 'Valsalva: the PVR "rises" ' + p0 + ' → ' + p1);
   await page.click('[data-hk-pq="pe"]'); await page.waitForTimeout(200); const p2 = await pvr(); ok(p2 > p0, 'embolism: it rises');
   await page.click('[data-hk-pq="ne"]'); await page.waitForTimeout(200); const p3 = await pvr(); ok(p3 < p2 && /closing pressure 10/.test(await text('[data-hk-pqread]')), 'norepinephrine: it falls while the closing pressure stays');
-  await page.click('[data-hk-pq="lysis"]'); await page.waitForTimeout(200); const p4 = await pvr(); ok(p4 < p2 && p4 > p0 - 1, 'lysis: back towards baseline');
+  await page.click('[data-hk-pq="lysis"]'); await page.waitForTimeout(200); const p4 = await pvr(); ok(p4 < p2 && p4 > p0 - 1, 'lysis: back toward baseline');
   ok(await page.$$eval('[data-hk-pqop]', s => s.length) === 1, 'the operating point');
 
   // ---- two stresses, one diagram

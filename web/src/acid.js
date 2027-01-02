@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ acid-base analysis (PFT_ACID). No DOM; node-testable.
-   analyse(values) works a blood gas and a chemistry panel through the physiological method: internal consistency, the primary
+   analyze(values) works a blood gas and a chemistry panel through the physiological method: internal consistency, the primary
    disorder, expected compensation (with the bicarbonate and pH an acute and a chronic respiratory disorder should give), the anion
    gap corrected for albumin, the delta-delta, the osmolar and urine gaps, the A–a gradient, and the causes each finding points to.
    Reference values: pH 7.40, PaCO2 40 mm Hg, bicarbonate 24 mEq/L, anion gap 12 mEq/L at an albumin of 4 g/dL. */
@@ -35,7 +35,7 @@
     return out;
   };
 
-  A.analyse = function (raw) {
+  A.analyze = function (raw) {
     const v = {}, need = []; raw = raw || {};
     for (const grp of A.FIELDS) for (const f of grp.f) { const s = raw[f[0]], blank = s === undefined || s === null || String(s).trim() === '', x = num(s);
       if (blank) { v[f[0]] = NaN; if (f[6]) need.push(f[1]); continue; }
@@ -63,7 +63,7 @@
     else if (side === 'alk') prim = hiH && loC ? 'both-alk' : hiH ? 'malk' : loC ? 'ralk' : (h > 24 && relH >= relC ? 'malk' : pc < 40 ? 'ralk' : h > 24 ? 'malk' : 'none');
     else prim = loH && loC ? 'norm-low' : hiH && hiC ? 'norm-high' : 'none';
     o.side = side; o.primary = prim;
-    const state = side === 'acid' ? 'Acidaemia' : side === 'alk' ? 'Alkalaemia' : 'Normal pH';
+    const state = side === 'acid' ? 'Acidemia' : side === 'alk' ? 'Alkalemia' : 'Normal pH';
     if (prim === 'macid') { D('macid', 'primary', 'gas'); ptxt = 'The pH is low and the bicarbonate is low: a metabolic acidosis is the primary disorder.'; }
     else if (prim === 'racid') { D('racid', 'primary', 'gas'); ptxt = 'The pH is low and the PaCO₂ is high: a respiratory acidosis is the primary disorder.'; }
     else if (prim === 'malk') { D('malk', 'primary', 'gas'); ptxt = 'The pH is high and the bicarbonate is high: a metabolic alkalosis is the primary disorder.'; }
@@ -100,7 +100,7 @@
     if (has('na') && has('cl')) { const ag = v.na - v.cl - h, agc = has('alb') ? ag + 2.5 * (4 - v.alb) : ag, dAG = agc - 12, raised = agc > 12, hidden = !gasAcid && agc >= 17, gap = raised && (gasAcid || hidden);
       o.ag = { raw: ag, corr: agc, raised: raised, counts: gap, low: agc < 3 };
       const rows = [['Sodium − chloride − bicarbonate', f1(v.na) + ' − ' + f1(v.cl) + ' − ' + f1(h) + ' = ' + f1(ag)]]; if (has('alb')) rows.push(['Corrected for albumin ' + f1(v.alb), f1(ag) + ' + 2.5 × (4 − ' + f1(v.alb) + ') = ' + f1(agc)]);
-      let atxt = gap ? (gasAcid ? 'The gap is raised: unmeasured anions account for the acidosis, or for part of it.' : 'The gap is ' + f1(agc) + ' although the gas shows no metabolic acidosis. A gap this wide means an organic acid is present; something else is holding the bicarbonate up.') : raised ? 'Slightly above 12, with no metabolic acidosis on the gas. This is within the error of four measurements, and alkalaemia itself adds two or three. Repeat it, and check a lactate and ketones if the picture fits.' : agc < 3 ? 'A low gap. After correcting for albumin, think of a paraprotein, lithium, bromide, or a laboratory error.' : gasAcid ? 'The gap is normal: chloride has replaced the lost bicarbonate.' : 'Normal.';
+      let atxt = gap ? (gasAcid ? 'The gap is raised: unmeasured anions account for the acidosis, or for part of it.' : 'The gap is ' + f1(agc) + ' although the gas shows no metabolic acidosis. A gap this wide means an organic acid is present; something else is holding the bicarbonate up.') : raised ? 'Slightly above 12, with no metabolic acidosis on the gas. This is within the error of four measurements, and alkalemia itself adds two or three. Repeat it, and check a lactate and ketones if the picture fits.' : agc < 3 ? 'A low gap. After correcting for albumin, think of a paraprotein, lithium, bromide, or a laboratory error.' : gasAcid ? 'The gap is normal: chloride has replaced the lost bicarbonate.' : 'Normal.';
       if (!has('alb')) atxt += ' Add the albumin: each 1 g/dL below 4 hides 2.5 mEq/L of gap.';
       step('ag', 'Anion gap', f1(agc), gap ? 'v2' : raised || agc < 3 ? 'v1' : 'v0', atxt, rows);
       if (gasAcid) { drop('macid'); const role = o.primary === 'macid' || o.primary === 'both-acid' || o.primary === 'norm-low' ? 'primary' : 'second';
@@ -112,7 +112,7 @@
         let verdict, dcls = 'v0', dtxt;
         if (ratio !== null && ratio < 0.4) { verdict = 'Mostly a normal-gap acidosis'; dcls = 'v1'; drop('hagma'); const rl = gasAcid && (o.primary === 'macid' || o.primary === 'both-acid' || o.primary === 'norm-low') ? 'primary' : 'second'; o.disorders.unshift({ id: 'nagma', role: rl, from: 'delta', name: A.NAMES.nagma }); o.ag.counts = false;
           dtxt = 'The bicarbonate has fallen far more than the gap has risen. The small rise in gap is within error: read this as a normal anion gap acidosis.'; }
-        else if (ratio !== null && ratio < 0.8) { verdict = 'Gap and normal-gap acidosis together'; dcls = 'v2'; D('nagma', 'second', 'delta'); dtxt = 'The bicarbonate has fallen further than the extra anions explain, so a normal anion gap acidosis is present as well. Common pairings: ketoacidosis after litres of saline, diarrhoea with lactic acidosis, and renal failure, which does both.'; }
+        else if (ratio !== null && ratio < 0.8) { verdict = 'Gap and normal-gap acidosis together'; dcls = 'v2'; D('nagma', 'second', 'delta'); dtxt = 'The bicarbonate has fallen further than the extra anions explain, so a normal anion gap acidosis is present as well. Common pairings: ketoacidosis after liters of saline, diarrhea with lactic acidosis, and renal failure, which does both.'; }
         else if (ratio !== null && ratio <= 2) { verdict = 'A gap acidosis alone'; dtxt = 'The rise in gap and the fall in bicarbonate match (ketoacidosis runs near 1, lactic acidosis near 1.6). No second metabolic disorder is needed to explain the numbers.' + (corr > 28 && ratio > 1 ? ' The simpler one-for-one method puts the starting bicarbonate at ' + f1(corr) + ', which would suggest an alkalosis; the ratio allows for the buffering that method ignores, so it is not counted here.' : ''); }
         else { verdict = chronicCO2 ? 'Gap acidosis on a high bicarbonate' : 'Gap acidosis with a metabolic alkalosis'; dcls = 'v2'; if (!chronicCO2) D('malk', 'second', 'delta');
           dtxt = 'The gap has risen more than the bicarbonate has fallen, so the bicarbonate started high: about ' + f1(corr) + ' before the acid arrived. ' + (chronicCO2 ? 'With a respiratory acidosis present, that is most likely the renal compensation for chronic hypercapnia; a metabolic alkalosis would look the same.' : 'A metabolic alkalosis is present as well: vomiting, gastric suction or diuretics are the usual reasons.'); }
@@ -127,7 +127,7 @@
 
     /* 7 · urine: anion gap for a normal-gap acidosis, chloride for a metabolic alkalosis */
     if (hasD('nagma')) { if (has('una') && has('uk') && has('ucl')) { const u = v.una + v.uk - v.ucl; o.uag = { val: u, neg: u < 0, weak: v.una < 25 };
-        step('uag', 'Urine anion gap', (u > 0 ? '+' : '') + Math.round(u), u < 0 ? 'v0' : 'v1', (u < 0 ? 'Negative: the kidney is excreting ammonium with chloride, as it should in an acidosis. The bicarbonate is being lost elsewhere: diarrhoea or another gut loss, or it was diluted by saline.' : 'Positive: the kidney is not excreting ammonium. That points to a renal tubular acidosis (type 1 or 4) or reduced renal function.') + (v.una < 25 ? ' The urine sodium is under 25, which limits acid excretion whatever the cause and makes this test unreliable.' : ''), [['Sodium + potassium − chloride', f1(v.una) + ' + ' + f1(v.uk) + ' − ' + f1(v.ucl) + ' = ' + Math.round(u)]]); }
+        step('uag', 'Urine anion gap', (u > 0 ? '+' : '') + Math.round(u), u < 0 ? 'v0' : 'v1', (u < 0 ? 'Negative: the kidney is excreting ammonium with chloride, as it should in an acidosis. The bicarbonate is being lost elsewhere: diarrhea or another gut loss, or it was diluted by saline.' : 'Positive: the kidney is not excreting ammonium. That points to a renal tubular acidosis (type 1 or 4) or reduced renal function.') + (v.una < 25 ? ' The urine sodium is under 25, which limits acid excretion whatever the cause and makes this test unreliable.' : ''), [['Sodium + potassium − chloride', f1(v.una) + ' + ' + f1(v.uk) + ' − ' + f1(v.ucl) + ' = ' + Math.round(u)]]); }
       else o.hints.push('Urine sodium, potassium and chloride give the urine anion gap, which separates a gut loss from a renal one.'); }
     if (hasD('malk')) { if (has('ucl')) { const low = v.ucl < 20, high = v.ucl > 40; o.ucl = { val: v.ucl, low: low, high: high };
         step('ucl', 'Urine chloride', f1(v.ucl), low ? 'v0' : 'v1', low ? 'Under 20: chloride-responsive. The kidney is holding chloride because volume and chloride are depleted; saline and potassium will correct it.' : high ? 'Over 40: chloride-resistant. Mineralocorticoid excess, a diuretic still acting, or severe potassium depletion; saline will not correct it.' : 'Between 20 and 40: indeterminate. A recent diuretic dose is the usual reason.', []); }
@@ -153,20 +153,20 @@
     o.disorders.forEach(d => {
       if (d.id === 'hagma') { const dAG = o.ag ? o.ag.corr - 12 : NaN, rest = has('lac') && isFinite(dAG) ? dAG - v.lac : NaN;
         grp('hagma', 'GOLDMARK: glycols, oxoproline, L-lactate, D-lactate, methanol, aspirin, renal failure, ketoacidosis.' + (has('lac') && v.lac >= 2 && rest >= 5 ? ' Lactate accounts for about ' + f1(v.lac) + ' of the ' + f1(dAG) + ' extra mEq/L of gap, so another anion is there as well.' : ''), [
-          I('Lactic acidosis', 'Shock, sepsis, hypoxaemia, gut ischaemia, seizures; metformin, liver failure, thiamine deficiency, epinephrine and beta-agonists, linezolid, propofol, cyanide, carbon monoxide', has('lac') && v.lac >= 2, 'lactate ' + f1(v.lac)),
+          I('Lactic acidosis', 'Shock, sepsis, hypoxemia, gut ischemia, seizures; metformin, liver failure, thiamine deficiency, epinephrine and beta-agonists, linezolid, propofol, cyanide, carbon monoxide', has('lac') && v.lac >= 2, 'lactate ' + f1(v.lac)),
           I('Ketoacidosis', 'Diabetic (with a near-normal glucose on an SGLT2 inhibitor), alcoholic, starvation. Measure beta-hydroxybutyrate', has('glu') && v.glu >= 250, 'glucose ' + Math.round(v.glu)),
           I('Toxic alcohols', 'Methanol, ethylene glycol; propylene glycol from lorazepam and other infusions. Give fomepizole on suspicion', o.osm && o.osm.raised, 'osmolar gap ' + (o.osm ? Math.round(o.osm.gap) : '')),
-          I('Renal failure', 'Retained sulphate, phosphate and urate. Usually a filtration rate under 15–20, and a gap under 25', has('bun') && v.bun >= 60, 'urea nitrogen ' + Math.round(v.bun)),
+          I('Renal failure', 'Retained sulfate, phosphate and urate. Usually a filtration rate under 15–20, and a gap under 25', has('bun') && v.bun >= 60, 'urea nitrogen ' + Math.round(v.bun)),
           I('Salicylate', 'A gap acidosis with a respiratory alkalosis is its signature. Send a level', any('ralk'), 'a respiratory alkalosis is present'),
-          I('Less common', '5-oxoproline (regular paracetamol in a malnourished or septic patient), D-lactate (short bowel), toluene, iron, isoniazid', false, '')]); }
+          I('Less common', '5-oxoproline (regular acetaminophen in a malnourished or septic patient), D-lactate (short bowel), toluene, iron, isoniazid', false, '')]); }
       else if (d.id === 'nagma') grp('nagma', 'Bicarbonate has been lost from the gut or the kidney, or diluted, and chloride has taken its place.', [
-          I('Loss from the gut', 'Diarrhoea, pancreatic or biliary fistula, ileal conduit, ureterosigmoidostomy', o.uag && o.uag.neg, 'urine anion gap negative'),
-          I('Chloride-rich fluid', 'Litres of 0.9% saline; parenteral nutrition rich in chloride', false, ''),
+          I('Loss from the gut', 'Diarrhea, pancreatic or biliary fistula, ileal conduit, ureterosigmoidostomy', o.uag && o.uag.neg, 'urine anion gap negative'),
+          I('Chloride-rich fluid', 'Liters of 0.9% saline; parenteral nutrition rich in chloride', false, ''),
           I('Renal tubular acidosis', 'Type 1, distal: low potassium, urine pH over 5.5, stones. Type 2, proximal: Fanconi syndrome, tenofovir, myeloma. Type 4: high potassium, with diabetes, ACE inhibitors, heparin, trimethoprim or adrenal insufficiency', o.uag && !o.uag.neg, 'urine anion gap positive'),
           I('Reduced renal function', 'Before the gap opens, kidney disease gives a normal-gap acidosis', has('bun') && v.bun >= 40 && !(o.uag && o.uag.neg), 'urea nitrogen ' + Math.round(v.bun)),
           I('Drugs', 'Acetazolamide, topiramate', false, ''),
           I('Recovering ketoacidosis', 'Ketones lost in the urine cannot be turned back into bicarbonate', has('glu') && v.glu >= 250, 'glucose ' + Math.round(v.glu))]);
-      else if (d.id === 'macid') grp('macid', 'Without a sodium and chloride the acidosis cannot be placed in either family.', [I('High anion gap', 'Lactate, ketones, toxins, renal failure', has('lac') && v.lac >= 2, 'lactate ' + f1(v.lac)), I('Normal anion gap', 'Diarrhoea, saline, renal tubular acidosis', false, '')]);
+      else if (d.id === 'macid') grp('macid', 'Without a sodium and chloride the acidosis cannot be placed in either family.', [I('High anion gap', 'Lactate, ketones, toxins, renal failure', has('lac') && v.lac >= 2, 'lactate ' + f1(v.lac)), I('Normal anion gap', 'Diarrhea, saline, renal tubular acidosis', false, '')]);
       else if (d.id === 'malk') grp('malk', 'Something generated the alkalosis and something is stopping the kidney from excreting the bicarbonate: volume, chloride or potassium depletion, or mineralocorticoid.', [
           I('Chloride-responsive', 'Vomiting or gastric suction, diuretics taken earlier, volume contraction, the days after chronic hypercapnia is corrected, cystic fibrosis', o.ucl && o.ucl.low, 'urine chloride ' + (o.ucl ? f1(o.ucl.val) : '')),
           I('Chloride-resistant, with hypertension', 'Primary hyperaldosteronism, Cushing syndrome, renal artery stenosis, liquorice', o.ucl && o.ucl.high, 'urine chloride ' + (o.ucl ? f1(o.ucl.val) : '')),
@@ -174,13 +174,13 @@
           I('Alkali given', 'Bicarbonate, citrate from transfusion or regional anticoagulation, acetate in parenteral nutrition, milk-alkali', false, '')]);
       else if (d.id === 'racid') { const w = o.aa ? o.aa.wide : null;
         grp('racid', d.time === 'chronic' ? 'Long-standing: the kidney has had days to respond.' : d.time === 'acute' ? 'New: find the cause now, because the pH is unprotected.' : 'Either the patient will not breathe, cannot breathe, or cannot clear the carbon dioxide being made.', [
-          I('Will not breathe: the drive', 'Opioids, benzodiazepines, anaesthesia; brainstem stroke; obesity hypoventilation; oxygen given to a chronic retainer', w === false, 'the A–a gradient is normal'),
+          I('Will not breathe: the drive', 'Opioids, benzodiazepines, anesthesia; brainstem stroke; obesity hypoventilation; oxygen given to a chronic retainer', w === false, 'the A–a gradient is normal'),
           I('Cannot breathe: nerve, muscle, chest wall', 'High cord injury, Guillain-Barré, myasthenia, motor neurone disease, phrenic palsy, kyphoscoliosis, flail chest', w === false, 'the A–a gradient is normal'),
-          I('Airway and lung', 'COPD or asthma exacerbation, upper airway obstruction, severe pneumonia or pulmonary oedema with fatigue', w === true, 'the A–a gradient is wide'),
+          I('Airway and lung', 'COPD or asthma exacerbation, upper airway obstruction, severe pneumonia or pulmonary edema with fatigue', w === true, 'the A–a gradient is wide'),
           I('On a ventilator', 'Minute volume too low, dead space rising (overdistension, embolism, low output), permissive hypercapnia by intent; extra carbon dioxide from fever, overfeeding or bicarbonate', false, '')]); }
       else if (d.id === 'ralk') { const w = o.aa ? o.aa.wide : null;
         grp('ralk', d.time === 'chronic' ? 'Long-standing: pregnancy, altitude, liver disease and chronic lung disease are the usual reasons.' : 'Something is driving ventilation: low oxygen, the brainstem, or a machine.', [
-          I('Hypoxaemia', 'Pulmonary embolism, pneumonia, pulmonary oedema, interstitial disease, early asthma, altitude', w === true, 'the A–a gradient is wide'),
+          I('Hypoxemia', 'Pulmonary embolism, pneumonia, pulmonary edema, interstitial disease, early asthma, altitude', w === true, 'the A–a gradient is wide'),
           I('Central drive', 'Sepsis, salicylates, liver failure, pregnancy, pain, anxiety, fever, stroke, meningitis', any('hagma') || (isFinite(v.lac) && v.lac >= 2), any('hagma') ? 'a gap acidosis is present: sepsis or salicylate' : 'lactate ' + f1(v.lac)),
           I('On a ventilator', 'Minute volume set too high, or triggering from pain, agitation or a leak', false, '')]); }
     });
@@ -190,8 +190,8 @@
   A.pattern = function (o) { const ids = o.disorders.map(d => d.id), any = (id) => ids.indexOf(id) >= 0, acid = any('hagma') || any('nagma') || any('macid');
     if (any('hagma') && any('malk') && (any('ralk') || any('racid'))) return 'A triple disorder. Classic settings: alcoholic ketoacidosis with vomiting and withdrawal; salicylate poisoning with vomiting; a septic patient on diuretics.';
     if (any('hagma') && any('ralk')) return 'A gap acidosis with a respiratory alkalosis: salicylate poisoning, sepsis, or liver failure with a raised lactate.';
-    if (any('hagma') && any('malk')) return 'A gap acidosis with a metabolic alkalosis: ketoacidosis or uraemia with vomiting, or lactic acidosis in a patient on diuretics.';
-    if (acid && any('racid')) return 'A metabolic and a respiratory acidosis together: cardiac arrest, shock with ventilatory failure, a tiring patient with ketoacidosis or asthma, or a poisoning that also sedates. The pH has no defence; support ventilation.';
+    if (any('hagma') && any('malk')) return 'A gap acidosis with a metabolic alkalosis: ketoacidosis or uremia with vomiting, or lactic acidosis in a patient on diuretics.';
+    if (acid && any('racid')) return 'A metabolic and a respiratory acidosis together: cardiac arrest, shock with ventilatory failure, a tiring patient with ketoacidosis or asthma, or a poisoning that also sedates. The pH has no defense; support ventilation.';
     if (any('malk') && any('racid')) return 'A respiratory acidosis with a metabolic alkalosis: COPD on diuretics or steroids, or a chronic retainer ventilated quickly to a normal PaCO₂.';
     if (any('malk') && any('ralk')) return 'Two alkaloses: cirrhosis on diuretics, pregnancy with vomiting, a ventilated patient on gastric suction, massive transfusion. A pH above 7.55 causes arrhythmia and seizures.';
     if (any('nagma') && any('ralk')) return 'A normal-gap acidosis with a respiratory alkalosis: check whether this is really a chronic respiratory alkalosis, whose renal compensation looks the same.';
@@ -200,7 +200,7 @@
   /* ---------------------------------------------------------------- acute or chronic? (v8.27)
      timing(values) takes one gas (arterial, or venous read as arterial), a bicarbonate if there is one and the patient's usual
      bicarbonate if it is known, and says whether a respiratory disorder is acute, chronic or between the two, with the pH and
-     bicarbonate each would give at this PCO2. It uses resp() above, so it never disagrees with the analyser. Venous offsets are
+     bicarbonate each would give at this PCO2. It uses resp() above, so it never disagrees with the analyzer. Venous offsets are
      the mean differences of the two studies named in TSRC; the limits of agreement go into the caution, not the arithmetic. */
   A.SAMPLES = [['art', 'Arterial'], ['cv', 'Central venous'], ['pv', 'Peripheral venous']];
   A.VEN = { cv: { dph: 0.027, dpc: 3.8, below: 5, above: 12, who: 'central venous' }, pv: { dph: 0.033, dpc: 4.4, below: 20, above: 26, who: 'peripheral venous' } };
@@ -222,7 +222,7 @@
     const P0 = Math.round(pc);
     if (ven) o.notes.push('Read as an arterial pH of ' + f2(ph) + ' and a PCO₂ of ' + P0 + ': on average a ' + ven.who + ' sample runs ' + f2(ven.dph).replace(/^0/, '0') + ' lower in pH and ' + f1(ven.dpc) + ' mm Hg higher in PCO₂. For one patient the venous PCO₂ can sit anywhere from ' + ven.below + ' below to ' + ven.above + ' above the arterial value, and further off in shock. Treat the verdict as a guide; a high venous PCO₂ that matters needs an arterial sample.');
     if (hasH && Math.abs(h - hGas) > 4) o.notes.push('The pH and PCO₂ imply a bicarbonate of ' + f1(hGas) + ', not ' + f1(h) + '. Check that the samples were drawn together; the bicarbonate you entered is used.');
-    if (pc >= 35 && pc <= 45) { V('normal', 'No respiratory change', 'v0', 'The ' + (ven ? 'arterial estimate of the ' : '') + 'PCO₂ is ' + P0 + ', inside 35 to 45. There is no respiratory disorder to time.' + (ven ? (v.pco2 <= 45 ? ' A venous gas is a fair screen: a normal venous PCO₂ makes arterial hypercapnia unlikely.' : ' The venous value itself is above 45, and for one patient the estimate can be off by more than the difference; if hypercapnia would change what you do, take an arterial sample.') : '') + (ph < 7.38 || ph > 7.42 ? ' The pH is off for another reason; the analyser above works it through.' : '')); return o; }
+    if (pc >= 35 && pc <= 45) { V('normal', 'No respiratory change', 'v0', 'The ' + (ven ? 'arterial estimate of the ' : '') + 'PCO₂ is ' + P0 + ', inside 35 to 45. There is no respiratory disorder to time.' + (ven ? (v.pco2 <= 45 ? ' A venous gas is a fair screen: a normal venous PCO₂ makes arterial hypercapnia unlikely.' : ' The venous value itself is above 45, and for one patient the estimate can be off by more than the difference; if hypercapnia would change what you do, take an arterial sample.') : '') + (ph < 7.38 || ph > 7.42 ? ' The pH is off for another reason; the analyzer above works it through.' : '')); return o; }
     const up = pc > 45, word = up ? 'acidosis' : 'alkalosis', r = A.resp(pc, h); o.r = r;
     /* the pH on the far side of 7.40: the PCO2 is answering a metabolic disorder, or sits beside one */
     if (up ? ph > 7.42 : ph < 7.38) { const e = up ? 0.7 * h + 20 : 1.5 * h + 8, tol = up ? 5 : 2, beyond = up ? pc > e + tol : pc < e - tol; o.kind = 'meta'; o.meta = { exp: e, lo: e - tol, hi: e + tol, beyond: beyond, rule: up ? '0.7 × bicarbonate + 20' : '1.5 × bicarbonate + 8' };
@@ -283,7 +283,7 @@
     'Kelly AM. Review article: can venous blood gas analysis replace arterial in emergency medical care. Emerg Med Australas 2010;22:493–8.'];
 
   A.RULES = [['Metabolic acidosis', 'PaCO₂ = 1.5 × bicarbonate + 8, ± 2 (Winters)'], ['Metabolic alkalosis', 'PaCO₂ = 0.7 × bicarbonate + 20, ± 5'], ['Respiratory acidosis, acute', 'Bicarbonate rises 1 for each 10 mm Hg of PaCO₂ above 40'], ['Respiratory acidosis, chronic', 'Bicarbonate rises 3.5 for each 10 mm Hg'], ['Respiratory alkalosis, acute', 'Bicarbonate falls 2 for each 10 mm Hg of PaCO₂ below 40'], ['Respiratory alkalosis, chronic', 'Bicarbonate falls 4 for each 10 mm Hg, to a floor of about 12']];
-  A.CAUSETABLE = [['High anion gap acidosis', 'Lactate, ketoacids, methanol and ethylene glycol, salicylate, renal failure, 5-oxoproline'], ['Normal anion gap acidosis', 'Diarrhoea, saline, renal tubular acidosis, early kidney disease, acetazolamide'], ['Metabolic alkalosis', 'Vomiting, diuretics, volume contraction, mineralocorticoid excess, alkali'], ['Respiratory acidosis', 'Sedatives, neuromuscular weakness, COPD, obesity hypoventilation, ventilator settings'], ['Respiratory alkalosis', 'Hypoxaemia, sepsis, salicylate, liver failure, pregnancy, pain, ventilator settings']];
+  A.CAUSETABLE = [['High anion gap acidosis', 'Lactate, ketoacids, methanol and ethylene glycol, salicylate, renal failure, 5-oxoproline'], ['Normal anion gap acidosis', 'Diarrhea, saline, renal tubular acidosis, early kidney disease, acetazolamide'], ['Metabolic alkalosis', 'Vomiting, diuretics, volume contraction, mineralocorticoid excess, alkali'], ['Respiratory acidosis', 'Sedatives, neuromuscular weakness, COPD, obesity hypoventilation, ventilator settings'], ['Respiratory alkalosis', 'Hypoxemia, sepsis, salicylate, liver failure, pregnancy, pain, ventilator settings']];
   A.SRC = ['Berend K, de Vries APJ, Gans ROB. Physiological approach to assessment of acid-base disturbances. N Engl J Med 2014;371:1434–45.', 'Albert MS, Dell RB, Winters RW. Quantitative displacement of acid-base equilibrium in metabolic acidosis. Ann Intern Med 1967;66:312–22.', 'Brackett NC, Cohen JJ, Schwartz WB. Carbon dioxide titration curve of normal man: effect of increasing degrees of acute hypercapnia on acid-base equilibrium. N Engl J Med 1965;272:6–12.', 'Krapf R, Beeler I, Hertner D, Hulter HN. Chronic respiratory alkalosis: the effect of sustained hyperventilation on renal regulation of acid-base equilibrium. N Engl J Med 1991;324:1394–401.', 'Figge J, Jabor A, Kazda A, Fencl V. Anion gap and hypoalbuminemia. Crit Care Med 1998;26:1807–10.', 'Wrenn K. The delta (Δ) gap: an approach to mixed acid-base disorders. Ann Emerg Med 1990;19:1310–3.', 'Rastegar A. Use of the ΔAG/ΔHCO₃⁻ ratio in the diagnosis of mixed acid-base disorders. J Am Soc Nephrol 2007;18:2429–31.', 'Kraut JA, Madias NE. Serum anion gap: its uses and limitations in clinical medicine. Clin J Am Soc Nephrol 2007;2:162–74.', 'Batlle DC, Hizon M, Cohen E, Gutterman C, Gupta R. The use of the urinary anion gap in the diagnosis of hyperchloremic metabolic acidosis. N Engl J Med 1988;318:594–9.', 'Mehta AN, Emmett JB, Emmett M. GOLD MARK: an anion gap mnemonic for the 21st century. Lancet 2008;372:892.'];
 
   A.EXAMPLES = [
@@ -292,7 +292,7 @@
     { id: 'copd', label: 'COPD exacerbation', v: { ph: '7.25', pco2: '78', hco3: '33', na: '139', cl: '96', alb: '3.8', pao2: '58', fio2: '28', age: '68' } },
     { id: 'opioid', label: 'Opioid overdose', v: { ph: '7.21', pco2: '70', hco3: '27', na: '140', cl: '103', pao2: '62', fio2: '21', age: '31' } },
     { id: 'asa', label: 'Salicylate', v: { ph: '7.45', pco2: '18', hco3: '12', na: '141', cl: '105', alb: '4.0', lac: '2.6', glu: '96' } },
-    { id: 'diarrhoea', label: 'Diarrhoea', v: { ph: '7.29', pco2: '30', hco3: '14', na: '138', cl: '114', alb: '3.9', una: '30', uk: '25', ucl: '85' } },
+    { id: 'diarrhea', label: 'Diarrhea', v: { ph: '7.29', pco2: '30', hco3: '14', na: '138', cl: '114', alb: '3.9', una: '30', uk: '25', ucl: '85' } },
     { id: 'vomit', label: 'Vomiting', v: { ph: '7.52', pco2: '48', hco3: '38', na: '136', cl: '86', alb: '4.0', ucl: '8' } },
     { id: 'methanol', label: 'Methanol', v: { ph: '7.12', pco2: '18', hco3: '6', na: '140', cl: '100', alb: '4.1', lac: '2.4', glu: '100', bun: '14', mosm: '345' } },
     { id: 'arrest', label: 'After a cardiac arrest', v: { ph: '6.98', pco2: '62', hco3: '14', na: '141', cl: '102', alb: '3.4', lac: '11' } }];

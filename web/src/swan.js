@@ -1,15 +1,15 @@
 /* ------------------------------------------------------------------ floating the Swan: the route in three dimensions
    The path a pulmonary artery catheter takes, as geometry: the neck and arm veins, the venae cavae, the right atrium, the
    tricuspid valve, the right ventricle and its outflow tract, the pulmonic valve, the pulmonary trunk, the right pulmonary
-   artery and the lower-lobe artery where the balloon wedges. Every length and calibre is a published adult average (ANAT
+   artery and the lower-lobe artery where the balloon wedges. Every length and caliber is a published adult average (ANAT
    lists each with its source). The check on the model is that the textbook insertion depths fall out of it: from the right
    internal jugular the cavo-atrial junction comes at about 17 cm, the tricuspid valve at 22, the pulmonic valve at 33 and
    the wedge at 47–48 with a full balloon.
    Pure functions, no drawing: the lumen as an implicit field (negative inside) for the mesher, the routes by access site,
    where the tip is for a depth at the hub, what the balloon does there, which pressure the tip records, and the rules of
    the float (inflate in the atrium, advance with the balloon up, withdraw with it down, never advance or over-inflate a
-   wedged balloon). Body coordinates in centimetres: x toward the patient's left, y anterior, z superior; the midline is
-   x = 0 and the centre of the right atrium is near z = 0. */
+   wedged balloon). Body coordinates in centimeters: x toward the patient's left, y anterior, z superior; the midline is
+   x = 0 and the center of the right atrium is near z = 0. */
 (function (root) {
   'use strict';
   const HEMO = root.PFT_HEMO;
@@ -107,7 +107,7 @@
     ribs: ribs, spine: { path: [[0, -9.6, 18.5], [0, -10.2, 4.0], [0, -9.6, -14.0]], r: 1.7 },
     lungs: [{ side: 'R', c: [-8.2, -1.7, 3.0], r: [5.0, 6.9, 11.8] }, { side: 'L', c: [8.6, -2.1, 3.4], r: [4.6, 6.7, 11.4] }]
   };
-  /* the two valves the balloon crosses: centre, the direction of flow, the annular radius */
+  /* the two valves the balloon crosses: center, the direction of flow, the annular radius */
   const VALVES = {
     tv: { name: 'Tricuspid valve', c: J.tv, n: unit(sub(J.rv1, J.ra2)), r: 1.45, opens: 'diastole' },
     pv: { name: 'Pulmonic valve', c: J.pv, n: unit(sub(J.mpa1, J.rvot2)), r: 1.1, opens: 'systole' }
@@ -178,7 +178,7 @@
     built[id] = { id: id, pts: pts, zone: zone, rad: rad, s: s, length: run, max: Math.floor((run + R.offset) * 2) / 2, offset: R.offset, marks: marks };
     return built[id];
   }
-  /* where a given length of catheter puts something: depth is centimetres at the skin (the mark at the hub) */
+  /* where a given length of catheter puts something: depth is centimeters at the skin (the mark at the hub) */
   function at(id, depth) {
     const P = path(id), d = clamp(depth - P.offset, 0, P.length);
     if (depth < P.offset) return { depth: depth, inModel: false, zone: 'below', name: ZONES.below.name, p: P.pts[0].slice(), tan: unit(sub(P.pts[1], P.pts[0])), r: P.rad[0], i: 0 };
@@ -201,7 +201,7 @@
 
   /* ---------------- the catheter ---------------- */
   const CATH = { length: 110, fr: 7.5, od: 0.25, mark: 10, thick: 50, balloonMl: 1.5, balloonD: 1.3, proximal: 30, thermistor: 4, sheath: 15, max: 1.5 };
-  const balloonD = (ml) => (ml > 0 ? CATH.balloonD * Math.cbrt(clamp(ml, 0, CATH.max) / CATH.balloonMl) : 0);   // centimetres across
+  const balloonD = (ml) => (ml > 0 ? CATH.balloonD * Math.cbrt(clamp(ml, 0, CATH.max) / CATH.balloonMl) : 0);   // centimeters across
   const isPa = (zone) => ZONES[zone].cls === 'pa';
   const WAVE = {
     ra: 'An atrial trace: a, c and v waves on a low mean. The veins, the cava and the atrium all read the same.',
@@ -243,7 +243,7 @@
   }
   /* the depth at which a balloon of this volume first occludes */
   function wedgeDepth(id, ml) { const P = path(id), bd = balloonD(ml); for (let i = 0; i < P.pts.length; i++) if (isPa(P.zone[i]) && 2 * P.rad[i] <= bd) return P.s[i] + P.offset; return null; }
-  /* a move of the catheter by delta centimetres, with the rules of the float applied */
+  /* a move of the catheter by delta centimeters, with the rules of the float applied */
   function move(id, depth, ml, delta) {
     const P = path(id); depth = clamp(depth, 0, P.max);
     const cur = tip(id, depth, ml), target = clamp(depth + delta, 0, P.max);
@@ -297,7 +297,7 @@
   function depthTable() {
     return ROUTE_ORDER.map(id => { const P = path(id), R = ROUTES[id], b = book(id), f = (v) => Math.round(v); return { id: id, name: R.name, caj: f(P.marks.caj), tv: f(P.marks.tv), pv: f(P.marks.pv), wedge: f(wedgeDepth(id, CATH.max)), book: b, note: R.bookNote }; });
   }
-  /* what to name in the outside view: [id, text, size, point, colour class, priority, layer] */
+  /* what to name in the outside view: [id, text, size, point, color class, priority, layer] */
   const mid = (a, b, t) => lerp3(J[a], J[b], t === undefined ? 0.5 : t);
   const LABELS = [
     ['ijv', 'R internal jugular v.', '13.5 mm', mid('rIj0', 'rIj1'), 'v', 1, 'core'], ['rbcv', 'R brachiocephalic v.', '2.5 cm long', mid('angR', 'conf'), 'v', 2, 'core'],

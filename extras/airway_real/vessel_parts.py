@@ -1,6 +1,6 @@
 """Printable vessel parts that fit around the printed real airway (bronchoscopy phantom project, v6 airway).
 
-Input: the layout of vessels.py (centrelines and calibres, RAS mm) and the airway's outer-wall field of build_real.py.
+Input: the layout of vessels.py (centerlines and calibers, RAS mm) and the airway's outer-wall field of build_real.py.
 Each part is the union of its vessels as round tubes, cut flat at its free ends, with
   - a seat where it meets the airway (the airway's outer surface, grown by a clearance, is removed from the part);
   - everything removed that would collide with the airway, or with a part placed before it, while the part is pushed
@@ -51,7 +51,7 @@ class Grid:
 
 
 def tube_sdf(G, X, r, F=None, reach=6.0):
-    """signed distance to a round tube (exact to the sampled centreline), written into F by minimum"""
+    """signed distance to a round tube (exact to the sampled centerline), written into F by minimum"""
     if F is None:
         F = np.full(tuple(G.n), 50.0, np.float32)
     Xd = vz.resample(X, 0.4)
@@ -216,7 +216,7 @@ def write_stl(path, v, f):
 # Order of assembly, with the straight move that puts each part on (the direction the part travels).
 # Everything goes on from the front or from behind, so loose dowels that run front-to-back clamp the front
 # parts and the back parts together around the airway.
-PLAN = [("oesophagus", ["eso"], "+y"),
+PLAN = [("esophagus", ["eso"], "+y"),
         ("descending_aorta", ["dao"], "+y"),
         ("left_atrium", ["la", "rspv", "ripv", "lspv", "lipv"], "-y"),
         ("right_pulmonary_artery", ["rpa"], "-y"),
@@ -224,7 +224,7 @@ PLAN = [("oesophagus", ["eso"], "+y"),
         ("aortic_arch", ["aao", "arch", "bca", "lcc", "lsc"], "-y"),
         ("pulmonary_trunk", ["mpa", "lpa"], "-y"),
         ("caval_veins", ["svc", "rbcv", "lbcv"], "-y")]
-COLOUR = dict(oesophagus="tan", descending_aorta="red", left_atrium="light red", right_pulmonary_artery="blue-violet",
+COLOR = dict(esophagus="tan", descending_aorta="red", left_atrium="light red", right_pulmonary_artery="blue-violet",
               azygos="blue", aortic_arch="red", pulmonary_trunk="blue-violet", caval_veins="blue")
 FREE = {a: e for a, e in FREE_ENDS if a != "eso"}        # the end of each vessel that runs out into the lung or off the model
 DOWEL_R, SOCKET_R, SOCKET_D = 1.5, 1.7, 5.5
@@ -232,7 +232,7 @@ TRIM = dict(svc=0.35)      # share of a cross-section that may be in the way bef
 
 
 def shadow_along(G, X, r, mask):
-    """for each point of a centreline, the share of its cross-section that lies in a forbidden region"""
+    """for each point of a centerline, the share of its cross-section that lies in a forbidden region"""
     t = vz.unit(np.gradient(X, axis=0))
     v, w = vz.frame(t)
     ang = np.linspace(0, 2 * np.pi, 12, endpoint=False)

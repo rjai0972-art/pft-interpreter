@@ -35,7 +35,7 @@
     { g: 'gas', id: 'pcpre', l: 'Pre-membrane PCO2', u: 'mm Hg', lo: 5, hi: 200 },
     { g: 'gas', id: 'pcpost', l: 'Post-membrane PCO2', u: 'mm Hg', lo: 5, hi: 200 },
     { g: 'patient', id: 'wt', l: 'Weight', u: 'kg', lo: 20, hi: 300 },
-    { g: 'patient', id: 'hb', l: 'Haemoglobin', u: 'g/dL', lo: 2, hi: 25 },
+    { g: 'patient', id: 'hb', l: 'Hemoglobin', u: 'g/dL', lo: 2, hi: 25 },
     { g: 'patient', id: 'co', l: 'Cardiac output, if known', u: 'L/min', lo: 0.5, hi: 20, only: 'vv' },
     { g: 'patient', id: 'map', l: 'MAP', u: 'mm Hg', lo: 10, hi: 200 },
     { g: 'patient', id: 'pp', l: 'Pulse pressure', u: 'mm Hg', lo: 0, hi: 150, only: 'va' },
@@ -126,8 +126,8 @@
     if (dP !== null && dP < 0) add(1, 'dpneg', 'ΔP is negative: check the transducers', 'Pre-membrane ' + (has('pint') ? r0(v.pint) : '?') + ', post-membrane ' + (has('part') ? r0(v.part) : '?') + ' mm Hg. Pressure cannot rise across a membrane.',
       ['The two transducers swapped, or one not zeroed', 'A reading taken during a flush'], [], 'ecmo_circuit');
     else if (memHigh) add(dP > 100 ? 2 : 1, 'dp', dP > 100 ? 'ΔP above 100 mm Hg: the membrane is obstructed' : 'ΔP is high for a membrane',
-      'ΔP ' + r0(dP) + ' mm Hg' + (has('flow') && v.flow > 0 ? ' at ' + r1(v.flow) + ' L/min (' + r1(dP / v.flow) + ' mm Hg per L/min)' : '') + '. Usually below 40–50; above 60 or climbing without more flow suggests clot in the fibres.',
-      ['Yesterday’s ΔP at this flow: the quotient ΔP ÷ flow is the trend to follow', 'The inlet face of the membrane, with a torch, for clot', 'Post-membrane gas on FdO2 1.0, D-dimer, fibrinogen, platelets, plasma free Hb'],
+      'ΔP ' + r0(dP) + ' mm Hg' + (has('flow') && v.flow > 0 ? ' at ' + r1(v.flow) + ' L/min (' + r1(dP / v.flow) + ' mm Hg per L/min)' : '') + '. Usually below 40–50; above 60 or climbing without more flow suggests clot in the fibers.',
+      ['Yesterday’s ΔP at this flow: the quotient ΔP ÷ flow is the trend to follow', 'The inlet face of the membrane, with a flashlight, for clot', 'Post-membrane gas on FdO2 1.0, D-dimer, fibrinogen, platelets, plasma free Hb'],
       ['Tell the ECMO specialist or perfusionist now: a planned exchange is safer than an emergency one', 'Above 100, or with failing gas transfer, have the exchange ready'], 'ecmo_circuit');
     else if (dP !== null) fine.push('ΔP');
 
@@ -175,10 +175,10 @@
       if (recirc) likely.push('recirculation: the drainage blood is ' + r0(v.spre) + '% saturated, ' + r0(v.sao2 - v.spre) + ' points from the patient’s');
       if (ratio !== null && ratio < 0.6) likely.push('the circuit takes only ' + r0(ratio * 100) + '% of a cardiac output of ' + r1(v.co) + ' L/min');
       if (has('spre') && v.spre < 60) likely.push('demand outruns delivery: venous saturation ' + r0(v.spre) + '%');
-      if (has('hb') && v.hb < 8) likely.push('little haemoglobin to carry it (Hb ' + r1(v.hb) + ')');
+      if (has('hb') && v.hb < 8) likely.push('little hemoglobin to carry it (Hb ' + r1(v.hb) + ')');
       why.push(likely.length ? 'From your numbers: ' + likely.join('; ') + '.' : 'Add the drainage saturation, the cardiac output and the post-membrane PO2 to rank the causes.');
-      add(v.sao2 < 80 ? 2 : 1, 'hypox', 'Hypoxaemia on VV', why.join(' '),
-        ['Is it real: co-oximetry on an arterial sample', 'The gas: oxygen supply, blender, sweep line, FdO2 1.0', 'The membrane: post-membrane PO2, ΔP, clot', 'The flow against the cardiac output; can it rise without chatter?', 'Recirculation: drainage saturation, cannula positions, the response to a small cut in flow', 'The patient: fever, shivering, agitation, anaemia, a new pneumothorax or plug'],
+      add(v.sao2 < 80 ? 2 : 1, 'hypox', 'Hypoxemia on VV', why.join(' '),
+        ['Is it real: co-oximetry on an arterial sample', 'The gas: oxygen supply, blender, sweep line, FdO2 1.0', 'The membrane: post-membrane PO2, ΔP, clot', 'The flow against the cardiac output; can it rise without chatter?', 'Recirculation: drainage saturation, cannula positions, the response to a small cut in flow', 'The patient: fever, shivering, agitation, anemia, a new pneumothorax or plug'],
         ['Treat demand first: temperature, sedation, pain', 'More flow if the drainage allows; reposition or add a cannula for recirculation', 'An SaO2 of 85–88% is accepted when the lactate and the organs are fine'], 'ecmo_vv');
     } else if (vv && has('sao2')) fine.push('arterial saturation');
     if (recirc && !(has('sao2') && v.sao2 < 85)) add(v.spre >= 80 ? 1 : 0, 'recirc', 'A bright drainage line', 'Pre-membrane saturation ' + r0(v.spre) + '%' + (has('sao2') ? ' against an arterial ' + r0(v.sao2) + '%' : '') + '. Above 75–80% on VV means recirculation, or a patient who is extracting little.',
@@ -190,8 +190,8 @@
     const svLow = has('spre') && v.spre < (vv ? 60 : 65);
     if (svLow || (dv !== null && dv < 2)) add((has('spre') && v.spre < 50) || (dv !== null && dv < 2) ? 2 : 1, 'svo2', 'Venous saturation is low: delivery is not meeting demand',
       'Pre-membrane saturation ' + r0(v.spre) + '%' + (dv !== null ? ', DO2 : VO2 about ' + r1(dv) + ' : 1' : '') + '. Aim above ' + (vv ? '60' : '65–70') + '% and a ratio of 3 or more; below 2 the tissues are supply-dependent.',
-      ['Haemoglobin and arterial saturation', vv ? 'Cardiac output: VV does not add any' : 'Circuit flow and the native output', 'Demand: fever, shivering, agitation, seizures'],
-      [vv ? 'Treat as hypoxaemia and shock in any patient; an echo for the right ventricle' : 'More flow if the drainage allows', 'Lower the demand; transfuse if the haemoglobin is the short term'], vv ? 'ecmo_vv' : 'ecmo_va');
+      ['Hemoglobin and arterial saturation', vv ? 'Cardiac output: VV does not add any' : 'Circuit flow and the native output', 'Demand: fever, shivering, agitation, seizures'],
+      [vv ? 'Treat as hypoxemia and shock in any patient; an echo for the right ventricle' : 'More flow if the drainage allows', 'Lower the demand; transfuse if the hemoglobin is the short term'], vv ? 'ecmo_vv' : 'ecmo_va');
     else if (has('spre') && !recirc) fine.push('venous saturation');
 
     /* ---- ventilation by the sweep ---- */
@@ -204,16 +204,16 @@
         [], ['Lower the sweep 0.5–1 L/min at a time; gas in 30–60 min'], 'ecmo_vv');
       else if (v.paco2 >= 35 && v.paco2 <= 45) fine.push('PaCO2');
     }
-    if (has('ph') && v.ph < 7.25 && !(has('paco2') && v.paco2 > 50)) add(1, 'metab', 'Acidaemia that the sweep will not fix', 'pH ' + v.ph.toFixed(2) + (has('paco2') ? ' with a PaCO2 of ' + r0(v.paco2) : '') + ': the cause is metabolic.',
+    if (has('ph') && v.ph < 7.25 && !(has('paco2') && v.paco2 > 50)) add(1, 'metab', 'Acidemia that the sweep will not fix', 'pH ' + v.ph.toFixed(2) + (has('paco2') ? ' with a PaCO2 of ' + r0(v.paco2) : '') + ': the cause is metabolic.',
       ['Lactate and perfusion', 'Kidneys, ketones, chloride'], [], 'calc_acid');
 
     /* ---- perfusion ---- */
     if (has('lact')) {
       const up = has('lact0') && v.lact > v.lact0 + 0.4, down = has('lact0') && v.lact < v.lact0 - 0.4;
       if (v.lact > 2) add(v.lact > 4 || up ? 2 : 1, 'lact', 'Lactate is raised' + (up ? ' and rising' : (down ? ' but falling' : '')), 'Lactate ' + r1(v.lact) + ' mmol/L' + (has('lact0') ? ' (was ' + r1(v.lact0) + ')' : '') + '.',
-        vv ? ['Shock of any cause: VV supports gas exchange only', 'The right ventricle on echo', 'Oxygen delivery: saturation, haemoglobin, output']
-          : ['Flow and MAP against the perfusion; the venous saturation', 'The cannulated leg: colour, Doppler, the distal perfusion line, the compartments', 'The gut; sepsis'],
-        ['It can rise without ischaemia: epinephrine, liver failure, metformin, linezolid, seizures', vv ? 'A failing heart on VV is a question for the ECMO team (VA or V-AV)' : 'More flow if the drainage allows'], vv ? 'ecmo_vv' : 'ecmo_va');
+        vv ? ['Shock of any cause: VV supports gas exchange only', 'The right ventricle on echo', 'Oxygen delivery: saturation, hemoglobin, output']
+          : ['Flow and MAP against the perfusion; the venous saturation', 'The cannulated leg: color, Doppler, the distal perfusion line, the compartments', 'The gut; sepsis'],
+        ['It can rise without ischemia: epinephrine, liver failure, metformin, linezolid, seizures', vv ? 'A failing heart on VV is a question for the ECMO team (VA or V-AV)' : 'More flow if the drainage allows'], vv ? 'ecmo_vv' : 'ecmo_va');
       else fine.push('lactate');
     }
     if (has('map')) {
@@ -226,23 +226,23 @@
     }
     if (!vv && has('pp')) {
       if (v.pp < 10) add(2, 'pp', 'Pulse pressure below 10: the ventricle is silent', 'Pulse pressure ' + r0(v.pp) + ' mm Hg. The aortic valve may not be opening: the ventricle is either distended behind it or empty.',
-        ['Echo now: valve opening, ventricular size, spontaneous contrast', 'Chest X-ray and secretions for pulmonary oedema'],
+        ['Echo now: valve opening, ventricular size, spontaneous contrast', 'Chest X-ray and secretions for pulmonary edema'],
         ['If distended: the lowest flow that perfuses, less afterload, an inotrope, and a vent arranged by the team', 'If empty: the right ventricle, the volume, tamponade'], 'ecmo_va');
       else fine.push('pulse pressure');
     }
-    if (has('hb')) { if (v.hb < 7) add(1, 'hb', 'Haemoglobin below 7 g/dL', 'Hb ' + r1(v.hb) + ' g/dL. Seven is the transfusion threshold for most patients; some units go higher for refractory hypoxaemia or active ischaemia.',
-      ['Bleeding: cannula sites, chest, abdomen, retroperitoneum, gut, head', 'Haemolysis: plasma free Hb, the pressures'], [], 'ecmo_complications'); else fine.push('haemoglobin'); }
+    if (has('hb')) { if (v.hb < 7) add(1, 'hb', 'Hemoglobin below 7 g/dL', 'Hb ' + r1(v.hb) + ' g/dL. Seven is the transfusion threshold for most patients; some units go higher for refractory hypoxemia or active ischemia.',
+      ['Bleeding: cannula sites, chest, abdomen, retroperitoneum, gut, head', 'Hemolysis: plasma free Hb, the pressures'], [], 'ecmo_complications'); else fine.push('hemoglobin'); }
 
     /* ---- circuit labs ---- */
     const hemP = []; if (drainBad) hemP.push('drainage pressure ' + fmtP(r0(v.pven))); if (has('pint') && v.pint > 250) hemP.push('pre-membrane pressure ' + r0(v.pint)); if (postHigh) hemP.push('return pressure ' + r0(v.part));
     if (has('pfhb')) {
-      if (v.pfhb > 50) add(v.pfhb > 100 ? 2 : 1, 'pfhb', v.pfhb > 100 ? 'Severe haemolysis' : 'Moderate haemolysis', 'Plasma free Hb ' + r0(v.pfhb) + ' mg/dL (normal below 10).' + (hemP.length ? ' A pressure that can cause it is on your list: ' + hemP.join(', ') + '.' : (has('pven') || has('pint') || has('part') ? ' The pressures entered are in range: think of clot in the pump head.' : '')),
+      if (v.pfhb > 50) add(v.pfhb > 100 ? 2 : 1, 'pfhb', v.pfhb > 100 ? 'Severe hemolysis' : 'Moderate hemolysis', 'Plasma free Hb ' + r0(v.pfhb) + ' mg/dL (normal below 10).' + (hemP.length ? ' A pressure that can cause it is on your list: ' + hemP.join(', ') + '.' : (has('pven') || has('pint') || has('part') ? ' The pressures entered are in range: think of clot in the pump head.' : '')),
         ['Drainage pressure past −100 and chatter; pre- or post-membrane pressure above 250–300', 'A speed that is high for the flow', 'The pump head: a new noise, vibration, visible clot', 'Other sources: another device, a transfusion, a difficult draw'],
         ['Lower the speed if the patient allows; fix the pressure', 'Repeat on a clean sample', 'Above 100 with no other cause: changing the pump head or circuit is the team’s call', 'The anti-Xa reads low while the free Hb is above 50'], 'ecmo_labs');
       else if (v.pfhb > 10) add(0, 'pfhb', 'Plasma free Hb above normal', 'Plasma free Hb ' + r0(v.pfhb) + ' mg/dL: above 10, below the 50 that calls for a search. Trend it.', [], [], 'ecmo_labs');
       else fine.push('plasma free Hb');
     }
-    if (has('ldh') && v.ldh > 2000) add(1, 'ldh', 'LDH above 2,000 U/L', 'LDH ' + r0(v.ldh) + ' U/L. It suggests haemolysis but follows the free Hb poorly, and liver, muscle, gut and lung raise it too.', ['Plasma free Hb', 'Liver enzymes, CK, the cannulated leg, the gut'], [], 'ecmo_labs');
+    if (has('ldh') && v.ldh > 2000) add(1, 'ldh', 'LDH above 2,000 U/L', 'LDH ' + r0(v.ldh) + ' U/L. It suggests hemolysis but follows the free Hb poorly, and liver, muscle, gut and lung raise it too.', ['Plasma free Hb', 'Liver enzymes, CK, the cannulated leg, the gut'], [], 'ecmo_labs');
     if (has('dd') && has('dd0') && v.dd0 > 0 && v.dd > v.dd0 * 1.25) add(1, 'dd', 'D-dimer is climbing', 'D-dimer ' + v.dd + ' (was ' + v.dd0 + '). A steady climb with no other cause is clot forming in the membrane or the pump, and it tends to rise in the days before a membrane needs changing.',
       ['ΔP ÷ flow, the post-membrane gas, clot on the membrane', 'Fibrinogen and platelets: both falling means consumption', 'Other sources: a clot at a cannula, surgery, bleeding into tissue, sepsis with DIC'], ['Trend daily; tell the ECMO team when it rises with any membrane sign'], 'ecmo_labs');
     if (has('fib')) { const b = tick('bleed');
@@ -252,9 +252,9 @@
       if (v.plt < 50) add(b || v.plt < 20 ? 2 : 1, 'plt', 'Platelets below 50', 'Platelets ' + r0(v.plt) + ' ×10⁹/L. Fifty is the usual threshold when bleeding; without bleeding units differ.',
         ['Consumption by the circuit, sepsis, drugs', 'HIT if the count has halved 5–10 days into heparin, or with new clot'], [b ? 'Transfuse' : 'Follow the unit’s threshold; the platelets that remain work poorly on a circuit'], 'ecmo_labs'); else fine.push('platelets'); }
     if (has('axa')) {
-      if (v.axa > 0.7) add(1, 'axa', 'Anti-Xa above the usual range', 'Anti-Xa ' + v.axa + ' IU/mL; the usual heparin range is 0.3–0.7 and many units aim lower.', ['The sample was not drawn through a heparinised line'], ['Reduce per protocol; look for bleeding'], 'ecmo_daily');
+      if (v.axa > 0.7) add(1, 'axa', 'Anti-Xa above the usual range', 'Anti-Xa ' + v.axa + ' IU/mL; the usual heparin range is 0.3–0.7 and many units aim lower.', ['The sample was not drawn through a heparinized line'], ['Reduce per protocol; look for bleeding'], 'ecmo_daily');
       else if (v.axa < 0.3) add(has('pfhb') && v.pfhb > 50 ? 0 : 1, 'axa', has('pfhb') && v.pfhb > 50 ? 'Anti-Xa is low, and may be reading low' : 'Anti-Xa below the usual range', 'Anti-Xa ' + v.axa + ' IU/mL; the usual heparin range is 0.3–0.7' + (has('pfhb') && v.pfhb > 50 ? '. Free Hb above 50 mg/dL lowers the result, as do a high bilirubin or triglycerides' : '. Your unit’s target may be lower by design') + '.',
-        ['Haemolysis, bilirubin, triglycerides (all lower the result)', 'A climbing heparin dose with a low level: antithrombin'], [], 'ecmo_daily');
+        ['Hemolysis, bilirubin, triglycerides (all lower the result)', 'A climbing heparin dose with a low level: antithrombin'], [], 'ecmo_daily');
       else fine.push('anti-Xa');
     }
     if (has('aptt') && v.aptt > 75) add(1, 'aptt', 'aPTT above 75 s', 'aPTT ' + r0(v.aptt) + ' s: the range where bleeding becomes more likely.' + (has('axa') && v.axa <= 0.7 ? ' The anti-Xa is not high, so something besides heparin is prolonging it.' : ''),
@@ -264,7 +264,7 @@
     const mem = []; if (memHigh) mem.push('ΔP ' + r0(dP)); if (memO2) mem.push('post-membrane PO2 ' + r0(v.popost)); if (memCO2) mem.push('little CO2 cleared');
     if (has('dd') && has('dd0') && v.dd0 > 0 && v.dd > v.dd0 * 1.25) mem.push('D-dimer climbing'); if (xfer !== null && xfer < 100 && v.flow >= 3 && v.spre < 75) mem.push('oxygen transfer ' + r0(Math.max(0, xfer)) + ' mL/min');
     if (mem.length >= 2) add(2, 'membrane', 'Several signs point at the membrane lung', mem.join(', ') + '. Any one of these has other causes; together they are a membrane that is clotting or failing.',
-      ['Look at the membrane with a torch', 'Fibrinogen, platelets, plasma free Hb'], ['Call the ECMO specialist or perfusionist now and plan the exchange'], 'ecmo_complications');
+      ['Look at the membrane with a flashlight', 'Fibrinogen, platelets, plasma free Hb'], ['Call the ECMO specialist or perfusionist now and plan the exchange'], 'ecmo_complications');
 
     const RANK = { noflow: 0, membrane: 1, drain: 2, diff: 2, pp: 2 }; F.forEach((f, i) => { f.k = i; });
     F.sort((a, b) => (b.sev - a.sev) || ((RANK[a.id] === undefined ? 5 : RANK[a.id]) - (RANK[b.id] === undefined ? 5 : RANK[b.id])) || (a.k - b.k));
@@ -282,43 +282,43 @@
   }
 
   /* ================================================================== the labs that are trended ================================================================== */
-  const LAB_GROUPS = [['hem', 'Haemolysis'], ['clot', 'Clotting and anticoagulation'], ['mem', 'The membrane'], ['perf', 'Perfusion'], ['other', 'The rest']];
+  const LAB_GROUPS = [['hem', 'Hemolysis'], ['clot', 'Clotting and anticoagulation'], ['mem', 'The membrane'], ['perf', 'Perfusion'], ['other', 'The rest']];
   const LABS = [
-    { id: 'pfhb', g: 'hem', name: 'Plasma free haemoglobin', often: 'Daily, and when haemolysis is suspected',
-      range: 'Below 10 mg/dL. 50–100 is moderate haemolysis and needs a cause; above 100 is severe and needs action.',
-      why: 'The most direct measure of red cells breaking in the circuit. Free haemoglobin injures the kidney, scavenges nitric oxide and is itself a sign that something in the circuit is shearing blood.',
-      conf: ['A difficult or slow blood draw: red cells break in the tube', 'A recent transfusion of stored blood; surgery', 'Another device in the circulation (a percutaneous ventricular assist device, a dialysis circuit)', 'Some laboratories report a haemolysis index instead, which tracks it but runs higher'],
-      up: ['Drainage pressure past −100 mm Hg, chatter', 'Pre- or post-membrane pressure above 250–300: a kink, a small or clotted return cannula', 'A pump speed that is high for the flow', 'Clot in the pump head: often sudden, with a new noise or vibration and normal pressures', 'A clotting membrane', 'Haemolysis outside the circuit: transfusion reaction, drugs, sepsis'],
-      down: null, then: 'Read the three pressures, listen to the pump, look for clot, lower the speed if the patient allows and repeat on a clean sample. Remember that the anti-Xa reads falsely low while the free haemoglobin is above 50 mg/dL.' },
+    { id: 'pfhb', g: 'hem', name: 'Plasma free hemoglobin', often: 'Daily, and when hemolysis is suspected',
+      range: 'Below 10 mg/dL. 50–100 is moderate hemolysis and needs a cause; above 100 is severe and needs action.',
+      why: 'The most direct measure of red cells breaking in the circuit. Free hemoglobin injures the kidney, scavenges nitric oxide and is itself a sign that something in the circuit is shearing blood.',
+      conf: ['A difficult or slow blood draw: red cells break in the tube', 'A recent transfusion of stored blood; surgery', 'Another device in the circulation (a percutaneous ventricular assist device, a dialysis circuit)', 'Some laboratories report a hemolysis index instead, which tracks it but runs higher'],
+      up: ['Drainage pressure past −100 mm Hg, chatter', 'Pre- or post-membrane pressure above 250–300: a kink, a small or clotted return cannula', 'A pump speed that is high for the flow', 'Clot in the pump head: often sudden, with a new noise or vibration and normal pressures', 'A clotting membrane', 'Hemolysis outside the circuit: transfusion reaction, drugs, sepsis'],
+      down: null, then: 'Read the three pressures, listen to the pump, look for clot, lower the speed if the patient allows and repeat on a clean sample. Remember that the anti-Xa reads falsely low while the free hemoglobin is above 50 mg/dL.' },
     { id: 'ldh', g: 'hem', name: 'LDH', often: 'Daily',
-      range: 'No ECMO-specific cut-off. Above about 2,000 U/L suggests haemolysis, but it follows the free haemoglobin poorly.',
-      why: 'Cheap, always available and released by breaking red cells, so it is trended beside the free haemoglobin. A rising pair of free haemoglobin and LDH with normal pressures is the picture of clot in the pump head.',
-      conf: ['Any injured tissue: liver, muscle, heart, bowel, lung (ARDS itself raises it)', 'Lymphoma and other tumours', 'A haemolysed sample'],
-      up: ['Haemolysis in the circuit', 'Limb ischaemia below an arterial cannula; an ischaemic gut', 'Hepatic congestion or shock liver'],
-      down: null, then: 'Pair it with the free haemoglobin: LDH up with free haemoglobin flat points away from the circuit.' },
-    { id: 'hapto', g: 'hem', name: 'Haptoglobin', often: 'With the haemolysis screen, not daily in most units',
-      range: 'Falls toward zero as it binds free haemoglobin.',
-      why: 'It disappears before the free haemoglobin climbs, so a measurable haptoglobin makes important haemolysis unlikely.',
-      conf: ['It is an acute-phase protein: inflammation raises it and can hide mild haemolysis', 'Liver failure and large transfusions lower it without haemolysis'],
-      up: null, down: ['Intravascular haemolysis', 'Liver synthetic failure', 'Massive transfusion'], then: 'Useful when it is normal. A low value needs the free haemoglobin to mean anything.' },
+      range: 'No ECMO-specific cut-off. Above about 2,000 U/L suggests hemolysis, but it follows the free hemoglobin poorly.',
+      why: 'Cheap, always available and released by breaking red cells, so it is trended beside the free hemoglobin. A rising pair of free hemoglobin and LDH with normal pressures is the picture of clot in the pump head.',
+      conf: ['Any injured tissue: liver, muscle, heart, bowel, lung (ARDS itself raises it)', 'Lymphoma and other tumors', 'A hemolyzed sample'],
+      up: ['Hemolysis in the circuit', 'Limb ischemia below an arterial cannula; an ischemic gut', 'Hepatic congestion or shock liver'],
+      down: null, then: 'Pair it with the free hemoglobin: LDH up with free hemoglobin flat points away from the circuit.' },
+    { id: 'hapto', g: 'hem', name: 'Haptoglobin', often: 'With the hemolysis screen, not daily in most units',
+      range: 'Falls toward zero as it binds free hemoglobin.',
+      why: 'It disappears before the free hemoglobin climbs, so a measurable haptoglobin makes important hemolysis unlikely.',
+      conf: ['It is an acute-phase protein: inflammation raises it and can hide mild hemolysis', 'Liver failure and large transfusions lower it without hemolysis'],
+      up: null, down: ['Intravascular hemolysis', 'Liver synthetic failure', 'Massive transfusion'], then: 'Useful when it is normal. A low value needs the free hemoglobin to mean anything.' },
     { id: 'bili', g: 'hem', name: 'Bilirubin', often: 'Daily with the liver panel',
-      range: 'The unconjugated fraction rises with haemolysis.',
+      range: 'The unconjugated fraction rises with hemolysis.',
       why: 'A slow marker of red-cell breakdown and a fast one of the liver. Above about 6 mg/dL it also makes the anti-Xa read low.',
-      conf: ['Hepatic congestion (right heart failure, high venous pressures), shock liver', 'Cholestasis of sepsis, parenteral nutrition, drugs', 'Resorbing haematoma'],
-      up: ['Haemolysis (indirect bilirubin, with free haemoglobin and LDH)', 'Liver injury or congestion (direct bilirubin, with enzymes)'], down: null, then: 'Fractionate it, and check what it is doing to the anti-Xa.' },
-    { id: 'cohb', g: 'hem', name: 'Carboxyhaemoglobin', often: 'Free on every co-oximetry gas',
+      conf: ['Hepatic congestion (right heart failure, high venous pressures), shock liver', 'Cholestasis of sepsis, parenteral nutrition, drugs', 'Resorbing hematoma'],
+      up: ['Hemolysis (indirect bilirubin, with free hemoglobin and LDH)', 'Liver injury or congestion (direct bilirubin, with enzymes)'], down: null, then: 'Fractionate it, and check what it is doing to the anti-Xa.' },
+    { id: 'cohb', g: 'hem', name: 'Carboxyhemoglobin', often: 'Free on every co-oximetry gas',
       range: 'Trend it; there is no agreed ECMO cut-off.',
-      why: 'Breaking down haem makes carbon monoxide, so a carboxyhaemoglobin that creeps up on serial gases is a clue to haemolysis that costs nothing. It also takes haemoglobin out of service: trust the co-oximeter’s saturation over the pulse oximeter when it is raised.',
-      conf: ['Smoke or carbon monoxide exposure before admission; heavy smoking', 'Methaemoglobin is a separate reading: inhaled nitric oxide and some drugs raise that one'],
-      up: ['Haemolysis in the circuit', 'Ongoing breakdown of a large haematoma'], down: null, then: 'Send the free haemoglobin.' },
+      why: 'Breaking down heme makes carbon monoxide, so a carboxyhemoglobin that creeps up on serial gases is a clue to hemolysis that costs nothing. It also takes hemoglobin out of service: trust the co-oximeter’s saturation over the pulse oximeter when it is raised.',
+      conf: ['Smoke or carbon monoxide exposure before admission; heavy smoking', 'Methemoglobin is a separate reading: inhaled nitric oxide and some drugs raise that one'],
+      up: ['Hemolysis in the circuit', 'Ongoing breakdown of a large hematoma'], down: null, then: 'Send the free hemoglobin.' },
     { id: 'dd', g: 'clot', name: 'D-dimer', often: 'Daily',
       range: 'Always raised on a circuit. The trend is the test, in one laboratory and one unit of measurement.',
-      why: 'Fibrin is laid down and broken up inside the membrane lung. A steady climb with no other explanation is an early sign of a clotting membrane: it rises in the days before a membrane needs changing, and falls afterwards if the membrane was the source.',
+      why: 'Fibrin is laid down and broken up inside the membrane lung. A steady climb with no other explanation is an early sign of a clotting membrane: it rises in the days before a membrane needs changing, and falls afterward if the membrane was the source.',
       conf: ['Clot elsewhere: a thrombus at a cannula site, a pulmonary embolus', 'Recent surgery or trauma; blood in the chest or tissues being broken down', 'DIC with sepsis; liver disease', 'Kidney failure, cancer, pregnancy', 'Units differ between laboratories (FEU or DDU, mg/L or ng/mL)'],
       up: ['Clot burden in the membrane lung: check ΔP ÷ flow, the post-membrane gas, visible clot', 'Clot in the pump head', 'DIC or a new venous thrombosis', 'Bleeding into a closed space'],
       down: null, then: 'Read it with fibrinogen and platelets. All three moving together (D-dimer up, the other two down) is consumption; the circuit is the first suspect and sepsis the second.' },
     { id: 'fib', g: 'clot', name: 'Fibrinogen', often: 'Daily; more often when bleeding',
-      range: 'Keep above about 100 mg/dL; above 150 with bleeding and above 200 with severe haemorrhage.',
+      range: 'Keep above about 100 mg/dL; above 150 with bleeding and above 200 with severe hemorrhage.',
       why: 'The substrate of every clot. It is consumed by a clotting circuit and by DIC, and a low level turns oozing into bleeding.',
       conf: ['It is an acute-phase protein: inflammation raises it, so a normal level in a septic patient may already be a fall', 'High levels shorten the aPTT and make heparin look less effective', 'Direct thrombin inhibitors can make the usual assay read falsely low'],
       up: ['Inflammation'], down: ['Consumption in the membrane or pump', 'DIC', 'Dilution and massive transfusion', 'Liver failure', 'Fibrinolysis'], then: 'A fall beside a rising D-dimer points at the circuit. Replace when bleeding or below the unit’s threshold.' },
@@ -329,20 +329,20 @@
       up: null, down: ['Consumption by the circuit, faster with a clotting membrane', 'Heparin-induced thrombocytopenia: a fall of more than half, typically 5–10 days into heparin, or new clot in the circuit or the patient', 'Sepsis, drugs, bleeding'],
       then: 'For suspected HIT: stop every source of heparin, switch to a direct thrombin inhibitor, send the antibody test and avoid platelets unless bleeding.' },
     { id: 'axa', g: 'clot', name: 'Anti-Xa (heparin level)', often: 'Every 6 hours until stable, then once or twice a day',
-      range: '0.3–0.7 IU/mL is the usual range for heparin. Many centres use 0.3–0.5 on VV, and low-dose protocols go lower still.',
+      range: '0.3–0.7 IU/mL is the usual range for heparin. Many centers use 0.3–0.5 on VV, and low-dose protocols go lower still.',
       why: 'It measures heparin’s effect directly, without the other things that move the aPTT, and it follows the dose best.',
-      conf: ['Reads falsely LOW with haemolysis (free haemoglobin above 50 mg/dL), bilirubin above about 6 mg/dL and triglycerides above about 500 mg/dL', 'Assays that add antithrombin report a heparin effect the patient may not have', 'A sample drawn through a heparinised line reads high', 'A recent oral anti-Xa drug or enoxaparin reads as heparin'],
+      conf: ['Reads falsely LOW with hemolysis (free hemoglobin above 50 mg/dL), bilirubin above about 6 mg/dL and triglycerides above about 500 mg/dL', 'Assays that add antithrombin report a heparin effect the patient may not have', 'A sample drawn through a heparinized line reads high', 'A recent oral anti-Xa drug or enoxaparin reads as heparin'],
       up: ['Dose too high for the patient’s clearance', 'Contaminated sample'], down: ['Interference (above)', 'Heparin resistance: low antithrombin, or acute-phase proteins binding the heparin'],
       then: 'When it disagrees with the aPTT, a high aPTT with an in-range anti-Xa is a coagulopathy on top of heparin, not a reason for less heparin alone.' },
     { id: 'aptt', g: 'clot', name: 'aPTT', often: 'With the anti-Xa, or instead of it',
       range: 'Unit-specific: commonly 1.5–2.5 times baseline, about 60–80 s; 40–55 s in the low-dose VV protocols. Above about 75 s bleeding becomes more likely.',
       why: 'It reflects the whole intrinsic pathway, so it tracks the bleeding risk better than the heparin dose.',
-      conf: ['Prolonged without heparin by factor deficiency (liver, DIC, dilution), a lupus anticoagulant and factor XII deficiency', 'Shortened by the high factor VIII and fibrinogen of inflammation, which hides heparin’s effect', 'Reagents and analysers differ: ranges do not transfer between hospitals', 'It is also the monitor for bivalirudin and argatroban'],
+      conf: ['Prolonged without heparin by factor deficiency (liver, DIC, dilution), a lupus anticoagulant and factor XII deficiency', 'Shortened by the high factor VIII and fibrinogen of inflammation, which hides heparin’s effect', 'Reagents and analyzers differ: ranges do not transfer between hospitals', 'It is also the monitor for bivalirudin and argatroban'],
       up: ['More heparin effect', 'Consumption or dilution of factors', 'Liver failure'], down: ['Inflammation', 'Heparin resistance'], then: 'Read it beside the anti-Xa and the fibrinogen.' },
     { id: 'act', g: 'clot', name: 'ACT', often: 'At the bedside at cannulation and when the laboratory is slow',
       range: 'About 180–220 s on ECMO, device-specific.',
       why: 'A whole-blood clotting time in minutes at the bedside. It was built for the heparin doses of bypass and follows the lower doses of ECMO poorly.',
-      conf: ['Platelet count and function, fibrinogen', 'Haemodilution and hypothermia', 'The device and cartridge used'],
+      conf: ['Platelet count and function, fibrinogen', 'Hemodilution and hypothermia', 'The device and cartridge used'],
       up: ['Heparin', 'Thrombocytopenia, low fibrinogen, cold, dilution'], down: null, then: 'Good for a quick check; set the infusion by the anti-Xa or aPTT.' },
     { id: 'at', g: 'clot', name: 'Antithrombin', often: 'When the heparin dose keeps climbing with a low anti-Xa',
       range: 'Reference about 80–120% activity; often lower on ECMO.',
@@ -351,33 +351,33 @@
       up: null, down: ['Consumption, liver failure, dilution'], then: 'Replacing it is debated and its benefit is unproven. Follow the unit’s policy, or change to a direct thrombin inhibitor.' },
     { id: 'gas', g: 'mem', name: 'Pre- and post-membrane gases', often: 'Daily, and whenever oxygenation or CO2 clearance changes',
       range: 'On FdO2 1.0 the post-membrane PO2 should exceed 300 mm Hg; below 200 the membrane is failing. PCO2 should fall by 10 mm Hg or more across it.',
-      why: 'The only direct test of the membrane’s gas transfer. With the flow and the haemoglobin they give the oxygen transfer in mL/min.',
+      why: 'The only direct test of the membrane’s gas transfer. With the flow and the hemoglobin they give the oxygen transfer in mL/min.',
       conf: ['A sample taken on an FdO2 below 1.0 cannot be compared', 'A disconnected or kinked gas line looks exactly like a dead membrane', 'Water condensing in the gas phase cuts CO2 clearance and clears with a brief rise in sweep', 'A low sweep gives a small CO2 difference by design'],
-      up: null, down: ['Clot covering the fibres', 'Plasma leak or water in the gas phase', 'A gas supply problem'], then: 'Set FdO2 1.0 for a few minutes before the sample. Read the result with ΔP ÷ flow and the D-dimer.' },
+      up: null, down: ['Clot covering the fibers', 'Plasma leak or water in the gas phase', 'A gas supply problem'], then: 'Set FdO2 1.0 for a few minutes before the sample. Read the result with ΔP ÷ flow and the D-dimer.' },
     { id: 'lact', g: 'perf', name: 'Lactate', often: 'Every 2–6 hours at first, then daily',
       range: 'Below 2 mmol/L and falling.',
       why: 'The summary of whether delivery meets demand. On VA, a lactate that does not clear over the first day is a poor sign.',
-      conf: ['Epinephrine and other beta-agonists raise it without ischaemia', 'Liver failure slows its clearance', 'Metformin, linezolid, propofol infusion syndrome, thiamine deficiency', 'Seizures and shivering', 'One ischaemic region (a leg, the gut) raises it with a normal global delivery'],
-      up: ['VA: flow or pressure too low for the patient; a low venous saturation agrees', 'The cannulated leg, the gut', 'Upper-body hypoxaemia on peripheral VA', 'VV: shock of any cause, right ventricular failure, severe hypoxaemia with anaemia', 'Sepsis'],
+      conf: ['Epinephrine and other beta-agonists raise it without ischemia', 'Liver failure slows its clearance', 'Metformin, linezolid, propofol infusion syndrome, thiamine deficiency', 'Seizures and shivering', 'One ischemic region (a leg, the gut) raises it with a normal global delivery'],
+      up: ['VA: flow or pressure too low for the patient; a low venous saturation agrees', 'The cannulated leg, the gut', 'Upper-body hypoxemia on peripheral VA', 'VV: shock of any cause, right ventricular failure, severe hypoxemia with anemia', 'Sepsis'],
       down: null, then: 'Look at the leg and the belly before turning the pump up.' },
     { id: 'svo2', g: 'perf', name: 'Venous (pre-membrane) saturation', often: 'Continuous on consoles with a venous sensor; otherwise with each gas',
       range: 'VV above 60%; VA above 65–70%.',
       why: 'On VA it is the mixed venous saturation: the balance of delivery and consumption. On VV it does a second job as the recirculation alarm.',
       conf: ['VV recirculation makes it read high: above 75–80% with a falling arterial saturation', 'An in-line sensor drifts: calibrate it against a co-oximetry sample', 'Sepsis and a patient who cannot extract give a high value with poor perfusion', 'Where the drainage holes sit decides whose blood it is'],
-      up: ['Recirculation (VV)', 'Low extraction: sepsis, deep sedation, cooling', 'Recovery'], down: ['Low delivery: output or flow, haemoglobin, arterial saturation', 'High demand: fever, shivering, agitation, seizures'], then: 'With the arterial saturation it gives DO2 : VO2 at the bedside: SaO2 ÷ (SaO2 − SvO2).' },
-    { id: 'hb', g: 'perf', name: 'Haemoglobin', often: 'Every 6–12 hours early, then daily; again with any bleeding',
-      range: 'Transfuse below 7 g/dL in most patients; 8 with active myocardial ischaemia.',
-      why: 'Content is haemoglobin times saturation: on VV with a fixed flow it is one of the few ways to raise delivery. It is also the bleeding alarm.',
+      up: ['Recirculation (VV)', 'Low extraction: sepsis, deep sedation, cooling', 'Recovery'], down: ['Low delivery: output or flow, hemoglobin, arterial saturation', 'High demand: fever, shivering, agitation, seizures'], then: 'With the arterial saturation it gives DO2 : VO2 at the bedside: SaO2 ÷ (SaO2 − SvO2).' },
+    { id: 'hb', g: 'perf', name: 'Hemoglobin', often: 'Every 6–12 hours early, then daily; again with any bleeding',
+      range: 'Transfuse below 7 g/dL in most patients; 8 with active myocardial ischemia.',
+      why: 'Content is hemoglobin times saturation: on VV with a fixed flow it is one of the few ways to raise delivery. It is also the bleeding alarm.',
       conf: ['Dilution after fluid or a circuit change', 'In-line sensors estimate it and need calibrating'],
-      up: null, down: ['Bleeding: cannula sites, chest, retroperitoneum, gut, airway, head', 'Haemolysis', 'Blood sampling and circuit changes'], then: 'A falling haemoglobin with no visible bleeding earns imaging, not only a transfusion.' },
+      up: null, down: ['Bleeding: cannula sites, chest, retroperitoneum, gut, airway, head', 'Hemolysis', 'Blood sampling and circuit changes'], then: 'A falling hemoglobin with no visible bleeding earns imaging, not only a transfusion.' },
     { id: 'tg', g: 'other', name: 'Triglycerides', often: 'Every few days on propofol or intravenous lipid',
       range: 'Above about 500 mg/dL the anti-Xa is unreliable; many units change the sedative at that level.',
-      why: 'Lipid can deposit in the membrane lung, and lipaemia makes the anti-Xa read low.',
+      why: 'Lipid can deposit in the membrane lung, and lipemia makes the anti-Xa read low.',
       conf: ['Propofol dose, parenteral lipid', 'Pancreatitis, sepsis'], up: ['Propofol or lipid load'], down: null, then: 'Change the sedative or the lipid before it costs a membrane.' },
     { id: 'renal', g: 'other', name: 'Creatinine, potassium and the urine', often: 'Daily; the urine every hour',
       range: 'Trend.',
-      why: 'Kidney injury is common on ECMO, and pigment from haemolysis is one of its causes: dark or pink urine that is positive for blood with no red cells on microscopy is haemoglobinuria.',
-      conf: ['Shock, nephrotoxic drugs, contrast', 'Potassium also rises with haemolysis in the tube'], up: ['Low perfusion', 'Haemolysis', 'Drugs'], down: null, then: 'Check the free haemoglobin when the urine changes colour.' },
+      why: 'Kidney injury is common on ECMO, and pigment from hemolysis is one of its causes: dark or pink urine that is positive for blood with no red cells on microscopy is hemoglobinuria.',
+      conf: ['Shock, nephrotoxic drugs, contrast', 'Potassium also rises with hemolysis in the tube'], up: ['Low perfusion', 'Hemolysis', 'Drugs'], down: null, then: 'Check the free hemoglobin when the urine changes color.' },
     { id: 'infl', g: 'other', name: 'Cultures and inflammatory markers', often: 'Low threshold',
       range: 'CRP and procalcitonin are raised by the circuit itself and are not specific.',
       why: 'The heat exchanger sets the blood temperature, so fever is hidden. Infection shows as rising vasopressor needs, a changing white count, new secretions or a falling platelet count.',
@@ -389,14 +389,14 @@
   ];
   /* which combination points where: the row is read across */
   const LAB_PATTERNS = { head: ['Pattern', 'Think of', 'Look at'], rows: [
-    ['Free haemoglobin and LDH rising, pressures normal', 'Clot in the pump head', 'The pump: noise, vibration, visible clot'],
-    ['Free haemoglobin rising with a drainage pressure past −100', 'Suction: the pump is outrunning the vein', 'Volume, cannula position, speed'],
-    ['D-dimer rising, fibrinogen and platelets falling, ΔP ÷ flow rising', 'A clotting membrane lung', 'Post-membrane gas on FdO2 1.0; the membrane with a torch'],
+    ['Free hemoglobin and LDH rising, pressures normal', 'Clot in the pump head', 'The pump: noise, vibration, visible clot'],
+    ['Free hemoglobin rising with a drainage pressure past −100', 'Suction: the pump is outrunning the vein', 'Volume, cannula position, speed'],
+    ['D-dimer rising, fibrinogen and platelets falling, ΔP ÷ flow rising', 'A clotting membrane lung', 'Post-membrane gas on FdO2 1.0; the membrane with a flashlight'],
     ['D-dimer rising, fibrinogen and platelets falling, circuit unchanged', 'DIC, usually sepsis', 'Cultures, the PT, the patient'],
     ['Platelets halved 5–10 days into heparin, with or without new clot', 'Heparin-induced thrombocytopenia', 'Stop heparin, antibody test, a direct thrombin inhibitor'],
-    ['Heparin dose climbing, anti-Xa stays low', 'Interference (haemolysis, bilirubin, lipid) or low antithrombin', 'Free haemoglobin, bilirubin, triglycerides, antithrombin'],
+    ['Heparin dose climbing, anti-Xa stays low', 'Interference (hemolysis, bilirubin, lipid) or low antithrombin', 'Free hemoglobin, bilirubin, triglycerides, antithrombin'],
     ['aPTT long, anti-Xa in range', 'A coagulopathy on top of heparin', 'Fibrinogen, PT, liver, a lupus anticoagulant'],
-    ['Lactate rising on VA with good flow and venous saturation', 'One ischaemic region', 'The cannulated leg, the gut']] };
+    ['Lactate rising on VA with good flow and venous saturation', 'One ischemic region', 'The cannulated leg, the gut']] };
 
   /* ================================================================== the console ================================================================== */
   /* the values a pump console shows in one form or another: what, where, usual, what a change means, what to do first */
@@ -405,7 +405,7 @@
       usual: 'Adults: VV about 3–6 L/min (60–80 mL/kg/min), VA about 3–5.', up: 'At the same speed: less resistance. Volume given, vasodilation on VA, a kink released.', down: 'At the same speed: less to pull on (drainage) or more to push against (membrane, return limb, blood pressure on VA). Rarely the pump or the sensor.',
       first: 'Read the three pressures: they say which side the problem is on.' },
     rpm: { l: 'Speed', u: 'rpm', what: 'How fast the impeller turns. It is the one number here that you set.',
-      usual: 'It depends on the pump and the cannulae: often 2,500–4,000 rpm in an adult on the common consoles.', up: 'More speed gives more flow only while the drainage keeps up. Past that point it gives more suction, chatter and haemolysis.', down: 'Turned down on purpose, or by the console holding a pressure or flow limit. Zero is a stopped pump.',
+      usual: 'It depends on the pump and the cannulae: often 2,500–4,000 rpm in an adult on the common consoles.', up: 'More speed gives more flow only while the drainage keeps up. Past that point it gives more suction, chatter and hemolysis.', down: 'Turned down on purpose, or by the console holding a pressure or flow limit. Zero is a stopped pump.',
       first: 'If the flow did not follow the last increase, take the increase back.' },
     pven: { l: 'P ven', u: 'mm Hg', what: 'Pressure in the drainage line before the pump. It is negative: the pump is pulling.',
       usual: '−20 to −80 mm Hg. Keep it less negative than −100.', up: 'Less negative with a fall in flow: the pump is pulling less. Look downstream, or at the pump.', down: 'More negative: the pump wants more than the vein gives. Low volume, a cough or a turn, a kinked or displaced cannula, pressure in the chest or abdomen, too much speed.',
@@ -414,31 +414,31 @@
       usual: '100–250 mm Hg. Keep it below 300.', up: 'More flow, or more resistance after the pump: the membrane (ΔP rises too) or the return limb (P art rises with it).', down: 'Less flow.',
       first: 'Look at ΔP and P art to see which it is.' },
     part: { l: 'P art', u: 'mm Hg', what: 'Pressure after the membrane, in the line going back to the patient. It is the resistance of the return cannula plus the pressure in the vessel it sits in.',
-      usual: 'Below 300 mm Hg; haemolysis becomes a risk above about 250.', up: 'A kinked, clotted, displaced or undersized return cannula. On VA, a high blood pressure. On VV, a tension pneumothorax or tamponade.', down: 'Less flow; a membrane that is taking the pressure instead (ΔP up).',
+      usual: 'Below 300 mm Hg; hemolysis becomes a risk above about 250.', up: 'A kinked, clotted, displaced or undersized return cannula. On VA, a high blood pressure. On VV, a tension pneumothorax or tamponade.', down: 'Less flow; a membrane that is taking the pressure instead (ΔP up).',
       first: 'Walk the return line from the membrane to the skin.' },
     dp: { l: 'ΔP', u: 'mm Hg', what: 'P int minus P art: the pressure lost across the membrane lung, which is to say its resistance to blood.',
-      usual: '10–40 mm Hg at 4–5 L/min. It rises with flow, so compare at the same flow or follow ΔP ÷ flow.', up: 'Clot in the fibres. Above 60 or climbing at the same flow is a warning; above 100 the membrane is obstructed.', down: 'Less flow. A negative value is a transducer problem.',
-      first: 'Compare with yesterday at this flow, look at the membrane with a torch, send the post-membrane gas.' },
+      usual: '10–40 mm Hg at 4–5 L/min. It rises with flow, so compare at the same flow or follow ΔP ÷ flow.', up: 'Clot in the fibers. Above 60 or climbing at the same flow is a warning; above 100 the membrane is obstructed.', down: 'Less flow. A negative value is a transducer problem.',
+      first: 'Compare with yesterday at this flow, look at the membrane with a flashlight, send the post-membrane gas.' },
     svo2: { l: 'SvO2', u: '%', what: 'Oxygen saturation of the blood in the drainage line, read through the tubing by an optical sensor.',
-      usual: 'VV above 60%. VA above 65–70%.', up: 'VV: recirculation if the patient’s saturation is falling at the same time (above 75–80% is the flag). Either mode: a patient who is extracting less.', down: 'Delivery is short of demand: flow or output, haemoglobin, arterial saturation, or fever, shivering and agitation.',
+      usual: 'VV above 60%. VA above 65–70%.', up: 'VV: recirculation if the patient’s saturation is falling at the same time (above 75–80% is the flag). Either mode: a patient who is extracting less.', down: 'Delivery is short of demand: flow or output, hemoglobin, arterial saturation, or fever, shivering and agitation.',
       first: 'Compare with the arterial saturation; calibrate the sensor against a co-oximetry sample when it surprises you.' },
-    hb: { l: 'Hb', u: 'g/dL', what: 'Haemoglobin (and haematocrit) estimated optically by the same sensor as the venous saturation.',
-      usual: 'Above 7 g/dL in most patients.', up: 'Transfusion, fluid removal.', down: 'Bleeding, haemolysis, dilution.', first: 'It is a trend monitor: confirm any change with a laboratory value.' },
+    hb: { l: 'Hb', u: 'g/dL', what: 'Hemoglobin (and hematocrit) estimated optically by the same sensor as the venous saturation.',
+      usual: 'Above 7 g/dL in most patients.', up: 'Transfusion, fluid removal.', down: 'Bleeding, hemolysis, dilution.', first: 'It is a trend monitor: confirm any change with a laboratory value.' },
     tven: { l: 'T ven', u: '°C', what: 'Temperature of the blood leaving the patient.',
       usual: 'The patient’s core temperature.', up: 'A fever that the heater-cooler is partly hiding.', down: 'Heat loss from the circuit, or active cooling.', first: 'Look for infection without waiting for a fever.' },
     tart: { l: 'T art', u: '°C', what: 'Temperature of the blood returning to the patient, after the heat exchanger in the membrane housing.',
       usual: 'What the heater-cooler is set to, usually 36–37 °C.', up: 'Heater set high or faulty.', down: 'Heater off, disconnected or its water low.', first: 'Check the heater-cooler’s setting and hoses.' },
-    sweep: { l: 'Sweep', u: 'L/min', what: 'Gas flowing through the fibres of the membrane. It is set on the gas blender and flowmeter beside the pump, not on the pump console. It is the carbon dioxide dial.',
+    sweep: { l: 'Sweep', u: 'L/min', what: 'Gas flowing through the fibers of the membrane. It is set on the gas blender and flowmeter beside the pump, not on the pump console. It is the carbon dioxide dial.',
       usual: '1–9 L/min; often started near half the blood flow.', up: 'Turned up for a high PaCO2.', down: 'Turned down for a low PaCO2, or during weaning. Zero is a sweep-off trial.', first: 'New sweep ≈ sweep × PaCO2 ÷ target PaCO2, reached in steps with a gas after each.' },
     fdo2: { l: 'FdO2', u: '', what: 'Fraction of oxygen in the sweep gas, set on the blender. It decides the post-membrane PO2.',
-      usual: '1.0 on VV. Weaned on VA to keep the arterial PO2 below 300.', up: 'Raised for hypoxaemia.', down: 'Weaned as the lungs recover.', first: 'A sudden desaturation: check the oxygen hose, the blender and the gas line before the membrane.' }
+      usual: '1.0 on VV. Weaned on VA to keep the arterial PO2 below 300.', up: 'Raised for hypoxemia.', down: 'Weaned as the lungs recover.', first: 'A sudden desaturation: check the oxygen hose, the blender and the gas line before the membrane.' }
   };
   const CTILES = ['flow', 'rpm', 'pven', 'pint', 'part', 'dp', 'svo2', 'hb', 'tven', 'tart'];
   /* what each console shows: own = measured by the console or its disposable, opt = an optional or user-placed channel, ext = read somewhere else, unk = not confirmed for this guide */
   const CONSOLES = [
     { id: 'generic', name: 'Generic', maker: '', line: 'The anatomical names. Use these when you write a note: the labels change from console to console and the sites do not.',
       has: { flow: ['own', 'Flow'], rpm: ['own', 'Speed'], pven: ['own', 'Drainage (P ven)'], pint: ['own', 'Pre-membrane (P int)'], part: ['own', 'Post-membrane (P art)'], dp: ['own', 'ΔP'], svo2: ['own', 'SvO2'], hb: ['own', 'Hb'], tven: ['own', 'T ven'], tart: ['own', 'T art'] } },
-    { id: 'cardiohelp', name: 'Cardiohelp', maker: 'Getinge (Maquet)', line: 'Pump, membrane and sensors in one disposable. With the HLS Set Advanced, sensors built into the set supply the pressures, the temperatures and the venous saturation, haemoglobin and haematocrit, so the console shows every tile here without extra transducers. Battery at least 90 minutes.',
+    { id: 'cardiohelp', name: 'Cardiohelp', maker: 'Getinge (Maquet)', line: 'Pump, membrane and sensors in one disposable. With the HLS Set Advanced, sensors built into the set supply the pressures, the temperatures and the venous saturation, hemoglobin and hematocrit, so the console shows every tile here without extra transducers. Battery at least 90 minutes.',
       has: { flow: ['own', 'Flow (lpm)'], rpm: ['own', 'rpm'], pven: ['own', 'pVen'], pint: ['own', 'pInt'], part: ['own', 'pArt'], dp: ['own', 'Δp'], svo2: ['own', 'SvO2'], hb: ['own', 'Hb / Hct'], tven: ['own', 'TVen'], tart: ['own', 'TArt'] } },
     { id: 'rotaflow', name: 'Rotaflow', maker: 'Getinge (Maquet)', line: 'A pump console: speed and flow, with a combined flow and bubble sensor on the line. Pressures, saturations and temperatures come from separate transducers and monitors chosen by the unit. A newer Rotaflow II has a different interface: check which one you have.',
       has: { flow: ['own', 'LPM'], rpm: ['own', 'RPM'], pven: ['ext', ''], pint: ['ext', ''], part: ['ext', ''], dp: ['ext', ''], svo2: ['ext', ''], hb: ['ext', ''], tven: ['ext', ''], tart: ['ext', ''] } },
@@ -471,8 +471,8 @@
   /* ================================================================== the equations, written once ================================================================== */
   const EQS = [
     { id: 'cao2', name: 'Oxygen content of arterial blood', f: 'CaO_2 = (1.34 × Hb × SaO_2) + (0.003 × PaO_2)', unit: 'mL O2 per dL',
-      where: [['Hb', 'haemoglobin, g/dL'], ['SaO_2', 'arterial saturation, as a fraction'], ['PaO_2', 'arterial PO2, mm Hg']],
-      read: 'Nearly all of it is the haemoglobin term. At Hb 10 and a saturation of 0.90 the content is about 12 mL/dL, of which the dissolved oxygen is 0.2. Going from Hb 7 to 10 adds three times what going from 88% to 100% saturation does.' },
+      where: [['Hb', 'hemoglobin, g/dL'], ['SaO_2', 'arterial saturation, as a fraction'], ['PaO_2', 'arterial PO2, mm Hg']],
+      read: 'Nearly all of it is the hemoglobin term. At Hb 10 and a saturation of 0.90 the content is about 12 mL/dL, of which the dissolved oxygen is 0.2. Going from Hb 7 to 10 adds three times what going from 88% to 100% saturation does.' },
     { id: 'do2', name: 'Oxygen delivery', f: 'DO_2 = CO × CaO_2 × 10', unit: 'mL/min',
       where: [['CO', 'cardiac output, L/min'], ['CaO_2', 'arterial content, mL/dL']],
       read: 'About 1,000 mL/min in health. On VV the circuit raises the content and leaves the output alone; on VA it supplies the flow as well.' },
@@ -484,7 +484,7 @@
       read: 'The bedside version needs only two saturations. Aim for 3 or more. Below 2 the tissues are supply-dependent and the lactate rises. On VV, recirculation raises the measured SvO2 and flatters the ratio.' },
     { id: 'xfer', name: 'Oxygen transfer by the membrane', f: 'V_{O2} = Q × (C_{post} − C_{pre}) × 10 ≈ 13.4 × Q × Hb × (S_{post} − S_{pre})', unit: 'mL/min',
       where: [['Q', 'circuit blood flow, L/min'], ['C_{post}, C_{pre}', 'oxygen content after and before the membrane'], ['S_{post}, S_{pre}', 'saturations after and before, as fractions']],
-      read: 'At 4 L/min, Hb 10 and saturations of 1.00 and 0.70 the haemoglobin carries away about 160 mL/min, and the oxygen dissolved at a post-membrane PO2 of 400 adds some 40 more. Transfer is largest when the drainage blood is dark: a pre-membrane saturation of 85% means recirculation, or a patient who is extracting little. Below 100–150 mL/min at full flow the membrane is failing.' },
+      read: 'At 4 L/min, Hb 10 and saturations of 1.00 and 0.70 the hemoglobin carries away about 160 mL/min, and the oxygen dissolved at a post-membrane PO2 of 400 adds some 40 more. Transfer is largest when the drainage blood is dark: a pre-membrane saturation of 85% means recirculation, or a patient who is extracting little. Below 100–150 mL/min at full flow the membrane is failing.' },
     { id: 'qeff', name: 'Effective flow', f: 'Q_{eff} = Q × (1 − R)', unit: 'L/min',
       where: [['R', 'recirculation fraction, 0 to 1']],
       read: 'Only the blood that reaches the patient counts. A flow of 5 L/min with 30% recirculation supports the patient like 3.5.' },
@@ -499,7 +499,7 @@
       read: 'A direction, not a setting: move 0.5–1 L/min at a time and repeat the gas in 30–60 minutes. Bring a long-standing high PaCO2 down slowly.' },
     { id: 'res', name: 'Resistance of the membrane', f: '"resistance" = {ΔP}/{Q} = {P_{pre} − P_{post}}/{Q}', unit: 'mm Hg per L/min',
       where: [['P_{pre}, P_{post}', 'pressures before and after the membrane, mm Hg']],
-      read: 'ΔP rises and falls with the flow; the quotient does not. A quotient that climbs from one day to the next is clot in the fibres, whatever the flow.' }
+      read: 'ΔP rises and falls with the flow; the quotient does not. A quotient that climbs from one day to the next is clot in the fibers, whatever the flow.' }
   ];
 
   /* ================================================================== the pages ================================================================== */
@@ -507,9 +507,9 @@
     { p: 'Standing at the pump with a console full of numbers and a gas in your hand, the question is which of them matters. Enter whatever you have, in any order. The check works out the values the console does not show (ΔP and its quotient, flow per kilogram, oxygen content, DO2 : VO2, the membrane’s oxygen transfer, a sweep to aim for) and lists what is outside the usual range, most urgent first, with what to check and what to do.' },
     { widget: 'ecmocheck' },
     { h: 'How it reads the numbers', ul: [
-      'The three pressures localise a problem. A more negative drainage pressure is before the pump; a higher ΔP is the membrane; a higher post-membrane pressure with a normal ΔP is the return limb or, on VA, the blood pressure.',
+      'The three pressures localize a problem. A more negative drainage pressure is before the pump; a higher ΔP is the membrane; a higher post-membrane pressure with a normal ΔP is the return limb or, on VA, the blood pressure.',
       'The membrane is judged on FdO2 1.0: a post-membrane PO2 above 300 mm Hg is healthy, below 200 is failing, and a PCO2 that falls less than 10 mm Hg across it is poor CO2 transfer.',
-      'Oxygenation on VV is ranked by cause: the membrane, recirculation (a drainage saturation of 75% or more), a circuit flow below 60% of the cardiac output, demand, haemoglobin.',
+      'Oxygenation on VV is ranked by cause: the membrane, recirculation (a drainage saturation of 75% or more), a circuit flow below 60% of the cardiac output, demand, hemoglobin.',
       'Two or more membrane signs together (ΔP, post-membrane gas, CO2 transfer, a climbing D-dimer, a low oxygen transfer) are reported as one finding at the top.',
       'Nothing typed here is stored or sent anywhere: it is gone when the page is closed.'] },
     { note: 'A teaching aid. Thresholds are those taught on the other ECMO pages and differ between units; it does not replace the ECMO specialist, the perfusionist or your unit’s protocol.' },
@@ -522,8 +522,8 @@
     { h: 'Reading them together', table: LAB_PATTERNS },
     { h: 'Three habits', ul: [
       'Trend in one laboratory and one unit. A D-dimer reported in FEU is about twice the same sample in DDU.',
-      'Draw carefully. A haemolysed sample raises the free haemoglobin, the LDH and the potassium at once, and a sample through a heparinised line raises the anti-Xa.',
-      'Read the labs with the console: ΔP ÷ flow for the membrane, the drainage pressure for haemolysis, the venous saturation for the lactate.'] },
+      'Draw carefully. A hemolyzed sample raises the free hemoglobin, the LDH and the potassium at once, and a sample through a heparinized line raises the anti-Xa.',
+      'Read the labs with the console: ΔP ÷ flow for the membrane, the drainage pressure for hemolysis, the venous saturation for the lactate.'] },
     { note: 'Schedules and thresholds differ between units. The ranges here are those of the ELSO Red Book and guidelines as taught on the other ECMO pages.' },
     { go: [['ecmo_check', 'Bedside check'], ['ecmo_daily', 'Daily management'], ['ecmo_complications', 'Complications']] },
     { src: ['McMichael ABV, et al. 2021 ELSO adult and pediatric anticoagulation guidelines. ASAIO J 2022;68:303–10.', 'Lubnow M, et al. Technical complications during veno-venous ECMO and their relevance predicting a system-exchange. PLoS One 2014;9:e112316.', 'Lubnow M, et al. D-dimers as an early marker for oxygenator exchange in ECMO. J Crit Care 2014;29:473.e1–5.', 'Basken R, et al. Predictors of oxygenator exchange in patients receiving ECMO. J Extra Corpor Technol 2019;51:61–6.', 'Omar HR, et al. Plasma free hemoglobin is an independent predictor of mortality among patients on ECMO support. PLoS One 2015;10:e0124034.', 'Chlebowski MM, et al. Clinical controversies in anticoagulation monitoring and antithrombin supplementation for ECMO. Crit Care 2020;24:19.', 'Farkas J. ECMO. The Internet Book of Critical Care (EMCrit), 2025.'] }
@@ -539,7 +539,7 @@
     { h: 'Before you trust a number', ul: [
       'Pressures need a zero and a level like any transducer, and the name on the screen says nothing about where someone placed it. On consoles with user-placed channels, find out which site each one is.',
       'Flow sensors read through the tubing wall: a sensor that has slipped or lost its coupling reads low or not at all while the patient is unchanged.',
-      'In-line saturation and haemoglobin are estimates. Calibrate them against a co-oximetry sample at the start of a shift and whenever they surprise you.',
+      'In-line saturation and hemoglobin are estimates. Calibrate them against a co-oximetry sample at the start of a shift and whenever they surprise you.',
       'Sweep and FdO2 are not on the pump console. They are set on the blender and flowmeter, and a gas line that has come off gives no console alarm.',
       'Know three things on your own console before you need them: where the battery level is, how to silence and read an alarm, and where the hand crank lives.'] },
     { note: 'Console descriptions come from the manufacturers’ published instructions and brochures and say only what could be confirmed there; your unit’s set-up decides what is actually connected. This guide is not affiliated with any manufacturer.' },

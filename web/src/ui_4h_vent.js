@@ -88,10 +88,10 @@ function ventWavesFig() {
 const VS = { make: 'generic', caseId: 'copd', plan: '', triaged: '', s: null, out: null, tr: null, day: 0, log: [], pOver: {}, anim: { raf: 0, t0: 0 } };
 const O2DEV = [['nc2', 'Nasal cannula 2 L/min', 0.28], ['nc4', 'Nasal cannula 4 L/min', 0.36], ['mask6', 'Simple mask 6 L/min', 0.45], ['mask10', 'Mask 10 L/min', 0.6], ['nrb', 'Non-rebreather 15 L/min', 0.85]];
 const PATIENT_SLIDERS = [
-  ['crs', 'Lung compliance (Crs)', 10, 120, 2, 'mL/cm H2O', 'How much volume each cm H2O buys. Low: ARDS, oedema, fibrosis, consolidation. High: emphysema'],
+  ['crs', 'Lung compliance (Crs)', 10, 120, 2, 'mL/cm H2O', 'How much volume each cm H2O buys. Low: ARDS, edema, fibrosis, consolidation. High: emphysema'],
   ['raw', 'Airway resistance (Raw)', 2, 45, 1, 'cm H2O/L/s', 'Bronchospasm, secretions, a narrow tube. Resistance × compliance is the time constant'],
   ['shunt', 'Shunt fraction', 0, 0.5, 0.02, '', 'Blood passing airless lung: collapse, consolidation, flooding. Yields to PEEP as far as the lung is recruitable, not to FiO2'],
-  ['recruit', 'Recruitability', 0, 0.8, 0.05, '', 'How much of the shunt PEEP can open: high in early ARDS and oedema, nil in emphysema'],
+  ['recruit', 'Recruitability', 0, 0.8, 0.05, '', 'How much of the shunt PEEP can open: high in early ARDS and edema, nil in emphysema'],
   ['vdAlv', 'Alveolar dead space', 0, 0.5, 0.02, 'fraction', 'Ventilated alveoli without flow: embolism, low output, overdistension, emphysema'],
   ['hco3', 'Bicarbonate (metabolic side)', 5, 40, 1, 'mmol/L', 'Low: ketoacids, lactate. High: a chronic retainer'],
   ['driveK', 'Respiratory drive', 0, 2, 0.1, '×', 'The patient’s own effort and rate for a given CO2 and pH; sedation scales it further']
@@ -164,7 +164,7 @@ function vsAlarms(o, s) {
   if (o.autoPeep > 3) a.push('Auto-PEEP ' + o.autoPeep.toFixed(1));
   if ((vent || s.mode === 'niv') && o.mv < 4) a.push('Low minute volume');
   if (o.rrTot > 35) a.push('High rate');
-  if (o.rrTot < 5) a.push('Apnoea');
+  if (o.rrTot < 5) a.push('Apnea');
   if (o.spo2pct < 88) a.push('SpO2 low ' + o.spo2pct + '%');
   if (o.co < 3.2) a.push('Hypotension');
   return a;
@@ -406,7 +406,7 @@ function ventSimFig() {
     num('rr', s.mode === 'psv' ? 'Backup rate' : 'Rate', 6, 40, 1, '/min'),
     s.mode === 'vcac' ? num('flow', 'Inspiratory flow', 20, 120, 5, 'L/min', 'Ti = VT / flow') : num('ti', 'Inspiratory time', 0.5, 2.0, 0.1, 's'),
     num('peep', 'PEEP', 0, 24, 1, 'cm H2O'), num('fio2', 'FiO2', 0.21, 1, 0.05, ''),
-    sel('sed', 'Sedation', [['none', 'Awake'], ['light', 'Light sedation'], ['deep', 'Deep sedation'], ['paralysed', 'Paralysed']])
+    sel('sed', 'Sedation', [['none', 'Awake'], ['light', 'Light sedation'], ['deep', 'Deep sedation'], ['paralyzed', 'Paralyzed']])
   ]);
   const timeSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'When' }, [[0, 'An hour later'], [1, 'A day later']].map(x => h('button', { type: 'button', class: 'ch', role: 'radio', 'data-vs-when': x[0], 'aria-checked': String(VS.day === x[0]), text: x[1], title: x[0] ? 'The kidney compensates; treatment of the cause has had a day' : '', onclick: (e) => { VS.day = x[0]; e.target.parentElement.querySelectorAll('[data-vs-when]').forEach(b => b.setAttribute('aria-checked', String(+b.getAttribute('data-vs-when') === VS.day))); vsRefresh(); } })));
   const apply = h('div', { class: 'vs-apply' }, [timeSeg, h('button', { type: 'button', class: 'btn sm', 'data-vs-record': '1', text: 'Record this gas to the chart', onclick: vsRecord, disabled: !plan }), h('span', { class: 'fine', text: plan ? 'Everything updates as you change a setting; the chart keeps the gases you record.' : 'Choose a level of support (or follow the triage verdict).' })]);
@@ -414,7 +414,7 @@ function ventSimFig() {
     h('div', { class: 'vs-set-grid' }, [h('div', { class: 'vs-set-left' }, [planSeg, panel, apply]), plan ? vsScreen() : h('div', { class: 'vent-screen off', 'data-vs-screen': '1' }, [h('p', { class: 'vsc-off', text: 'The screen lights up once a level of support is chosen.' })])]),
     plan ? h('div', { class: 'vs-lung-grid' }, [h('div', { class: 'vs-lungbox' }, [h('h5', { text: 'The lungs' }), h('div', { 'data-vs-lungs-static': '1' }, [vsLungsSvg()])]), h('div', { class: 'vs-lungbox' }, [h('h5', { text: 'Pressure–volume: where the breath sits on the curve' }), h('div', { 'data-vs-pv': '1' }, [vsPvSvg()]), h('p', { class: 'fine', text: 'The respiratory system’s static curve: steep in the middle (the compliance), flat above the upper inflection where more pressure buys little volume and stretches what is open. The breath is the segment from PEEP to the plateau; a breath that runs past the upper inflection is overdistending.' })]), vsPatientPanel()]) : null]);
   const results = h('div', { class: 'vs-step', 'data-step': 'results' }, [h('h4', { text: '3 · What the settings make' }), h('div', { 'data-vs-live': '1' }, [vsLiveBlock()])]);
-  const fig = h('figure', { class: 'an-fig vs-fig', 'data-ventsim': '1' }, [tabs, present, triage, settings, results, h('figcaption', { text: 'A teaching model (see the rules below the simulator): typical mechanics and gas exchange for each diagnosis, the patient’s own drive scaled by sedation, renal compensation after a day. The directions are right; the numbers are illustrative. The screen draws the breaths of the current settings from the equation of motion; the lungs breathe with them and colour with the saturation.' })]);
+  const fig = h('figure', { class: 'an-fig vs-fig', 'data-ventsim': '1' }, [tabs, present, triage, settings, results, h('figcaption', { text: 'A teaching model (see the rules below the simulator): typical mechanics and gas exchange for each diagnosis, the patient’s own drive scaled by sedation, renal compensation after a day. The directions are right; the numbers are illustrative. The screen draws the breaths of the current settings from the equation of motion; the lungs breathe with them and color with the saturation.' })]);
   if (plan) { VS.anim.t0 = performance.now(); if (!VS.anim.raf) VS.anim.raf = requestAnimationFrame(vsFrame); }
   return fig;
 }

@@ -92,7 +92,7 @@ function sedClockFig() {
     h('p', { class: 'pr-cap', text: 'The earliest time a dose can be judged is not a time to repeat it. Poor circulation, frailty and other sedatives all move the line to the right.' })]);
 }
 
-/* -------------------------------------------------------------------- the chart: an anaesthesia record's grid */
+/* -------------------------------------------------------------------- the chart: an anesthesia record's grid */
 const SR_EV = { timeout: 'T', start: 'S', end: 'E', pause: 'P', recov: 'R', handoff: 'H', fluid: 'F', note: 'N' };
 function srChart(rec) {
   const L = rec.log; if (!L.length) return h('p', { class: 'fine sr-empty', text: 'The chart draws itself from the first entry: pressure as arrowheads, heart rate as dots, saturation above, drugs along the bottom.' });
@@ -165,7 +165,7 @@ function sedRecFig() {
     evFill(vitBox, [h('legend', { text: 'Vital signs' }),
       h('div', { class: 'ck-grid' }, SK.VIT.map(f => field(f[1], f[2], 'data-sr-in', f[0], SD.vit[f[0]], lastV[f[0]] !== undefined ? String(lastV[f[0]]) : '', (v) => { SD.vit[f[0]] = v; }))),
       h('div', { class: 'ck-f' }, [h('span', { class: 'ck-lab', text: 'Depth' }), rsSeg('Depth of sedation', 'data-sr-depth', SK.DEPTH.map(d => [d.id, d.id === 'ga' ? 'Unrousable' : d.name]), SD.vit.depth, (id) => { SD.vit.depth = id; })]),
-      h('div', { class: 'sr-act' }, [h('button', { type: 'button', class: 'btn', 'data-sr-vit-add': '1', text: 'Record vital signs', onclick: addVit }), h('span', { class: 'fine', text: 'Grey figures are the last set. Fill in what you have.' })])]); };
+      h('div', { class: 'sr-act' }, [h('button', { type: 'button', class: 'btn', 'data-sr-vit-add': '1', text: 'Record vital signs', onclick: addVit }), h('span', { class: 'fine', text: 'Gray figures are the last set. Fill in what you have.' })])]); };
 
   /* ---- doses, infusions, events, recovery ---- */
   const tabs = [['drug', 'Drug given'], ['inf', 'Infusion'], ['ev', 'Event'], ['rec', 'Recovery']];

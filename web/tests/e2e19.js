@@ -58,7 +58,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await D.go('proc_start'); const seq = ['proc_start']; for (let i = 0; i < 8; i++) { await page.click('.learn-body .nav .btn.primary'); await page.waitForTimeout(80); seq.push(await D.attr('.learn-body', 'data-topic')); }
   ok(seq.join() === 'proc_start,proc_g_lines,proc_cvc,proc_hd,proc_art,proc_pac,proc_io,proc_g_airway,proc_rsi', 'Next walks start, hub, its pages, the next hub');
   await D.go('proc_start');
-  ok((await D.txt('.learn-body h2')) === 'Before you start' && await D.count('[data-pc] [data-pc-go]') === 8 && await D.count('[data-pr-check="proc_start"]') === 1 && await D.count('[data-pr-lido-fig]') === 1 && await D.count('.crumbs [data-crumb]') === 1, 'Before you start: the groups, the shared checklist and the local anaesthetic calculator');
+  ok((await D.txt('.learn-body h2')) === 'Before you start' && await D.count('[data-pc] [data-pc-go]') === 8 && await D.count('[data-pr-check="proc_start"]') === 1 && await D.count('[data-pr-lido-fig]') === 1 && await D.count('.crumbs [data-crumb]') === 1, 'Before you start: the groups, the shared checklist and the local anesthetic calculator');
   ok(await page.$eval('#learn-nav', n => n.querySelectorAll('.ln-group.tree.open').length) === 0 && await D.attr('#learn-nav .ln-btn[data-topic="proc_start"]', 'aria-current') === 'true', 'with no group open in the rail');
   // other areas are untouched
   await D.go('calc_meld'); ok(await D.count('#learn-nav.tree') === 0 && (await page.$$eval('.learn-body .crumbs [data-crumb]', a => a.map(e => e.getAttribute('data-crumb')).join())) === 'area' && await D.count('#learn-nav .ln-group h3') === 8 && await D.attr('[data-learn-back]', 'data-back-to') === 'index', 'areas that are not trees keep their headed lists, with the area as their only breadcrumb');
@@ -94,13 +94,13 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // search finds steps
   await D.home();
   const hit = async (q, id) => { await D.type('#home-search', q); return { n: await D.count('[data-home-hit="' + id + '"]'), page: await D.count('[data-home-hit="proc_rsi"]') }; };
-  const h1 = await hit('MACOCHA', 'rsi_assess'), h2 = await hit('safe apnoea', 'rsi_preox'), h3 = await hit('sugammadex', 'rsi_nmb'), h4 = await hit('intubation buddy', 'rsi_buddy'), h5 = await hit('lines and access', 'proc_g_lines'), h6 = await hit('tracheal intubation', 'proc_rsi');
+  const h1 = await hit('MACOCHA', 'rsi_assess'), h2 = await hit('safe apnea', 'rsi_preox'), h3 = await hit('sugammadex', 'rsi_nmb'), h4 = await hit('intubation buddy', 'rsi_buddy'), h5 = await hit('lines and access', 'proc_g_lines'), h6 = await hit('tracheal intubation', 'proc_rsi');
   ok(h1.n === 1 && h2.n === 1 && h3.n === 1 && h4.n === 1 && h5.n === 1 && h6.n === 1, 'search finds a step by what is in it, and the buddy, a hub and the page by name');
   await D.type('#home-search', 'MACOCHA'); ok(/Tracheal intubation/.test(await D.txt('[data-home-hit="rsi_assess"]')), 'a step’s hit says which page it is on');
   await D.click('[data-home-hit="rsi_assess"]'); await page.waitForSelector('.learn-body[data-topic="proc_rsi"]'); await page.waitForTimeout(150);
   ok(await page.$eval('#term-sec-assess', e => e.open) && await page.$eval('#term-sec-assess [data-rs-mac-fig]', e => e.getBoundingClientRect().height > 50), 'and opens it there');
   await page.$eval('#term-sec-assess', d => { d.open = false; }); await D.home(); await D.type('#home-search', '');
-  await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:rsi_preox"]'); await page.waitForTimeout(150); ok(await page.$eval('#term-sec-preox', e => e.open), 'the safe-apnoea lab on the home page opens its step');
+  await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:rsi_preox"]'); await page.waitForTimeout(150); ok(await page.$eval('#term-sec-preox', e => e.open), 'the safe-apnea lab on the home page opens its step');
   await D.home(); await page.evaluate(() => window.__pft.setMode('labs')); await D.click('[data-lib-row="lab:rsi_buddy"]'); ok(await D.count('.learn-body[data-topic="rsi_buddy"] [data-bd]') === 1, 'and the buddy is one tap from home');
 
   // ================================================================ the buddy

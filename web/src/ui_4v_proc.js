@@ -87,7 +87,7 @@ function pfWrist(sel) {
   pfEl(svg, 'circle', { cx: 214, cy: 64, r: 4, class: 'pf-mark' });
   pfT(svg, 16, 78, 'radial artery'); pfT(svg, 16, 116, 'flexor carpi radialis tendon'); pfT(svg, 16, 140, 'ulnar artery'); pfT(svg, 206, 48, 'radial styloid', 'end'); pfT(svg, 226, 188, 'wrist crease', 'middle'); pfT(svg, 286, 132, 'palmar arch', 'end');
   pfNeedle(svg, 246, 62, 200, 82, true, 200, 83);
-  svg.__cap = 'One to two centimetres above the wrist crease, between the radial styloid and the tendon, at 30–45° and then flatter.';
+  svg.__cap = 'One to two centimeters above the wrist crease, between the radial styloid and the tendon, at 30–45° and then flatter.';
   return svg;
 }
 
@@ -109,7 +109,7 @@ function pfSpine(sel) {
   pfT(svg, 84, 88, 'L3–4', 'end', 'pf-c');
   pfEl(svg, 'circle', { cx: 92, cy: 134, r: 4, class: 'pf-alt' }); pfT(svg, 84, 138, 'L4–5', 'end');
   if (sel === 'us') { pfEl(svg, 'rect', { x: 64, y: 42, width: 24, height: 34, rx: 5, class: 'pf-probe' }); pfT(svg, 58, 60, 'probe', 'end'); pfEl(svg, 'path', { d: 'M92 210 L186 210 M92 204 L92 216 M186 204 L186 216', class: 'pf-tick' }); pfT(svg, 139, 224, 'depth, measured before the needle', 'middle', 'pf-c'); }
-  svg.__cap = para ? 'Paramedian: enter a centimetre beside the midline and aim slightly inwards and upwards, missing the midline ligaments.' : sel === 'us' ? 'Ultrasound marks the midline and the space, and measures the depth to the dura before you start.' : sel === 'fluoro' ? 'Under fluoroscopy the same space is found by image, with the patient prone.' : 'In the midline between two spinous processes, aiming at the umbilicus. A line across the iliac crests marks L4.';
+  svg.__cap = para ? 'Paramedian: enter a centimeter beside the midline and aim slightly inwards and upwards, missing the midline ligaments.' : sel === 'us' ? 'Ultrasound marks the midline and the space, and measures the depth to the dura before you start.' : sel === 'fluoro' ? 'Under fluoroscopy the same space is found by image, with the patient prone.' : 'In the midline between two spinous processes, aiming at the umbilicus. A line across the iliac crests marks L4.';
   return svg;
 }
 
@@ -149,7 +149,7 @@ function pfAbdomen(sel) {
   const llq = sel === 'llq' || sel === 'us';
   pfSpot(svg, 232, 144, llq, 'left lower quadrant', 240, 138, 'start'); pfSpot(svg, 108, 144, sel === 'rlq', 'right lower quadrant', 100, 138, 'end'); pfSpot(svg, 170, 128, sel === 'midline', 'midline', 178, 132, 'start');
   if (sel === 'us') pfEl(svg, 'rect', { x: 218, y: 152, width: 28, height: 16, rx: 5, class: 'pf-probe' });
-  svg.__cap = sel === 'midline' ? 'Two centimetres below the umbilicus, through the linea alba, with the bladder empty.' : sel === 'us' ? 'With ultrasound: the deepest pocket with no bowel in the path and no vessel in the wall.' : 'Three centimetres up and three centimetres in from the iliac spine, outside the rectus and so outside the artery.';
+  svg.__cap = sel === 'midline' ? 'Two centimeters below the umbilicus, through the linea alba, with the bladder empty.' : sel === 'us' ? 'With ultrasound: the deepest pocket with no bowel in the path and no vessel in the wall.' : 'Three centimeters up and three centimeters in from the iliac spine, outside the rectus and so outside the artery.';
   return svg;
 }
 
@@ -186,7 +186,7 @@ function pfHeart(sel) {
   pfNeedle(svg, 180, 206, 198, 150, sel === 'sub', 185.1, 190); pfT(svg, 196, 212, 'subxiphoid', 'start', sel === 'sub' ? 'pf-c' : 'pf-t');
   pfNeedle(svg, 296, 168, 244, 130, sel === 'apical', 268, 147.5); pfT(svg, 300, 180, 'apical', 'start', sel === 'apical' ? 'pf-c' : 'pf-t');
   pfSpot(svg, 186, 118, sel === 'para', 'parasternal', 150, 121, 'end');
-  svg.__cap = sel === 'sub' ? 'Subxiphoid: between the xiphoid and the left costal margin, 30–45° to the skin, towards the left shoulder.' : sel === 'apical' ? 'Apical: over the top of the rib at the point echo shows the fluid closest, towards the right shoulder.' : 'Parasternal: the fifth space hard against the sternum, inside the internal mammary artery.';
+  svg.__cap = sel === 'sub' ? 'Subxiphoid: between the xiphoid and the left costal margin, 30–45° to the skin, toward the left shoulder.' : sel === 'apical' ? 'Apical: over the top of the rib at the point echo shows the fluid closest, toward the right shoulder.' : 'Parasternal: the fifth space hard against the sternum, inside the internal mammary artery.';
   return svg;
 }
 function procFigure(fig, sel, id) {
@@ -280,13 +280,13 @@ function procDirFig() {
 /* -------------------------------------------------------------------- lidocaine */
 function procLidoFig() {
   const out = h('div', { class: 'pr-lido-out', 'data-pr-lido-out': '1', 'aria-live': 'polite' }), id = uid('pr');
-  const names = ['1% plain', '2% plain', '1% with adrenaline', '2% with adrenaline'];
+  const names = ['1% plain', '2% plain', '1% with epinephrine', '2% with epinephrine'];
   const draw = () => {
     if (String(PRS.wt).trim() === '') { evFill(out, [h('p', { class: 'fine', text: 'Type a weight for the most you can give.' })]); return; }
     const rows = PK.lidoTable(PRS.wt);
     if (rows[0].error) { evFill(out, [h('p', { class: 'pr-err', 'data-pr-lido-err': '1', text: rows[0].error })]); return; }
     evFill(out, [h('div', { class: 'pr-lido-grid' }, rows.map((x, i) => h('div', { class: 'pr-lido', 'data-pr-lido': String(i), 'data-mg': x.mg.toFixed(0), 'data-ml': String(Math.floor(x.ml * 10 + 1e-9) / 10) }, [h('span', { text: names[i] }), h('b', { text: String(Math.floor(x.ml * 10 + 1e-9) / 10) + ' mL' }), h('i', { text: x.mg.toFixed(0) + ' mg' + (x.capped ? ' (the ceiling)' : '') })]))),
-      h('p', { class: 'fine', text: 'US labelling: 4.5 mg/kg and never above 300 mg plain; 7 mg/kg and never above 500 mg with adrenaline. British pleural guidance uses a more cautious 3 mg/kg: ' + (3 * rows[0].wt).toFixed(0) + ' mg here. Use less in the frail, in liver failure and in heart failure.' })]);
+      h('p', { class: 'fine', text: 'US labeling: 4.5 mg/kg and never above 300 mg plain; 7 mg/kg and never above 500 mg with epinephrine. British pleural guidance uses a more cautious 3 mg/kg: ' + (3 * rows[0].wt).toFixed(0) + ' mg here. Use less in the frail, in liver failure and in heart failure.' })]);
   };
   draw();
   return h('figure', { class: 'an-fig pr-fig', 'data-pr-lido-fig': '1' }, [

@@ -496,7 +496,7 @@ function loopSvg(key) {
   return svg;
 }
 function loopLegend() {
-  const svg = sv('svg', { viewBox: '0 0 400 232', class: 'lp-big', role: 'img', 'aria-label': 'Labelled normal flow–volume loop: expiratory limb above the axis with the peak flow early, inspiratory limb below' });
+  const svg = sv('svg', { viewBox: '0 0 400 232', class: 'lp-big', role: 'img', 'aria-label': 'Labeled normal flow–volume loop: expiratory limb above the axis with the peak flow early, inspiratory limb below' });
   const T = (x, y, txt, cls, anchor) => { const t = sv('text', { x: x, y: y, class: 'lp-t' + (cls ? ' ' + cls : ''), 'text-anchor': anchor || 'start' }); t.textContent = txt; svg.appendChild(t); };
   svg.appendChild(sv('line', { x1: '40', y1: '120', x2: '362', y2: '120', class: 'lp-ax' }));
   svg.appendChild(sv('path', { d: 'M70 120 C74 78 86 30 112 26 L330 120', class: 'lp-cur', fill: 'none' }));
@@ -517,7 +517,7 @@ function loopGallery(mod, f) {
   widgets.push(() => Object.keys(tiles).forEach(k => tiles[k].setAttribute('aria-checked', String(S[mod][f.id] === k))));
   return h('div', { class: 'prm lp-wrap', 'data-field': mod + '.' + f.id }, [
     h('p', { class: 'fine', text: 'Flow is plotted against volume: expiration is above the line (reading left to right), inspiration below. Each tile draws the pattern as a solid line over a dashed typical normal loop. Hold the lab’s tracing next to these and tap the closest match; tap it again to clear.' }),
-    h('details', { class: 'plain lp-how' }, [h('summary', { text: 'How to read a loop (labelled normal example)' }), loopLegend()]),
+    h('details', { class: 'plain lp-how' }, [h('summary', { text: 'How to read a loop (labeled normal example)' }), loopLegend()]),
     h('div', { class: 'lp-grid', role: 'radiogroup', 'aria-label': 'Flow–volume loop shape' }, P.LOOPS.map(l => tiles[l[0]]))
   ]);
 }
@@ -723,7 +723,7 @@ function methodNote() {
       li('TLC for restriction or hyperinflation; RV and RV/TLC for air trapping.'),
       li('DLCO stratified by z-score and read with VA and KCO; hemoglobin noted.'),
       li('Bronchodilator response: change > 10% of the predicted value in FEV1 and/or FVC.'),
-      li('Prior studies: % change and annualised change, with the ≥ 15% (ATS/ERS) and ≥ 8%/yr (rapid decline) markers.')
+      li('Prior studies: % change and annualized change, with the ≥ 15% (ATS/ERS) and ≥ 8%/yr (rapid decline) markers.')
     ]),
     h('p', { text: 'Phrases and codes follow Annals ATS 2025 (S, V, D codes); spirometry grades follow ATS/ERS 2019; muscle strength, challenge, 6MWT and CPET follow Kaminsky 2018; isolated low RV follows Owens 1987.' }),
     h('p', { text: 'Reference equations: the recommended set is preselected (GLI Global race-neutral spirometry per ATS 2023; GLI-2021 volumes; GLI-2017 DLCO; Tanaka maximal heart rate). Predicted values are not computed here: the z-scores or categories come from the lab report, and the selection records which set produced them.' }),

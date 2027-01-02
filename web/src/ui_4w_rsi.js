@@ -1,6 +1,6 @@
 /* ========================================================================== Learn: rapid sequence intubation
    The interface for src/rsi.js and rsi2.js: twelve small tools, one or two to a page. The sequence as a timeline, the MACOCHA
-   score, the four physiological checks, a curve of desaturation during apnoea, pickers for the induction agents and paralytics,
+   score, the four physiological checks, a curve of desaturation during apnea, pickers for the induction agents and paralytics,
    a timing chart of sleep against paralysis, a dose table by weight, the four laryngoscopic views, capnography traces, a stepper
    through the failed-airway plan, a chooser of special situations and the trials with their results as bars.
    Choices live in memory for the session; nothing typed here is stored. */
@@ -31,7 +31,7 @@ function rsiTimeFig() {
       h('div', { class: 'rs-nav' }, [h('button', { type: 'button', class: 'btn sm quiet', 'data-rs-prev': '1', disabled: i === 0 ? '' : null, text: '‹ Back', onclick: () => { RS.step = L[i - 1].id; draw(); } }),
         h('button', { type: 'button', class: 'btn sm', 'data-rs-next': '1', disabled: i === L.length - 1 ? '' : null, text: 'Next ›', onclick: () => { RS.step = L[i + 1].id; draw(); } })])]); };
   L.forEach(s => track.appendChild(h('button', { type: 'button', class: 'rs-stop', role: 'tab', 'data-rs-stop': s.id, onclick: () => { RS.step = s.id; draw(); } }, [h('i', {}), h('span', { class: 'rs-at', text: s.at }), h('span', { class: 'rs-nm', text: s.name })])));
-  draw(); requestAnimationFrame(draw);   // once more when laid out, so the track can centre the chosen stop
+  draw(); requestAnimationFrame(draw);   // once more when laid out, so the track can center the chosen stop
   return rsFig('data-rs-time', [track, panel]);
 }
 
@@ -64,10 +64,10 @@ function rsiPhysFig() {
   draw(); return fig;
 }
 
-/* -------------------------------------------------------------------- desaturation during apnoea */
+/* -------------------------------------------------------------------- desaturation during apnea */
 function rsiDesatFig() {
   const D = RS.desat, W = 340, H = 196, x0 = 34, x1 = 330, y0 = 12, y1 = 164, X = (t) => x0 + (x1 - x0) * t / 600, Y = (s) => y1 - (y1 - y0) * (Math.max(50, Math.min(100, s)) - 50) / 50;
-  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rs-svg', role: 'img', 'aria-label': 'Arterial saturation against minutes of apnoea' }), tiles = h('div', { class: 'pr-nums rs-tiles', 'data-rs-desat-out': '1' }), sl = h('div', { class: 'rs-sliders' });
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rs-svg', role: 'img', 'aria-label': 'Arterial saturation against minutes of apnea' }), tiles = h('div', { class: 'pr-nums rs-tiles', 'data-rs-desat-out': '1' }), sl = h('div', { class: 'rs-sliders' });
   const path = (pts) => pts.filter(p => p.sa >= 49).map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.sa).toFixed(1)).join(' ');
   let res = null;
   const draw = () => { res = RK.desat(D); const air = RK.desat(Object.assign({}, D, { eto2: 14 })); svg.textContent = '';
@@ -85,7 +85,7 @@ function rsiDesatFig() {
     svg.onpointerleave = () => cross.setAttribute('visibility', 'hidden');
     const tile = (k, v, a) => h('span', { class: 'pr-num', [a]: v }, [h('i', { text: k }), h('b', { text: v })]);
     tiles.setAttribute('data-t90', String(res.t90)); tiles.setAttribute('data-air', String(air.t90));
-    evFill(tiles, [tile('Safe apnoea time, to 90%', res.t90 === 0 ? 'none: under 90% at the start' : rsMin(res.t90), 'data-rs-t90'), tile('Then 90% to 70% in', res.cliff === null ? 'beyond the chart' : rsMin(res.cliff), 'data-rs-cliff'),
+    evFill(tiles, [tile('Safe apnea time, to 90%', res.t90 === 0 ? 'none: under 90% at the start' : rsMin(res.t90), 'data-rs-t90'), tile('Then 90% to 70% in', res.cliff === null ? 'beyond the chart' : rsMin(res.cliff), 'data-rs-cliff'),
       tile('Without preoxygenation', air.t90 === 0 ? 'none' : rsMin(air.t90), 'data-rs-airt'), tile('Oxygen in the lung at induction', (res.store / 1000).toFixed(1) + ' L', 'data-rs-store')]); };
   const mk = () => { evFill(sl, [cmSlider('End-tidal oxygen after preoxygenation', 'data-rs-eto2', 14, 95, 1, D.eto2, v => (v <= 15 ? 'room air' : v + '%'), v => { D.eto2 = v; D.preset = ''; draw(); }),
     cmSlider('Lung volume at the end of a breath (FRC)', 'data-rs-frc', 0.8, 3, 0.05, D.frc, v => v.toFixed(2) + ' L', v => { D.frc = v; D.preset = ''; draw(); }),
@@ -108,7 +108,7 @@ function rsiAgentFig(mode) {
   return rsFig('data-rs-agent', [rsSeg(mode === 'ind' ? 'Induction agent' : 'Paralytic', 'data-rs-agent-btn', list.map(a => [a.id, a.name]), RS.agent[mode], (id) => { RS.agent[mode] = id; draw(); }), out]);
 }
 
-/* -------------------------------------------------------------------- asleep against paralysed */
+/* -------------------------------------------------------------------- asleep against paralyzed */
 function rsiKinFig() {
   const W = 340, H = 132, x0 = 74, x1 = 330, X = (m) => x0 + (x1 - x0) * m / 75, svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rs-svg', role: 'img', 'aria-label': 'How long the induction agent and the paralytic each last' }), out = h('div', { 'data-rs-kin-out': '1', 'aria-live': 'polite' });
   const draw = () => { const a = RK.drug(RS.kin.ind), b = RK.drug(RS.kin.nmb), g = RK.gap(a.id, b.id); svg.textContent = '';
@@ -117,8 +117,8 @@ function rsiKinFig() {
     if (g.exposed) rsEl(svg, 'rect', { x: X(g.from), y: 14, width: X(g.to) - X(g.from), height: 86, class: 'rs-gap', 'data-rs-gap': String(g.gap) });
     const bar = (y, d, cls, label) => { rsEl(svg, 'rect', { x: X(0), y: y, width: X(d.dur[1]) - X(0), height: 18, rx: 4, class: 'rs-bar soft ' + cls }); rsEl(svg, 'rect', { x: X(0), y: y, width: X(d.dur[0]) - X(0), height: 18, rx: 4, class: 'rs-bar ' + cls });
       rsEl(svg, 'text', { x: x0 - 6, y: y + 8, class: 'cm-tx b', 'text-anchor': 'end' }, label); rsEl(svg, 'text', { x: x0 - 6, y: y + 19, class: 'cm-ax', 'text-anchor': 'end' }, d.name.toLowerCase()); const far = X(d.dur[1]) > 250; rsEl(svg, 'text', { x: far ? X(d.dur[1]) : X(d.dur[1]) + 5, y: far ? y - 4 : y + 13, class: 'cm-tx', 'text-anchor': far ? 'end' : 'start' }, d.dur[0] + '–' + d.dur[1] + ' min'); };
-    bar(26, a, 'sleep', 'Asleep'); bar(64, b, 'block', 'Paralysed');
-    evFill(out, [cmVerdict(g.exposed ? 'v1' : 'v0', g.exposed ? 'Up to ' + g.gap + ' minutes paralysed after the sleep has worn off' : 'The paralysis is gone before the sleep is', g.exposed ? 'From about ' + g.from + ' minutes the induction agent may have gone while ' + b.name.toLowerCase() + ' has up to ' + (g.to - g.from) + ' more to run. Start an analgesic and a sedative as soon as the tube is secured.' : 'Succinylcholine wears off in ten minutes. The patient will move, cough and bite when it does, so sedation is still needed at once.', 'data-rs-kin-verdict')]); };
+    bar(26, a, 'sleep', 'Asleep'); bar(64, b, 'block', 'Paralyzed');
+    evFill(out, [cmVerdict(g.exposed ? 'v1' : 'v0', g.exposed ? 'Up to ' + g.gap + ' minutes paralyzed after the sleep has worn off' : 'The paralysis is gone before the sleep is', g.exposed ? 'From about ' + g.from + ' minutes the induction agent may have gone while ' + b.name.toLowerCase() + ' has up to ' + (g.to - g.from) + ' more to run. Start an analgesic and a sedative as soon as the tube is secured.' : 'Succinylcholine wears off in ten minutes. The patient will move, cough and bite when it does, so sedation is still needed at once.', 'data-rs-kin-verdict')]); };
   draw();
   return rsFig('data-rs-kin', [h('div', { class: 'rs-row' }, [rsSeg('Induction agent', 'data-rs-kin-ind', RK.AGENTS.ind.map(a => [a.id, a.name]), RS.kin.ind, (id) => { RS.kin.ind = id; draw(); }), rsSeg('Paralytic', 'data-rs-kin-nmb', RK.AGENTS.nmb.map(a => [a.id, a.name]), RS.kin.nmb, (id) => { RS.kin.nmb = id; draw(); })]), h('div', { class: 'rs-chart wide' }, [svg]), out]);
 }

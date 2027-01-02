@@ -52,10 +52,10 @@ function nodVdt() {
     const v = NOD.vdt(st.d1, st.d2, st.days);
     out.textContent = '';
     if (v === null) { out.textContent = 'Enter two different diameters and the days between the scans.'; return; }
-    if (v < 0) { out.appendChild(h('span', { text: 'The nodule is shrinking (volume halving time about ' + Math.round(-v) + ' days): resolving infection, inflammation or haemorrhage — not a cancer pattern.' })); return; }
+    if (v < 0) { out.appendChild(h('span', { text: 'The nodule is shrinking (volume halving time about ' + Math.round(-v) + ' days): resolving infection, inflammation or hemorrhage — not a cancer pattern.' })); return; }
     const growth = Math.pow(st.d2 / st.d1, 3) - 1;
     let read;
-    if (v < 20) read = 'Faster than cancer usually grows: infection, inflammation or haemorrhage first.';
+    if (v < 20) read = 'Faster than cancer usually grows: infection, inflammation or hemorrhage first.';
     else if (v <= 400) read = 'In the range of a solid lung cancer (20–400 days): presumptive evidence of malignancy — PET/CT, biopsy or resection, not another interval.';
     else if (v <= 800) read = 'Slow: typical of an adenocarcinoma spectrum lesion (subsolid cancers double in 400–800 days), or a benign nodule — keep following.';
     else read = 'Very slow (> 800 days): usually benign; a persistent subsolid nodule can still be an indolent adenocarcinoma, so subsolid nodules are followed to 5 years.';

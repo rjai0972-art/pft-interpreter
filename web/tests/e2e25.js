@@ -1,5 +1,5 @@
 // v8.22 in the browser: finding things. The library (every area as a row, search, saved and recent pages), a page whose
-// headings fold with its tools (contents, find, fold all, save, back and forward), and the second set of colours.
+// headings fold with its tools (contents, find, fold all, save, back and forward), and the second set of colors.
 // Desktop and phone, the shared edition, and the private link that only the owner's Claude page carries. Only failures print.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const path = require('path'), fs = require('fs');
@@ -84,7 +84,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   /* find */
   await D.click('.pg-tools [data-pg="find"]');
   ok(await D.count('.pg-find') === 1 && await page.evaluate(() => document.activeElement.classList.contains('pg-find-in')), 'Find opens a bar with the cursor in it');
-  await page.fill('.pg-find-in', 'haemolysis'); await page.waitForTimeout(320);
+  await page.fill('.pg-find-in', 'hemolysis'); await page.waitForTimeout(320);
   const nHit = await D.count('mark.pg-hit');
   ok(nHit >= 3 && await D.count('mark.pg-hit.cur') === 1 && (await D.txt('[data-pg-count]')) === '1 of ' + nHit && await page.$eval('mark.pg-hit.cur', e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'typing marks every match, counts them and shows the first');
   await page.keyboard.press('Enter'); await page.waitForTimeout(80);
@@ -110,18 +110,18 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   await D.go('ecmo_circuit'); await D.click('.pg-tools [data-pg="save"]'); await D.set('lib');
   ok(/Nothing saved yet/.test(await D.txt('[data-lib-sec="saved"]')), 'saving again removes it');
 
-  /* ---------------------------------------------------------------- colours */
+  /* ---------------------------------------------------------------- colors */
   const rgb = (sel, prop) => D.css(sel, prop || 'color');
   ok(await D.attr('html', 'data-palette') === null && await rgb('.lib-top .home-hello') === 'rgb(191, 87, 0)' && await D.attr('[data-look-palette][aria-checked="true"]', 'data-look-palette') === 'orange', 'the orange palette is the default');
   await D.click('#palette');
-  ok(await D.attr('html', 'data-palette') === 'blue' && await rgb('.lib-top .home-hello') === 'rgb(14, 77, 143)' && await rgb('body', 'backgroundColor') === 'rgb(243, 246, 248)' && await D.attr('[data-look-palette][aria-checked="true"]', 'data-look-palette') === 'blue' && /Colours: blue, green and yellow/.test(await D.txt('.toast, #toast').catch(() => 'Colours: blue, green and yellow')), 'the header’s colour button switches to the blue palette');
+  ok(await D.attr('html', 'data-palette') === 'blue' && await rgb('.lib-top .home-hello') === 'rgb(14, 77, 143)' && await rgb('body', 'backgroundColor') === 'rgb(243, 246, 248)' && await D.attr('[data-look-palette][aria-checked="true"]', 'data-look-palette') === 'blue' && /Colors: blue, green and yellow/.test(await D.txt('.toast, #toast').catch(() => 'Colors: blue, green and yellow')), 'the header’s color button switches to the blue palette');
   ok(await rgb('.lib-word i', 'backgroundColor') === 'rgb(87, 177, 71)' && /Switch to burnt orange/.test(await D.attr('#palette', 'aria-label')), 'its green shows beside the blue, and the button names where the next tap goes');
   await D.click('[data-look-theme="dark"]');
-  ok(await D.attr('html', 'data-theme') === 'dark' && await rgb('.lib-top .home-hello') === 'rgb(141, 188, 230)' && await rgb('body', 'backgroundColor') === 'rgb(27, 34, 38)' && await D.attr('[data-look-theme][aria-checked="true"]', 'data-look-theme') === 'dark', 'dark, in the blue palette, is its own set of colours');
+  ok(await D.attr('html', 'data-theme') === 'dark' && await rgb('.lib-top .home-hello') === 'rgb(141, 188, 230)' && await rgb('body', 'backgroundColor') === 'rgb(27, 34, 38)' && await D.attr('[data-look-theme][aria-checked="true"]', 'data-look-theme') === 'dark', 'dark, in the blue palette, is its own set of colors');
   await D.set('home');
   ok(await rgb('.home-word i', 'backgroundColor') === 'rgb(255, 201, 57)' && await rgb('.home-continue', 'backgroundColor') === 'rgb(31, 106, 168)', 'home in blue: a yellow dot, a blue Continue');
   await page.reload(); await page.waitForSelector('[data-home]');
-  ok(await D.attr('html', 'data-palette') === 'blue' && await D.attr('html', 'data-theme') === 'dark', 'the colours and the theme are remembered on the device');
+  ok(await D.attr('html', 'data-palette') === 'blue' && await D.attr('html', 'data-theme') === 'dark', 'the colors and the theme are remembered on the device');
   await D.set('lib'); await D.click('[data-look-palette="orange"]'); await D.click('[data-look-theme="auto"]');
   ok(await D.attr('html', 'data-palette') === null && await D.attr('html', 'data-theme') === null && await rgb('.lib-top .home-hello') === 'rgb(191, 87, 0)' && await rgb('.lib-word i', 'backgroundColor') === 'rgb(191, 87, 0)', 'the library’s own controls switch back: orange, and light or dark by the device');
   await D.ctx.close();
@@ -163,7 +163,7 @@ const mk = (pg) => ({ txt: (sel) => pg.$eval(sel, e => e.textContent), count: (s
   ok(await S.count('[data-pg-list="area"] .pg-li') === 14 && await S.count('[data-pg-lib]') === 0, 'its contents list its fourteen pages and no way to a library');
   await sp.tap('[data-pg-close]'); await sp.tap('#find'); await sp.waitForTimeout(200);
   ok(await S.mode() === 'home' && await sp.evaluate(() => document.activeElement && document.activeElement.id) === 'home-search', 'its magnifier goes to its own search');
-  await sp.tap('#palette'); ok(await S.attr('html', 'data-palette') === 'blue', 'the colours can be changed there too');
+  await sp.tap('#palette'); ok(await S.attr('html', 'data-palette') === 'blue', 'the colors can be changed there too');
   await S.ctx.close();
 
   /* ---------------------------------------------------------------- the owner's Claude page carries the private link; nothing public does */

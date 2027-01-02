@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------ v8.17: procedural sedation, part 1: the record (PFT_SED)
    v8.19 adds reassessment: each dose starts a clock to its expected peak, and S.checks says what is due, overdue, done or missed.
-   The engine behind the sedation recorder, modelled on the anaesthesia record: a pre-procedure assessment, then a time-stamped log
+   The engine behind the sedation recorder, modeled on the anesthesia record: a pre-procedure assessment, then a time-stamped log
    of vital signs, drug doses, infusion changes, events and recovery scores, from which the totals, the chart, the warnings and the
    finished note are all derived. No DOM; node-testable. Times are epoch milliseconds, supplied by the caller.
    A record holds no name, date of birth or record number, and nothing here asks for one. */
@@ -19,7 +19,7 @@
     { id: 'min', n: 1, name: 'Minimal', short: 'minimal', def: 'Responds normally to voice; breathing and circulation unaffected' },
     { id: 'mod', n: 2, name: 'Moderate', short: 'moderate', def: 'Purposeful response to voice or light touch; no airway help needed; breathing adequate' },
     { id: 'deep', n: 3, name: 'Deep', short: 'deep', def: 'Purposeful response only after repeated or painful stimulation; the airway may need help' },
-    { id: 'ga', n: 4, name: 'General anaesthesia', short: 'unrousable', def: 'Not rousable even by pain; breathing is often inadequate' }];
+    { id: 'ga', n: 4, name: 'General anesthesia', short: 'unrousable', def: 'Not rousable even by pain; breathing is often inadequate' }];
   S.depth = (id) => S.DEPTH.filter(d => d.id === id)[0] || null;
 
   /* drugs given as doses: [id, name, unit, quick amounts, class, what to do after a dose, seconds before judging it] */
@@ -30,7 +30,7 @@
     ['remi', 'Remimazolam', 'mg', [1.25, 2.5, 5], 'sed', 'Wait at least 2 min after the injection ends. Peak about 3 min.', 180],
     ['ket', 'Ketamine', 'mg', [10, 20, 50], 'sed', 'Onset about a minute. Watch for secretions and laryngospasm.', 120],
     ['etom', 'Etomidate', 'mg', [4, 6, 10], 'sed', 'Onset under a minute; hypnosis lasts 3–5 min. Myoclonus is not light sedation.', 60],
-    ['lido', 'Lidocaine, topical', 'mg', [20, 50, 100], 'other', 'Counts toward the total local anaesthetic dose.', 0],
+    ['lido', 'Lidocaine, topical', 'mg', [20, 50, 100], 'other', 'Counts toward the total local anesthetic dose.', 0],
     ['nalox', 'Naloxone', 'mg', [0.04, 0.1, 0.2, 0.4], 'rev', 'Repeat every 2–3 min until breathing is adequate. It can wear off before the opioid does.', 120],
     ['flum', 'Flumazenil', 'mg', [0.2], 'rev', '0.2 mg over 15 s; again after 45 s, then every 60 s, to 1 mg in all. Resedation is possible.', 60],
     ['phen', 'Phenylephrine', 'mcg', [50, 100, 200], 'press', '', 0],
@@ -47,18 +47,18 @@
   /* events: [id, label, class]. Airway and adverse events are counted in the summary. */
   S.EVENTS = [['timeout', 'Time-out done', 'proc'], ['start', 'Procedure start (scope in)', 'proc'], ['end', 'Procedure end (scope out)', 'proc'], ['pause', 'Procedure paused', 'proc'],
     ['jaw', 'Jaw thrust or chin lift', 'airway'], ['adjunct', 'Oral or nasal airway', 'airway'], ['suction', 'Suction', 'airway'], ['o2up', 'Oxygen increased', 'airway'], ['bvm', 'Bag-mask ventilation', 'airway'], ['ett', 'Intubated', 'airway'],
-    ['apnoea', 'Apnoea or obstruction', 'adverse'], ['desat', 'Desaturation', 'adverse'], ['hypot', 'Hypotension treated', 'adverse'], ['brady', 'Bradycardia', 'adverse'], ['emesis', 'Vomiting or regurgitation', 'adverse'], ['spasm', 'Laryngospasm', 'adverse'], ['agit', 'Paradoxical agitation', 'adverse'],
+    ['apnea', 'Apnea or obstruction', 'adverse'], ['desat', 'Desaturation', 'adverse'], ['hypot', 'Hypotension treated', 'adverse'], ['brady', 'Bradycardia', 'adverse'], ['emesis', 'Vomiting or regurgitation', 'adverse'], ['spasm', 'Laryngospasm', 'adverse'], ['agit', 'Paradoxical agitation', 'adverse'],
     ['fluid', 'Fluid bolus', 'other'], ['recov', 'Recovery criteria met', 'proc'], ['handoff', 'Handed over to the nurse', 'proc'], ['note', 'Note', 'other']
   ].map(e => ({ id: e[0], label: e[1], cls: e[2] }));
   S.event = (id) => S.EVENTS.filter(e => e.id === id)[0] || null;
 
   /* Aldrete recovery score: five items, 0 to 2 each; 9 or 10 to leave monitored recovery */
-  S.ALDRETE = [['act', 'Activity', ['Moves no limb', 'Moves two limbs on command', 'Moves all four limbs on command']], ['resp', 'Breathing', ['Apnoeic', 'Shallow or laboured', 'Breathes deeply and coughs']],
+  S.ALDRETE = [['act', 'Activity', ['Moves no limb', 'Moves two limbs on command', 'Moves all four limbs on command']], ['resp', 'Breathing', ['Apneic', 'Shallow or labored', 'Breathes deeply and coughs']],
     ['circ', 'Circulation', ['Pressure 50% or more from baseline', 'Pressure 20–49% from baseline', 'Pressure within 20% of baseline']], ['cons', 'Consciousness', ['Not responding', 'Rousable on calling', 'Fully awake']],
     ['sat', 'Oxygen', ['Under 90% even on oxygen', 'Needs oxygen to stay above 90%', 'Above 92% on room air (or at baseline)']]].map(a => ({ id: a[0], name: a[1], opts: a[2] }));
   S.aldrete = (a) => S.ALDRETE.reduce((n, it) => n + (isFinite(num((a || {})[it.id])) ? Math.max(0, Math.min(2, num(a[it.id]))) : 0), 0);
 
-  S.PROCS = ['EGD', 'Bronchoscopy', 'Transoesophageal echo', 'Cardioversion', 'Chest drain', 'Central line', 'Colonoscopy', 'Other'];
+  S.PROCS = ['EGD', 'Bronchoscopy', 'Transesophageal echo', 'Cardioversion', 'Chest drain', 'Central line', 'Colonoscopy', 'Other'];
   S.O2 = ['Room air', 'Nasal cannula', 'Face mask', 'High-flow nasal oxygen', 'Non-invasive ventilation', 'Tracheal tube'];
   S.MONITORS = [['ecg', 'ECG'], ['spo2', 'Pulse oximetry'], ['nibp', 'Blood pressure every 5 min'], ['co2', 'Capnography'], ['suction', 'Suction tested'], ['bvm', 'Bag-mask and airways at hand'], ['iv', 'IV runs freely'], ['rev', 'Naloxone and flumazenil at hand']];
   S.VIT = [['hr', 'Heart rate', '/min', 20, 250], ['sbp', 'Systolic', 'mm Hg', 40, 300], ['dbp', 'Diastolic', 'mm Hg', 20, 200], ['spo2', 'SpO₂', '%', 40, 100], ['rr', 'Resp rate', '/min', 0, 60], ['co2', 'EtCO₂', 'mm Hg', 0, 120]];
@@ -66,7 +66,7 @@
   S.newRecord = () => ({ v: 1, t0: null, pre: { proc: 'EGD', ind: '', kg: '', age: '', asa: '', mall: '', solids: '', clears: '', urgent: false, plan: 'mod', o2: 'Nasal cannula', flow: '', consent: false, allergy: false, mon: {} }, log: [] });
   S.map = (s, d) => (isFinite(num(s)) && isFinite(num(d)) ? Math.round((num(s) + 2 * num(d)) / 3) : NaN);
 
-  /* check and normalise a set of vital signs: at least one number; each within a plausible range */
+  /* check and normalize a set of vital signs: at least one number; each within a plausible range */
   S.vitals = function (o) { const out = { k: 'vit' }; let n = 0;
     for (const f of S.VIT) { if (blank(o[f[0]])) continue; const x = num(o[f[0]]); if (!isFinite(x) || x < f[3] || x > f[4]) return { error: f[1] + ' between ' + f[3] + ' and ' + f[4] }; out[f[0]] = x; n++; }
     if (out.sbp !== undefined && out.dbp !== undefined && out.dbp >= out.sbp) return { error: 'Diastolic must be below systolic' };
@@ -267,7 +267,7 @@
 
   /* a made-up record that ends now: moderate sedation with one desaturation, treated. For the Example button and the tests. */
   S.example = function (now) { const r = S.newRecord(), A = (e, min) => S.add(r, e, now - Math.round((27 - min) * 60000));
-    Object.assign(r.pre, { proc: 'EGD', ind: 'Melaena, haemoglobin falling', kg: '78', age: '67', asa: 'III', mall: 'II', solids: '9', clears: '4', plan: 'mod', o2: 'Nasal cannula', flow: '3 L/min', consent: true, allergy: true,
+    Object.assign(r.pre, { proc: 'EGD', ind: 'Melena, hemoglobin falling', kg: '78', age: '67', asa: 'III', mall: 'II', solids: '9', clears: '4', plan: 'mod', o2: 'Nasal cannula', flow: '3 L/min', consent: true, allergy: true,
       mon: { ecg: true, spo2: true, nibp: true, co2: true, suction: true, bvm: true, iv: true, rev: true } });
     A(S.vitals({ hr: 92, sbp: 128, dbp: 72, spo2: 97, rr: 18, co2: 36, depth: 'awake' }), 0); A(S.ev('timeout'), 1);
     A(S.dose('fent', 25), 2); A(S.vitals({ hr: 90, sbp: 124, dbp: 70, spo2: 97, rr: 16, co2: 37, depth: 'min' }), 5);

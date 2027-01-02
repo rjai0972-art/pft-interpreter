@@ -148,8 +148,8 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await page.locator('#suggest .sug[data-sug="local.attest"]').click(); await page.waitForTimeout(100);
   ok(/PFT interpretation was reviewed with the attending Pulmonologist identified as an additional signer to this note\.$/.test(await page.locator('#doc .interp .impr-p').innerText().then(t => t.trim())), 'attestation sentence closes the conclusion');
   await page.locator('#suggest .sug[data-sug="local.attest"]').click(); await page.waitForTimeout(100);
-  // the differentials card summarises the offer
-  ok(/6 studies included/.test(await page.locator('#differentials summary').evaluate(e => e.textContent)), 'the differentials card summarises what is included');
+  // the differentials card summarizes the offer
+  ok(/6 studies included/.test(await page.locator('#differentials summary').evaluate(e => e.textContent)), 'the differentials card summarizes what is included');
   await page.evaluate(() => { window.__pft.state.review = {}; window.__pft.goto('report'); });
   await page.waitForSelector('#differentials');
   await openCard(page, 'differentials');

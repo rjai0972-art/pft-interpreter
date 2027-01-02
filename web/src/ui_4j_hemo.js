@@ -1,5 +1,5 @@
-/* ========================================================================== Learn: haemodynamics
-   The catheterised heart (a drawing with the pulmonary artery catheter and its ports), the monitor that plays each
+/* ========================================================================== Learn: hemodynamics
+   The catheterized heart (a drawing with the pulmonary artery catheter and its ports), the monitor that plays each
    port's waveform with the ECG and the breath, the lab (the model in hemo.js with its sliders, treatments and the derived
    numbers), and the shock scenarios. */
 const HM = window.PFT_HEMO;
@@ -175,7 +175,7 @@ function hmNumbers() {
 const HM_SLIDERS = [
   ['heart', 'hr', 'Heart rate', 40, 160, 1, '/min', 'Output = stroke volume × rate, until diastole is too short to fill'],
   ['heart', 'lvContr', 'LV contractility', 0.1, 1.6, 0.02, '', 'The slope of the end-systolic relation (Ees); 1 is normal'],
-  ['heart', 'lvStiff', 'LV diastolic stiffness', 0.5, 3, 0.1, '', 'How much pressure each millilitre of filling costs; HFpEF, ischaemia, hypertrophy'],
+  ['heart', 'lvStiff', 'LV diastolic stiffness', 0.5, 3, 0.1, '', 'How much pressure each milliliter of filling costs; HFpEF, ischemia, hypertrophy'],
   ['heart', 'rvContr', 'RV contractility', 0.1, 1.6, 0.02, '', 'RV infarct, sepsis, post-cardiotomy; the trained RV of chronic PH is above 1'],
   ['heart', 'rvStiff', 'RV diastolic stiffness', 0.5, 3, 0.1, '', 'Hypertrophy, restriction'],
   ['circ', 'pms', 'Volume status (mean systemic pressure)', 1, 24, 0.5, 'mm Hg', 'What the veins hold under tone: fluids and venoconstriction raise it, bleeding and venodilators lower it'],
@@ -183,9 +183,9 @@ const HM_SLIDERS = [
   ['circ', 'svr', 'Systemic vascular resistance', 4, 36, 0.5, 'WU', 'Afterload of the LV; × 80 for dyn·s/cm⁵'],
   ['circ', 'pvr', 'Pulmonary vascular resistance', 0.3, 14, 0.1, 'WU', 'Afterload of the RV: PE, PH, hypoxia, acidosis, high lung volumes'],
   ['valve', 'mr', 'Mitral regurgitation', 0, 3, 0.5, '', 'Big v waves on the wedge; forward output falls'],
-  ['valve', 'tr', 'Tricuspid regurgitation', 0, 3, 0.5, '', 'Ventricularised RA trace; thermodilution unreliable'],
+  ['valve', 'tr', 'Tricuspid regurgitation', 0, 3, 0.5, '', 'Ventricularized RA trace; thermodilution unreliable'],
   ['valve', 'pperi', 'Pericardial pressure', 0, 24, 1, 'mm Hg', 'Tamponade: the chambers fill only above it'],
-  ['blood', 'hb', 'Haemoglobin', 6, 17, 0.5, 'g/dL', 'Content per litre'],
+  ['blood', 'hb', 'Hemoglobin', 6, 17, 0.5, 'g/dL', 'Content per liter'],
   ['blood', 'vo2', 'Oxygen consumption (VO2)', 120, 450, 10, 'mL/min', 'Fever, shivering, agitation, sepsis'],
   ['blood', 'sao2', 'Arterial saturation', 0.7, 1, 0.01, '', 'What the lungs deliver'],
   ['vent', 'peep', 'PEEP (ventilated)', 0, 20, 1, 'cm H2O', 'A third is read by the catheter; venous return falls']
@@ -242,7 +242,7 @@ function hemoLabFig() {
   const fig = h('figure', { class: 'an-fig ec-fig ec-lab hm-lab', 'data-hemolab': '1' }, [
     h('div', { class: 'ec-lab-grid hm-grid' }, [
       hmControls(),
-      h('div', { class: 'hm-centre' }, [heart, h('div', { 'data-hm-monslot': '1' }, [hmMonitor()]), h('p', { class: 'fine', text: 'Click a chamber, a pressure tag or a port button to move the catheter; the monitor plays that port with the ECG for timing and the breath moving the baseline — read at end-expiration.' }),
+      h('div', { class: 'hm-center' }, [heart, h('div', { 'data-hm-monslot': '1' }, [hmMonitor()]), h('p', { class: 'fine', text: 'Click a chamber, a pressure tag or a port button to move the catheter; the monitor plays that port with the ECG for timing and the breath moving the baseline — read at end-expiration.' }),
         h('div', { class: 'ec-labbtns' }, [tip(h('button', { type: 'button', class: 'btn sm', 'data-hm-tocalc': '1', text: 'Work these numbers through the hemos sheet →', onclick: () => { hcFromLab(); setMode('learn', { topic: 'hemo_calc' }); } }), 'Copies this patient’s pressures and saturations onto the calculator, and shows how far the sheet’s estimated Fick lands from the output the model really has.', 'The hemos sheet')])]),
       h('div', { class: 'ec-right', 'data-hm-numslot': '1' }, [hmNumbers()])
     ]),

@@ -47,11 +47,11 @@ ok(f(sc4, 'liver') > 5 && sc4.liver.y < sc4.LV.y && f(sc4, 'RV') > 1.5 && f(sc4,
 const ivc = regs('ivc'); ok(f(ivc, 'IVC') > 1 && f(ivc, 'RA') > 1 && f(ivc, 'liver') > 5, 'IVC view: the cava through the liver into the RA');
 const ssn = regs('ssn'); ok(f(ssn, 'Ao') > 8 && f(ssn, 'LV') < 2, 'suprasternal: the arch, not the ventricle');
 // ---- the pathologies
-ok(regs('a4c', 'dcm').LV.n > a4c.LV.n * 1.3 && regs('a4c', 'hypo').LV.n < a4c.LV.n * 0.8, 'a dilated LV is bigger, a hypovolaemic one smaller');
+ok(regs('a4c', 'dcm').LV.n > a4c.LV.n * 1.3 && regs('a4c', 'hypo').LV.n < a4c.LV.n * 0.8, 'a dilated LV is bigger, a hypovolemic one smaller');
 ok(f(regs('sc4', 'eff'), 'effusion') > 3 && f(regs('sc4', 'tamp'), 'effusion') > f(regs('sc4', 'eff'), 'effusion') && f(sc4, 'effusion') === 0, 'an effusion appears as a band around the heart, bigger in tamponade, absent normally');
 ok(regs('psax_pm', 'lvh').myocardium.n > pm.myocardium.n * 1.25, 'LVH thickens the walls');
 ok(f(regs('plax', 'pleff'), 'pleural effusion') > 3 && regs('plax', 'pleff')['pleural effusion'].y > regs('plax', 'pleff').DAo.y, 'a pleural effusion lies posterior to the descending aorta');
-const ivcH = regs('ivc', 'hypo'), ivcN = ivc; ok(ivcH.IVC && ivcH.IVC.n < ivcN.IVC.n * 0.7, 'a hypovolaemic IVC is a slit');
+const ivcH = regs('ivc', 'hypo'), ivcN = ivc; ok(ivcH.IVC && ivcH.IVC.n < ivcN.IVC.n * 0.7, 'a hypovolemic IVC is a slit');
 // ---- the cycle
 const sys = E.render(Object.assign(E.viewParams('psax_pm'), { model: m }), W, H, 0.3, {}), dia = E.render(Object.assign(E.viewParams('psax_pm'), { model: m }), W, H, 0.85, {});
 const cnt = (r, id) => { let n = 0; for (let i = 0; i < r.ids.length; i++) if (r.ids[i] === id) n++; return n; };
@@ -75,6 +75,6 @@ ok(F0.parts.filter(p => p.static).map(p => p.id).join() === 'liver' && Math.abs(
   }
   ok(agree / n > 0.97, 'the LV and RV wall fields agree with classify() on ' + (agree / n * 100).toFixed(1) + '% of random points');
 })();
-ok(F0.parts[0].f(mN.lvc[0], mN.lvc[1], mN.lvc[2]) > 0 && F0.parts[0].f(mN.apex[0], mN.apex[1], mN.apex[2]) < 0.6 && F0.parts[6].f(mN.ivcPath[1][0] + 1.0 * 0 + 1.1, mN.ivcPath[1][1], mN.ivcPath[1][2]) < 0, 'the LV centre is cavity, the apex is near the wall, the IVC wall sits a radius out from its path');
+ok(F0.parts[0].f(mN.lvc[0], mN.lvc[1], mN.lvc[2]) > 0 && F0.parts[0].f(mN.apex[0], mN.apex[1], mN.apex[2]) < 0.6 && F0.parts[6].f(mN.ivcPath[1][0] + 1.0 * 0 + 1.1, mN.ivcPath[1][1], mN.ivcPath[1][2]) < 0, 'the LV center is cavity, the apex is near the wall, the IVC wall sits a radius out from its path');
 ok(F0.parts.every(p => p.f(0, 0.5, 0) > 0), 'nothing is inside the chest wall');
 console.log('echo ' + pass + ' passed, ' + fail + ' failed');

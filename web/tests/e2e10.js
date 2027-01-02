@@ -65,7 +65,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await page.evaluate(() => { const p = document.getElementById('pop'); return !p.hidden && p.classList.contains('pinned'); }) && /FdO2/.test(await popText()), 'the keyboard reaches it: Enter pins the definition');
   await page.keyboard.press('Escape'); await page.waitForTimeout(250); ok(!(await popOpen()), 'Escape closes it');
   await go('hemo_intro', '.gt');
-  ok(await page.locator('.gt[data-gloss="t.svr"]').count() === 1 && await page.locator('.gt[data-gloss="t.paop"]').count() === 1, 'the haemodynamics page marks SVR and the wedge');
+  ok(await page.locator('.gt[data-gloss="t.svr"]').count() === 1 && await page.locator('.gt[data-gloss="t.paop"]').count() === 1, 'the hemodynamics page marks SVR and the wedge');
   await go('pft_intro', '.step-head').catch(() => {});
   await page.evaluate(() => window.__pft.setMode('learn', {})); await page.waitForTimeout(400);
 
@@ -196,7 +196,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await popOpen(), 'the probe’s dials explain themselves on hover');
   await away();
 
-  // ================================================================ the haemodynamics lab keeps the same pattern
+  // ================================================================ the hemodynamics lab keeps the same pattern
   await boot('hemo_lab', '[data-hemolab]');
   ok(await page.locator('[data-hemolab] .hm-controls.deck').count() === 1, 'its dials are a deck too');
   ok(await noSideScroll(), 'no sideways scroll at desktop width');
@@ -206,7 +206,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await home(); const homeFits = await noSideScroll(); await side('cc');
   const pt = await boxes('[data-home-grid="anatomy"] > [data-home-tile].learn');
   ok(homeFits && await noSideScroll() && pt.every(b => Math.abs(b.w - pt[0].w) <= 1 && (b.x === pt[0].x || b.x === pt[1].x)) && pt[0].y === pt[1].y && pt[1].x > pt[0].x + pt[0].w, 'phone: the home page fits, and a side’s tiles are two even columns');
-  for (const [topic, sel, name] of [['ecmo_lab', '[data-ecmolab]', 'the ECMO lab'], ['echo_views', '[data-echoatlas]', 'the echo atlas'], ['echo_lab', '[data-echolab]', 'the echo lab'], ['hemo_lab', '[data-hemolab]', 'the haemodynamics lab'], ['ecmo_intro', '.gt', 'a reading page']]) {
+  for (const [topic, sel, name] of [['ecmo_lab', '[data-ecmolab]', 'the ECMO lab'], ['echo_views', '[data-echoatlas]', 'the echo atlas'], ['echo_lab', '[data-echolab]', 'the echo lab'], ['hemo_lab', '[data-hemolab]', 'the hemodynamics lab'], ['ecmo_intro', '.gt', 'a reading page']]) {
     await go(topic, sel); await page.waitForTimeout(400);
     ok(await noSideScroll(), 'phone: ' + name + ' does not scroll sideways');
   }
@@ -216,7 +216,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await page.$eval('.ec-sheet-wrap', e => getComputedStyle(e).overflowX === 'auto' || getComputedStyle(e).overflowX === 'scroll'), 'the flowsheet scrolls inside its own frame');
   await page.locator('.gt').first().tap().catch(() => {});
 
-  // ================================================================ dark theme: the new pieces take their colours from the tokens
+  // ================================================================ dark theme: the new pieces take their colors from the tokens
   await page.setViewportSize({ width: 1380, height: 1000 });
   await home();
   const lum = async (sel, prop) => page.$eval(sel, (e, p) => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(getComputedStyle(e)[p]); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) : -1; }, prop);

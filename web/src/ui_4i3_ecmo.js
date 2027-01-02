@@ -48,7 +48,7 @@ function ecWeanCard(w) {
     w.items.length ? h('ul', { class: 'wn-items', 'data-wn-items': String(w.items.length) }, w.items.map(item)) : null,
     (w.next.length || w.opt.length) ? h('div', { class: 'wn-cols' }, [
       w.next.length ? h('div', { 'data-wn-next': String(w.next.length) }, [h('h5', { text: 'Next step' }), h('ul', {}, w.next.map(x => h('li', { text: x })))]) : null,
-      w.opt.length ? h('div', { 'data-wn-opt': String(w.opt.length) }, [h('h5', { text: 'To optimise first' }), h('ul', {}, w.opt.map(x => h('li', { text: x })))]) : null]) : null,
+      w.opt.length ? h('div', { 'data-wn-opt': String(w.opt.length) }, [h('h5', { text: 'To optimize first' }), h('ul', {}, w.opt.map(x => h('li', { text: x })))]) : null]) : null,
     w.need.length ? h('p', { class: 'wn-need', 'data-wn-need': String(w.need.length) }, [h('b', { text: 'To sharpen this, enter: ' }), w.need.join(', ') + '.']) : null,
     h('div', { class: 'wn-foot' }, [h('button', { type: 'button', class: 'btn sm quiet', 'data-ecx-read': 'ecmo_wean', text: 'Read: Liberation →', onclick: () => setMode('learn', { topic: 'ecmo_wean' }) }),
       h('span', { class: 'fine', text: 'Criteria are those of the Liberation page (ELSO; Aissaoui 2011). The decision is the ECMO team’s.' })])]);
@@ -322,7 +322,7 @@ function ecPlayBar() {
     sandbox ? h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Mode' }, [['vv', 'VV'], ['va', 'VA']].map(m => h('button', { type: 'button', class: 'ch', role: 'radio', 'data-ec-mode': m[0], 'aria-checked': String(s.mode === m[0]), text: m[1], onclick: () => { ecInit(m[0]); ECS.kind = 'sandbox'; ECS.caseId = 'sandbox'; ECS.tray = ['rpm', 'sweep', 'fdo2']; ecCompute(); ecSnapBase(); render(); } }))) : null,
     h('label', { class: 'nod-f ec-scen', for: selId }, [h('span', { class: 'nod-l', text: 'Case' }), sel]),
     ECS.rounds.id ? null : h('button', { type: 'button', class: 'lnk', 'data-ec-reset': '1', text: sandbox ? 'Reset' : 'Start again', onclick: () => { if (sandbox) { const m = s.mode; ecInit(m); ECS.tray = ['rpm', 'sweep', 'fdo2']; ecCompute(); ecSnapBase(); } else ecPick(ECS.caseId); render(); } }),
-    tipI('Blood is coloured by its saturation; the dashes move with the flow and the impeller with the speed; a shaking drainage line is chatter; clots appear in the membrane as it fails; on VA the mixing zone is marked on the aorta and the ventricle swells with its filling pressure. Tap the pump or the membrane to bring their controls up. Pressures and gases in mm Hg.', 'Reading the drawing')]);
+    tipI('Blood is colored by its saturation; the dashes move with the flow and the impeller with the speed; a shaking drainage line is chatter; clots appear in the membrane as it fails; on VA the mixing zone is marked on the aorta and the ventricle swells with its filling pressure. Tap the pump or the membrane to bring their controls up. Pressures and gases in mm Hg.', 'Reading the drawing')]);
 }
 function ecmoLabFig2() {
   if (ECS.view !== 'play' || !ECS.s) {

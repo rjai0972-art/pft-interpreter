@@ -9,7 +9,7 @@ const secl = (r, key) => { const s = r.sections.filter(x => x.key === key)[0]; r
 const hasHU = (r, idPrefix) => r.headsup.some(h => h.id.indexOf(idPrefix) === 0);
 const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[0];
 
-/* ---------- z-score categorisation (ERS/ATS 2022 / Annals 2025 cut-points) ---------- */
+/* ---------- z-score categorization (ERS/ATS 2022 / Annals 2025 cut-points) ---------- */
 (function () {
   const c = (z, k) => P.catFromZ(z, k || 'gradeH');
   eq(c(-1.2), 'wnl', 'z -1.2 WNL');
@@ -142,7 +142,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   ok(!/alveolar volume loss rather than primary parenchymal/i.test(km.text), 'old incorrect KCO text is gone');
   // VA/TLC computed
   const vt = run(mk(['vol', 'dlco'], 'vol.tlc_abs=6.0', 'dlco.va_abs=4.8', 'dlco.dlco=mod'));
-  ok(Math.abs(vt.facts.dl.vatlc - 0.8) < 1e-9 && vt.facts.dl.vatlcLow, 'VA/TLC computed from litres');
+  ok(Math.abs(vt.facts.dl.vatlc - 0.8) < 1e-9 && vt.facts.dl.vatlcLow, 'VA/TLC computed from liters');
   // Hb adjustment (ERS/ATS 2017): pct * (0.7*Hbref + Hb) / (1.7*Hb)
   const hb = run(mk(['dlco'], 'ctx.sex=M', 'ctx.age=50', 'dlco.dlco_pct=70', 'dlco.hb=10', 'dlco.dlco=mod'));
   ok(Math.abs(hb.facts.dl.adjPct - 70 * (0.7 * 14.6 + 10) / (1.7 * 10)) < 1e-9, 'Hb adjustment male');
@@ -186,7 +186,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   const mc = (v, unit) => { const m = mcf(v, unit); return m.cat === 'normal' ? 'negative' : m.cat; };
   eq(mc(20), 'negative', 'PC20 >16 negative'); eq(mc(3.9), 'mild', 'PC20 3.9 mild'); eq(mc(0.9), 'moderate', 'PC20 0.9 moderate'); eq(mc(0.2), 'marked', 'PC20 0.2 marked'); eq(mc(8), 'borderline', 'PC20 8 borderline');
   // ERS 2017 ranges share printed endpoints: a value exactly on one is not auto-assigned (lab policy decides)
-  [16, 4, 1, 0.25].forEach(v => { const m = mcf(v); ok(m.cat === null && m.boundary, 'PC20 ' + v + ' is a boundary, not auto-categorised'); });
+  [16, 4, 1, 0.25].forEach(v => { const m = mcf(v); ok(m.cat === null && m.boundary, 'PC20 ' + v + ' is a boundary, not auto-categorized'); });
   [400, 100, 25, 6].forEach(v => { const m = mcf(v, 'pd20'); ok(m.cat === null && m.boundary, 'PD20 ' + v + ' is a boundary'); });
   eq(mc(500, 'pd20'), 'negative', 'PD20 >400 negative'); eq(mc(200, 'pd20'), 'borderline', 'PD20 200 borderline'); eq(mc(30, 'pd20'), 'mild', 'PD20 30 mild'); eq(mc(10, 'pd20'), 'moderate', 'PD20 10 moderate'); eq(mc(5, 'pd20'), 'marked', 'PD20 5 marked');
   eq(mcf(20).state, 'negative', 'a 20% fall only above 16 mg/mL is reported as negative at the tested limit');
@@ -246,8 +246,8 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
     ok(/^Since last testing \(3\/1\/2024, 1 year earlier\): FEV1 and FVC without significant change \(-3%, -2%\)\.$/.test(secl(both, 'prior')), 'unchanged indices are grouped in one clause: ' + secl(both, 'prior')); }
   const loc = mk(['spiro'], 'ctx.date=2025-03-01', 'ctx.sex=M', 'ctx.age=65', 'spiro.fev1_abs=1.70', 'spiro.fvc_abs=3.0', 'prior.1.date=2024-03-01', 'prior.1.fev1=1.90'); loc.settings.serial = 'local'; ok(/FEV1 -11% \(-200 mL, 1\.90 to 1\.70 L\), a significant decline/.test(secl(run(loc), 'prior')), 'local template thresholds (10%) when selected: ' + secl(run(loc), 'prior'));
   r = base(1.80, '2023-03-01'); // 2 years, -5.6% total -> -2.8%/yr
-  ok(Math.abs(r.facts.priors[0].metrics[0].pctPerYear - (-2.78)) < 0.05, 'annualised over 2 years');
-  r = base(2.0, '2025-02-01'); ok(isNaN(r.facts.priors[0].metrics[0].pctPerYear), 'no annualisation under 3 months'); ok(hasHU(r, 'DE19'), 'short interval note');
+  ok(Math.abs(r.facts.priors[0].metrics[0].pctPerYear - (-2.78)) < 0.05, 'annualized over 2 years');
+  r = base(2.0, '2025-02-01'); ok(isNaN(r.facts.priors[0].metrics[0].pctPerYear), 'no annualization under 3 months'); ok(hasHU(r, 'DE19'), 'short interval note');
   r = base(2.0, '2026-01-01'); ok(hasHU(r, 'DE17') && hu(r, 'DE17').lvl === 'alert', 'prior dated after current -> alert');
   r = base(2.0, '2024-03-01'); ok(Math.abs(r.facts.priors[0].metrics[0].q0 - 4.0) < 1e-9 && Math.abs(r.facts.priors[0].metrics[0].q1 - 3.4) < 1e-9, 'FEV1Q male /0.5');
   // two priors
@@ -523,7 +523,7 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   st = base([R('2026-10-05', 400)]); r = run(st); ok(!r.facts.trend6.multi && !hasHU(r, 'TR10'), 'one walk is not a trend');
   // test off => rows ignored
   st = mk(['spiro'], 'ctx.date=2026-10-05'); st.trend6.list = [R('2025-01-10', 480), R('2026-04-02', 450)]; eq(run(st).facts.trend6.n, 0, 'trend ignored when the 6MWT is not selected');
-  // state normalisation
+  // state normalization
   const big = P.defaultState(); big.trend6.list = []; for (let i = 0; i < 40; i++) big.trend6.list.push({ date: '2025-01-01', dist: 300 + i, nadir: null, o2: 'x' });
   const nb = P.normalizeState(big); eq(nb.trend6.list.length, P.MAX_TREND, 'trend rows are capped'); ok(typeof nb.trend6.list[0].dist === 'string' && nb.trend6.list[0].o2 === '', 'trend rows are coerced to strings');
   // DSP is a fraction product
@@ -724,9 +724,9 @@ const hu = (r, idPrefix) => r.headsup.filter(h => h.id.indexOf(idPrefix) === 0)[
   r = run(mk(['spiro'], 'ctx.units=us', 'ctx.ht=70', 'ctx.wt=272', 'spiro.ratio=wnl', 'spiro.fev1=wnl', 'spiro.fvc=wnl'));
   ok(Math.abs(r.facts.ctx.bmi - 39.0) < 0.2 && /BMI 39\.0 kg\/m\^2/.test(r.textFull) && /height 178 cm/.test(r.textFull), 'v4 inches/pounds switch migrated; BMI line in the full copy: ' + r.textFull.split('\n').slice(0, 4).join(' | '));
   { const u = mk(['spiro', 'sixmw'], 'ctx.ht=70', 'ctx.wt=272', 'sixmw.dist=1200'); u.units = { len: 'in', wt: 'lb', walk: 'ft', dlco: 'ml' }; const ru = run(u);
-    ok(Math.abs(ru.facts.ctx.bmi - 39.0) < 0.2 && Math.abs(ru.facts.six.dist - 365.8) < 0.2 && /Walked 366 m \(1200 ft\)/.test(secl(ru, 'six')), 'per-quantity units: in/lb/ft converted, feet shown beside metres: ' + secl(ru, 'six')); }
+    ok(Math.abs(ru.facts.ctx.bmi - 39.0) < 0.2 && Math.abs(ru.facts.six.dist - 365.8) < 0.2 && /Walked 366 m \(1200 ft\)/.test(secl(ru, 'six')), 'per-quantity units: in/lb/ft converted, feet shown beside meters: ' + secl(ru, 'six')); }
   { const d = mk(['dlco'], 'dlco.dlco=wnl', 'dlco.dlco_abs=8.0'); d.units.dlco = 'si'; ok(Math.abs(run(d).facts.dl.abs - 23.9) < 0.1, 'DLCO in mmol/min/kPa converted to mL/min/mmHg'); }
-  { const n = P.normalizeState({ units: { walk: 'ft', bogus: 1, len: 'nope' } }); ok(n.units.walk === 'ft' && n.units.len === 'cm' && n.units.wt === 'kg', 'unit choices normalised'); }
+  { const n = P.normalizeState({ units: { walk: 'ft', bogus: 1, len: 'nope' } }); ok(n.units.walk === 'ft' && n.units.len === 'cm' && n.units.wt === 'kg', 'unit choices normalized'); }
 })();
 
 /* ---------- predicted 6MWD: Enright & Sherrill 1998 (the MDCalc calculator) ---------- */

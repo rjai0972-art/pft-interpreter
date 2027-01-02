@@ -1,5 +1,5 @@
 /* ========================================================================== Learn: the hemos calculator
-   The sheet a unit keeps for its catheterised patients, as a page: the chart's ten inputs in the chart's order on the left,
+   The sheet a unit keeps for its catheterized patients, as a page: the chart's ten inputs in the chart's order on the left,
    the results on the right (the chart's seven first, by the chart's formulas, then the rest), each with a bar against its
    normal range, the band an assumed VO2 puts around it, and what the number cannot tell you. Entries are checked as they are
    typed; only the results panel is redrawn, so the caret stays where it is. Nothing is stored. */

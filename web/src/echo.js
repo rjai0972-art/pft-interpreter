@@ -30,7 +30,7 @@
     { id: 'rv', title: 'Dilated RV (acute PE)', p: { rvScale: 1.9, rvContr: 0.4, lvScale: 0.85, ivc: 1.3, ivcCol: 0.1 }, note: 'RV:LV > 1 in the four-chamber view, the septum pushed over, TAPSE small, a plethoric IVC — the picture of acute pressure overload.' },
     { id: 'eff', title: 'Pericardial effusion', p: { effusion: 1.4 }, note: 'An echo-free band around the heart, largest posteriorly and at the apex; the heart swings; look for RA and RV collapse and the IVC.' },
     { id: 'tamp', title: 'Tamponade', p: { effusion: 1.8, rvCollapse: 1, ivc: 1.4, ivcCol: 0.05, contr: 0.8 }, note: 'A large circumferential effusion with diastolic collapse of the RV free wall, a plethoric IVC that does not collapse, a small underfilled LV.' },
-    { id: 'hypo', title: 'Hypovolaemia', p: { lvScale: 0.82, contr: 1.3, ivc: 0.5, ivcCol: 0.9 }, note: 'A small hyperdynamic LV whose walls nearly touch in systole (“kissing walls”), a slit-like IVC that collapses completely.' },
+    { id: 'hypo', title: 'Hypovolemia', p: { lvScale: 0.82, contr: 1.3, ivc: 0.5, ivcCol: 0.9 }, note: 'A small hyperdynamic LV whose walls nearly touch in systole (“kissing walls”), a slit-like IVC that collapses completely.' },
     { id: 'lvh', title: 'Concentric LVH', p: { wall: 1.6, lvScale: 0.9 }, note: 'Thick walls (> 1.2 cm) around a small cavity; hypertensive heart disease, aortic stenosis, HCM, infiltrative disease.' },
     { id: 'pleff', title: 'Left pleural effusion', p: { pleural: 1 }, note: 'Fluid posterior to the descending aorta in the parasternal long axis (a pericardial effusion stays anterior to it) and in the costophrenic angle on the lung scan.' }
   ];
@@ -296,7 +296,7 @@
     // nothing is drawn inside the chest wall (classify paints it WALL); the liver does not beat, so it is marked static
     if (opts.chest !== false) parts.forEach(p => { const f0 = p.f; p.f = (x, y, z) => Math.max(f0(x, y, z), (skinY(x) + 1.3) - y); });
     parts.forEach(p => { p.static = p.id === 'liver'; });
-    // the valve rings, as geometry the 3-D view can draw directly: centre, axis, radius (cm)
+    // the valve rings, as geometry the 3-D view can draw directly: center, axis, radius (cm)
     const mvC = m.h2b(lv.ann, 0, 0), tvC = m.h2b(rv.ann, rv.c[0], rv.c[1]), avC = V.add(m.ao.root, V.mul(m.ao.e, 0.37));
     const rings = [{ id: 'mv', name: 'Mitral annulus', c: mvC, axis: m.a, r: lv.annR, open: avOpen(t === undefined ? 0 : t) }, { id: 'tv', name: 'Tricuspid annulus', c: tvC, axis: m.a, r: rv.annR, open: avOpen(t === undefined ? 0 : t) }, { id: 'av', name: 'Aortic valve', c: avC, axis: m.ao.e, r: m.aortaR[0], open: lvK }];
     /* ---- what the 3-D view draws on and around the heart but the beam does not need (v8.7): the coronary arteries in their grooves,
@@ -348,7 +348,7 @@
     const inChest2 = (pt) => [pt[0], Math.max(pt[1], skinY(pt[0]) + 1.95), pt[2]];
     decor.push({ id: 'laa', name: 'Left atrial appendage', kind: 'la', r: 0.75, taper: 0.45, path: [V.add(lac, [1.2, -1.0, 1.1]), V.add(lac, [2.5, -2.2, 1.2]), V.add(lac, [3.3, -3.4, 0.7])].map(inChest2) });
     decor.push({ id: 'raa', name: 'Right atrial appendage', kind: 'ra', r: 0.85, taper: 0.45, path: [V.add(rac, [0.3, -1.3, 1.0]), V.add(rac, [1.3, -2.3, 1.5]), V.add(rac, [2.4, -2.9, 1.3])].map(inChest2) });
-    return { parts: parts, rings: rings, decor: decor, k: k, centre: m.lvc, apex: m.apex, base: m.base };
+    return { parts: parts, rings: rings, decor: decor, k: k, center: m.lvc, apex: m.apex, base: m.base };
   }
   /* the valve leaflets as surfaces for the 3-D view: the same hinge, length and opening as the lines the beam paints. Each is a grid of
      two rows (the hinge at the annulus, the free edge) and n columns, in body coordinates. */
@@ -368,7 +368,7 @@
     };
     av('mv', lv.ann, lv.annR, (u, rho, az) => m.h2b(u, rho * Math.cos(az), rho * Math.sin(az)), 0);
     av('tv', rv.ann, rv.annR, (u, rho, az) => { const a = rho * Math.cos(az), b = rho * Math.sin(az); return m.h2b(u, rv.c[0] + a * cps - b * sps, rv.c[1] + a * sps + b * cps); }, 2.2);
-    // the aortic valve: three cusps, each from its third of the annulus to a free edge that meets the others at the centre when shut
+    // the aortic valve: three cusps, each from its third of the annulus to a free edge that meets the others at the center when shut
     const e = m.ao.e, c0 = V.add(m.ao.root, V.mul(e, 0.3)), R = m.aortaR[0] - 0.05, ref = V.unit(V.cross(e, m.a)), ref2 = V.cross(e, ref), aoOpen = clamp(lvK, 0, 1), nc = 13;
     for (let cusp = 0; cusp < 3; cusp++) {
       const pos = new Float32Array(2 * nc * 3), a0 = cusp * 2 * Math.PI / 3 + 0.04, a1 = (cusp + 1) * 2 * Math.PI / 3 - 0.04;
@@ -416,7 +416,7 @@
     d = V.unit(V.rot(d, n, rk)); l = V.unit(V.rot(l, n, rk));
     return { P: P, d: d, l: l, n: n, win: win };
   }
-  /* the sector: width W, height H in pixels, depth cm, apex at the top centre; returns ids + intensities */
+  /* the sector: width W, height H in pixels, depth cm, apex at the top center; returns ids + intensities */
   const sectorCache = {};
   function sector(W, H, depth) {
     const key = W + 'x' + H + 'x' + depth;
@@ -430,7 +430,7 @@
       inside[idx] = (dy > 0 && Math.abs(phi) <= half && rr <= depth && rr >= 0.25) ? 1 : 0;
       // polar grain: fine along the beam, a fixed angle across it (so it widens with depth, as a real beam does)
       ri[idx] = Math.floor(rr * scale * 0.62); ai[idx] = Math.floor((phi + 1) * 105);
-      // the neighbour one step back toward the probe, for the interfaces the beam meets head-on
+      // the neighbor one step back toward the probe, for the interfaces the beam meets head-on
       const ui = Math.round(i - 1.6 * Math.sin(phi)), uj = Math.round(j - 1.6 * Math.cos(phi));
       up[idx] = (ui >= 0 && ui < W && uj >= 0 && uj < H) ? uj * W + ui : idx;
       const ai2 = Math.round(i - 3.2 * Math.sin(phi)), aj2 = Math.round(j - 3.2 * Math.cos(phi)), bi2 = Math.round(i + 3.2 * Math.sin(phi)), bj2 = Math.round(j + 3.2 * Math.cos(phi));
@@ -462,7 +462,7 @@
       const a = sec.ri[idx], b = sec.ai[idx];
       const n1 = hash(a, b, 7), n2 = hash(a >> 1, b >> 1, 11), n3 = hash(a >> 2, b >> 2, 13);
       const grain = 0.3 + 0.7 * (0.5 * n1 + 0.32 * n2 + 0.18 * n3);
-      if (id === S.TISSUE) I *= 0.5 + 1.1 * vnoise(a / 26, b / 34, 17) * vnoise(a / 9 + 3.1, b / 13 + 1.7, 19);   // lung and fat beyond the heart: patchy, not a flat grey
+      if (id === S.TISSUE) I *= 0.5 + 1.1 * vnoise(a / 26, b / 34, 17) * vnoise(a / 9 + 3.1, b / 13 + 1.7, 19);   // lung and fat beyond the heart: patchy, not a flat gray
       if (I > 0.1) I *= grain * (id === S.PERI || id === S.VALVE || id === S.DIAPH ? 1.15 : 1);
       else I = I * 0.6 + 0.05 * n1 * n2;
       // depth attenuation with time-gain compensation (mild), near-field haze
@@ -480,7 +480,7 @@
       }
       // a thin bright structure that runs along the beam (the same thing three pixels nearer and three further) returns little: lateral drop-out
       for (let idx = 0; idx < N; idx++) { const a = ids[idx]; if (THIN[a] && ids[sec.up2[idx]] === a && ids[sec.dn2[idx]] === a) F[idx] *= 0.42; }
-      // the point-spread: one soft pass (centre 4, sides 2, corners 1), fading into the sector's edge
+      // the point-spread: one soft pass (center 4, sides 2, corners 1), fading into the sector's edge
       for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
         const idx = j * W + i; if (!sec.inside[idx]) continue;
         const v = (4 * F[idx] + 2 * (F[idx - 1] + F[idx + 1] + F[idx - W] + F[idx + W]) + F[idx - W - 1] + F[idx - W + 1] + F[idx + W - 1] + F[idx + W + 1]) / 16;
@@ -504,7 +504,7 @@
       measure: ['LVIDd and LVIDs at the leaflet tips → fractional shortening (25–45%)', 'Septal and posterior wall thickness (0.6–1.1 cm)', 'EPSS (E-point septal separation): < 7 mm normal; > 7 mm suggests EF < 50% (> 13 mm, EF < 30%)', 'Aortic root (< 3.7 cm), LA (< 4 cm) at end-systole', 'Pericardial effusion: posterior, anterior to the descending aorta'],
       pitfalls: ['Off-axis (foreshortened) LV: the apex appears to round into the image — slide one space down or rotate', 'Angled through the RV outflow makes the RV look large', 'The aortic valve not opening fully in the plane: tilt slightly'] },
     { id: 'psax_av', title: 'Parasternal short axis — aortic valve level', win: 'psl', rot: 45, tilt: 20, rock: 0, dx: 0, dz: 0, depth: 14, tol: { rot: 12, tilt: 8, rock: 10, pos: 1.2 },
-      how: 'From the PLAX rotate the marker 90° clockwise to the left shoulder (1–2 o’clock); tilt the tail down (beam toward the base and the right shoulder) until the aortic valve is a circle in the centre: the “Mercedes-Benz” sign of the three cusps, the RA–tricuspid–RV–RVOT–pulmonary valve wrapping around it from 7 to 2 o’clock, the LA behind.',
+      how: 'From the PLAX rotate the marker 90° clockwise to the left shoulder (1–2 o’clock); tilt the tail down (beam toward the base and the right shoulder) until the aortic valve is a circle in the center: the “Mercedes-Benz” sign of the three cusps, the RA–tricuspid–RV–RVOT–pulmonary valve wrapping around it from 7 to 2 o’clock, the LA behind.',
       see: ['Aortic valve, three cusps (right coronary anterior, left coronary posterior-left, non-coronary posterior-right)', 'RVOT and pulmonary valve (top, wrapping left)', 'RA and tricuspid valve (left)', 'LA (bottom) and the interatrial septum', 'Main pulmonary artery'],
       measure: ['Aortic valve opening and calcification; bicuspid valve', 'RVOT diameter, RVOT VTI (stroke volume alternative)', 'Pulmonary artery pressure from the pulmonary regurgitation jet'],
       pitfalls: ['Too much tilt: the aorta becomes a long axis', 'Cusps mimicked by the valve plane when off-axis'] },
@@ -564,7 +564,7 @@
     const dr = angDiff(params.rot || 0, v.rot), dt = (params.tilt || 0) - v.tilt, dk = (params.rock || 0) - v.rock;
     const dx = (params.dx || 0) - v.dx, dz = (params.dz || 0) - v.dz, dp = Math.hypot(dx, dz);
     penalty += Math.max(0, Math.abs(dr) - 3) * 0.6 + Math.max(0, Math.abs(dt) - 2) * 1.6 + Math.max(0, Math.abs(dk) - 2) * 1.6 + Math.max(0, dp - 0.3) * 14;
-    const parts = [[Math.abs(dr) / v.tol.rot, dr > 0 ? 'Rotate the marker ' + Math.round(Math.abs(dr)) + '° clockwise' : 'Rotate the marker ' + Math.round(Math.abs(dr)) + '° counter-clockwise'], [Math.abs(dt) / v.tol.tilt, dt > 0 ? 'Tilt back (fan the beam the other way) by ' + Math.round(Math.abs(dt)) + '°' : 'Tilt forward (fan the beam further) by ' + Math.round(Math.abs(dt)) + '°'], [Math.abs(dk) / v.tol.rock, 'Rock the probe ' + Math.round(Math.abs(dk)) + '° ' + (dk > 0 ? 'back toward centre' : 'the other way')], [dp / v.tol.pos, 'Slide the probe ' + (Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'medially' : 'laterally') : (dz > 0 ? 'down one space' : 'up one space')) + ' (' + dp.toFixed(1) + ' cm off)']];
+    const parts = [[Math.abs(dr) / v.tol.rot, dr > 0 ? 'Rotate the marker ' + Math.round(Math.abs(dr)) + '° clockwise' : 'Rotate the marker ' + Math.round(Math.abs(dr)) + '° counter-clockwise'], [Math.abs(dt) / v.tol.tilt, dt > 0 ? 'Tilt back (fan the beam the other way) by ' + Math.round(Math.abs(dt)) + '°' : 'Tilt forward (fan the beam further) by ' + Math.round(Math.abs(dt)) + '°'], [Math.abs(dk) / v.tol.rock, 'Rock the probe ' + Math.round(Math.abs(dk)) + '° ' + (dk > 0 ? 'back toward center' : 'the other way')], [dp / v.tol.pos, 'Slide the probe ' + (Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'medially' : 'laterally') : (dz > 0 ? 'down one space' : 'up one space')) + ' (' + dp.toFixed(1) + ' cm off)']];
     parts.filter(p => p[0] > 1).sort((p, q) => q[0] - p[0]).forEach(p => hints.push(p[1]));
     const sc = clamp(Math.round(100 - penalty), 0, 100);
     return { score: sc, obtained: params.win === v.win && Math.abs(dr) <= v.tol.rot && Math.abs(dt) <= v.tol.tilt && Math.abs(dk) <= v.tol.rock && dp <= v.tol.pos, hints: hints };
@@ -575,31 +575,31 @@
   T.echo_intro = { title: 'Point-of-care echo: start here', kicker: 'A few views, a few questions, a few minutes', blocks: [
     { p: 'A focused scan answers a handful of yes-or-no questions at the bedside. When it raises one it cannot answer, the full study does.' },
     { widget: 'echostart' },
-    { go: [['echo_views', 'The views', 'where the probe goes'], ['echo_lab', 'Scanning lab', 'practise finding them'], ['echo_values', 'The full study', 'sizes, diastology, valves']] },
+    { go: [['echo_views', 'The views', 'where the probe goes'], ['echo_lab', 'Scanning lab', 'practice finding them'], ['echo_values', 'The full study', 'sizes, diastology, valves']] },
     { fold: 'Setting up: the probe, the preset, the patient', blocks: [{ ul: [
       'Probe: phased array (1–5 MHz) for the heart; a curvilinear probe will do for the subcostal views and the IVC, a linear one for the pleura and vessels.',
       'Cardiac preset: the marker is on the right of the screen, the opposite of abdominal imaging.',
-      'Depth 14–18 cm for the heart, 20 or more from the subcostal window. Gain so that blood is black and muscle grey.',
+      'Depth 14–18 cm for the heart, 20 or more from the subcostal window. Gain so that blood is black and muscle gray.',
       'Position: left lateral for the parasternal and apical windows; supine with the knees bent for the subcostal.',
       'A poor window (hyperinflation, high PEEP, obesity, dressings): change the window before the gain. The subcostal window is often the one left.'] }] },
     { fold: 'The modes and what each is for', blocks: [{ table: { head: ['Mode', 'Use it for'], rows: [
-      ['2D (B-mode)', 'Anatomy and the eyeball'], ['M-mode', 'TAPSE, EPSS, the IVC, the lung'], ['Colour Doppler', 'Gross regurgitation and shunts'], ['Pulsed-wave Doppler', 'LVOT VTI, mitral inflow, the veins'],
+      ['2D (B-mode)', 'Anatomy and the eyeball'], ['M-mode', 'TAPSE, EPSS, the IVC, the lung'], ['Color Doppler', 'Gross regurgitation and shunts'], ['Pulsed-wave Doppler', 'LVOT VTI, mitral inflow, the veins'],
       ['Continuous-wave Doppler', 'The TR jet (RV systolic pressure = 4v² + RAP), aortic stenosis'], ['Tissue Doppler', 'S′ and e′']] } },
       { p: 'For moving valves, raise the frame rate: narrow the sector and reduce the depth.' }] },
     { src: ['Spencer KT, et al. Focused cardiac ultrasound: recommendations from the American Society of Echocardiography. J Am Soc Echocardiogr 2013;26:567–81.', 'Via G, et al. International evidence-based recommendations for focused cardiac ultrasound. J Am Soc Echocardiogr 2014;27:683.e1–33.', 'Lang RM, et al. Recommendations for cardiac chamber quantification by echocardiography in adults. J Am Soc Echocardiogr 2015;28:1–39.', 'Rudski LG, et al. Guidelines for the echocardiographic assessment of the right heart in adults. J Am Soc Echocardiogr 2010;23:685–713.', 'Mitchell C, et al. Guidelines for performing a comprehensive transthoracic echocardiographic examination in adults (ASE). J Am Soc Echocardiogr 2019;32:1–64.'] }
   ] };
 
   T.echo_views = { title: 'The windows and the views', kicker: 'Where the probe goes, which way the marker points, what fills the screen, and what to measure in it', blocks: [
-    { p: 'Each card below is one standard view: the probe position and marker direction, the picture the simulator makes at that position with the structures labelled, the anatomy to find, the measurements the view is used for, and the mistakes that make it unreadable. The drawn pictures are rendered from the same model as the scanning lab, so what you obtain there should look like what you see here; under each apical and short-axis card runs the real thing — a loop cut from a real 3-D acquisition. Add your own de-identified clips or stills to any card: they are kept on this device only.' },
+    { p: 'Each card below is one standard view: the probe position and marker direction, the picture the simulator makes at that position with the structures labeled, the anatomy to find, the measurements the view is used for, and the mistakes that make it unreadable. The drawn pictures are rendered from the same model as the scanning lab, so what you obtain there should look like what you see here; under each apical and short-axis card runs the real thing — a loop cut from a real 3-D acquisition. Add your own de-identified clips or stills to any card: they are kept on this device only.' },
     { widget: 'echoatlas' },
-    { h: 'Real clips from an open library', p: 'The POCUS Atlas (thepocusatlas.com) is a free, open-access collection of real echo clips — normal views, colourised normal anatomy, LV and RV failure, tamponade, dissection, valve disease, the IVC, TEE — under a Creative Commons BY-NC 4.0 licence. The app cannot copy the clips in (they live on the Atlas’s own servers), but every card above links to the echo section, and any still or clip you save from it (right-click → save) can be added to the card with “Add your own image or clip”, where it is kept on this device with its credit.', links: [['The POCUS Atlas — echocardiography', 'https://www.thepocusatlas.com/echocardiography-2', 'free and open access medical education content, CC BY-NC 4.0'], ['The POCUS Atlas on YouTube', 'https://www.youtube.com/channel/UCrt3Hue8KWdkB7YyjcmmukQ', 'the clips as videos']] },
-    { h: 'The sequence of a focused scan', ol: ['Parasternal long axis: LV size and function, the mitral and aortic valves, the LA, a posterior effusion.', 'Parasternal short axis at the papillary level: LV function by segment, the septal shape, the RV crescent.', 'Apical four-chamber: the four chambers, RV:LV, TAPSE, the valves on colour.', 'Subcostal four-chamber: the effusion, RA/RV collapse, the patient who has no other window.', 'Subcostal IVC: size and collapse.', 'Then the lungs (anterior and lateral zones) and, if the question needs it, the A5C for the LVOT VTI and the suprasternal for the arch.'] },
+    { h: 'Real clips from an open library', p: 'The POCUS Atlas (thepocusatlas.com) is a free, open-access collection of real echo clips — normal views, colorized normal anatomy, LV and RV failure, tamponade, dissection, valve disease, the IVC, TEE — under a Creative Commons BY-NC 4.0 license. The app cannot copy the clips in (they live on the Atlas’s own servers), but every card above links to the echo section, and any still or clip you save from it (right-click → save) can be added to the card with “Add your own image or clip”, where it is kept on this device with its credit.', links: [['The POCUS Atlas — echocardiography', 'https://www.thepocusatlas.com/echocardiography-2', 'free and open access medical education content, CC BY-NC 4.0'], ['The POCUS Atlas on YouTube', 'https://www.youtube.com/channel/UCrt3Hue8KWdkB7YyjcmmukQ', 'the clips as videos']] },
+    { h: 'The sequence of a focused scan', ol: ['Parasternal long axis: LV size and function, the mitral and aortic valves, the LA, a posterior effusion.', 'Parasternal short axis at the papillary level: LV function by segment, the septal shape, the RV crescent.', 'Apical four-chamber: the four chambers, RV:LV, TAPSE, the valves on color.', 'Subcostal four-chamber: the effusion, RA/RV collapse, the patient who has no other window.', 'Subcostal IVC: size and collapse.', 'Then the lungs (anterior and lateral zones) and, if the question needs it, the A5C for the LVOT VTI and the suprasternal for the arch.'] },
     { src: ['Mitchell C, et al. ASE comprehensive TTE examination guideline. J Am Soc Echocardiogr 2019;32:1–64.', 'Levitov A, et al. Guidelines for the appropriate use of bedside general and cardiac ultrasonography in the evaluation of critically ill patients — part II: cardiac ultrasonography (SCCM). Crit Care Med 2016;44:1206–27.'] }
   ] };
 
   T.echo_anatomy = { title: 'Anatomy on the screen', kicker: 'How the heart sits in the chest, and why each window shows what it shows', blocks: [
-    { p: 'The heart lies in the mediastinum with its long axis pointing from the base (right-posterior-superior, under the sternum at the 3rd interspace) to the apex (left-anterior-inferior, at the 5th interspace in the mid-clavicular line). The right ventricle is anterior, wrapped around the left ventricle as a crescent from the sternum to the right; the left atrium is the most posterior chamber, against the oesophagus and the descending aorta; the aorta rises from the centre of the heart between the right atrium and the pulmonary trunk. Each ultrasound window is a plane through this oblique heart: the parasternal long axis contains the long axis and the anterior direction (RV outflow on top), the short axis cuts across it (the LV as a circle with the RV crescent anterior), the apical views look along the long axis from the apex, the subcostal view comes in from below through the liver.' },
-    { h: 'The chambers and what tells them apart', table: { head: ['Structure', 'Where it sits', 'How to recognise it', 'Normal size'], rows: [
+    { p: 'The heart lies in the mediastinum with its long axis pointing from the base (right-posterior-superior, under the sternum at the 3rd interspace) to the apex (left-anterior-inferior, at the 5th interspace in the mid-clavicular line). The right ventricle is anterior, wrapped around the left ventricle as a crescent from the sternum to the right; the left atrium is the most posterior chamber, against the esophagus and the descending aorta; the aorta rises from the center of the heart between the right atrium and the pulmonary trunk. Each ultrasound window is a plane through this oblique heart: the parasternal long axis contains the long axis and the anterior direction (RV outflow on top), the short axis cuts across it (the LV as a circle with the RV crescent anterior), the apical views look along the long axis from the apex, the subcostal view comes in from below through the liver.' },
+    { h: 'The chambers and what tells them apart', table: { head: ['Structure', 'Where it sits', 'How to recognize it', 'Normal size'], rows: [
       ['Left ventricle', 'Posterior-left, thick-walled, bullet-shaped', 'Walls 0.6–1.0 cm (0.6–0.9 in women); two papillary muscles; smooth apex; mitral valve with two leaflets', 'LVIDd 3.8–5.2 cm (women) / 4.2–5.8 (men)'],
       ['Right ventricle', 'Anterior, a crescent on the LV', 'Thin free wall (≤ 0.5 cm), coarse trabeculae, moderator band, tricuspid valve inserted nearer the apex than the mitral', 'Basal diameter < 4.1 cm; RV:LV < 0.6 in A4C'],
       ['Left atrium', 'Most posterior, midline', 'Behind the aortic root (PLAX); the pulmonary veins enter it; the descending aorta behind it', '< 4 cm (PLAX); area < 20 cm²'],
@@ -609,13 +609,13 @@
       ['IVC', 'Right of the spine, through the liver into the RA', 'Thin-walled, enters the RA, hepatic vein joins it, changes with breathing', '1.5–2.1 cm'],
       ['Pericardium', 'Around the heart to the great vessels', 'The brightest line on the image; fluid between it and the epicardium is black', 'Physiological fluid < 0.5 cm']] } },
     { h: 'The orientation rule', ul: ['Cardiac preset: the marker is on the right of the screen. The probe face is at the top; depth increases downward. What is nearest the probe is at the top: the RV in the parasternal views, the apex in the apical views, the liver in the subcostal.', 'PLAX: marker to the right shoulder → base of the heart (LA, aorta) on the right of the screen, apex off to the left. PSAX: marker to the left shoulder → the RV crescent on the left and top, the posterior wall at the bottom. A4C: marker to the patient’s left → LV on the right, RV on the left (some labs display the reverse, “RV on the right”). Subcostal: marker to the left → the same layout as the A4C rotated, with the liver on top.'] },
-    { note: 'The lab draws every structure in a fixed colour code when labels are on; the quiz page asks you to name them unlabelled.' },
+    { note: 'The lab draws every structure in a fixed color code when labels are on; the quiz page asks you to name them unlabeled.' },
     { src: ['Netter FH. Atlas of Human Anatomy, plates of the heart in situ.', 'Otto CM. Textbook of Clinical Echocardiography, 6th ed. Chapter 2: normal anatomy and examination.'] }
   ] };
 
   T.echo_assess = { title: 'The assessments: LV, RV, pericardium, IVC, valves', kicker: 'The eyeball, then the number that backs it up', blocks: [
     { h: 'Left ventricular systolic function', ul: [
-      'Eyeball EF in three bins (< 30%, 30–50%, > 50%) from the PLAX, PSAX and A4C — the endocardium moving toward the centre and the walls thickening in systole; trained clinicians agree with the formal EF within 10%.',
+      'Eyeball EF in three bins (< 30%, 30–50%, > 50%) from the PLAX, PSAX and A4C — the endocardium moving toward the center and the walls thickening in systole; trained clinicians agree with the formal EF within 10%.',
       'EPSS (PLAX, M-mode through the anterior mitral leaflet tip): the distance between the leaflet’s E point and the septum; < 7 mm normal, > 7 mm EF < 50% likely (> 13 mm, EF < 30%). Invalid in mitral stenosis, severe aortic regurgitation, and a dilated septum.',
       'Fractional shortening (PLAX, M-mode at the chordal level): (LVIDd − LVIDs)/LVIDd, 25–45% normal; EF ≈ FS × 1.7 in a symmetric ventricle.',
       'MAPSE (A4C, M-mode through the lateral mitral annulus): the annulus moves toward the apex > 10 mm normally; < 8 mm suggests EF < 50%.',
@@ -636,15 +636,15 @@
       'Long axis in the subcostal window, measured 2 cm from the RA junction (just caudal to the hepatic vein), M-mode through the breath. Spontaneous breathing: ≤ 2.1 cm and > 50% collapse → RAP 3 (0–5); > 2.1 cm and < 50% → RAP 15 (10–20); otherwise 8 (5–10). A sniff exaggerates the collapse.',
       'On positive-pressure ventilation the IVC distends with the breath: a distensibility index > 18% (Barbier) or > 12% (Feissel) predicts fluid responsiveness in deeply sedated, passive patients at 8 mL/kg tidal volume — most ICU patients are not.',
       'The IVC does not say the patient needs fluid; it says what the right atrial pressure is. A plethoric IVC with a failing RV, tamponade or high PEEP needs no fluid; a collapsing IVC in a bleeding patient does. Use it with the heart, the lungs and the clinical picture; the passive leg raise with a VTI change is the more reliable test.'] },
-    { h: 'Valves at a glance', ul: ['Aortic stenosis: a thick, calcified valve that opens little in PLAX/PSAX, LVH; the gradient by continuous-wave is the full study’s job. Severe AS with a low-output state changes the pressor plan (phenylephrine, avoid vasodilators).', 'Mitral regurgitation: colour jet into the LA; flail leaflet or papillary rupture after MI (acute MR: a hyperdynamic LV with pulmonary oedema).', 'Endocarditis: a mobile mass on a valve in a bacteraemic patient — the TOE question.', 'Prosthetic valves and mechanical valves need the full study.'] },
+    { h: 'Valves at a glance', ul: ['Aortic stenosis: a thick, calcified valve that opens little in PLAX/PSAX, LVH; the gradient by continuous-wave is the full study’s job. Severe AS with a low-output state changes the pressor plan (phenylephrine, avoid vasodilators).', 'Mitral regurgitation: color jet into the LA; flail leaflet or papillary rupture after MI (acute MR: a hyperdynamic LV with pulmonary edema).', 'Endocarditis: a mobile mass on a valve in a bacteremic patient — the TOE question.', 'Prosthetic valves and mechanical valves need the full study.'] },
     { go: [['echo_valves', 'The valves by the numbers', 'grading tables and calculators'], ['echo_diastology', 'Diastolic function', 'e′, E/e′ and the LA pressure'], ['echo_values', 'Chamber sizes', 'the cut-offs for a full study']] },
     { src: ['Lang RM, et al. ASE chamber quantification. J Am Soc Echocardiogr 2015.', 'Rudski LG, et al. Right heart assessment. J Am Soc Echocardiogr 2010.', 'McKaigney CJ, et al. E-point septal separation: a bedside tool for emergency physician assessment of left ventricular ejection fraction. Am J Emerg Med 2014;32:493–7.', 'Barbier C, et al. Respiratory changes in inferior vena cava diameter are helpful in predicting fluid responsiveness in ventilated septic patients. Intensive Care Med 2004;30:1740–6.', 'Monnet X, Teboul JL. Passive leg raising: five rules, not a drop of fluid! Crit Care 2015;19:18.', 'Klein AL, et al. ASE recommendations for multimodality imaging of pericardial disease. J Am Soc Echocardiogr 2013;26:965–1012.'] }
   ] };
 
   T.echo_shock = { title: 'Echo in shock: RUSH and the pump, the tank, the pipes', kicker: 'A protocol for the undifferentiated hypotensive patient, and how each shock type looks', blocks: [
-    { p: 'The RUSH exam (Rapid Ultrasound in SHock, Perera 2010) runs the probe through the pump (the heart: effusion, LV contractility, RV size), the tank (IVC, the lungs for B-lines and effusions, the abdomen for free fluid and the pleura for pneumothorax) and the pipes (the aorta for aneurysm or dissection, the femoral and popliteal veins for DVT), in a few minutes, to sort shock into cardiogenic, hypovolaemic, obstructive and distributive — and it links straight to the haemodynamics area, where the catheter numbers and the treatment live.' },
+    { p: 'The RUSH exam (Rapid Ultrasound in SHock, Perera 2010) runs the probe through the pump (the heart: effusion, LV contractility, RV size), the tank (IVC, the lungs for B-lines and effusions, the abdomen for free fluid and the pleura for pneumothorax) and the pipes (the aorta for aneurysm or dissection, the femoral and popliteal veins for DVT), in a few minutes, to sort shock into cardiogenic, hypovolemic, obstructive and distributive — and it links straight to the hemodynamics area, where the catheter numbers and the treatment live.' },
     { h: 'The pattern by shock type', table: { head: ['Shock', 'Pump', 'Tank (IVC)', 'Other findings', 'First move'], rows: [
-      ['Hypovolaemic / haemorrhagic', 'Small, hyperdynamic LV (kissing walls)', 'Slit-like, > 50% collapse', 'Free fluid in the abdomen, a pleural effusion (haemothorax), an aneurysm', 'Volume and blood; find the bleeding'],
+      ['Hypovolemic / hemorrhagic', 'Small, hyperdynamic LV (kissing walls)', 'Slit-like, > 50% collapse', 'Free fluid in the abdomen, a pleural effusion (hemothorax), an aneurysm', 'Volume and blood; find the bleeding'],
       ['Cardiogenic', 'Dilated, poorly contracting LV (or RV); EPSS wide; B-lines in the lungs', 'Plethoric', 'Regional wall motion (MI), a mechanical complication (VSD, MR), a thick valve', 'Pressure then inotrope; the shock team'],
       ['Obstructive — tamponade', 'Effusion with RA/RV collapse, swinging heart', 'Plethoric, no collapse', 'Small chambers', 'Drain'],
       ['Obstructive — massive PE', 'Dilated RV, D-septum, McConnell, small LV', 'Plethoric', 'DVT in the legs, clot in transit', 'Lysis / embolectomy; no fluid'],
@@ -656,28 +656,28 @@
   ] };
 
   T.echo_lung = { title: 'Lung ultrasound in a page', kicker: 'A-lines, B-lines, sliding, consolidation, effusion — and the BLUE protocol', blocks: [
-    { p: 'The lung is the organ ultrasound was not supposed to see, and the artefacts it makes are the signs. The pleural line slides with breathing (lung sliding); beneath a normally aerated lung the beam reverberates between the probe and the pleura as horizontal A-lines; interstitial fluid (oedema, inflammation, fibrosis) makes vertical, laser-like, pleura-to-bottom B-lines that move with sliding and erase the A-lines; consolidated lung looks like liver (tissue-like, with air bronchograms); an effusion is an anechoic space between the lung and the diaphragm with the lung flapping in it (the quad and sinusoid signs). Three or more B-lines in a space is a positive space; bilateral anterior B-lines are the B profile of pulmonary oedema.' },
+    { p: 'The lung is the organ ultrasound was not supposed to see, and the artifacts it makes are the signs. The pleural line slides with breathing (lung sliding); beneath a normally aerated lung the beam reverberates between the probe and the pleura as horizontal A-lines; interstitial fluid (edema, inflammation, fibrosis) makes vertical, laser-like, pleura-to-bottom B-lines that move with sliding and erase the A-lines; consolidated lung looks like liver (tissue-like, with air bronchograms); an effusion is an anechoic space between the lung and the diaphragm with the lung flapping in it (the quad and sinusoid signs). Three or more B-lines in a space is a positive space; bilateral anterior B-lines are the B profile of pulmonary edema.' },
     { h: 'The BLUE protocol (Lichtenstein 2008) for acute respiratory failure', table: { head: ['Profile', 'Anterior findings', 'Plus', 'Diagnosis (and accuracy)'], rows: [
       ['A profile', 'A-lines with sliding, bilateral', 'DVT on the venous scan', 'Pulmonary embolism (81% sens, 99% spec with DVT)'],
       ['A profile', 'A-lines with sliding', 'PLAPS (posterolateral alveolar/pleural syndrome)', 'Pneumonia'],
       ['A profile', 'A-lines with sliding', 'No DVT, no PLAPS', 'COPD or asthma (89% sens, 97% spec)'],
-      ['B profile', 'Bilateral anterior B-lines with sliding', '—', 'Pulmonary oedema (97% sens, 95% spec)'],
+      ['B profile', 'Bilateral anterior B-lines with sliding', '—', 'Pulmonary edema (97% sens, 95% spec)'],
       ['B′ profile', 'B-lines without sliding', '—', 'Pneumonia (ARDS, consolidation)'],
       ['A/B or C profile', 'Asymmetric B-lines, or anterior consolidation', '—', 'Pneumonia'],
       ['A′ profile', 'A-lines without sliding', 'Lung point', 'Pneumothorax (lung point 100% specific)']] } },
-    { h: 'Pleural effusion and pneumothorax', ul: ['Effusion: posterolateral scan at the diaphragm; estimate the volume (lateral decubitus distance × 20 mL per mm at the base, roughly); septations and echogenicity suggest exudate or empyema; guide the drain in real time above the rib.', 'Pneumothorax: absent sliding (also absent in apnoea, mainstem intubation, pleurodesis, ARDS), absent B-lines, the lung point (the border where sliding resumes) is diagnostic; M-mode: the seashore sign (normal) versus the barcode/stratosphere sign (no sliding).', 'Guiding procedures: thoracentesis and chest drains under ultrasound halve the pneumothorax rate (BTS); mark, then insert without moving the patient.'] },
+    { h: 'Pleural effusion and pneumothorax', ul: ['Effusion: posterolateral scan at the diaphragm; estimate the volume (lateral decubitus distance × 20 mL per mm at the base, roughly); septations and echogenicity suggest exudate or empyema; guide the drain in real time above the rib.', 'Pneumothorax: absent sliding (also absent in apnea, mainstem intubation, pleurodesis, ARDS), absent B-lines, the lung point (the border where sliding resumes) is diagnostic; M-mode: the seashore sign (normal) versus the barcode/stratosphere sign (no sliding).', 'Guiding procedures: thoracentesis and chest drains under ultrasound halve the pneumothorax rate (BTS); mark, then insert without moving the patient.'] },
     { src: ['Lichtenstein DA, Mezière GA. Relevance of lung ultrasound in the diagnosis of acute respiratory failure: the BLUE protocol. Chest 2008;134:117–25.', 'Volpicelli G, et al. International evidence-based recommendations for point-of-care lung ultrasound. Intensive Care Med 2012;38:577–91.', 'Havelock T, et al. Pleural procedures and thoracic ultrasound: BTS pleural disease guideline. Thorax 2010;65(Suppl 2):ii61–76.'] }
   ] };
 
-  T.echo_lab = { title: 'The scanning lab', kicker: 'A probe on a modelled chest: slide, rotate, tilt and rock until the view appears — then name what you see', blocks: [
+  T.echo_lab = { title: 'The scanning lab', kicker: 'A probe on a modeled chest: slide, rotate, tilt and rock until the view appears — then name what you see', blocks: [
     { p: 'A three-dimensional model of the heart in the chest — two ventricles, two atria, the valves, the aorta from root to descending, the pulmonary artery, the caval veins through the liver, the pericardium — scanned by a probe you control: choose the window, slide the footprint, rotate the marker, tilt the beam across the heart and rock it within the plane. The sector is painted as a B-mode image with speckle, the heart beats, the IVC breathes, and the labels can be switched on to name every structure. Pick a target view and the score tells you how close you are, with a hint for the movement that would get you there; pick a pathology to see what a dilated ventricle, an effusion or an empty IVC look like from every window.' },
     { widget: 'echolab' },
     { h: 'The real volume', p: 'The same movements on a real heart: a three-dimensional apical acquisition from a real patient, resliced in the browser. Rotate the marker through the four-, two- and three-chamber planes, tilt into the five-chamber, or cut across the beam at any depth for the short axes — the papillary muscles, the mitral fish mouth. The labels appear when the plane is close to a standard view; the score and the hints work as in the model lab.' },
     { widget: 'echoreal' },
-    { note: 'A model, not a patient: the anatomy is simplified (no coronary sinus, no pulmonary veins, no ribs or lung shadowing), the speckle is synthetic, and the probe movements are idealised. What transfers is the geometry — which way to turn, which way to tilt, what should appear where — and the labelled anatomy.' }
+    { note: 'A model, not a patient: the anatomy is simplified (no coronary sinus, no pulmonary veins, no ribs or lung shadowing), the speckle is synthetic, and the probe movements are idealized. What transfers is the geometry — which way to turn, which way to tilt, what should appear where — and the labeled anatomy.' }
   ] };
 
-  T.echo_quiz = { title: 'Name the view, name the structure', kicker: 'Unlabelled pictures from the lab: which view is this, what is this structure, what is wrong with this heart', blocks: [
+  T.echo_quiz = { title: 'Name the view, name the structure', kicker: 'Unlabeled pictures from the lab: which view is this, what is this structure, what is wrong with this heart', blocks: [
     { p: 'Each round draws a view from the lab, sometimes slightly off-axis and sometimes with one of the pathologies, and asks three questions: which view, which structure is outlined, and whether the heart is normal or what is abnormal. The pictures are new every time.' },
     { widget: 'echoquiz' }
   ] };
@@ -685,7 +685,7 @@
   /* ---------------------------------------------------------------- the case logbook: pure logic (storage and the form live in the interface) */
   const LOG = {};
   LOG.VIEWS = VIEWS.map(v => [v.id, v.title]).concat([['lung', 'Lung ultrasound'], ['other', 'Other / off-axis']]);
-  LOG.SETTINGS = ['ICU', 'Emergency department', 'Operating theatre', 'Ward / rapid response', 'Cath lab', 'Other'];
+  LOG.SETTINGS = ['ICU', 'Emergency department', 'Operating room', 'Ward / rapid response', 'Cath lab', 'Other'];
   LOG.EFFUSION = ['none', 'trivial', 'small', 'moderate', 'large'];
   LOG.FIELDS = [
     ['lvidd', 'LVIDd', 'cm', 'LV internal diameter, end-diastole (PLAX)'], ['lvids', 'LVIDs', 'cm', 'LV internal diameter, end-systole'], ['epss', 'EPSS', 'mm', 'E-point septal separation'], ['lvef', 'LVEF (visual)', '%', 'eyeball or biplane'],

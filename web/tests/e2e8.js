@@ -12,7 +12,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const boot = async (topic, sel) => { await page.goto(FILE); await page.waitForSelector('[data-home]'); await page.evaluate((t) => window.__pft.setMode('learn', { topic: t }), topic); await page.waitForSelector(sel); };
 
-  // ---- the real echo loop: display controls, grey map, zoom, the phase bar
+  // ---- the real echo loop: display controls, gray map, zoom, the phase bar
   await boot('echo_views', '[data-echoatlas]');
   await page.click('[data-eh-pick="a4c"]'); await page.waitForSelector('[data-eh-view="a4c"]');
   await page.$eval('[data-eh-more="a4c"]', d => { if (!d.open) d.querySelector('summary').click(); });
@@ -22,9 +22,9 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   await loop.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
   ok(await loop.locator('[data-ehr-more]').isHidden(), 'display controls start folded');
   await loop.locator('[data-ehr-moretoggle]').click();
-  ok(await loop.locator('[data-ehr-more]').isVisible() && await loop.locator('[data-ehr-gain]').count() === 1 && await loop.locator('[data-ehr-dr]').count() === 1 && await loop.locator('[data-ehr-map]').count() === 1, 'gain, dynamic range and grey map controls');
+  ok(await loop.locator('[data-ehr-more]').isVisible() && await loop.locator('[data-ehr-gain]').count() === 1 && await loop.locator('[data-ehr-dr]').count() === 1 && await loop.locator('[data-ehr-map]').count() === 1, 'gain, dynamic range and gray map controls');
   await loop.locator('[data-ehr-map]').selectOption('sepia');
-  ok(await page.evaluate(() => window.__pft.EHR.map === 'sepia'), 'grey map set');
+  ok(await page.evaluate(() => window.__pft.EHR.map === 'sepia'), 'gray map set');
   await loop.locator('[data-ehr-gain]').evaluate(e => { e.value = '1.4'; e.dispatchEvent(new Event('input', { bubbles: true })); });
   ok(await page.evaluate(() => Math.abs(window.__pft.EHR.gain - 1.4) < 1e-9), 'gain set');
   await loop.locator('[data-ehr-map]').selectOption('clinical'); await loop.locator('[data-ehr-gain]').evaluate(e => { e.value = '1'; e.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -51,7 +51,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   const moves2 = await page.$$eval('[data-ehr-moves] .ehr-move', els => els.map(e => e.getAttribute('data-ehr-move')));
   ok(moves2.join() === 'c-,c+,mode', 'across the beam: shallower, deeper, back');
   ok(await page.$eval('[data-ehr-row="phi"]', e => e.hidden) && !(await page.$eval('[data-ehr-row="c"]', e => e.hidden)), 'the depth slider shows across the beam, the rotation hides');
-  ok(await page.$$eval('.ehr-ends', els => els.length >= 3 && els.every(e => e.textContent.length > 10)), 'slider ends name the manoeuvre');
+  ok(await page.$$eval('.ehr-ends', els => els.length >= 3 && els.every(e => e.textContent.length > 10)), 'slider ends name the maneuver');
   const g3 = await page.$eval('.ehr-deck', e => getComputedStyle(e).gridTemplateColumns.split(' ').length);
   const m2 = await page.$$eval('.ehr-main > *', els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; }));
   ok(g3 === 3 && m2.length === 2 && m2[0][0] === m2[1][0] && Math.abs(m2[0][1] - m2[1][1]) <= 2, 'at 1380 px: the loop and the 3-D heart side by side, then a deck of three (' + g3 + ')');

@@ -309,7 +309,7 @@ T.sixmw = { title: 'The 6-minute walk test', kicker: 'Distance · desaturation �
     'A change smaller than 30 m is within the minimal important difference. The shaded band on the chart shows ±30 m around the previous walk.',
     'A fall larger than the MID counts only if the conditions matched. Check the track, the encouragement, oxygen use, walking aid, time of day and intercurrent illness.',
     'The first walk often reads low (a learning effect of roughly 25 m in several studies). If a practice walk was done, use the longer distance.',
-    'Annualised rates need an interval of at least 3 months; shorter intervals exaggerate the rate.'] },
+    'Annualized rates need an interval of at least 3 months; shorter intervals exaggerate the rate.'] },
   { h: 'Limitations', ul: [
     'Sensitive to technique: track length, encouragement and walking aids (a walker lowers the distance by roughly 6%). Supplemental oxygen can increase the distance by 12 to 59 m.',
     'Reference equations disagree by 100 m or more for the same patient. Name the one used.',
@@ -365,7 +365,7 @@ T.prior = { title: 'Comparing with prior studies', kicker: 'Change · rate of de
   { h: 'What it is for', p: 'A single study is a snapshot. Change over time answers the questions that matter in ILD, cystic fibrosis, transplant, COPD and asthma: is the patient stable, improving or declining, and how fast?' },
   { h: 'How to read it', ol: [
     'Use the same reference equations on both studies, or compare absolute values. A switch of equation (for example from a race-specific set to GLI Global) shifts the predicted values and z-scores without any change in the patient.',
-    'Calculate the change in absolute value, the percent change, and the annualised rate. Interval under 3 months: do not annualise.',
+    'Calculate the change in absolute value, the percent change, and the annualized rate. Interval under 3 months: do not annualize.',
     'A change in FEV1 or FVC of 15% or more is outside typical biological variability. A decline of 8% per year is rapid.',
     'In cystic fibrosis, a 10% fall in FEV1 from the previous value flags a possible exacerbation.',
     'In fibrosing ILD the 2022 progression criteria are a fall in FVC of 5% of predicted or more within a year, or a fall in hemoglobin-corrected DLCO of 10% of predicted or more within a year, with other evidence of progression.',
@@ -450,7 +450,7 @@ T.phrases = { title: 'Phrase catalog and sources', kicker: 'The wording the repo
     'A normal statement is never made for a domain that was not tested; "normal spirometry" is not "normal lung function".',
     'Mixed impairment replaces separate obstruction and restriction conclusions; nonspecific pattern requires a normal TLC; restriction unconfirmed is never said once TLC is known.',
     'A preserved KCO never cancels a low DLCO; the hemoglobin basis is stated, not assumed.',
-    'A positive bronchodilator response and persistent obstruction can coexist; ratio normalisation and a qualifying volume response are independent.',
+    'A positive bronchodilator response and persistent obstruction can coexist; ratio normalization and a qualifying volume response are independent.',
     'Early termination withholds normal, nonspecific and restriction-suggestive conclusions because an underestimated FVC inflates the ratio; a low ratio despite it still counts as obstruction.'] },
   { catalog: true }
 ] };

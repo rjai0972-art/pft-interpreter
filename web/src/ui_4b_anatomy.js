@@ -5,7 +5,7 @@
 const AN = window.PFT_ANAT || { topics: {}, groups: [], TREE: {}, STATIONS: [], SEGMENTS: [] };
 const MIRROR_KEY = 'pft.anat.mirror.v1', LAND_KEY = 'pft.anat.land.v1';
 let treeAt = 'trachea', treeDrill = null, treeMirror = !!prefGet(MIRROR_KEY), treeLand = prefGet(LAND_KEY) !== false;
-/* the ring of structures around the scope view (vessels, nodes, oesophagus) is drawn when switched on, the level has
+/* the ring of structures around the scope view (vessels, nodes, esophagus) is drawn when switched on, the level has
    data, and no drill is hiding the labels */
 function landOn() { return treeLand && !!(AN.LANDMARKS && AN.LANDMARKS[treeAt]) && !(treeDrill && !treeDrill.done); }
 /* the layers of the tree map (vessels, nodal stations), remembered */
@@ -88,7 +88,7 @@ function mapTip(el) {
 }
 /* the station map's coordinates on the tree map: the two airways are drawn to nearly the same scale */
 const mx = (x) => x - 10, my = (y) => 172 + (y - 190) * 0.9;
-/* the great vessels and the oesophagus on the tree map (the same courses as on the station map) */
+/* the great vessels and the esophagus on the tree map (the same courses as on the station map) */
 function mapVessels() {
   const g = sv('g', { class: 'an-mapv', 'data-map-layer': 'vessels' });
   const P = (x, y) => mx(x) + ' ' + my(y);
@@ -101,7 +101,7 @@ function mapVessels() {
   add('M' + P(300, 212) + ' L' + P(292, 236) + ' L' + P(286, 300), 'an-art thin', 'dao', 'descending aorta');
   add('M' + P(236, 258) + ' C' + P(240, 232) + ' ' + P(262, 222) + ' ' + P(288, 230), 'an-art pa', 'lpa', 'left pulmonary artery');
   add('M' + P(236, 258) + ' C' + P(222, 246) + ' ' + P(196, 240) + ' ' + P(168, 246), 'an-art pa', 'rpa', 'right pulmonary artery');
-  [[146, 128, 'SVC'], [170, 203, 'azygos'], [306, 146, 'aortic arch'], [252, 226, 'left PA'], [160, 262, 'right PA'], [232, 366, 'oesophagus']].forEach(l => g.appendChild(svt(mx(l[0]), my(l[1]), l[2], { class: 'an-sl' })));
+  [[146, 128, 'SVC'], [170, 203, 'azygos'], [306, 146, 'aortic arch'], [252, 226, 'left PA'], [160, 262, 'right PA'], [232, 366, 'esophagus']].forEach(l => g.appendChild(svt(mx(l[0]), my(l[1]), l[2], { class: 'an-sl' })));
   return g;
 }
 /* the nodal stations on the tree map: tap one to open it on the station map; hovering lights it up in the 3D mediastinum */
@@ -197,7 +197,7 @@ function scopeView() {
 }
 /* the structures around the airway at this level, in their usual clock positions outside the wall (schematic).
    Returns the group and the box it needs, so the picture can grow around the lumen without clipping a label. */
-const LAND_KIND = { a: 'artery', v: 'vein', n: 'node', e: 'oesophagus', o: 'other' };
+const LAND_KIND = { a: 'artery', v: 'vein', n: 'node', e: 'esophagus', o: 'other' };
 let treeLevel = 'lower';   // the trachea has two rings: upper (arch vessels, 2R/2L) and lower (carina: 4R/4L/7)
 function landKey() { return treeAt === 'trachea' && treeLevel === 'upper' ? 'trachea_upper' : treeAt; }
 function landRing(cx, cy, R, key, mark) {
@@ -242,7 +242,7 @@ function landRing(cx, cy, R, key, mark) {
     if (it.k !== 'n') {
       if (it.l.length * 3.5 <= 2 * rx - 4) item.appendChild(svt(p[0], p[1] + 2.4, it.l, { class: 'an-lmt in', 'text-anchor': 'middle' }));
       else {
-        // the label beyond the shape, on the ray from the centre of the lumen
+        // the label beyond the shape, on the ray from the center of the lumen
         const dx = p[0] - cx, dy = p[1] - cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
         const ext = rx * Math.abs(ux) + ry * Math.abs(uy) + 5;
         const qx = p[0] + ux * ext, qy = p[1] + uy * ext;
@@ -255,7 +255,7 @@ function landRing(cx, cy, R, key, mark) {
   return { g: g, box: box };
 }
 function landLegend() {
-  return h('div', { class: 'an-lgd', 'data-land-legend': '1' }, [['a', 'artery'], ['v', 'vein'], ['n', 'nodal station'], ['e', 'oesophagus']].map(x => h('span', { class: 'an-lg ' + x[0] }, [h('i'), x[1]])).concat([h('span', { class: 'fine', text: 'usual positions at this level, drawn to teach, not to scale' })]));
+  return h('div', { class: 'an-lgd', 'data-land-legend': '1' }, [['a', 'artery'], ['v', 'vein'], ['n', 'nodal station'], ['e', 'esophagus']].map(x => h('span', { class: 'an-lg ' + x[0] }, [h('i'), x[1]])).concat([h('span', { class: 'fine', text: 'usual positions at this level, drawn to teach, not to scale' })]));
 }
 const DRILL_TARGETS = Object.keys(AN.TREE).filter(k => AN.TREE[k].b || /^(rml|ling|lud|rul|lll|lul)$/.test(k));
 function startDrill() {
@@ -274,7 +274,7 @@ function treeNav() {
   ]);
   const mirrorId = uid('mir'), landId = uid('lnd');
   const mirror = h('div', { class: 'an-switches' }, [
-    h('label', { class: 'an-mirror', for: landId }, [h('input', { type: 'checkbox', id: landId, checked: treeLand, 'data-landmarks': '1', onchange: (e) => { treeLand = e.target.checked; prefSet(LAND_KEY, treeLand); render(); } }), 'Landmarks around the airway (vessels, nodes, oesophagus)']),
+    h('label', { class: 'an-mirror', for: landId }, [h('input', { type: 'checkbox', id: landId, checked: treeLand, 'data-landmarks': '1', onchange: (e) => { treeLand = e.target.checked; prefSet(LAND_KEY, treeLand); render(); } }), 'Landmarks around the airway (vessels, nodes, esophagus)']),
     h('label', { class: 'an-mirror', for: mirrorId }, [h('input', { type: 'checkbox', id: mirrorId, checked: treeMirror, 'data-mirror': '1', onchange: (e) => { treeMirror = e.target.checked; prefSet(MIRROR_KEY, treeMirror); render(); } }), 'Mirror the picture (patient’s right on the left, as seen facing the patient)'])
   ]);
   const notes = h('div', { class: 'an-notes' }, [
@@ -321,7 +321,7 @@ function stationSvg() {
   svg.appendChild(sv('path', { class: 'an-lung', d: 'M178 70 C120 78 64 140 58 230 C54 300 80 352 120 362 C152 370 176 350 182 300 L186 130 Z' }));
   svg.appendChild(sv('path', { class: 'an-lung', d: 'M242 70 C300 78 356 140 362 230 C366 300 340 352 300 362 C268 370 244 350 238 300 L234 130 Z' }));
   svg.appendChild(sv('line', { x1: 222, y1: 60, x2: 226, y2: 370, class: 'an-eso' }));
-  svg.appendChild(svt(232, 366, 'oesophagus', { class: 'an-sl' }));
+  svg.appendChild(svt(232, 366, 'esophagus', { class: 'an-sl' }));
   // SVC and brachiocephalic veins (patient's right = viewer's left), azygos arch
   svg.appendChild(sv('path', { d: 'M120 48 L160 74 L160 182', class: 'an-vein' })); svg.appendChild(sv('path', { d: 'M296 44 L160 74', class: 'an-vein' }));
   svg.appendChild(sv('path', { d: 'M160 182 Q172 190 186 184 Q200 178 206 190', class: 'an-vein thin' }));
@@ -391,7 +391,7 @@ function stationMap() {
 
 /* ------------------------------------------------------------------ schematic EBUS picture of a station
    The sector of a convex probe: the airway wall under the transducer, the node below it (hypoechoic, with a rim), the
-   vessels that sit beside or beyond it (anechoic, coloured by type here — on the screen colour follows the direction of
+   vessels that sit beside or beyond it (anechoic, colored by type here — on the screen color follows the direction of
    flow), the needle path. A drawing to learn the layout from, not an image. */
 const SONO_POS = { L: [96, 104, 20, 16], R: [204, 104, 20, 16], D: [150, 162, 34, 20], DL: [90, 152, 28, 18], DR: [210, 152, 28, 18], DDL: [76, 192, 30, 15], DDR: [224, 192, 30, 15], SL: [106, 58, 22, 13], SR: [194, 58, 22, 13] };
 function sonoFig(s, only) {
@@ -427,7 +427,7 @@ function sonoOne(s, spec, parent) {
   const w1 = px(-half, 16), w2 = px(half, 16), w3 = px(half, 26), w4 = px(-half, 26);
   svg.appendChild(sv('path', { d: 'M' + w1[0] + ' ' + w1[1] + ' A16 16 0 0 0 ' + w2[0] + ' ' + w2[1] + ' L' + w3[0] + ' ' + w3[1] + ' A26 26 0 0 1 ' + w4[0] + ' ' + w4[1] + ' Z', class: 'an-sono-wall' }));
   svg.appendChild(svt(ax + 72, 22, 'airway wall', { class: 'an-sono-t', 'text-anchor': 'start' }));
-  // neighbours
+  // neighbors
   (spec.near || []).forEach(v => {
     const q = SONO_POS[v[2]] || SONO_POS.D;
     const g = sv('g', { class: 'an-sono-v ' + v[1], 'data-sono-v': v[0] });
@@ -449,14 +449,14 @@ function sonoOne(s, spec, parent) {
   svg.appendChild(svt(118, 44, 'needle', { class: 'an-sono-t', 'text-anchor': 'end' }));
   // depth marks, 1 cm apart
   for (let i = 1; i <= 4; i++) { const y = ay + i * 44; svg.appendChild(sv('line', { x1: W - 12, y1: y, x2: W - 4, y2: y, class: 'an-sono-tick' })); svg.appendChild(svt(W - 14, y + 3, i + ' cm', { class: 'an-sono-t dim', 'text-anchor': 'end' })); }
-  const legend = h('div', { class: 'an-lgd' }, [['a', 'artery'], ['v', 'vein'], ['n', 'node'], ['e', 'oesophagus']].map(x => h('span', { class: 'an-lg ' + x[0] }, [h('i'), x[1]])));
+  const legend = h('div', { class: 'an-lgd' }, [['a', 'artery'], ['v', 'vein'], ['n', 'node'], ['e', 'esophagus']].map(x => h('span', { class: 'an-lg ' + x[0] }, [h('i'), x[1]])));
   const names = (spec.near || []).map(v => v[0]);
   const dopId = uid('dop'), fig = h('figure', { class: 'an-fig an-sono-fig' + (sonoDoppler ? ' doppler' : ''), 'data-sono': id });
   const vessels = (spec.near || []).some(v => v[1] === 'a' || v[1] === 'v');
-  const dop = vessels ? h('label', { class: 'chk-inline an-sono-dop', for: dopId, title: 'Grey scale alone cannot tell a node from a vessel; colour Doppler can' }, [h('input', { type: 'checkbox', id: dopId, checked: sonoDoppler, 'data-sono-doppler': '1', onchange: (e) => { sonoDoppler = e.target.checked; document.querySelectorAll('.an-sono-fig').forEach(f => f.classList.toggle('doppler', sonoDoppler)); } }), 'Colour Doppler']) : null;
+  const dop = vessels ? h('label', { class: 'chk-inline an-sono-dop', for: dopId, title: 'Gray scale alone cannot tell a node from a vessel; color Doppler can' }, [h('input', { type: 'checkbox', id: dopId, checked: sonoDoppler, 'data-sono-doppler': '1', onchange: (e) => { sonoDoppler = e.target.checked; document.querySelectorAll('.an-sono-fig').forEach(f => f.classList.toggle('doppler', sonoDoppler)); } }), 'Color Doppler']) : null;
   [svg, legend,
     dop,
-    h('figcaption', {}, [h('b', { text: (spec.id ? spec.id + ': ' : '') + 'Schematic EBUS picture, not a photograph. ' }), 'Probe on the ' + spec.probe + '. ' + (names.length ? names.join(', ') + ' around the node' : 'The node alone under the wall') + (spec.note ? '. ' + spec.note : '.') + (vessels ? ' In grey scale a vessel is anechoic (black) and a node hypoechoic (dark grey) — close enough to confuse; with Doppler on, the vessels are coloured by type here (on the screen the colour follows the direction of flow).' : '')])].forEach(c => { if (c) fig.appendChild(c); });
+    h('figcaption', {}, [h('b', { text: (spec.id ? spec.id + ': ' : '') + 'Schematic EBUS picture, not a photograph. ' }), 'Probe on the ' + spec.probe + '. ' + (names.length ? names.join(', ') + ' around the node' : 'The node alone under the wall') + (spec.note ? '. ' + spec.note : '.') + (vessels ? ' In gray scale a vessel is anechoic (black) and a node hypoechoic (dark gray) — close enough to confuse; with Doppler on, the vessels are colored by type here (on the screen the color follows the direction of flow).' : '')])].forEach(c => { if (c) fig.appendChild(c); });
   return fig;
 }
 let sonoDoppler = false;
@@ -637,8 +637,8 @@ function vqSandbox() {
 
 /* ------------------------------------------------------------------ lidocaine running total */
 const LIDO_PREPS = [
-  ['1% solution, 2 mL bolus (spray-as-you-go)', 20], ['2% solution, 1 mL syringe', 20], ['2% gargle, 5 mL', 100], ['2% atomiser, 10 mL', 200],
-  ['4% solution, 1 mL', 40], ['4% atomiser, 10 mL', 400], ['2% gel, 6 mL (nose)', 120], ['10% spray, one actuation', 10]
+  ['1% solution, 2 mL bolus (spray-as-you-go)', 20], ['2% solution, 1 mL syringe', 20], ['2% gargle, 5 mL', 100], ['2% atomizer, 10 mL', 200],
+  ['4% solution, 1 mL', 40], ['4% atomizer, 10 mL', 400], ['2% gel, 6 mL (nose)', 120], ['10% spray, one actuation', 10]
 ];
 let lidoWt = '', lidoLb = false, lidoCounts = LIDO_PREPS.map(() => 0);
 function lidoCalc() {
@@ -697,7 +697,7 @@ function lobesFig() {
 function zonesFig() {
   const svg = sv('svg', { viewBox: '0 0 420 230', class: 'an-zones', role: 'img', 'aria-label': 'West zones of the upright lung' });
   svg.appendChild(sv('path', { d: 'M120 16 C60 40 40 120 48 190 C52 214 70 222 110 220 L200 216 L200 30 Z', class: 'an-lung solid' }));
-  const bands = [[16, 80, 'Zone 1', 'PA > Pa > Pv — no flow (only with positive pressure, PEEP or haemorrhage)', 'V/Q ≈ 3 at the apex: PO2 ≈ 130, PCO2 ≈ 28'], [80, 148, 'Zone 2', 'Pa > PA > Pv — flow set by the arterial–alveolar difference (waterfall)', 'V/Q ≈ 1'], [148, 216, 'Zone 3', 'Pa > Pv > PA — flow set by the arterial–venous difference', 'V/Q ≈ 0.6 at the base: PO2 ≈ 90, PCO2 ≈ 42']];
+  const bands = [[16, 80, 'Zone 1', 'PA > Pa > Pv — no flow (only with positive pressure, PEEP or hemorrhage)', 'V/Q ≈ 3 at the apex: PO2 ≈ 130, PCO2 ≈ 28'], [80, 148, 'Zone 2', 'Pa > PA > Pv — flow set by the arterial–alveolar difference (waterfall)', 'V/Q ≈ 1'], [148, 216, 'Zone 3', 'Pa > Pv > PA — flow set by the arterial–venous difference', 'V/Q ≈ 0.6 at the base: PO2 ≈ 90, PCO2 ≈ 42']];
   bands.forEach((b, i) => {
     svg.appendChild(sv('rect', { x: 44, y: b[0], width: 156, height: b[1] - b[0], class: 'an-band b' + (i + 1) }));
     svg.appendChild(svt(214, b[0] + 18, b[2], { class: 'an-zl' })); svg.appendChild(svt(214, b[0] + 34, b[3], { class: 'an-zt' })); svg.appendChild(svt(214, b[0] + 50, b[4], { class: 'an-zt' }));

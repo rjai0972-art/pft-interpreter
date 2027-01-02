@@ -4,10 +4,10 @@
 Stages (each is a function; build() runs them all):
   load_mask      mask -> largest connected airway, affine to RAS mm
   native_stage   signed distance on the CT grid, first tree, carina position
-  lumen_stage    isotropic working grid (RAS mm, carina = origin): smoothed real lumen + centreline tubes
+  lumen_stage    isotropic working grid (RAS mm, carina = origin): smoothed real lumen + centerline tubes
                  that keep the thin peripheral bronchi open and connected
   name_lobes     trachea / main / intermedius / lobar names from the tree
-  wall_stage     wall by calibre, faint cartilage ribbing on trachea and main bronchi only,
+  wall_stage     wall by caliber, faint cartilage ribbing on trachea and main bronchi only,
                  open tracheal inlet and open tips, final solid
 Frame: +x patient right, +y anterior, +z superior (the scanner's own axes, from the NIfTI affine).
 """
@@ -189,7 +189,7 @@ def lumen_stage(m, Dn, Ac, sp, car, h):
     D = ndi.gaussian_filter(Dt, CFG["sigma"] / h)
     Dbig = ndi.gaussian_filter(Dt, CFG["sigma_big"] / h)
     del Dt
-    cal = ndi.gaussian_filter(np.maximum(-D, 0.0), 3.0 / h)   # rough local calibre: ~1+ beside the trachea, ~0.05 beside a twig
+    cal = ndi.gaussian_filter(np.maximum(-D, 0.0), 3.0 / h)   # rough local caliber: ~1+ beside the trachea, ~0.05 beside a twig
     wbig = sstep((cal - 0.25) / 0.6)
     D = (wbig * Dbig + (1 - wbig) * D).astype(np.float32)
     del Dbig, cal, wbig
@@ -213,7 +213,7 @@ def lumen_stage(m, Dn, Ac, sp, car, h):
 
 
 def shift_to_ridge(L):
-    """move the origin from the centreline split to the carinal ridge (first wall met going down the tracheal axis)."""
+    """move the origin from the centerline split to the carinal ridge (first wall met going down the tracheal axis)."""
     Br, an, D, lo, h = L["Br"], L["an"], L["D"], L["lo"], L["h"]
     Pt = np.concatenate([Br[k]["P"] for k in an["trachea"]])
     J = Pt[-1]
@@ -384,7 +384,7 @@ def wall_stage(L, central, seed=7):
         rho = np.linalg.norm(vp, axis=1)
         sv = s[j] + along
         rr = make_rings(s[-1], ring, gap, rng, s0=1.5 if name == "trachea" else max(2.0, float(r[0]) * 0.9))
-        rings_meta[name] = dict(rings=len(rr), length_mm=round(float(s[-1]), 1), centres=[round(float(g["sc"]), 1) for g in rr],
+        rings_meta[name] = dict(rings=len(rr), length_mm=round(float(s[-1]), 1), centers=[round(float(g["sc"]), 1) for g in rr],
                                 heights=[round(float(g["w"]), 2) for g in rr])
         c = np.zeros(len(Xs), np.float32)
         for g in rr:
@@ -442,7 +442,7 @@ def wall_stage(L, central, seed=7):
         rho2 = (xc[i] - a * n[0]) ** 2 + (yc[:, None] - a * n[1]) ** 2 + (zc[None, :] - a * n[2]) ** 2
         np.maximum(F[i], np.where(rho2 < 32.0 ** 2, a, -9.0).astype(np.float32), out=F[i])
     cut = st_[-1] - s_cut
-    tick("solid field (inlet cut %.1f mm of centreline above the tracheal split, %d open tips)" % (cut, openings))
+    tick("solid field (inlet cut %.1f mm of centerline above the tracheal split, %d open tips)" % (cut, openings))
     return dict(F=F, C=C, Do=Do, Din=Din, inlet=dict(point=p0.round(2).tolist(), normal=n.round(4).tolist(), s_cut=float(s_cut)),
                 rings=rings_meta, open_tips=openings)
 
@@ -499,7 +499,7 @@ def build(path, h=None, seed=7):
     tick("carina at scanner %s; %s" % (np.round(car, 1).tolist(), json.dumps(chk)))
     L = lumen_stage(m, Dn, Ac, sp, car, h)
     del Dn
-    tick("carinal ridge %.1f mm below the centreline split; origin moved there" % shift_to_ridge(L))
+    tick("carinal ridge %.1f mm below the centerline split; origin moved there" % shift_to_ridge(L))
     central, lobe, note = name_lobes(L["Br"], L["an"])
     L.update(central=central, lobe=lobe, lobe_notes=note, info=info, checks=chk, carina_scanner_mm=car.tolist())
     tick("names: %s" % "; ".join(note))

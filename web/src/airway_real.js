@@ -4,9 +4,9 @@
    with challenging pathology", https://arxiv.org/abs/2311.01138 . Changes: smoothed, wall and cartilage relief added,
    trachea cut 105 mm above the carina, mesh thinned. The same model as the printed phantom (STL), at lower resolution.
    Frame: mm; carina at the origin; x toward the patient's left, y anterior, z up (as TREE3D).
-   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, calibre, centreline path and the
+   It replaces the drawn tubes of anatomy.js: TREE3D gets each airway's real start, end, caliber, centerline path and the
    depth at which it leaves its parent's path; MEDIASTINUM gets the node positions and the textbook vessels laid out on
-   this airway's landmarks (extras/airway_real/vessels.py): the same centrelines and calibres as the printed vessel parts.
+   this airway's landmarks (extras/airway_real/vessels.py): the same centerlines and calibers as the printed vessel parts.
    The vessels are not taken from the scan. */
 (function (root) {
 'use strict';
@@ -22,7 +22,7 @@ Object.keys(R.paths).forEach(function (k) {
   if (q.absent) { n.absent = true; const par = AN.TREE3D[AN.TREE[k].parent]; n.a = par.b; n.b = par.b; n.path = [par.b, par.b]; n.off = 0; return; }
   n.a = q.p[0]; n.b = q.p[q.p.length - 1]; n.r = q.r; n.path = q.p; n.off = q.off;
 });
-/* points along every real airway with its calibre: what the vessels must stay clear of */
+/* points along every real airway with its caliber: what the vessels must stay clear of */
 const air = [];
 Object.keys(R.paths).forEach(function (k) { const q = R.paths[k]; if (q.absent || k === 'larynx') return; q.p.forEach(function (p, i) { if (i % 2 === 0) air.push([p[0], p[1], p[2], q.r]); }); });
 function refit(p) { const A = R.fit; return [A[0][0] * p[0] + A[0][1] * p[1] + A[0][2] * p[2] + A[0][3], A[1][0] * p[0] + A[1][1] * p[1] + A[1][2] * p[2] + A[1][3], A[2][0] * p[0] + A[2][1] * p[1] + A[2][2] * p[2] + A[2][3]]; }
@@ -40,7 +40,7 @@ function clear(p, rad) {
 const M = AN.MEDIASTINUM;
 if (M) {
   M.DRAWN = JSON.parse(JSON.stringify({ vessels: M.vessels, blobs: M.blobs, nodes: M.nodes }));
-  /* the textbook vessels laid out on this airway: same centrelines and calibres as the printed vessel parts */
+  /* the textbook vessels laid out on this airway: same centerlines and calibers as the printed vessel parts */
   (M.vessels || []).forEach(function (v) {
     const q = R.vessels && R.vessels[v.id];
     if (q) { v.lp = Math.round((v.lp || 0) / Math.max(1, v.pts.length - 1) * (q.p.length - 1)); v.pts = q.p; v.r = q.r; return; }

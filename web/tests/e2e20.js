@@ -40,7 +40,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   // ================================================================ the reference page
   await page.$eval('#term-sec-sd-ugib', d => { d.open = false; });
   ok(await D.count('details.edu-sec') === 15 && (await page.$$eval('details.edu-sec .sec-n', a => a.map(e => e.textContent).join())) === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15' && (await page.$$eval('details.edu-sec', a => a.map(d => d.getAttribute('data-sec')).join())) === S.secs.join(), 'fifteen numbered steps in order');
-  ok((await page.$$eval('.learn-body > h3', a => a.map(e => e.textContent).join('|'))).indexOf('Decide|The drugs|During|Variations and evidence|Afterwards') === 0 && await D.txt('.learn-body h2') === 'Sedation: plan, drugs and evidence', 'under five headings');
+  ok((await page.$$eval('.learn-body > h3', a => a.map(e => e.textContent).join('|'))).indexOf('Decide|The drugs|During|Variations and evidence|Afterward') === 0 && await D.txt('.learn-body h2') === 'Sedation: plan, drugs and evidence', 'under five headings');
   await D.click('[data-sec-ctl] button'); ok(await page.$$eval('details.edu-sec', a => a.every(d => d.open)) && await D.over() <= 0, 'open all opens every step without widening the page');
   ok(await D.count('.learn-body .edu-tbl') >= 15 && await D.count('.learn-body details.edu-fold') >= 10 && await D.count('.learn-body .srcs li') >= 35, 'tables, folded evidence and the sources are all there');
   // reference doses
@@ -69,16 +69,16 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(/^14:00:0\d$/.test(await D.txt('[data-sr-clock]')) && /not started/.test(await D.txt('[data-sr-strip]')) && await D.attr('[data-sr-strip]', 'data-vit-due') === 'false', 'the strip shows the clock and asks for nothing yet');
   ok((await page.$$eval('[data-sr] label, [data-sr] .ck-lab', a => a.map(e => e.textContent))).every(t => !/^(name|mrn|date of birth|dob|bed)/i.test(t)) && /no names or record numbers/.test(await D.txt('.sr-ind label')), 'no field asks for a name, a number or a bed');
   // before the first dose
-  await D.type('[data-sr-pre="kg"]', '70'); await page.selectOption('[data-sr-pre="asa"]', 'III'); await page.selectOption('[data-sr-pre="mall"]', 'II'); await D.type('[data-sr-pre="solids"]', '8'); await D.type('[data-sr-pre="clears"]', '3'); await D.type('[data-sr-pre="ind"]', 'Melaena');
+  await D.type('[data-sr-pre="kg"]', '70'); await page.selectOption('[data-sr-pre="asa"]', 'III'); await page.selectOption('[data-sr-pre="mall"]', 'II'); await D.type('[data-sr-pre="solids"]', '8'); await D.type('[data-sr-pre="clears"]', '3'); await D.type('[data-sr-pre="ind"]', 'Melena');
   await D.click('[data-sr-tg="consent"]'); await D.click('[data-sr-mon="ecg"]'); await D.click('[data-sr-mon="spo2"]'); await D.click('[data-sr-mon="co2"]');
-  ok(/EGD · 70 kg · ASA III · moderate planned · 3 of 8 checks/.test(await D.txt('[data-sr-presum]')) && await D.count('[data-sr-mons] [data-sr-mon]') === S.mons, 'the assessment summarises itself on its heading');
+  ok(/EGD · 70 kg · ASA III · moderate planned · 3 of 8 checks/.test(await D.txt('[data-sr-presum]')) && await D.count('[data-sr-mons] [data-sr-mon]') === S.mons, 'the assessment summarizes itself on its heading');
   // vital signs
   await D.click('[data-sr-vit-add]'); ok(/at least one value/.test(await D.txt('[data-sr-err]')) && await O('data-n') === '0', 'an empty set is refused');
   await D.type('[data-sr-in="spo2"]', '150'); await D.click('[data-sr-vit-add]'); ok(/SpO₂ between 40 and 100/.test(await D.txt('[data-sr-err]')) && await O('data-n') === '0', 'so is an impossible value');
   const vit = async (o) => { for (const k of Object.keys(o)) { if (k === 'depth') await D.click('[data-sr-depth="' + o[k] + '"]'); else await D.type('[data-sr-in="' + k + '"]', String(o[k])); } await D.click('[data-sr-vit-add]'); };
   await vit({ hr: 88, sbp: 124, dbp: 70, spo2: 97, rr: 16, co2: 36, depth: 'awake' });
   ok(await O('data-n') === '1' && await O('data-vit') === '1' && await D.count('[data-sr-err]') === 0 && (await rows())[0] === '14:00 vit HR 88  BP 124/70 (88)  SpO₂ 97%  RR 16  EtCO₂ 36  awake', 'a baseline set is logged at 14:00 with the mean pressure worked out');
-  ok(await page.$eval('[data-sr-in="hr"]', e => e.value === '' && e.placeholder === '88') && await page.$eval('[data-sr-in="spo2"]', e => e.placeholder === '97') && await D.count('[data-sr-depth][aria-checked="true"]') === 0, 'the form empties; the last values stay as grey hints; depth must be chosen afresh');
+  ok(await page.$eval('[data-sr-in="hr"]', e => e.value === '' && e.placeholder === '88') && await page.$eval('[data-sr-in="spo2"]', e => e.placeholder === '97') && await D.count('[data-sr-depth][aria-checked="true"]') === 0, 'the form empties; the last values stay as gray hints; depth must be chosen afresh');
   ok(!(await page.$eval('[data-sr-g="pre"]', d => d.open)) || true, 'the assessment can stay open');
   ok(/^Sedation time/.test(await D.txt('.sr-tiles .pr-num')) && /not started/.test(await D.txt('.sr-tiles .pr-num')) && await D.attr('[data-sr-strip]', 'data-vit-due') === 'false', 'sedation time has not started: a baseline is not a sedative');
   // doses
@@ -92,7 +92,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await D.attr('[data-sr-strip]', 'data-vit-due') === 'true' && await D.count('[data-sr-vitcell].due') === 1 && /6:00 ago · due/.test(await D.txt('[data-sr-vitcell]')), 'and vital signs, now six minutes old, are due');
   await D.click('[data-sr-drug="fent"]'); ok((await page.$$eval('[data-sr-amt]', a => a.map(e => e.textContent).join())) === '12.5 mcg,25 mcg,50 mcg', 'fentanyl offers its own amounts');
   await D.type('[data-sr-dose-in]', '37,5'); await D.click('[data-sr-dose-add]');
-  ok((await rows())[0] === '14:06 drug Fentanyl 37.5 mcg' && await D.attr('[data-sr-tot="fent"]', 'data-total') === '37.5' && /0\.54 mcg\/kg/.test(await D.txt('[data-sr-tot="fent"]')) && await page.$eval('[data-sr-dose-in]', e => e.value === ''), 'a typed dose with a comma is read, logged and totalled');
+  ok((await rows())[0] === '14:06 drug Fentanyl 37.5 mcg' && await D.attr('[data-sr-tot="fent"]', 'data-total') === '37.5' && /0\.54 mcg\/kg/.test(await D.txt('[data-sr-tot="fent"]')) && await page.$eval('[data-sr-dose-in]', e => e.value === ''), 'a typed dose with a comma is read, logged and totaled');
   await D.type('[data-sr-dose-in]', '-3'); await D.click('[data-sr-dose-add]'); ok(/number above zero/.test(await D.txt('[data-sr-err]')) && await O('data-n') === '3', 'a dose of nothing is refused');
   await vit({ hr: 80, sbp: 110, dbp: 62, spo2: 95, rr: 12, co2: 41, depth: 'mod' }); await D.tick(0.05);
   ok(await O('data-vit') === '2' && await D.attr('[data-sr-strip]', 'data-vit-due') === 'false' && await D.count('[data-sr-err]') === 0, 'a new set clears the reminder and the error');
@@ -137,7 +137,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
     await D.click('[data-sr-del="' + i + '"]'); ok(+(await O('data-n')) === n0 - 1 && await D.count('[data-sr-tot="x:dexamethasone"]') === 0 && await D.count('.sr-del.sure') === 0, 'the second removes it, and its total goes'); }
   // the note
   const note = await D.txt('[data-sr-note]');
-  ok(/^PROCEDURAL SEDATION RECORD\nProcedure: EGD\. Indication: Melaena\./.test(note) && /First sedative 14:02\. Procedure 14:06–14:16\. Sedation time 22 min \(first sedative to handover at 14:24\)/.test(note), 'the note opens with the procedure and its times');
+  ok(/^PROCEDURAL SEDATION RECORD\nProcedure: EGD\. Indication: Melena\./.test(note) && /First sedative 14:02\. Procedure 14:06–14:16\. Sedation time 22 min \(first sedative to handover at 14:24\)/.test(note), 'the note opens with the procedure and its times');
   ok(/Before: weight 70 kg; ASA class III; Mallampati II; last solids 8 h, clear liquids 3 h; consent obtained; planned depth moderate; oxygen: Nasal cannula\./.test(note) && /Monitoring and equipment: ECG, Pulse oximetry, Capnography\./.test(note), 'then the assessment and the checks');
   ok(/Midazolam 0\.5 mg total \(0\.01 mg\/kg\): 0\.5 at 14:02/.test(note) && /Fentanyl 37\.5 mcg total \(0\.54 mcg\/kg\): 37\.5 at 14:06/.test(note) && /14:07 Propofol infusion 25 mcg\/kg\/min \(10\.5 mL\/h\)/.test(note) && /14:11 Propofol infusion stopped/.test(note), 'every drug, dose and time');
   ok(/Vital signs \(4 sets; longest interval while sedated \d+(\.\d)? min\)/.test(note) && /14:11  HR 104  BP 84\/46 \(59\)  SpO2 86%  RR 6  EtCO2 55  deep/.test(note) && /Lowest SpO2 86%; lowest systolic 84; lowest MAP 59; highest EtCO2 55; deepest level deep\./.test(note), 'the vital signs and their extremes');
@@ -164,7 +164,7 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m);
   ok(await O('data-n') === '18' && await O('data-vit') === '7' && await O('data-sed-min') === '25' && await O('data-flags') === '1' && await O('data-low-spo2') === '88' && /EGD · 78 kg · ASA III · moderate planned · 8 of 8 checks/.test(await D.txt('[data-sr-presum]')), 'the example fills a whole record: 18 entries, 25 minutes, one flagged set');
   ok(await page.$eval('svg.sr-chart', s => s.querySelectorAll('[data-sr-pt="spo2"]').length === 7 && s.querySelectorAll('.sr-proc').length === 1 && s.querySelectorAll('[data-sr-evm]').length === 7) && await D.over() <= 0, 'its chart has seven sets, the procedure shaded, seven event flags');
   ok(await page.$eval('.sr-in', e => getComputedStyle(e).gridTemplateColumns.split(' ').length) === 2 && await page.$eval('.sr-strip', e => getComputedStyle(e).position) === 'sticky', 'on a wide screen vitals and drugs sit side by side under a strip that stays in view');
-  ok(await D.count('.learn-body .edu-tbl') >= 1 && await D.count('.learn-body details.edu-fold') === 4 && /legal record/.test(await D.txt('.learn-body')) && await D.count('.learn-body .srcs li') === 9, 'under the tool: when it asks for a reassessment, what an anaesthesia record holds, four explanations, the caution, sources');
+  ok(await D.count('.learn-body .edu-tbl') >= 1 && await D.count('.learn-body details.edu-fold') === 4 && /legal record/.test(await D.txt('.learn-body')) && await D.count('.learn-body .srcs li') === 9, 'under the tool: when it asks for a reassessment, what an anesthesia record holds, four explanations, the caution, sources');
 
   // ================================================================ dark theme
   const dctx = await browser.newContext({ viewport: { width: 1380, height: 1000 }, colorScheme: 'dark' }), dk = await dctx.newPage(); dk.on('pageerror', e => errs.push('dark: ' + e.message)); const Kd = mk(dk);

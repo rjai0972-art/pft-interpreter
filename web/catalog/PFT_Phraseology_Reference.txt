@@ -2139,7 +2139,7 @@ S19 — Standardization of Spirometry 2019 Update: An Official ATS/ERS Technical
 https://pmc.ncbi.nlm.nih.gov/articles/PMC6794117/
 Use: Spirometry measurement, maneuver quality, separate FEV1/FVC quality assessment.
 
-L23 — ERS/ATS technical statement: standardisation of the measurement of lung volumes, 2023 update (2023)
+L23 — ERS/ATS technical statement: standardization of the measurement of lung volumes, 2023 update (2023)
 https://doi.org/10.1183/13993003.01519-2022
 Use: Lung-volume methods and quality; read with November 2023 correction.
 

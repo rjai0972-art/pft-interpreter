@@ -1,4 +1,4 @@
-/* ========================================================================== The library, saved pages, recent pages, colours (v8.22)
+/* ========================================================================== The library, saved pages, recent pages, colors (v8.22)
    Finding things. The library is one list of everything in the guide: a search box, the pages the reader saved, the pages
    they read last, then every area as a row with its number of pages, by side. A row opens the area's own list and a row there
    opens the page: three levels, the same way down every time. Saved and recent pages are a per-reader convenience kept on the
@@ -37,11 +37,11 @@ function libSearchBox() {
   } })]);
   return [search, results];
 }
-/* colours and light or dark, as two rows of choices (the header's buttons do the same) */
+/* colors and light or dark, as two rows of choices (the header's buttons do the same) */
 function appearanceBox() {
   const pal = paletteNow(), th = document.documentElement.getAttribute('data-theme') || 'auto';
   return h('section', { class: 'lib-sec lib-look', 'data-lib-sec': 'look', 'aria-label': 'Appearance' }, [h('div', { class: 'lib-h' }, [h('h3', { text: 'Appearance' })]),
-    h('div', { class: 'look-row' }, [h('span', { class: 'rs-lab', text: 'Colours' }), h('div', { class: 'seg look-seg', role: 'radiogroup', 'aria-label': 'Colours' }, PALETTES.map(p => h('button', { type: 'button', class: 'ch look-ch', role: 'radio', 'aria-checked': String(p.id === pal), 'data-look-palette': p.id, onclick: () => { setPalette(p.id); render(); } }, [h('span', { class: 'look-sw', 'aria-hidden': 'true' }, p.sw.map(c => h('i', { style: 'background:' + c }))), p.name])))]),
+    h('div', { class: 'look-row' }, [h('span', { class: 'rs-lab', text: 'Colors' }), h('div', { class: 'seg look-seg', role: 'radiogroup', 'aria-label': 'Colors' }, PALETTES.map(p => h('button', { type: 'button', class: 'ch look-ch', role: 'radio', 'aria-checked': String(p.id === pal), 'data-look-palette': p.id, onclick: () => { setPalette(p.id); render(); } }, [h('span', { class: 'look-sw', 'aria-hidden': 'true' }, p.sw.map(c => h('i', { style: 'background:' + c }))), p.name])))]),
     h('div', { class: 'look-row' }, [h('span', { class: 'rs-lab', text: 'Theme' }), h('div', { class: 'seg look-seg', role: 'radiogroup', 'aria-label': 'Theme' }, [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match the device']].map(o => h('button', { type: 'button', class: 'ch look-ch', role: 'radio', 'aria-checked': String(o[0] === th), 'data-look-theme': o[0], text: o[1], onclick: () => { prefSet(THEME_KEY, o[0] === 'auto' ? '' : o[0]); applyTheme(o[0] === 'auto' ? '' : o[0]); render(); } })))])]);
 }
 function stepLibrary() {
@@ -75,19 +75,19 @@ function stepLibrary() {
     h('p', { class: 'fine home-foot', text: 'Saved and recent pages are kept on this device only.' })]));
 }
 
-/* ---------------------------------------------------------------- colours: two palettes, each in light and dark */
+/* ---------------------------------------------------------------- colors: two palettes, each in light and dark */
 const PALETTES = [{ id: 'orange', name: 'Burnt orange', sw: ['#BF5700', '#333F48', '#D6D2C4'] }, { id: 'blue', name: 'Blue, green and yellow', sw: ['#5E97C9', '#57B147', '#FFC939'] }];
 function paletteNow() { const p = document.documentElement.getAttribute('data-palette'); return PALETTES.some(x => x.id === p) ? p : 'orange'; }
 function applyPalette(id) {
   const root = document.documentElement, p = PALETTES.filter(x => x.id === id)[0] || PALETTES[0];
   if (p.id === 'orange') root.removeAttribute('data-palette'); else root.setAttribute('data-palette', p.id);
-  const b = $('palette'); if (b) { const other = PALETTES[(PALETTES.indexOf(p) + 1) % PALETTES.length]; b.setAttribute('data-palette-now', p.id); b.setAttribute('aria-label', 'Colours: ' + p.name.toLowerCase() + '. Switch to ' + other.name.toLowerCase()); b.title = 'Colours: ' + p.name + '. Tap for ' + other.name.toLowerCase(); }
+  const b = $('palette'); if (b) { const other = PALETTES[(PALETTES.indexOf(p) + 1) % PALETTES.length]; b.setAttribute('data-palette-now', p.id); b.setAttribute('aria-label', 'Colors: ' + p.name.toLowerCase() + '. Switch to ' + other.name.toLowerCase()); b.title = 'Colors: ' + p.name + '. Tap for ' + other.name.toLowerCase(); }
 }
 function setPalette(id) { LIB_MEM[PALETTE_KEY] = id; prefSet(PALETTE_KEY, id); applyPalette(id); }
 function wirePalette() {
   const saved = prefGet(PALETTE_KEY); applyPalette(typeof saved === 'string' ? saved : 'orange');
   const b = $('palette'); if (!b) return;
-  b.addEventListener('click', () => { const i = PALETTES.map(p => p.id).indexOf(paletteNow()), next = PALETTES[(i + 1) % PALETTES.length]; setPalette(next.id); toast('Colours: ' + next.name.toLowerCase()); if (mode === 'lib') render(); });
+  b.addEventListener('click', () => { const i = PALETTES.map(p => p.id).indexOf(paletteNow()), next = PALETTES[(i + 1) % PALETTES.length]; setPalette(next.id); toast('Colors: ' + next.name.toLowerCase()); if (mode === 'lib') render(); });
 }
 
 /* ========================================================================== Labs and Calculators as places of their own (v8.24)
@@ -132,8 +132,8 @@ function stepLabs() {
     h('p', { class: 'fine home-foot', text: 'Teaching models: the directions are right, the numbers are illustrative.' })]));
 }
 /* the calculators of other areas, listed beside the scores */
-const CALC_ELSEWHERE = [['calc_acid', 'Acid-base analyser', 'A gas worked through to its likely causes'], ['drips_calc', 'Drip calculator', 'Dose to rate and back, for the unit’s infusions'], ['hemo_calc', 'Hemos calculator', 'Output, resistances, gradients, PAPi, power'],
-  ['ecmo_check', 'ECMO bedside check', 'The circuit’s numbers read back, with what to look at'], ['rsi_preox', 'Safe apnoea time', 'How long the saturation holds after induction'], ['rsi_buddy', 'Intubation buddy', 'Drug doses and the plan for one patient'],
+const CALC_ELSEWHERE = [['calc_acid', 'Acid-base analyzer', 'A gas worked through to its likely causes'], ['drips_calc', 'Drip calculator', 'Dose to rate and back, for the unit’s infusions'], ['hemo_calc', 'Hemos calculator', 'Output, resistances, gradients, PAPi, power'],
+  ['ecmo_check', 'ECMO bedside check', 'The circuit’s numbers read back, with what to look at'], ['rsi_preox', 'Safe apnea time', 'How long the saturation holds after induction'], ['rsi_buddy', 'Intubation buddy', 'Drug doses and the plan for one patient'],
   ['echo_valves', 'Valve calculators', 'Areas, gradients and regurgitant volumes'], ['echo_diastology', 'Diastology', 'Filling pressure from the Doppler'], ['nodules', 'Nodule advisor', 'Risk and the interval to the next scan']];
 const goSection = (topic, title) => () => { setMode('learn', { topic: topic });
   const hd = [...document.querySelectorAll('.learn-body .pg-h')].filter(x => x.getAttribute('data-pg-title') === title)[0]; if (!hd) return;
